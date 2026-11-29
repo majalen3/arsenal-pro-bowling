@@ -5,7 +5,7 @@
 - **Your data stays put.** IndexedDB is still `arsenal-pro`, localStorage keys are still `ap_*` / `ap_v1_*`, backups still write `app: "arsenal-pro"` and still download as `arsenal-pro-backup-v1.json`, and the service worker cache is `arsenal-pro-v84` (same prefix, so v83 caches are cleaned on activate). A unit test proves a v83-shaped backup still loads. Offline cache is v84.
 - **New default look: Pinwraith** (dark mist, bone pin, spectral mint). Pine & Brass, Maple & Copper and Night Pocket stay in the Look picker; an explicit Pine pick keeps the v79–v83 tokens. An older install that never picked a look lands on Pinwraith.
 - **New icon and launch image**, drawn on the box from paths only (no third-party fonts or scripts). CSP is unchanged.
-- **Emblem and slogan are easy to swap.** The mark is `tools/brand/mark.svg` (re-run `python tools/brand/make_icons.py` after a drop-in). The name and slogan are `APP_NAME` and `SLOGAN` in `js/ui.js`; `SLOGAN` is blank in this release until the owner locks a line.
+- **Emblem: Sweep**, a pin crossed by a ribbon of smoke (owner-locked). Shipped from `tools/brand/mark.svg` (official art: `v2/emblem/svg/v1-full.svg`); one command (`python tools/brand/make_icons.py`) writes the 192/512, maskable 512, apple-touch 180, favicon and splash. `SLOGAN` in `js/ui.js` stays blank until the owner locks a line.
 - Visual baselines were updated intentionally for the new default look, title and icon (see docs/DECISIONS.md).
 - simulatePath unchanged; equivalence 7500/0; no locked file changed.
 

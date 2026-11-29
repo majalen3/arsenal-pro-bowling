@@ -1,29 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pinwraith">
+  <!-- LOCKED EMBLEM: Sweep (a pin crossed by a ribbon of smoke). Official source:
+       /workspace/brand-names/pinwraith/v2/emblem/svg/v1-full.svg (and v1-mono.svg, v1-mono-on-light.svg).
+       Art is inset into the central 80% maskable safe zone so 192/512, maskable 512, apple-touch 180 and the favicon
+       can share this one file. Full-bleed field (no baked corner radius); the OS applies its own mask.
+       After any swap: python tools/brand/make_icons.py  (writes icon.svg, the PNGs, the splash from APP_NAME/SLOGAN in js/ui.js, and the favicon in index.html).
+       SLOGAN stays empty until the owner locks a line. -->
+  <title>Pinwraith Sweep</title>
   <defs>
-    <radialGradient id="bg" cx="50%" cy="40%" r="78%">
-      <stop offset="0" stop-color="#1A2433"/>
-      <stop offset=".55" stop-color="#10131C"/>
-      <stop offset="1" stop-color="#0A0B12"/>
+    <radialGradient id="g" cx="50%" cy="48%" r="52%">
+      <stop offset="0" stop-color="#3FE0B0" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#3FE0B0" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow" cx="50%" cy="42%" r="42%">
-      <stop offset="0" stop-color="#7EE0C8" stop-opacity=".30"/>
-      <stop offset="1" stop-color="#7EE0C8" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="pinclip"><path d="M330 62c22 0 34 16 34 36 0 18-12 30-18 44-6 14 10 36 19 62 9 26-1 46-35 46s-44-20-35-46c9-26 25-48 19-62-6-14-18-26-18-44 0-20 12-36 34-36z"/></clipPath>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".6" stop-color="#D6FFF0"/>
+      <stop offset="1" stop-color="#3FE0B0"/>
+    </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)"/>
-  <!-- ghostly pin + afterimages; the whole mark sits inside the central 80% (maskable safe zone) -->
-  <ellipse cx="256" cy="230" rx="150" ry="190" fill="url(#glow)"/>
-  <g opacity=".11" transform="translate(256 248) rotate(-8) scale(1.95) translate(-330 -156)">
-    <path d="M330 62c22 0 34 16 34 36 0 18-12 30-18 44-6 14 10 36 19 62 9 26-1 46-35 46s-44-20-35-46c9-26 25-48 19-62-6-14-18-26-18-44 0-20 12-36 34-36z" fill="#A6ECD9"/>
+  <rect width="512" height="512" fill="#0B0F0D"/>
+  <g transform="translate(256 256) scale(.82) translate(-256 -256)">
+    <circle cx="256" cy="256" r="236" fill="url(#g)"/>
+    <g transform="translate(116,26) scale(.86)">
+      <path d="M256,36 C286,36 304,58 304,88 C304,116 288,132 282,158 C274,194 342,252 342,332 C342,392 318,424 310,456 L202,456 C194,424 170,392 170,332 C170,252 238,194 230,158 C224,132 208,116 208,88 C208,58 226,36 256,36 Z" fill="url(#b)"/>
+    </g>
+    <path d="M24,406 C150,440 350,386 490,136 C402,336 190,336 24,406Z" fill="#0B0F0D" stroke="#0B0F0D" stroke-width="30" stroke-linejoin="round"/>
+    <path d="M24,406 C150,440 350,386 490,136 C402,336 190,336 24,406Z" fill="#3FE0B0"/>
+    <path d="M96,452 C200,452 330,422 420,330 C340,392 210,418 96,452Z" fill="#3FE0B0" opacity=".55"/>
   </g>
-  <g opacity=".22" transform="translate(248 258) rotate(-4) scale(1.72) translate(-330 -156)">
-    <path d="M330 62c22 0 34 16 34 36 0 18-12 30-18 44-6 14 10 36 19 62 9 26-1 46-35 46s-44-20-35-46c9-26 25-48 19-62-6-14-18-26-18-44 0-20 12-36 34-36z" fill="#C8F4E8"/>
-  </g>
-  <g transform="translate(262 272) scale(1.62) translate(-330 -156)">
-    <path d="M330 62c22 0 34 16 34 36 0 18-12 30-18 44-6 14 10 36 19 62 9 26-1 46-35 46s-44-20-35-46c9-26 25-48 19-62-6-14-18-26-18-44 0-20 12-36 34-36z" fill="#E8EAF2"/>
-    <g clip-path="url(#pinclip)"><rect x="280" y="118" width="100" height="11" fill="#7EE0C8"/><rect x="280" y="136" width="100" height="11" fill="#7EE0C8"/></g>
-  </g>
-  <path d="M120 360c40-30 80-44 130-48" fill="none" stroke="#7EE0C8" stroke-opacity=".22" stroke-width="8" stroke-linecap="round"/>
-  <path d="M100 390c50-28 100-40 160-42" fill="none" stroke="#A6ECD9" stroke-opacity=".12" stroke-width="12" stroke-linecap="round"/>
 </svg>

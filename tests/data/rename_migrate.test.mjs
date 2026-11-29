@@ -58,6 +58,6 @@ test('product name and slogan are one pair of constants; the emblem is one SVG',
   assert.match(ui, /export const SLOGAN = '/);
   assert.match(read('tools/brand/make_icons.py'), /export const APP_NAME/);
   assert.match(read('tools/brand/make_icons.py'), /tools\/brand\/mark\.svg/);
-  assert.match(read('tools/brand/mark.svg'), /DROP-IN EMBLEM/);
+  assert.match(read('tools/brand/mark.svg'), /LOCKED EMBLEM: Sweep/);
   assert.match(read('js/screens/more.js'), /SLOGAN \? h\('/);
 });
