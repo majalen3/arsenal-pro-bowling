@@ -2086,9 +2086,11 @@ async def account_cycle(b):
     c2, q = await phone('d-e2e-acct-0002')
     await q.goto(BASE + '?acct3#/more'); await q.wait_for_selector('#acctSignIn'); await q.click('#acctSignIn')
     await q.fill('#acctEmail', 'e2e@example.com'); await q.fill('#acctPass', 'wrong-password'); await q.click('#acctSubmit')
-    await q.wait_for_function("() => document.querySelector('#acctErr').textContent.length > 0"); check('wrong' in await q.text_content('#acctErr'), '[account] wrong password: plain error')
+    # Wait until the attempt finishes (button enabled again) so a slow mock or a cold first request cannot race the assertion.
+    await q.wait_for_function("() => { const b=document.querySelector('#acctSubmit'), e=document.querySelector('#acctErr'); return b && !b.disabled && e && e.textContent.length > 0; }", timeout=30000)
+    check('wrong' in await q.text_content('#acctErr'), '[account] wrong password: plain error')
     await q.fill('#acctPass', 'e2e-password-1'); await q.click('#acctSubmit')
-    await q.wait_for_function(f"() => window.__apData && window.__apData.events() === {ev}", timeout=15000)
+    await q.wait_for_function(f"() => window.__apData && window.__apData.events() === {ev}", timeout=30000)
     check(await q.locator('#migSheet').count() == 0, '[account] empty phone: no migration question')
     h1, h2 = await apx(p, "window.__apData.hash()"), await apx(q, "window.__apData.hash()")
     check(h1 == h2, '[account] second phone signed in: identical arsenal and history')
