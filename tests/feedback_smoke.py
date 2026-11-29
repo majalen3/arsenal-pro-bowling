@@ -2,8 +2,9 @@
 the real API host is answered here, so nothing reaches the production server. Also checks 44 px targets, truncation and axe.
 python tests/feedback_smoke.py http://localhost:8099/ --shots /tmp/shots-feedback
 """
-import json, sys
+import json, re, sys
 from pathlib import Path
+BUILD = re.search(r"export const BUILD = '([^']+)'", Path(__file__).resolve().parents[1].joinpath('js/cc/feedback.js').read_text()).group(1)
 from playwright.sync_api import sync_playwright
 BASE = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://localhost:8099/')
 OUT = Path(sys.argv[sys.argv.index('--shots') + 1] if '--shots' in sys.argv else '/tmp/shots-feedback')
@@ -48,7 +49,7 @@ with sync_playwright() as pw:
     p.set_input_files('#fbFile', files=[{'name': 's.png', 'mimeType': 'image/png', 'buffer': PNG}]); p.wait_for_selector('#fbShotImg')
     p.click('#fbSend'); p.wait_for_selector('.toast')
     path, body = sent[-1]
-    assert path == '/api/feedback' and body['type'] == 'bug' and body['route'] == '/results' and body['build'] == 'v83' and body['device'] == 'phone', body
+    assert path == '/api/feedback' and body['type'] == 'bug' and body['route'] == '/results' and body['build'] == BUILD and body['device'] == 'phone', body
     assert 'a@b.co' not in body['text'] and body['screenshot'].startswith('data:image/jpeg;base64,'), body['text']
     assert set(body) <= {'type', 'text', 'screenshot', 'build', 'route', 'device'}, body.keys()
     # offline: queued, then sent when back online
