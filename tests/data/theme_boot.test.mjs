@@ -10,13 +10,13 @@ const SRC = fs.readFileSync(new URL('../../js/theme-boot.js', import.meta.url), 
 const MAIN = fs.readFileSync(new URL('../../js/main.js', import.meta.url), 'utf8');
 
 function run(stored, { systemDark = true, throwStorage = false } = {}) {
-  const attrs = {}, meta = { content: '#0B0F0D', setAttribute(k, v) { this[k] = v; } };
+  const attrs = {}, meta = { content: '#0A0B12', setAttribute(k, v) { this[k] = v; } };
   const el = { setAttribute(k, v) { attrs[k] = v; } };
   const ctx = {
     localStorage: { getItem(k) { if (throwStorage) throw new Error('blocked'); return k === 'ap_prefs' ? stored : null; } },
     document: { documentElement: el, querySelector: s => s === 'meta[name=theme-color]' ? meta : null },
     window: {}, matchMedia: () => ({ matches: systemDark }),
-    getComputedStyle: () => ({ getPropertyValue: () => (attrs['data-brand'] === 'night' ? ' #0A1220 ' : ' #0B0F0D ') }),
+    getComputedStyle: () => ({ getPropertyValue: () => (attrs['data-brand'] === 'night' ? ' #0A1220 ' : attrs['data-brand'] === 'pine' ? ' #0B0F0D ' : ' #0A0B12 ') }),
   };
   ctx.window.matchMedia = ctx.matchMedia;
   vm.runInNewContext(SRC, ctx);
@@ -43,7 +43,7 @@ test('system mode follows the OS', () => {
 });
 
 test('nothing saved, bad values, bad JSON or blocked storage fall back to the defaults', () => {
-  const def = { 'data-theme': 'dark', 'data-brand': 'pine', 'data-text': 'normal' };
+  const def = { 'data-theme': 'dark', 'data-brand': 'wraith', 'data-text': 'normal' };
   assert.deepEqual(run(null).attrs, def);
   assert.deepEqual(run(JSON.stringify({ brand: '<script>', textSize: 'huge' })).attrs, def);
   assert.deepEqual(run(JSON.stringify([1, 2])).attrs, def);

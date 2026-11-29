@@ -1,4 +1,4 @@
-"""Arsenal Pro 2.0 end-to-end tests (Playwright, Chromium).
+"""Pinwraith end-to-end tests (Playwright, Chromium).
 usage: python tests/e2e.py [BASE_URL] [--shots DIR]
 Runs every core job at phone (390x844) and desktop (1280x800), plus routing/back, v1 localStorage
 migration, offline (service worker), axe (0 serious/critical) and 44px target checks.
@@ -599,7 +599,7 @@ async def export_cycle(b):
     check(shared[0] == 'shared' and shared[1] and shared[1][0][1] == 'image/png' and shared[1][0][2] > 10000, f'[export] bag card goes to navigator.share with the PNG file when offered {shared}')
     await p.click('#expSheetBtn'); await p.wait_for_selector('#arsSheet')
     t = await p.text_content('#arsSheet')
-    check('ARSENAL PRO' in t.upper() and 'Urbanek' not in t and 'Right-handed' in t and '15.5 mph' in t and '310 rpm' in t and '4 3/4 x 1/2 up' in t, '[export] sheet header: team, hand, speed, rev, PAP (entered)')
+    check('PINWRAITH' in t.upper() and 'Urbanek' not in t and 'Right-handed' in t and '15.5 mph' in t and '310 rpm' in t and '4 3/4 x 1/2 up' in t, '[export] sheet header: team, hand, speed, rev, PAP (entered)')
     groups = await p.eval_on_selector_all('#arsSheet .ps-group', 'e => e.map(x => x.dataset.group)')
     check(groups[0] == 'inBag' and 'retired' in groups, f'[export] balls grouped by Status {groups}')
     hl = await p.eval_on_selector_all('#arsSheet tr.bag', 'e => e.length'); bagli = await p.eval_on_selector_all('#psBag li', 'e => e.length')
@@ -1369,7 +1369,7 @@ async def armory_cycle(b):
     # Armory: owned balls on lit shelves, gold nameplates, Old Friends behind a tap, marks only when earned. No new tab.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
     await seed(p); await p.goto(BASE + '?arm#/arsenal'); await p.wait_for_selector('#armMine')
-    check(await p.text_content('.arm-team') == 'Arsenal Pro' and await p.text_content('.appbar .title') == 'Armory', '[armory] header: team line + Armory (no invented name)')
+    check(await p.text_content('.arm-team') == 'Pinwraith' and await p.text_content('.appbar .title') == 'Armory', '[armory] header: team line + Armory (no invented name)')
     n = await p.evaluate("() => document.querySelectorAll('#armBag .ped[data-own]').length"); check(n == 0 and await p.query_selector('#armMine #armAddFirst[href=\"#/add-ball\"]') is not None, f'[armory] empty: Add your first ball, no shelves ({n})')
     await p.goto(BASE + '?arm#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnBagLink')
     await p.goto(BASE + '?arm2#/arsenal'); await p.wait_for_selector('#armList [data-own]')

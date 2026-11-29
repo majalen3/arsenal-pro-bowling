@@ -1,5 +1,5 @@
 {
-  "_doc": "Zone map for Arsenal Pro. Prose + rationale: docs/ARCHITECTURE_ZONES.md. Read by tools/zones/boundaries.mjs, tools/zones/locks.mjs and tools/check.mjs. First matching `owns` pattern wins (zones are checked in file order, so list specific zones first). Patterns: exact path, `dir/**` (everything under dir), `*` (within one path segment).",
+  "_doc": "Zone map for Pinwraith. Prose + rationale: docs/ARCHITECTURE_ZONES.md. Read by tools/zones/boundaries.mjs, tools/zones/locks.mjs and tools/check.mjs. First matching `owns` pattern wins (zones are checked in file order, so list specific zones first). Patterns: exact path, `dir/**` (everything under dir), `*` (within one path segment).",
   "checks": {
     "flow": {
       "label": "Bag -> game -> log book flow (home_game_flow.py)",
@@ -625,7 +625,8 @@
         "tests/data/protect.test.mjs",
         "tests/data/hand.test.mjs",
         "tests/data/wake.test.mjs",
-        "tests/data/team_moderation.test.mjs"
+        "tests/data/team_moderation.test.mjs",
+        "tests/data/rename_migrate.test.mjs"
       ],
       "browser": [
         "J11",

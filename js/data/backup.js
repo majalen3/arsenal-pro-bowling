@@ -2,7 +2,7 @@
 import { SCHEMA_V, stable, sha256Hex } from './schema.js';
 import { isEnvelope } from './events.js';
 import { order, project, voidedSet } from './project.js';
-export const BACKUP_NAME = 'arsenal-pro-backup-v1.json';
+export const BACKUP_NAME = 'arsenal-pro-backup-v1.json';  // filename + app id stay arsenal-pro so v83 files still restore (v84 rename)
 const reserved = new Set(['__proto__', 'constructor', 'prototype']);
 function safeTree(v, depth = 0) {
   if (depth > 80) return false;
@@ -31,7 +31,7 @@ export async function buildBackup(db, { prefs = null, legacy = null, now = Date.
 export async function readBackup(text, db) {
   let b; try { b = JSON.parse(text); } catch (e) { return { ok: false, error: 'Not a JSON file.' }; }
   if (b?.user && Array.isArray(b.events) && !b.app) return { ok:false, error:'Account exports are private archives, not app-restorable backup files. Keep the archive. Download a phone backup from Me for event recovery; account/team/settings recovery is not provided by Import.' };
-  if (!b || b.app !== 'arsenal-pro') return { ok: false, error: 'Not an Arsenal Pro backup.' };
+  if (!b || (b.app !== 'arsenal-pro' && b.app !== 'pinwraith')) return { ok: false, error: 'Not a Pinwraith backup.' };
   if (b.schemaV > SCHEMA_V) return { ok:false, error:`Backup is from a newer app (schema ${b.schemaV}). Update the app first.` };
   if (b.format !== 'backup' || !Array.isArray(b.events)) {
     // v0 backup (cycle ≤ 6 "Download backup": lines/surfaceLog/patternNotes) — restore through the migration path.

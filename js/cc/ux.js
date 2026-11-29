@@ -1,3 +1,4 @@
+import { APP_NAME } from '../ui.js';
 // On-device usage counters + local feature flags (docs/PRODUCT_EVAL_1.md §10/§11, Now item 5, 2026-11-02).
 // Nothing here leaves the phone. Counters and flags live in localStorage 'ap_ux', NOT in the IndexedDB event log: the sync
 // outbox uploads every event and backup files carry the log, so a ux.* event there would leave the device (DECISIONS #ux).
@@ -76,7 +77,7 @@ export function summaryOf(st, P, { now = now0(), build = '' } = {}) {
   for (const k of Object.keys(TESTS)) if (st.tests[k] && st.tests[k].on) tests[k] = { arm: armOf(st, k), since: day(st.tests[k].since) };
   const counts = {}; for (const [k, x] of Object.entries(st.c).sort()) counts[k] = { n: x.n, first: day(x.first), last: day(x.last) };
   const flags = {}; for (const k of Object.keys(FLAGS)) flags[k] = flagOf(st, k);
-  return { what: 'Arsenal Pro usage summary (counts only, made on this phone)', made: day(now), build, tests, flags, counts,
+  return { what: `${APP_NAME} usage summary (counts only, made on this phone)`, made: day(now), build, tests, flags, counts,
     data: derived(P, now), s2: followThrough(st.taps, (P && P.shots) || []) };
 }
 // ---- browser wrapper (localStorage; in-memory if storage is blocked)

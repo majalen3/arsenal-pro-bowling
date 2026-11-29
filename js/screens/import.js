@@ -1,5 +1,5 @@
 // Import: file → preview → commit. Score imports offer Undo; backup restore retains a checkpoint, not automatic Undo.
-import { h, icon, toast } from '../ui.js';
+import { h, icon, toast, APP_NAME } from '../ui.js';
 import { back } from '../router.js';
 import { ready, addMany, undoImport, proj, hydrateMirror } from '../hub.js';
 import { migrateV0 } from '../data/migrate.js';
@@ -166,7 +166,7 @@ export function render({ query }) {
     if (!f.size) { out.append(h('p', { class: 'warn-box', role: 'alert', text: 'That file is empty. Nothing was imported.' })); return; }
     const headBytes = new Uint8Array(await f.slice(0, 1024).arrayBuffer()); const head = new TextDecoder('latin1').decode(headBytes);
     const hd = handlers.find(x => x.match(f, head));
-    if (!hd) { out.append(h('p', { class: 'warn-box', role: 'alert', text: 'Arsenal Pro can read its own backup (.json), CSV files and LaneTrax session report PDFs. Nothing was imported.' })); return; }
+    if (!hd) { out.append(h('p', { class: 'warn-box', role: 'alert', text: `${APP_NAME} can read its own backup (.json), CSV files and LaneTrax session report PDFs. Nothing was imported.` })); return; }
     out.append(h('p', { class: 'muted', text: 'Reading ' + f.name + '\u2026' }));
     let pv; try { pv = await hd.preview(f, { deviceId: deviceId() }); } catch (e) { console.error(e); pv = { error: 'Could not read that file. Nothing was imported.' }; }
     if (ticket !== openGeneration) return;

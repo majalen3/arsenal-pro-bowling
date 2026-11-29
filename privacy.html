@@ -6,9 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark light">
-<title>Privacy · Arsenal Pro</title>
+<title>Privacy · Pinwraith</title>
 <style>
-:root{color-scheme:dark light;--bg:#0B0F0D;--fg:#E8EEEA;--mut:#A9B5AE;--card:#121915;--line:#24312A;--accent:#E0B53F;--ph-bg:#3a2f0a;--ph-fg:#FFE08A}
+:root{color-scheme:dark light;--bg:#0A0B12;--fg:#F2F3F8;--mut:#B7BCCE;--card:#13141C;--line:#262838;--accent:#7EE0C8;--ph-bg:#3a2f0a;--ph-fg:#FFE08A}
 @media (prefers-color-scheme:light){:root{--bg:#F6F5F0;--fg:#1B241F;--mut:#4F5B54;--card:#FFFFFF;--line:#D9D7CB;--accent:#7A5B00;--ph-bg:#FFF1BF;--ph-fg:#4A3700}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
@@ -29,7 +29,7 @@ th,td{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;ver
 </head>
 <body>
 <main>
-<a class="back" href="./#/me">&larr; Back to Arsenal Pro</a>
+<a class="back" href="./#/me">&larr; Back to Pinwraith</a>
 <h1>Privacy</h1>
 <div class="draft" id="draft"><b>Draft, not legal advice. Have an attorney review before launch.</b> This page was written from what the app and its server actually do on <mark class="ph">[EFFECTIVE DATE]</mark>. The yellow parts are blanks the owner must fill in.</div>
 
@@ -45,7 +45,7 @@ th,td{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;ver
 </div>
 
 <h2>1. What stays on your phone</h2>
-<p>Arsenal Pro is a web app. It keeps this in your browser's storage on your device:</p>
+<p>Pinwraith is a web app. It keeps this in your browser's storage on your device:</p>
 <ul>
 <li><b>Your arsenal and games:</b> balls you add, layouts, bags, nights, games, shots, centers, notes, and any LaneTrax or file imports you choose to make (stored as the events the app builds from them). This lives in IndexedDB.</li>
 <li><b>Your profile and settings</b> (localStorage): hand, style, ball speed, rev rate and the optional PAP and axis tilt you type in, look and text size, flags such as "onboarded", and the teammates you block (the server is never told who you block).</li>
@@ -74,7 +74,7 @@ th,td{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;ver
 <tr><th>What</th><th>When</th><th>What is sent and stored</th></tr>
 <tr><td>Feedback (the speech-bubble button, or Me &rsaquo; Feedback)</td><td>Only when you tap Send</td><td>The type (bug, idea or praise), what you type (up to 1,000 characters; anything that looks like an email, link or phone number is removed before it is stored), the app version (for example v82), the screen you were on as a path like <code>/bag</code> (no ids or search text), and the kind of device (phone, tablet or desktop, and whether the app is installed). No phone model, browser or system version.</td></tr>
 <tr><td>A screenshot with your feedback</td><td>Only if you pick one and send it</td><td>The picture you choose, shrunk to at most 1,000 pixels and about 190 KB on your phone. The app copies only the pixels, so the photo's hidden details (such as location) are not sent. <b>A screenshot can show names, scores or teammates; check it before you send.</b> The app never takes a screenshot by itself.</td></tr>
-<tr><td>The post-game question ("How useful was Arsenal Pro tonight?")</td><td>Asked at most once every 3 finished games and once a night, only after you end a night or add game totals, never while you score. "Not now" skips it.</td><td>Your 1&ndash;5 answer, an optional one-line note (up to 140 characters, scrubbed like feedback), the app version and the kind of device.</td></tr>
+<tr><td>The post-game question ("How useful was Pinwraith tonight?")</td><td>Asked at most once every 3 finished games and once a night, only after you end a night or add game totals, never while you score. "Not now" skips it.</td><td>Your 1&ndash;5 answer, an optional one-line note (up to 140 characters, scrubbed like feedback), the app version and the kind of device.</td></tr>
 <tr><td>Anonymous usage counts</td><td><b>Off unless you turn it on</b> in Me &rsaquo; Privacy. At most twice a day.</td><td>Totals since the last send for: bags built, balls added, Optimize taps, games logged, feedback sent, survey answers, app installs and taps on Share the app, and how often the Bag, Arsenal, Lane, Log book, My Team, Me and Add a ball screens were opened. Also, once each: that counts were turned on, and the first bag packed, first ball added, first Optimize and first finished game after that (so we can see where new bowlers get stuck). Our server adds them into one total per day, per item and per app version and does not keep the individual send, so the totals cannot be traced back to a phone. Counting starts when you turn it on; earlier counts are never sent.</td></tr>
 <tr><td>Crash reports</td><td><b>Off unless you turn it on</b> in Me &rsaquo; Privacy. At most 5 per visit, each error once.</td><td>The error message and the lines of the app's code where it happened, after the app removes web links, anything in quotes (which can be text you typed or a ball's name) and long numbers. Also the app version, the screen path and the kind of device. Our server groups identical errors into one count per day.</td></tr>
 </table>
@@ -101,7 +101,7 @@ th,td{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;ver
 </ul>
 
 <h2>6. Children</h2>
-<p>Arsenal Pro does not ask your age and is not aimed at children under 13. Accounts and My Team are for people <mark class="ph">[ATTORNEY: confirm age rule, e.g. 13+]</mark> and over. We do not knowingly collect personal information from children. If you think a child has made an account, contact us and we will delete it.</p>
+<p>Pinwraith does not ask your age and is not aimed at children under 13. Accounts and My Team are for people <mark class="ph">[ATTORNEY: confirm age rule, e.g. 13+]</mark> and over. We do not knowingly collect personal information from children. If you think a child has made an account, contact us and we will delete it.</p>
 
 <h2>7. Your rights and choices</h2>
 <p>Depending on where you live you may have rights to see, correct, delete or move your data. The export and delete tools above cover the data we hold for an account; for anything else use the contact above. <mark class="ph">[ATTORNEY: add region-specific rights and legal bases if required]</mark></p>

@@ -1,26 +1,32 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-brand="wraith">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://arsenal-pro-api.onrender.com http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Arsenal Pro: pick tonight's ball from your bag, get a place to stand and aim, score one-handed, and see your night. Free, works offline.">
-<meta name="theme-color" content="#0B0F0D">
+<meta name="description" content="Pinwraith: pick tonight's ball from your bag, get a place to stand and aim, score one-handed, and see your night. Free, works offline.">
+<meta name="theme-color" content="#0A0B12">
+<meta property="og:title" content="Pinwraith">
+<meta property="og:description" content="Pinwraith: pick tonight's ball from your bag, get a place to stand and aim, score one-handed, and see your night. Free, works offline.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://majalen3.github.io/arsenal-pro-bowling/">
+<meta property="og:image" content="https://majalen3.github.io/arsenal-pro-bowling/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="dark light">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Arsenal Pro">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Pinwraith">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 role=%22img%22 aria-label=%22Arsenal Pro%22%3E%3Cdefs%3E%3CradialGradient id=%22bg%22 cx=%2250%25%22 cy=%2238%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%2317694A%22/%3E%3Cstop offset=%221%22 stop-color=%22%230B3A28%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22ball%22 cx=%2234%25%22 cy=%2230%25%22 r=%2280%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23F6DF8E%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%23DAAF37%22/%3E%3Cstop offset=%221%22 stop-color=%22%238E6B16%22/%3E%3C/radialGradient%3E%3CclipPath id=%22pinclip%22%3E%3Cpath d=%22M330 62c22 0 34 16 34 36 0 18-12 30-18 44-6 14 10 36 19 62 9 26-1 46-35 46s-44-20-35-46c9-26 25-48 19-62-6-14-18-26-18-44 0-20 12-36 34-36z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 fill=%22url(%23bg)%22/%3E%3C!-- the whole mark sits inside the central 80%25 (maskable safe zone); the ball is about to meet the pin at the pocket --%3E%3Cg transform=%22translate(14 -6)%22%3E%3Cg transform=%22translate(336 84) scale(1.2) translate(-330 -62)%22%3E%3Cpath d=%22M330 62c22 0 34 16 34 36 0 18-12 30-18 44-6 14 10 36 19 62 9 26-1 46-35 46s-44-20-35-46c9-26 25-48 19-62-6-14-18-26-18-44 0-20 12-36 34-36z%22 fill=%22%23F3EFE3%22/%3E%3Cg clip-path=%22url(%23pinclip)%22%3E%3Crect x=%22280%22 y=%22118%22 width=%22100%22 height=%2211%22 fill=%22%23DAAF37%22/%3E%3Crect x=%22280%22 y=%22136%22 width=%22100%22 height=%2211%22 fill=%22%23DAAF37%22/%3E%3C/g%3E%3C/g%3E%3Ccircle cx=%22200%22 cy=%22332%22 r=%22100%22 fill=%22url(%23ball)%22/%3E%3Ccircle cx=%22172%22 cy=%22298%22 r=%2213%22 fill=%22%230B3A28%22/%3E%3Ccircle cx=%22212%22 cy=%22288%22 r=%2213%22 fill=%22%230B3A28%22/%3E%3Ccircle cx=%22198%22 cy=%22330%22 r=%2213%22 fill=%22%230B3A28%22/%3E%3Cpath d=%22M142 262c14-14 34-22 54-22%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.35%22 stroke-width=%2210%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20role%3D%22img%22%20aria-label%3D%22Pinwraith%22%3E%20%3Cdefs%3E%20%3CradialGradient%20id%3D%22bg%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2278%25%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231A2433%22%2F%3E%20%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%2310131C%22%2F%3E%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230A0B12%22%2F%3E%20%3C%2FradialGradient%3E%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%2250%25%22%20cy%3D%2242%25%22%20r%3D%2242%25%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237EE0C8%22%20stop-opacity%3D%22.30%22%2F%3E%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237EE0C8%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3CclipPath%20id%3D%22pinclip%22%3E%3Cpath%20d%3D%22M330%2062c22%200%2034%2016%2034%2036%200%2018-12%2030-18%2044-6%2014%2010%2036%2019%2062%209%2026-1%2046-35%2046s-44-20-35-46c9-26%2025-48%2019-62-6-14-18-26-18-44%200-20%2012-36%2034-36z%22%2F%3E%3C%2FclipPath%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22url%28%23bg%29%22%2F%3E%20%3C%21--%20ghostly%20pin%20%2B%20afterimages%3B%20the%20whole%20mark%20sits%20inside%20the%20central%2080%25%20%28maskable%20safe%20zone%29%20--%3E%20%3Cellipse%20cx%3D%22256%22%20cy%3D%22230%22%20rx%3D%22150%22%20ry%3D%22190%22%20fill%3D%22url%28%23glow%29%22%2F%3E%20%3Cg%20opacity%3D%22.11%22%20transform%3D%22translate%28256%20248%29%20rotate%28-8%29%20scale%281.95%29%20translate%28-330%20-156%29%22%3E%20%3Cpath%20d%3D%22M330%2062c22%200%2034%2016%2034%2036%200%2018-12%2030-18%2044-6%2014%2010%2036%2019%2062%209%2026-1%2046-35%2046s-44-20-35-46c9-26%2025-48%2019-62-6-14-18-26-18-44%200-20%2012-36%2034-36z%22%20fill%3D%22%23A6ECD9%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20opacity%3D%22.22%22%20transform%3D%22translate%28248%20258%29%20rotate%28-4%29%20scale%281.72%29%20translate%28-330%20-156%29%22%3E%20%3Cpath%20d%3D%22M330%2062c22%200%2034%2016%2034%2036%200%2018-12%2030-18%2044-6%2014%2010%2036%2019%2062%209%2026-1%2046-35%2046s-44-20-35-46c9-26%2025-48%2019-62-6-14-18-26-18-44%200-20%2012-36%2034-36z%22%20fill%3D%22%23C8F4E8%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20transform%3D%22translate%28262%20272%29%20scale%281.62%29%20translate%28-330%20-156%29%22%3E%20%3Cpath%20d%3D%22M330%2062c22%200%2034%2016%2034%2036%200%2018-12%2030-18%2044-6%2014%2010%2036%2019%2062%209%2026-1%2046-35%2046s-44-20-35-46c9-26%2025-48%2019-62-6-14-18-26-18-44%200-20%2012-36%2034-36z%22%20fill%3D%22%23E8EAF2%22%2F%3E%20%3Cg%20clip-path%3D%22url%28%23pinclip%29%22%3E%3Crect%20x%3D%22280%22%20y%3D%22118%22%20width%3D%22100%22%20height%3D%2211%22%20fill%3D%22%237EE0C8%22%2F%3E%3Crect%20x%3D%22280%22%20y%3D%22136%22%20width%3D%22100%22%20height%3D%2211%22%20fill%3D%22%237EE0C8%22%2F%3E%3C%2Fg%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M120%20360c40-30%2080-44%20130-48%22%20fill%3D%22none%22%20stroke%3D%22%237EE0C8%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M100%20390c50-28%20100-40%20160-42%22%20fill%3D%22none%22%20stroke%3D%22%23A6ECD9%22%20stroke-opacity%3D%22.12%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%2F%3E%20%3C%2Fsvg%3E" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="apple-touch-startup-image" href="icons/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
 <link rel="stylesheet" href="css/app.css">
-<!-- v83: saved look/mode/text size before first paint (no flash of the default look). Classic same-origin script, CSP-safe. -->
+<!-- v84: saved look/mode/text size before first paint (no flash of the Pinwraith default). Classic same-origin script, CSP-safe. -->
 <script src="js/theme-boot.js"></script>
 <!-- v80: preload exactly main.js's static import closure (the shell), one flat level. Everything else (event log, route modules) is hinted by main.js one frame after the first paint. -->
 <link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/store.js"><link rel="modulepreload" href="js/ui.js"><link rel="modulepreload" href="js/router.js">
 <link rel="modulepreload" href="js/engine.js"><link rel="modulepreload" href="js/data.js"><link rel="modulepreload" href="js/cc/cats.js"><link rel="modulepreload" href="js/cc/geom.js">
 <link rel="modulepreload" href="js/perf.js"><link rel="modulepreload" href="js/screens/help.js"><link rel="modulepreload" href="js/cc/ux.js"><link rel="modulepreload" href="js/cc/help.js">
 <link rel="modulepreload" href="js/cc/protect.js"><link rel="modulepreload" href="js/cc/wake.js">
-<title>Arsenal Pro · bowling arsenal and scoring</title>
+<title>Pinwraith · bowling arsenal and scoring</title>
 </head>
 <body data-tab="lane">
 <div id="app">
@@ -28,7 +34,7 @@
   <nav id="tabs" class="tabbar" aria-label="Main"></nav>
 </div>
 <div id="toast" aria-live="polite"></div>
-<noscript><p>Arsenal Pro needs JavaScript to run the lane model.</p></noscript>
+<noscript><p>Pinwraith needs JavaScript to run the lane model.</p></noscript>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

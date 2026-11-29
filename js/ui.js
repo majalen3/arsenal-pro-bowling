@@ -1,3 +1,9 @@
+// Product name and slogan live here (one place to swap). The emblem lives in tools/brand/mark.svg;
+// after replacing it, run: python tools/brand/make_icons.py  (writes icons, splash, and the favicon in index.html).
+// SLOGAN is empty until the owner locks it (a separate pass in /workspace/brand-names/pinwraith/). When it is set,
+// the share sheet, About, welcome, kit card, and the iOS splash use it; when it is blank those slots stay hidden or keep the existing supporting line.
+export const APP_NAME = 'Pinwraith';
+export const SLOGAN = '';
 // UI kit: element helper, icons, bottom sheet, toast (with undo), confirm, segmented, stepper.
 export const $ = (s, r=document) => r.querySelector(s);
 export const $$ = (s, r=document) => [...r.querySelectorAll(s)];
