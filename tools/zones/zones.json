@@ -802,6 +802,20 @@
       "unit": [],
       "browser": [],
       "entry": []
+    },
+    "STORE": {
+      "title": "Native store wrappers (Play TWA, Capacitor iOS). Listing drafts stay under docs/store (DOCS).",
+      "owns": [
+        "native/**"
+      ],
+      "public": [],
+      "allow": [],
+      "unit": [],
+      "browser": [],
+      "entry": [],
+      "extra": [
+        "CI builds an unsigned/debug Android AAB/APK and an unsigned iOS Simulator app. No signing keys. Package id app.pinwraith is a placeholder."
+      ]
     }
   },
   "exceptions": [

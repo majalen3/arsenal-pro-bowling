@@ -29,7 +29,7 @@ Layers, bottom to top:
 2. **State:** PERSISTENCE (store, hub, sync, backup, recovery, profile, device features) depends on the kernels and the SHELL UI kit.
 3. **Features:** BAG, LANE, GAME, LOGBOOK, ARSENAL, ADD_BALL, IMPORT, ME depend on the kernels, PERSISTENCE, the SHELL UI kit and a few named sibling zones (listed per zone below).
 4. **SHELL** routes to every feature (through route entries only) and offers the UI kit, router and help to all.
-5. **THEME, TOOLING, TESTS, DOCS** have no imports.
+5. **THEME, TOOLING, TESTS, DOCS, STORE** have no imports.
 
 Feature zones talk to each other only through public files, and only along the allow lists below.
 
@@ -58,6 +58,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 | **TOOLING** |  |  | Zone tooling: boundary check, lock check, zone-scoped quick check |
 | **TESTS** |  |  | Test suites and QA harness (not owned by a feature zone) |
 | **DOCS** |  |  | Docs, README, changelog, research notes |
+| **STORE** |  |  | Native store wrappers (Play TWA, Capacitor iOS). Listing drafts stay under docs/store (DOCS). |
 
 #### ENGINE (locked): Physics engine (simulatePath)
 
@@ -195,6 +196,13 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Public interface:** none (nothing outside imports this zone)
 - **May import:** nothing outside the zone
 - **Tests that cover it:** none of its own (covered by the full suite)
+
+#### STORE: Native store wrappers (Play TWA, Capacitor iOS). Listing drafts stay under docs/store (DOCS).
+
+- **Owns:** `native/**`
+- **Public interface:** none (nothing outside imports this zone)
+- **May import:** nothing outside the zone
+- **Tests that cover it:** `CI builds an unsigned/debug Android AAB/APK and an unsigned iOS Simulator app. No signing keys. Package id app.pinwraith is a placeholder.`
 
 #### Documented exceptions
 
