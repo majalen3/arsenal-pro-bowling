@@ -26,8 +26,9 @@ async def ctx_for(b, kind, **kw):
     c.set_default_timeout(10000)
     return c
 
+LIVE = []   # pages of the running step, dumped (URL, open sheet, visible error, screenshot) when a step crashes
 async def page(c, errs):
-    p = await c.new_page()
+    p = await c.new_page(); LIVE.append(p)
     p.on('pageerror', lambda e: (errs.append(str(e)), print('STACK', (e.stack or '')[:500]) if os.environ.get('E2E_STACK') else None))
     return p
 
@@ -2213,6 +2214,14 @@ async def main():
             except Exception as e:
                 import traceback; tb = [l for l in traceback.format_exc().splitlines() if 'e2e.py", line' in l][-1:]
                 check(False, f'[{name}] crashed or timed out: {type(e).__name__} {str(e)[:160]} {tb}')
+                print('  crash trace:', ' | '.join(l.strip() for l in traceback.format_exc().splitlines() if 'e2e.py' in l)[-400:])
+                for i, lp in enumerate(LIVE):
+                    try:
+                        info = await lp.evaluate("() => [location.href, [...document.querySelectorAll('[role=dialog]')].map(d => d.id).join(','), [...document.querySelectorAll('.fld-err,[role=alert]')].map(e => e.textContent).filter(Boolean).join(' / ').slice(0, 200)]")
+                        print(f'  page {i}:', info)
+                        if SHOTS: os.makedirs(SHOTS, exist_ok=True); await lp.screenshot(path=os.path.join(SHOTS, f'crash-{name}-{i}.png'))
+                    except Exception: pass
+            LIVE.clear()
         await b.close()
     print(f'\n{len(passes)} passed, {len(fails)} failed')
     for f in fails: print('  FAIL', f)
