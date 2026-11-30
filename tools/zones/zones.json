@@ -535,10 +535,11 @@
       ]
     },
     "IMPORT": {
-      "title": "Imports: CSV, LaneTrax PDF, backup-file import, validation",
+      "title": "Imports: CSV, Ruby sensor CSV, LaneTrax PDF, backup-file import, validation",
       "owns": [
         "js/data/importer.js",
         "js/data/csv.js",
+        "js/data/ruby.js",
         "js/data/lanetrax.js",
         "js/data/validate.js",
         "js/screens/import.js"
@@ -546,6 +547,7 @@
       "public": [
         "js/data/importer.js",
         "js/data/csv.js",
+        "js/data/ruby.js",
         "js/data/lanetrax.js",
         "js/data/validate.js"
       ],
@@ -558,7 +560,8 @@
       ],
       "unit": [
         "tests/data/d1.test.mjs",
-        "tests/data/d2.test.mjs"
+        "tests/data/d2.test.mjs",
+        "tests/data/ruby.test.mjs"
       ],
       "browser": [],
       "entry": [
@@ -662,7 +665,8 @@
         "LOGBOOK",
         "ADD_BALL",
         "ARSENAL",
-        "GAME"
+        "GAME",
+        "IMPORT"
       ],
       "unit": [
         "tests/data/legal_pages.test.mjs"

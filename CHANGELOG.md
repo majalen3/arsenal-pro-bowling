@@ -1,5 +1,13 @@
 # Changelog
 
+## Ruby sensor CSV import — 2026-11-29 America/Chicago; offline build v86
+- **Import Ruby CSV** from Me (or Me → Import a file → Import Ruby CSV). The file is read on this phone; nothing is uploaded. Preview shows sessions, unique shots, the date range and averages (speed, revs, tilt, rotation, PAP) before anything is saved.
+- Overlapping exports are deduped on Date/Time + Session Start + Shot, so bringing in a later file that contains an earlier session will not double-count shots.
+- Ruby ball labels (nicknames such as Yea or Next) stay unmapped unless you choose an arsenal ball. Storm Super Nova is offered only as a suggestion and is never applied automatically. Your mapping is remembered for the next file.
+- After import, Me › Bowler profile shows a Ruby sensor summary. **Use these as my profile numbers** is opt-in and fills speed, an exact (not slider-rounded) rev rate plus the optional low/high range, tilt and PAP.
+- LaneTrax: the existing Me › LaneTrax report importer was checked against a real 15 November 2026 session report (56 shots). It reads the report correctly; no parser change. Unusual printed ranges in that report (Entry Board 101.0, Hook Boards 83.4) match the PDF text and are kept as printed.
+- simulatePath unchanged; equivalence 7500/0; no locked file changed. Offline cache `arsenal-pro-v86`.
+
 ## Alpha test fixes — 2026-11-29 America/Chicago; offline build v85
 - **Delete account with a wrong password keeps you signed in.** It says "Wrong password. Nothing was deleted. Try again." and clears the field for a retry.
 - **Sign-in tells a sleeping server from a wrong password.** A 5xx or timeout says "Server waking up, try again in a moment." with a Try again button.
