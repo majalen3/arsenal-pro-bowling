@@ -1,0 +1,15 @@
+{
+  "appId": "app.pinwraith",
+  "appName": "PinWraith",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "automatic",
+    "preferredContentMode": "mobile",
+    "scheme": "PinWraith"
+  },
+  "plugins": {
+    "App": {
+      "disableBackButtonHandler": false
+    }
+  }
+}

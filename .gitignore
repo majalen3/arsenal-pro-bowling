@@ -6,3 +6,22 @@ research_cache/*
 !research_cache/wb_fills.json
 !research_cache/wayback.py
 !research_cache/missing_rows.tsv
+
+
+# Native store wrappers (Android TWA, Capacitor iOS). Never commit keys or build output.
+native/**/.gradle/
+native/**/build/
+native/**/local.properties
+native/**/*.iml
+native/**/.idea/
+native/**/*.keystore
+native/**/*.jks
+native/**/*.p12
+native/ios/node_modules/
+native/ios/www/*
+!native/ios/www/.gitkeep
+!native/ios/www/placeholder.html
+native/ios/ios/App/App/public/
+native/ios/ios/App/DerivedData/
+native/ios/ios/App/build/
+native/ios/ios/App/Pods/

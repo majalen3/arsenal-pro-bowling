@@ -1,0 +1,96 @@
+// PinWraith TWA app module. Package id app.pinwraith is a placeholder
+// until the owner confirms it; Play treats applicationId as permanent.
+plugins {
+    id 'com.android.application'
+}
+
+def twaManifest = [
+    applicationId: 'app.pinwraith',
+    hostName: 'majalen3.github.io',
+    launchUrl: '/arsenal-pro-bowling/#/lane',
+    name: 'PinWraith',
+    launcherName: 'PinWraith',
+    themeColor: '#0B0F0D',
+    themeColorDark: '#0B0F0D',
+    navigationColor: '#0B0F0D',
+    navigationColorDark: '#0B0F0D',
+    navigationDividerColor: '#00000000',
+    navigationDividerColorDark: '#0B0F0D',
+    backgroundColor: '#0B0F0D',
+    enableNotifications: false,
+    splashScreenFadeOutDuration: 300,
+    generatorApp: 'pinwraith-store-scaffold',
+    fallbackType: 'customtabs',
+    enableSiteSettingsShortcut: true,
+    orientation: 'any',
+]
+
+android {
+    namespace "app.pinwraith"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "app.pinwraith"
+        // androidbrowserhelper 2.8.0 declares minSdk 23; do not lower this.
+        minSdk 23
+        // Play requires targetSdk 36 for new apps and updates as of 31 Aug 2026.
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+        resValue "string", "appName", twaManifest.name
+        resValue "string", "launcherName", twaManifest.launcherName
+        resValue "string", "launchUrl", "https://" + twaManifest.hostName + twaManifest.launchUrl
+        resValue "string", "webManifestUrl", "https://majalen3.github.io/arsenal-pro-bowling/manifest.webmanifest"
+        resValue "string", "fullScopeUrl", "https://majalen3.github.io/arsenal-pro-bowling/"
+        resValue "string", "hostName", twaManifest.hostName
+        resValue "color", "colorPrimary", twaManifest.themeColor
+        resValue "color", "colorPrimaryDark", twaManifest.themeColorDark
+        resValue "color", "navigationColor", twaManifest.navigationColor
+        resValue "color", "navigationColorDark", twaManifest.navigationColorDark
+        resValue "color", "navigationDividerColor", twaManifest.navigationDividerColor
+        resValue "color", "navigationDividerColorDark", twaManifest.navigationDividerColorDark
+        resValue "color", "backgroundColor", twaManifest.backgroundColor
+        resValue "string", "providerAuthority", twaManifest.applicationId + ".fileprovider"
+        resValue "bool", "enableNotification", twaManifest.enableNotifications.toString()
+        resValue "integer", "splashScreenFadeOutDuration", twaManifest.splashScreenFadeOutDuration.toString()
+        resValue "string", "generatorApp", twaManifest.generatorApp
+        resValue "string", "fallbackType", twaManifest.fallbackType
+        resValue "bool", "enableSiteSettingsShortcut", twaManifest.enableSiteSettingsShortcut
+        resValue "string", "orientation", twaManifest.orientation
+        // Tells Chrome where to look up Digital Asset Links (the *origin*, not the Pages path).
+        resValue "string", "assetStatements", '''[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "web", "site": "https://majalen3.github.io" } }]'''
+        resValue "string", "shortcut_name_0", "Lane"
+        resValue "string", "shortcut_short_name_0", "Lane"
+        resValue "string", "shortcut_name_1", "Arsenal"
+        resValue "string", "shortcut_short_name_1", "Arsenal"
+        resValue "string", "shortcut_name_2", "Patterns"
+        resValue "string", "shortcut_short_name_2", "Patterns"
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            applicationIdSuffix ""
+        }
+        release {
+            // No signing config is committed. CI builds debug only.
+            // A later owner-approved keystore would be passed as Gradle properties, never committed.
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}
