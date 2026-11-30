@@ -60,9 +60,10 @@ export function followThrough(taps, shots, { need = 3, within = 3 * 3600e3 } = {
   return out;
 }
 // Counts from the event-log projection (read-only). Season night count is a plain count; it never resets for a missed week.
+const localDay = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 export function derived(P, now = now0()) {
   P = P || {}; const d = new Date(now), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1, from = `${y}-08-01`;
-  const sess = Object.values(P.sessions || {}), dayOf = s => s.date || (s.ts ? new Date(s.ts).toISOString().slice(0, 10) : '');
+  const sess = Object.values(P.sessions || {}), dayOf = s => s.date || (s.ts ? localDay(s.ts) : '');   // alpha fix 5: local day
   const nights = new Set(sess.map(dayOf).filter(Boolean));
   return {
     nights: nights.size, seasonNights: [...nights].filter(x => x >= from).length,

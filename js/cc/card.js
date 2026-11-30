@@ -25,7 +25,8 @@ export function levelOf(kind, v) {
 }
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
 const r1 = v => (v == null ? null : Math.round(v * 10) / 10);
-const dayOf = ts => new Date(ts).toISOString().slice(0, 10);
+// Alpha fix 5 (v85): the bowler's local calendar day, never UTC (a 9 pm league night in Chicago is not tomorrow).
+const dayOf = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const span = ds => { const d = ds.filter(Boolean).sort(); return d.length ? (d[0] === d[d.length - 1] ? d[0] : `${d[0]} – ${d[d.length - 1]}`) : null; };
 // ---- deliveries of one game: each throw with rack/facing/made, via quicklog.stateOf (USBC scoring walk)
 export function walk(throws) {

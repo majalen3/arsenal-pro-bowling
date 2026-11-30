@@ -672,6 +672,7 @@ noscript p{padding:24px}
 .fix-grid .btn{min-height:var(--tap)}
 .ql-btns{grid-template-columns:repeat(6,1fr)}
 .ql-btns .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+#qlFoul[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#111;font-weight:700}   /* alpha fix 9: Foul on is unmistakable */
 .btn .btn-sub{display:block;font-size:var(--fs-xs);font-weight:500;color:var(--text-2)}
 .ql-pad .ql-hint{margin:0;font-size:var(--fs-xs);line-height:1.35}
 /* scoring fix 3: throwing-this-ball chip */
@@ -970,6 +971,7 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 .opt-out[data-state=same] b{color:var(--good)}
 .opt-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .opt-line .btn.sm{min-height:var(--tap);margin-left:auto}
+.opt-why summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer;color:var(--text-2)}   /* alpha fix 6 */
 .read-col{gap:var(--s2)}
 @media (min-width:900px){
   .lane-grid{grid-template-rows:auto auto auto 1fr;row-gap:0}

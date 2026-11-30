@@ -2,7 +2,7 @@
 // evidence and a start line out. Reuses rank.js (spec fit) and bag.js (fill / checks); never invents a number.
 import * as ST from './status.js';
 import { rank, demandOf, benchFirstReason, levelOf, SRC, HOUSE_ASSUMED } from './rank.js';
-import { fill, dueOf, overlaps, SIZE } from './bag.js';
+import { fill, dueOf, overlaps, SIZE, isSpareBall } from './bag.js';
 import { catOf } from './cats.js';
 // Event → bag size (balls besides the spare). Sizes: league 3 / tournament 6 / practice 2–3 (owner spec); sport and
 // new center are app choices, labelled as such.
@@ -99,6 +99,7 @@ export function advise(P, opts = {}) {
   if (opts.fixed) {
     const fx = opts.fixed, inPool = id => pool.some(o => o.ownedId === id);
     spareId = fx.spare && inPool(fx.spare) && (fx.slots || []).includes(fx.spare) ? fx.spare : null;
+    if (!spareId) { const sp = pool.find(o => (fx.slots || []).includes(o.ownedId) && isSpareBall(o, o.cat)); if (sp) spareId = sp.ownedId; }   // alpha fix 7: plastic is the spare
     ids = (fx.slots || []).filter(id => id !== spareId && inPool(id));
   } else {
     const lockedIds = (opts.locked || []).filter(id => pool.some(o => o.ownedId === id)), fp = owned.concat(pool.filter(o => lockedIds.includes(o.ownedId) && !owned.includes(o)));

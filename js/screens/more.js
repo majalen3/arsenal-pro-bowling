@@ -24,7 +24,7 @@ export function render() {
     const { profileForm } = await import('./welcome.js');
     const current = profile() || p, q = { ...current, entered:current.entered ? { ...current.entered } : { speed:current.speed != null && current.speed !== '', rev:current.rev != null && current.rev !== '' } }, f = profileForm(q);
     const s = sheet({ title:'Your profile', id:'profSheet', body:h('div', { class:'stack' }, f.hand, f.style, f.speed, f.rev, f.pap, f.tilt,
-      h('button', { class:'btn primary block', id:'profSave', onclick:() => { setProfile(q); adjust(Object.fromEntries(['speed','rev'].filter(k => q[k] != null && q[k] !== '').map(k => [k, +q[k]]))); s.close(); toast('Profile saved'); draw(); } }, 'Save profile')) });
+      h('button', { class:'btn primary block', id:'profSave', onclick:() => { const bad = f.invalid && f.invalid(); if (bad) { toast(bad, { kind:'bad' }); return; } setProfile(q); adjust(Object.fromEntries(['speed','rev'].filter(k => q[k] != null && q[k] !== '').map(k => [k, +q[k]]))); s.close(); toast('Profile saved'); draw(); } }, 'Save profile')) });
   };
   const editBag = () => go('#/welcome' + (hub.db?.meta.ownershipReview?.needed ? '?review=1' : ''));
   const code = h('code', { class:'code', id:'devCode', text:deviceId() });

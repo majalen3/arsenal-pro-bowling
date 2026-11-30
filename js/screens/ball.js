@@ -1,7 +1,7 @@
 import { balls, rgTxt, diffTxt, coverKind, modelOK, specNote } from '../data.js';
 import { readInfo, analyze, S } from '../engine.js';
 import { app, linesForBall, lsGet, LS, applyLine, logFinish, esc } from '../store.js';
-import { h, icon, toast, emptyState } from '../ui.js';
+import { h, icon, toast, emptyState, sheet } from '../ui.js';
 import { setBall, modelIn } from '../ctl.js';
 import { seedLine } from '../laneseed.js';
 import { go, back } from '../router.js';
@@ -64,7 +64,7 @@ export async function render({ params }) {
     h('div', { class:'two' }, h('div', { class:'card tone-good' }, withHelp(h('h3', { text:'Use when' }), 'ap-use-when', 'Use when'), h('p', { text:b.when })), h('div', { class:'card tone-warn' }, withHelp(h('h3', { text:'Leave in the bag' }), 'ap-use-when', 'Leave in the bag'), h('p', { text:b.whenNot }))),
     h('div', { class:'card' }, withHelp(h('h2', { class:'card-title', text:'Catalog context · reference inputs, not your profile' }), 'bm-matchup', 'Speed and revs'), h('p', { text:b.rec })),
     h('div', { class:'card' }, h('div', { class:'card-h' }, withHelp(h('h2', { class:'card-title', text:'Saved lines' }), 'tg-arrows', 'Stand and aim')),
-      lines.length ? h('div', { class:'stack' }, ...lines.map(l => h('button', { class:'line-row', onclick:() => { applyLine(l); go('#/lane'); toast(`Loaded \u201c${l.name}\u201d`); } }, h('span', { class:'line-name', text:l.name }), h('span', { class:'line-meta', text:`Feet ${l.release} · Target ${fmtBoard(l.eyes != null ? +l.eyes : +arrowsBoard(+l.release, +l.aim).toFixed(1))} · ${l.speed} mph · ${PATTERN_LABEL[l.pattern] || l.pattern}` }))))
+      lines.length ? h('div', { class:'stack' }, ...lines.map(l => h('button', { class:'line-row', onclick:() => { applyLine(l); go('#/lane'); toast(`Loaded \u201c${l.name}\u201d`); } }, h('span', { class:'line-name', text:l.name }), h('span', { class:'line-meta', text:`Laydown ${l.release} · Target ${fmtBoard(l.eyes != null ? +l.eyes : +arrowsBoard(+l.release, +l.aim).toFixed(1))} · ${l.speed} mph · ${PATTERN_LABEL[l.pattern] || l.pattern}` }))))
         : h('p', { class:'muted', text:'No saved lines yet. Put it on the lane and tap the bookmark.' })),
     h('div', { class:'card' }, h('div', { class:'card-h' }, withHelp(h('h2', { class:'card-title', text:'Surface log' }), 'eq-surface', 'Surface'), h('button', { class:'btn sm ghost', id:'logSurf', onclick:() => { logFinish(key, S.finish); toast(`Logged ${FINISH_LABEL[S.finish]} for ${b.name}`); go(location.hash, { replace:true }); } }, `Log ${FINISH_LABEL[S.finish]} today`)),
       surf.length ? h('ul', { class:'plain' }, ...surf.map(x => h('li', { text:`${x.date} \u2014 ${FINISH_LABEL[x.finish] || x.finish}` }))) : h('p', { class:'muted', text:'No surface changes logged.' })),
@@ -80,7 +80,19 @@ function instanceEditor(own) {
   return h('details', { class:'tn-more', id:'ownEdit' }, h('summary', { text:'Name, layout and surface for this copy' }),
     h('label', { class:'fld' }, h('span', { text:'Copy name' }), name), h('label', { class:'fld' }, h('span', { text:'Layout (as recorded, not modeled)' }), layout), h('label', { class:'fld' }, h('span', { text:'Your surface note (not factory specs)' }), finish),
     h('button', { class:'btn primary block', id:'ownSave', onclick:async () => { await add('ownedBall.edited', own.id, { fields:{ name:name.value.trim().slice(0,100) || own.name, layout:layout.value === (typeof own.layout === 'string' ? own.layout : '') ? own.layout : layout.value.trim().slice(0,100), finish:finish.value.trim().slice(0,80) } }); toast('Saved for this physical copy.'); go(location.hash, { replace:true }); } }, 'Save this copy'),
-    h('button', { class:'btn ghost block', id:'ownCopy', onclick:async e => { e.currentTarget.disabled = true; const id = 'own-' + uuid(); await add('ownedBall.created', id, { catalogId:own.catalogId, name:(own.name || 'Ball') + ' (another copy)', status:'benched', weight:null, spec:own.spec || null }); toast('Another physical copy added; layout and weight are unknown.'); go('#/ball/' + id); } }, 'I own another copy of this model'));
+    h('button', { class:'btn ghost block', id:'ownCopy', onclick:async e => { e.currentTarget.disabled = true; const id = 'own-' + uuid(); await add('ownedBall.created', id, { catalogId:own.catalogId, name:(own.name || 'Ball') + ' (another copy)', status:'benched', weight:null, spec:own.spec || null }); toast('Another physical copy added; layout and weight are unknown.'); go('#/ball/' + id); } }, 'I own another copy of this model'),
+    h('button', { class:'btn danger ghost block', id:'ownDelete', onclick:() => deleteBall(own) }, 'Delete this ball'));
+}
+// Alpha fix 3 (v85): delete a ball (sold, cracked, added by mistake). Confirm, then Undo on the toast. It is a tombstone field
+// (ownedBall.edited { deleted:true }) so it syncs; it leaves the arsenal and every bag. Games, lines and history are kept.
+export async function setDeleted(id, on) { await add('ownedBall.edited', id, { fields:{ deleted:!!on } }); }
+function deleteBall(own) {
+  const nm = own.name || 'this ball';
+  const s = sheet({ title:'Delete ball', id:'delBallSheet', body:h('div', { class:'stack' },
+    h('p', { text:`Delete ${nm}? It leaves your arsenal and every bag. Games, lines and history stay. You can undo right after.` }),
+    h('button', { class:'btn danger block', id:'delBallConfirm', onclick:async () => { s.close(); await setDeleted(own.id, true); go('#/arsenal');
+      toast(`Deleted ${nm}.`, { action:{ label:'Undo', run:async () => { await setDeleted(own.id, false); toast(`${nm} is back.`); go('#/ball/' + own.id); } } }); } }, 'Delete ball'),
+    h('button', { class:'btn ghost block', id:'delBallCancel', onclick:() => s.close() }, 'Keep it')) });
 }
 
 // v74 (owner t129u): "click ball, boom, data". From the Arsenal grid a tap lands here, so an owned ball shows Keep in bag first,

@@ -10,15 +10,50 @@ import { selectionEvents } from '../cc/ownership.js';
 import { uuid } from '../data/schema.js';
 export const STYLES = [['stroker', 'Stroker'], ['tweener', 'Tweener'], ['cranker', 'Cranker'], ['two', 'Two-handed']];
 export function profileForm(p, onChange) {
+  const bad = {};
   const set = (k, v) => { p[k] = v; if (p.entered) p.entered = Object.assign({}, p.entered, { [k]: true }); onChange && onChange(p); };   // Sim2 #11: what was touched
   return {
     hand: h('div', { class:'fld' }, h('span', { class:'label', text:'Bowling hand' }), segmented('Bowling hand', [['right', 'Right'], ['left', 'Left']], p.hand, v => set('hand', v), 'wide')),
     style: h('div', { class:'fld' }, h('span', { class:'label', text:'Style' }), segmented('Style', STYLES, p.style, v => set('style', v), 'wide')),
     speed: unknownStepper('speed', p, set, { id:'pSpeed', label:'Ball speed', unit:'mph', min:RANGES.speed[0], max:RANGES.speed[1], step:RANGES.speed[2], value:p.speed, fmt:v => (+v).toFixed(1), onChange:v => set('speed', v), hint:'Typical league bowler: 15\u201317 mph' }),
-    rev: unknownStepper('rev', p, set, { id:'pRev', label:'Rev rate', unit:'rpm', min:RANGES.rev[0], max:RANGES.rev[1], step:RANGES.rev[2], value:p.rev, onChange:v => set('rev', v), hint:'Not sure? 200\u2013300 is common' }),
-    pap: h('label', { class:'fld' }, h('span', { class:'label', text:'PAP (optional)' }), h('input', { id:'pPap', value:p.pap || '', placeholder:'e.g. 4 3/4 \u00d7 1/2 up', autocomplete:'off', oninput:e => set('pap', e.target.value.slice(0, 40)) })),
-    tilt: h('label', { class:'fld' }, h('span', { class:'label', text:'Axis tilt (optional)' }), h('input', { id:'pTilt', value:p.tilt || '', placeholder:'e.g. 15\u00b0', autocomplete:'off', oninput:e => set('tilt', e.target.value.slice(0, 20)) })),
+    rev: revField(p, set, bad),
+    pap: h('label', { class:'fld' }, h('span', { class:'label', text:'PAP (optional note)' }), h('input', { id:'pPap', value:p.pap || '', placeholder:'e.g. 4 3/4 \u00d7 1/2 up', autocomplete:'off', oninput:e => set('pap', e.target.value.slice(0, 40)) }),
+      h('span', { class:'small muted', id:'pPapHint', text:'Saved as a note for you and your pro shop. The lane model does not use it.' })),
+    tilt: tiltField(p, set, bad),
+    // Alpha fix 4 (v85): the first problem with what was typed, or null. Save waits until it is fixed.
+    invalid: () => Object.values(bad).find(Boolean) || null,
   };
+}
+// Alpha fix 4 (v85): rev rate is exact. A whole number 100-600 in the box (the slider moves in 10s), plus an optional low/high
+// range for bowlers whose revs vary. The lane model's own range (engine RANGES) is unchanged; above it the model uses its top.
+export const REV = { min:100, max:600 };
+export const revProblem = t => { t = String(t == null ? '' : t).trim(); if (!t) return null; const v = Number(t); return Number.isInteger(v) && v >= REV.min && v <= REV.max ? null : `Rev rate is a whole number from ${REV.min} to ${REV.max} rpm.`; };
+export function tiltOf(t) { t = String(t == null ? '' : t).trim().replace(/\s*(\u00b0|deg(rees)?)\s*$/i, ''); if (!t) return { v:'' }; const v = Number(t);
+  return Number.isFinite(v) && v >= 0 && v <= 90 ? { v:String(Math.round(v * 10) / 10) } : { err:'Axis tilt is a number of degrees from 0 to 90 (e.g. 15).' }; }
+function revField(p, set, bad) {
+  const known = p.rev != null && p.rev !== '';
+  const num = h('input', { id:'pRevNum', type:'number', inputmode:'numeric', min:REV.min, max:REV.max, step:1, value:known ? String(p.rev) : '', placeholder:'e.g. 262', autocomplete:'off', 'aria-label':'Rev rate, exact rpm' });
+  const err = h('p', { class:'small fld-err', id:'pRevErr', role:'alert' }), note = h('p', { class:'small muted', id:'pRevNote' });
+  const showNote = v => { note.textContent = v > RANGES.rev[1] ? `Your profile keeps ${v} rpm. The lane model tops out at ${RANGES.rev[1]} rpm, so it uses ${RANGES.rev[1]}.` : ''; };
+  const row = unknownStepper('rev', p, set, { id:'pRev', label:'Rev rate', unit:'rpm', min:REV.min, max:REV.max, step:RANGES.rev[2], value:p.rev, onChange:v => { set('rev', v); num.value = String(v); err.textContent = ''; bad.rev = null; showNote(v); }, hint:'Not sure? 200\u2013300 is common' });
+  num.oninput = () => { const t = num.value.trim(), e = revProblem(t); err.textContent = e || ''; bad.rev = e;
+    if (e || !t) return; const v = +t; set('rev', v); row.setValue(v); row.querySelector('output').textContent = v + ' rpm'; row.querySelector('input').removeAttribute('aria-valuetext'); showNote(v); };
+  const lo = h('input', { id:'pRevLo', type:'number', inputmode:'numeric', min:REV.min, max:REV.max, step:1, value:p.revLo != null ? String(p.revLo) : '', placeholder:'low', 'aria-label':'Rev rate range, low rpm' });
+  const hi = h('input', { id:'pRevHi', type:'number', inputmode:'numeric', min:REV.min, max:REV.max, step:1, value:p.revHi != null ? String(p.revHi) : '', placeholder:'high', 'aria-label':'Rev rate range, high rpm' });
+  const rerr = h('p', { class:'small fld-err', id:'pRevRangeErr', role:'alert' });
+  const onRange = () => { const a = lo.value.trim(), b = hi.value.trim(), e = revProblem(a) || revProblem(b) || (!!a !== !!b ? 'Enter both ends of the range, or neither.' : a && +a > +b ? 'The low end is above the high end.' : null);
+    rerr.textContent = e || ''; bad.revRange = e; if (e) return; set('revLo', a ? +a : null); set('revHi', b ? +b : null); };
+  lo.oninput = onRange; hi.oninput = onRange;
+  if (known) showNote(+p.rev);
+  return h('div', { class:'stack', id:'pRevField' }, row,
+    h('label', { class:'fld' }, h('span', { class:'label', text:'Exact rev rate (rpm)' }), num), err, note,
+    h('details', { class:'tn-more', id:'pRevRange', open:p.revLo != null || null }, h('summary', { text:'My revs vary (optional range)' }),
+      h('div', { class:'row' }, h('label', { class:'fld' }, h('span', { class:'label', text:'Low' }), lo), h('label', { class:'fld' }, h('span', { class:'label', text:'High' }), hi)), rerr));
+}
+function tiltField(p, set, bad) {
+  const err = h('p', { class:'small fld-err', id:'pTiltErr', role:'alert' });
+  const inp = h('input', { id:'pTilt', type:'text', inputmode:'decimal', value:p.tilt || '', placeholder:'e.g. 15', autocomplete:'off', oninput:e => { const r = tiltOf(e.target.value.slice(0, 20)); err.textContent = r.err || ''; bad.tilt = r.err || null; if (!r.err) set('tilt', r.v); } });
+  return h('label', { class:'fld' }, h('span', { class:'label', text:'Axis tilt in degrees (optional)' }), inp, err);
 }
 function unknownStepper(k, p, set, opts) {
   const initial = p[k], known = initial != null && initial !== '';

@@ -1,5 +1,17 @@
 # Changelog
 
+## Alpha test fixes — 2026-11-29 America/Chicago; offline build v85
+- **Delete account with a wrong password keeps you signed in.** It says "Wrong password. Nothing was deleted. Try again." and clears the field for a retry.
+- **Sign-in tells a sleeping server from a wrong password.** A 5xx or timeout says "Server waking up, try again in a moment." with a Try again button.
+- **Delete a ball** from its page (confirm, then Undo). It leaves the Arsenal and every bag and syncs; games and lines keep its name.
+- **Exact rev rate** (any whole number 100–600) next to the slider, plus an optional low/high range. Axis tilt must be a number; PAP is marked as an optional note.
+- **Log book dates use your local day**, so a 7 pm league night is "tonight", not "last night".
+- **Optimize explains** why its line differs from the Strike line start. Laydown and Stand (feet) are named the same everywhere.
+- **Bag:** Ready to bring balls are packed before At home ones; no more "Bring 3 of 2 owned"; a plastic spare ball is never offered as the ball for when it hooks early.
+- **Catalog:** personal notes removed from shared catalog entries; unverified specs stay TBD.
+- Feedback says to pick Bug, Idea or Praise; the recovery key cannot be lost by closing its sheet; downloads are named `pinwraith-…` with the date (older `arsenal-pro-…` files still restore); the lane chart's FEET label no longer covers a number; Foul on says it records a foul.
+- simulatePath unchanged; equivalence 7500/0; no locked file changed. Offline cache `arsenal-pro-v85`.
+
 ## PinWraith brand lock — 2026-11-29 America/Chicago; offline build v84
 - **Casing is PinWraith** (capital W), locked 29 November 2026. User-facing strings, titles, the manifest, meta/OG tags, Privacy and Terms, the README, owner-kit drafts, the QR card, share text and API copy use that spelling. Persistence keys, the repo name, the GitHub Pages URL and the API origin stay `arsenal-pro` as on 28 November.
 - **Emblem is Ball Key Echo**, a pin in negative space with an echo on a mint disc. Shipped from `tools/brand/mark.svg` (official art: `v7/svg/v7-1-ball-key-echo.svg`). **Echo Stitch** (`tools/brand/mark-small.svg`, v8 Variant A) is the favicon, any size at 29px or smaller, and the merch/embroidery cut (2 inches or larger). `python tools/brand/make_icons.py` writes the 192/512, maskable 512, apple-touch 180, favicon and splash.

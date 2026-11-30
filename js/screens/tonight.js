@@ -18,7 +18,7 @@ import * as R from '../cc/rank.js';
 import { loadIndex } from '../patdata.js';
 import { catOf, ballFor, ballKey } from '../cc/cats.js';
 import * as A from '../cc/advisor.js';
-import { packList } from '../cc/bag.js';
+import { packList, isSpareBall } from '../cc/bag.js';
 import { standOf, lineFor } from '../cc/line.js';
 import { openNight, newNightId, dayKey } from '../cc/night.js';
 import { sessionsOf, recapOf } from '../cc/card.js';
@@ -96,7 +96,9 @@ export async function render(o = {}) {
     const bags = Object.values(P.bags), bag = ST.currentBag(P);
     // P1.3: only what is actually packed (status.js) — a ball moved to At home / the pro shop / Retired drops out at once.
     const ids = bag ? ST.packedIds(P, bag) : Object.values(P.owned).filter(ST.inMyBag).map(o => o.id);
-    const spare = bag && ids.includes(bag.spare) ? bag.spare : null;
+    // Alpha fix 7 (v85): a plastic / polyester ball is the spare ball even when the bag names none, so it is never offered as
+    // a weaker hook option ("Spare Ball if it hooks early").
+    const spare = bag && ids.includes(bag.spare) ? bag.spare : ids.find(id => P.owned[id] && isSpareBall(P.owned[id], catOf(P.owned[id].catalogId))) || null;
     const list = ids.filter(id => id !== spare && P.owned[id]).map(id => { const o = P.owned[id]; const c = catOf(o.catalogId);
       return { ownedId: id, catalogId: o.catalogId || null, name: short(o.name || (c && c.name)), benchmark: !!o.benchmark, finish: o.finish || 'factory' }; });
     return { bag, bags, list, spare: spare && P.owned[spare] ? P.owned[spare] : null };
@@ -461,7 +463,11 @@ export async function render(o = {}) {
       // sim2 #5: two rows in a 6-column grid. Row 1 logs the ball; row 2 is Foul, Undo and Fix (or Cancel fix), all in thumb reach.
       const tools = tl();
       const cancel = edit ? h('button', { class: 'btn ghost', id: 'qlFixCancel', onclick: () => { edit = null; ql.leave.clear(); ql.foul = false; draw(); } }, 'Cancel fix', h('span', { class: 'btn-sub', text: `${league ? nameOf(who) + ' \u00b7 ' : ''}frame ${edit.f} unchanged` })) : null;
-      const row1 = [facingLeave ? h('button', { class: 'btn primary', id: 'qlSpare', onclick: () => log('all') }, '/ Spare') : n ? null : h('button', { class: 'btn primary', id: 'qlStrike', onclick: () => log('all') }, 'X Strike'),
+      // Alpha fix 9 (v85): the main button says what it will record. Foul on: a foul (0 pins). A full rack on a second ball
+      // (after a foul) is a spare, not a strike. Same button id and position, so nothing moves under the thumb.
+      const lastMark = ((st.frames || [])[st.frames.length - 1] || { marks: [] }).marks.slice(-1)[0], fresh = st.roll === 1 || (st.frame === 10 && (lastMark === 'X' || lastMark === '/'));
+      const allLbl = ql.foul ? 'F Foul (0 pins)' : fresh ? 'X Strike' : '/ Spare (all 10)';
+      const row1 = [facingLeave ? h('button', { class: 'btn primary', id: 'qlSpare', onclick: () => log('all') }, ql.foul ? 'F Foul (0 pins)' : '/ Spare') : n ? null : h('button', { class: 'btn primary', id: 'qlStrike', 'data-records': ql.foul ? 'F' : fresh ? 'X' : '/', onclick: () => log('all') }, allLbl),
         !facingLeave && n && !ql.foul && (st.roll === 1 || (st.frame === 10 && st.roll === 2)) ? h('button', { class: 'btn primary', id: 'qlSpareNow', onclick: spareNow }, `${n === 1 ? 'Pin' : n + ' pins'} left, then / spare`) : null,
         h('button', { class: 'btn ghost', id: 'qlLeave', disabled: !n, onclick: () => log('leave') }, n ? `Log ${n} standing` : 'Tap pins standing'),
         facingLeave ? h('button', { class: 'btn ghost', id: 'qlMiss', onclick: () => log('none') }, '\u2013 Missed all') : null].filter(Boolean);
@@ -597,7 +603,7 @@ export async function render(o = {}) {
     card.append(startLine(start && start.name ? start : { name: a.A.name, ml: a.line, catalogId: a.A.catalogId }));
     const packed = !!(mine && mine.packedTs);
     // P1.5: the bag itself is its own card under Start bowling (the lanes-first answer stays on top).
-    const bagCard = h('div', { class: 'card adv', id: 'tnBag' }, h('h2', { class: 'card-title', id: 'advBagT', text: `Tonight\u2019s bag \u00b7 Bring ${bring} of ${Object.values(P.owned || {}).filter(o => ST.statusOf(o) !== 'retired').length} owned` }));
+    const bagCard = h('div', { class: 'card adv', id: 'tnBag' }, h('h2', { class: 'card-title', id: 'advBagT', text: (() => { const n = Object.values(P.owned || {}).filter(o => ST.statusOf(o) !== 'retired').length; return `Tonight\u2019s bag \u00b7 Bring ${Math.min(bring, n)} of ${n} owned`; })() }));   // alpha fix 7: never 'Bring 3 of 2'
     const list = h('ul', { class: 'adv-list', id: 'advList' }, ...a.rows.map(r => {
       const li = h('li', { class: 'adv-row', 'data-owned': r.ownedId, 'data-role': r.role },
         h('div', { class: 'adv-head' }, h('b', { text: r.name }), h('span', { class: 'pill' + (r.role === 'benchmark' ? ' gold' : ''), text: r.label || r.role })),
