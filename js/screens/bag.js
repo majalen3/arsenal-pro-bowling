@@ -118,7 +118,7 @@ export async function render() {
     // one short line for what Keep means (owner t121u), shown once when any ball is kept
     if (rows.some(r => locked.includes(r.ownedId))) top.append(h('p', { class: 'small keep-hint', id: 'bagKeepHint', text: ST.KEEP_HINT }));
     // Shake it up (owner t120): a different random-but-sensible bag of the same size from your own balls; Kept balls stay; Undo.
-    const shakeBtn = h('button', { class: 'btn ghost', id: 'bagShake', 'aria-label': 'Shake it up: apply a different random bag now', onclick: async () => {
+    const shakeBtn = h('button', { class: 'btn ghost', id: 'bagShake', onclick: async () => {
       const P2 = proj(), b2 = ST.currentBag(P2), r = BE.shakeUp(P2, b2, Math.max(bring, ST.packedIds(P2, b2).length));
       if (r.same) { toast(r.ids.length ? 'No other mix to shake to: every ball you can bring is already in (or kept).' : 'Add balls you own first.'); return; }
       const nm = id => (itemOf(P2, id) || { name: id }).name, prev = Object.assign({}, b2); delete prev.id; delete prev.ts;
@@ -128,7 +128,7 @@ export async function render() {
     if (undoBag) top.append(h('div', { class: 'row between bag-undo', id: 'bagShakeMsg', role: 'status' }, h('span', { class: 'small', text: shakeMsg }),
       h('button', { class: 'btn sm ghost', id: 'bagShakeUndo', onclick: async () => { const u = undoBag; undoBag = null; shakeMsg = ''; await saveBag(ST.currentBag(proj()), u, ev, bring); toast('Bag put back.'); } }, 'Undo')));
     // suggest again (diff, then confirm)
-    const fillBtn = h('button', { class: 'btn ghost', id: 'bagFill', 'aria-label': 'Suggest a bag: preview a proposed bag, then choose', onclick: () => {
+    const fillBtn = h('button', { class: 'btn ghost', id: 'bagFill', onclick: () => {
       const r0 = A.advise(P, Object.assign(opts(P, ev, bring), { locked, current: packed }));
       if (r0.none) return toast(r0.reason);
       const r = Object.assign({}, r0, BE.topUp(P, r0, Math.max(bring, packed.length), packed));   // never shrink to one ball when you own more

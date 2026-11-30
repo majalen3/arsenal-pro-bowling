@@ -204,8 +204,10 @@ body[data-tab=bowl] #tnLog .help-dot,body[data-tab=bowl] #tnNow .help-dot{displa
 .chip .chip-k{color:var(--text-2);font-weight:500}
 .chip .ic{width:18px;height:18px}
 .seg{display:inline-flex;padding:3px;gap:2px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line)}
-.seg.wide{display:flex}.seg.wide .seg-opt{flex:1}
+.seg.wide{display:flex}.seg.wide .seg-opt{flex:1;min-width:44px}
+.seg.wide.wrap .seg-opt{flex:1 1 calc(33.33% - 4px);min-width:44px}
 .seg.wrap{flex-wrap:wrap;border-radius:var(--r-md)}
+details:not([open])>:not(summary){display:none}
 .seg-opt{min-height:38px;padding:0 14px;border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:700;color:var(--text-2)}
 @media (pointer:coarse){.seg-opt{min-height:var(--tap)}}
 .seg-opt[aria-checked=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-1)}
@@ -892,7 +894,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .bag-lane .btn{white-space:nowrap;min-height:44px}
 .bag-undo{gap:8px;margin-top:8px;align-items:center}
 .bag-undo .small{flex:1;min-width:0}
-#bagShuffleRow{margin-top:10px}
+#bagShuffleRow{margin-top:10px;grid-template-columns:1fr 1fr}#bagShake,#bagFill{min-width:0}
 /* v73 Arsenal: one compact row per ball (no big ball emblems at the top: owner t126u) */
 #armMine{display:grid;gap:var(--s2)}
 /* v74 (owner t129u): My balls = 3-across grid of tiles, picture + name only; Keep is a corner badge */
@@ -1034,3 +1036,5 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 .theme-dots{display:flex;gap:4px;margin-bottom:4px}.theme-dots i{width:14px;height:14px;border-radius:50%;background:var(--accent)}.theme-dots i:nth-child(2){background:var(--lane-bottom)}.theme-dots i:nth-child(3){background:var(--text-2)}
 /* Feedback + post-game survey (screens/feedback.js) */
 #fbType .seg-opt{min-height:var(--tap)}.sv-rate{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s1)}.sv-opt{min-height:48px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface-2);font-weight:800;font-size:var(--fs-lg)}.sv-opt[aria-checked=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}.fb-link{display:inline-flex;align-items:center;min-height:var(--tap)}.fb-shot{display:flex;gap:var(--s2);align-items:flex-start}.fb-shot img{max-width:96px;max-height:160px;border-radius:var(--r-sm);border:1px solid var(--line)}
+
+#bag .status-btn,#bag [data-bring],#bagCare .seg-opt,#bagCare .btn,#bagLeft .btn{scroll-margin-top:calc(68px + var(--sat));scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 88px)}

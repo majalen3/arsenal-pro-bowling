@@ -503,3 +503,10 @@ Welcome emblem (compared to v85, which had no in-app mark):
 - C — one mint line, no mark. 1 of 10 found it quiet enough; most said a 300 was too easy to miss among the other score lines.
 - Locked: A. Query `?perfect=` and the overlay/line-only CSS were removed.
 
+**CI e2e follow-up (same day, America/Chicago).** After the first ui-tests run failed on this PR:
+- Closed `<details>` on the ball page leaked the weight control because author `.fld { display:flex }` overrode the UA rule that hides everything but `<summary>`. Those fields are now `display:none` until open, and Ball weight uses `.seg.wide.wrap` so each option stays at least 44px on a 360px phone.
+- The 28px Echo Stitch is added after Help, Me and Feedback are already in the bar, and is removed when it would wrap the bar, widen the page, or clip a title. Flex titles with ellipsis can report scrollWidth only 1px over (or equal to) clientWidth while the letters are cut off, so the fit check also measures the text in a hidden probe with the title's font. Import at 360px keeps the full word "Import" and no mark. Welcome still shows Ball Key Echo at 48px.
+- Shake it up / Suggest a bag keep their visible sublabels but no longer have a longer `aria-label`. Axe `label-content-name-mismatch` requires the visible text to appear as a contiguous string in the accessible name; a newline between the title and "Applies now" / "Preview first" made a colon-separated label fail. The two buttons sit in a `1fr 1fr` grid so the row stays inside 360px.
+- Bag status, care, and "balls left out" controls have scroll-margin so the sticky header and Pack dock do not cover them when scrolled into view.
+- CSS limit 89,600 → 89,800 (measured 89,658).
+- Visual baselines refreshed for the ball page at 360×780 and 414×896 (Record now lists Weight, and the copy says "Name, weight, layout and surface for this copy") and for Arsenal at 414×896 (the app already said Arsenal; the old baseline still said Armory). Other screens stay within tolerance without a baseline change: at 360px the stitch is held off Lane, bag, insights and other tight bars.
