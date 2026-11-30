@@ -2100,7 +2100,7 @@ async def account_cycle(b):
     nb = await q.locator('#armList [data-own]').count(); check(nb > 0, f'[account] signed-in arsenal shows the synced balls ({nb})')
     await shot(q, 'phone-arsenal-signedin')
     # Isolation: a different account sees none of it.
-    c3, r = await phone('d-e2e-acct-0003'); await r.goto(BASE + '?acct5#/more'); await r.click('#acctCreate')
+    c3, r = await phone('d-e2e-acct-0003'); await r.goto(BASE + '?acct5#/more'); await r.click('#acctCreate'); await r.wait_for_selector('#acctSheet #acctEmail'); await r.wait_for_timeout(120)   # wait for the sheet (and its 50 ms focus) before typing
     await r.fill('#acctEmail', 'other@example.com'); await r.fill('#acctPass', 'other-password'); await r.click('#acctSubmit'); await r.wait_for_selector('#recDone'); await r.click('#recDone')
     await r.wait_for_function("() => window.__apSync && window.__apSync.state().code === 'acct:user2'", timeout=15000); await apx(r, "window.__apSync.run()")
     check(await apx(r, "window.__apData.events()") == 0, '[account] another account gets none of user1\'s data')
