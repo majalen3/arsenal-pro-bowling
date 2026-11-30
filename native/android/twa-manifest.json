@@ -1,0 +1,55 @@
+{
+  "packageId": "app.pinwraith",
+  "host": "majalen3.github.io",
+  "name": "PinWraith",
+  "launcherName": "PinWraith",
+  "display": "standalone",
+  "themeColor": "#0B0F0D",
+  "themeColorDark": "#0B0F0D",
+  "navigationColor": "#0B0F0D",
+  "navigationColorDark": "#0B0F0D",
+  "navigationDividerColor": "#00000000",
+  "navigationDividerColorDark": "#0B0F0D",
+  "backgroundColor": "#0B0F0D",
+  "enableNotifications": false,
+  "startUrl": "/arsenal-pro-bowling/#/lane",
+  "iconUrl": "https://majalen3.github.io/arsenal-pro-bowling/icons/icon-512.png",
+  "maskableIconUrl": "https://majalen3.github.io/arsenal-pro-bowling/icons/icon-maskable-512.png",
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Lane",
+      "shortName": "Lane",
+      "url": "/arsenal-pro-bowling/#/lane",
+      "iconUrl": "https://majalen3.github.io/arsenal-pro-bowling/icons/icon-192.png"
+    },
+    {
+      "name": "Arsenal",
+      "shortName": "Arsenal",
+      "url": "/arsenal-pro-bowling/#/arsenal",
+      "iconUrl": "https://majalen3.github.io/arsenal-pro-bowling/icons/icon-192.png"
+    },
+    {
+      "name": "Patterns",
+      "shortName": "Patterns",
+      "url": "/arsenal-pro-bowling/#/patterns",
+      "iconUrl": "https://majalen3.github.io/arsenal-pro-bowling/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "pinwraith-store-scaffold",
+  "webManifestUrl": "https://majalen3.github.io/arsenal-pro-bowling/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "minSdkVersion": 24,
+  "orientation": "any",
+  "displayOverride": [],
+  "fullScopeUrl": "https://majalen3.github.io/arsenal-pro-bowling/",
+  "splashScreenFadeOutDuration": 300
+}

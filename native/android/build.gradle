@@ -1,0 +1,27 @@
+// PinWraith Trusted Web Activity scaffold.
+// Hand-filled from the Bubblewrap 1.28.0 template (AGP 8.9.1, Gradle 8.11.1).
+// jcenter() from that template is replaced with mavenCentral(); jcenter is shut down.
+// Regenerate later with: npx --yes @bubblewrap/cli@1.28.0 update
+// (after a twa-manifest.json edit). Do not run bubblewrap init in a way that
+// creates a signing key in this folder.
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.9.1'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}
