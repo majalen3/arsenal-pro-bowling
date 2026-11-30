@@ -346,7 +346,10 @@ async def ruby_cycle(b):
     subprocess.run(['node', '-e', f"""import('{fx}').then(m=>{{const fs=require('fs');fs.writeFileSync('{both}', m.fileBothSessions());fs.writeFileSync('{part}', m.fileSessionA());fs.writeFileSync('{other}', m.unknownCsv());}})"""], check=True)
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
     await p.goto(BASE); await p.evaluate(WIPE); await p.evaluate("localStorage.setItem('ap_prefs', JSON.stringify({onboarded:true}))")
-    await p.goto(BASE + '?rb#/me'); await p.wait_for_selector('#goRuby')
+    await p.goto(BASE + '?rb#/me')
+    # Me may paint once, then draw() again when the event log hydrates; a mid-redraw
+    # #goRuby is in the document with a 0x0 box. Wait until the settled button is 44 px.
+    await p.wait_for_function("() => { const e = document.querySelector('#goRuby'); return e && e.getBoundingClientRect().height >= 44; }")
     hb = await p.eval_on_selector('#goRuby', 'e => e.getBoundingClientRect().height')
     check(hb >= 44, f'[ruby] Me > Import Ruby CSV is a 44px target ({hb})')
     await p.click('#goRuby'); await p.wait_for_function("() => location.hash.startsWith('#/import') && location.hash.includes('kind=ruby')")
