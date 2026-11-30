@@ -700,7 +700,8 @@
         "js/screens/feedback.js",
         ".github/**",
         ".nojekyll",
-        ".gitignore"
+        ".gitignore",
+        ".well-known/**"
       ],
       "public": [
         "js/router.js",
