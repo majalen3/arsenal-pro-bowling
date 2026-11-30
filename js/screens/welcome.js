@@ -87,6 +87,6 @@ export async function render({ query } = {}) {
     } catch (_) { saving = false; paintChosen(); toast('Could not finish saving. Your selections remain here. Retry or download a backup in Me.', { kind:'bad' }); }
   }
   q.oninput = () => { limit = 6; drawResults(); }; brand.onchange = () => { limit = 6; drawResults(); }; draw();
-  const el = h('section', { class:'screen welcome', id:'welcomeSearch' }, h('header', { class:'wel-top' }, h('span', { class:'brand', text: APP_NAME }), SLOGAN ? h('span', { class:'wel-slogan muted small', text: SLOGAN }) : null, h('button', { class:'btn ghost sm', id:'welSkip', onclick:() => finish(true) }, reviewLegacy ? 'Keep older view' : 'Skip for now')), body, h('footer', { class:'wel-foot' }, count, next));
+  const el = h('section', { class:'screen welcome', id:'welcomeSearch' }, h('header', { class:'wel-top' }, h('div', { class:'wel-id' }, h('span', { class:'brand', text: APP_NAME }), SLOGAN ? h('span', { class:'wel-slogan muted small', text: SLOGAN }) : null), h('button', { class:'btn ghost sm', id:'welSkip', onclick:() => finish(true) }, reviewLegacy ? 'Keep older view' : 'Skip for now')), body, h('footer', { class:'wel-foot' }, count, next));
   return { el, title:'Add your balls' };
 }

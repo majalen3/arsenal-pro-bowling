@@ -36,7 +36,7 @@ def write(run):
     S['failed_total'] = S['failed'] + S['probe_fail']
     json.dump(dict(summary=S, journeys=run.results, screens=run.screens, probes=P, visual=run.visual), open(os.path.join(run.out, 'results.json'), 'w'), indent=1)
     h = [f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pinwraith · journey QA report</title><style>
+<title>PinWraith · journey QA report</title><style>
 body{{font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f5f6f8;color:#1b1f24}}
 header{{background:#14213d;color:#fff;padding:18px 22px}} header h1{{margin:0 0 4px;font-size:20px}} main{{padding:16px 22px;max-width:1500px}}
 .kpis{{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}} .kpi{{background:#fff;border-radius:10px;padding:10px 14px;min-width:110px;box-shadow:0 1px 2px #0002}}
@@ -46,7 +46,7 @@ h2{{font-size:17px;margin:0 0 6px}} .strip{{display:flex;gap:10px;overflow-x:aut
 .card .t{{padding:6px 8px;font-size:12px}} .card .t b{{display:block;font-size:12.5px;margin-bottom:2px}} .badge{{display:inline-block;color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600}}
 .x{{color:#c62828}} .ok{{color:#1f8a4c}} table{{border-collapse:collapse;width:100%;font-size:12.5px}} td,th{{border-bottom:1px solid #e3e5e8;padding:5px 6px;text-align:left;vertical-align:top}}
 th{{background:#f0f2f5;position:sticky;top:0}} .muted{{color:#666}} details summary{{cursor:pointer;font-weight:600}} code{{font-size:12px}} .vis img{{width:120px;border:1px solid #ccc}}
-</style></head><body><header><h1>Pinwraith · whole-night journey QA</h1>
+</style></head><body><header><h1>PinWraith · whole-night journey QA</h1>
 <div>{E(S['base'])} · {E(S['started'])} · {'LIVE site' if S['live'] else 'local build'} · the production API is never written to (route mock)</div></header><main>
 <div class="kpis"><div class="kpi"><b>{S['journeys']}</b>journeys</div><div class="kpi"><b class="ok">{S['passed']}</b>steps passed</div>
 <div class="kpi"><b class="x">{S['failed']}</b>steps failed (new)</div><div class="kpi"><b style="color:#b26a00">{S['known']}</b>known app bugs</div>

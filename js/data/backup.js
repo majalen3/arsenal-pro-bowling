@@ -31,7 +31,7 @@ export async function buildBackup(db, { prefs = null, legacy = null, now = Date.
 export async function readBackup(text, db) {
   let b; try { b = JSON.parse(text); } catch (e) { return { ok: false, error: 'Not a JSON file.' }; }
   if (b?.user && Array.isArray(b.events) && !b.app) return { ok:false, error:'Account exports are private archives, not app-restorable backup files. Keep the archive. Download a phone backup from Me for event recovery; account/team/settings recovery is not provided by Import.' };
-  if (!b || (b.app !== 'arsenal-pro' && b.app !== 'pinwraith')) return { ok: false, error: 'Not a Pinwraith backup.' };
+  if (!b || (b.app !== 'arsenal-pro' && b.app !== 'pinwraith')) return { ok: false, error: 'Not a PinWraith backup.' };
   if (b.schemaV > SCHEMA_V) return { ok:false, error:`Backup is from a newer app (schema ${b.schemaV}). Update the app first.` };
   if (b.format !== 'backup' || !Array.isArray(b.events)) {
     // v0 backup (cycle ≤ 6 "Download backup": lines/surfaceLog/patternNotes) — restore through the migration path.

@@ -49,7 +49,7 @@ export async function render() {
         h('p', { text: 'Point a phone camera at a code. The ball opens filled in from the catalogue; check it and tap Add.' })),
       h('div', { class: 'kit-grid' }, ...ids.map(id => { const e = A.entryById(id);
         return h('figure', { class: 'kit-cell', 'data-kit': id }, qrSvg(kitUrl(id), { label: `Code that adds ${e.brand} ${e.name}` }), h('figcaption', {}, h('b', { text: e.name }), h('span', { text: e.brand }))); })),
-      h('p', { class: 'kit-foot', text: SLOGAN ? `${APP_NAME}. ${SLOGAN}` : `${APP_NAME}, a free bowling app. Works offline once opened.` }));
+      h('p', { class: 'kit-foot', text: SLOGAN ? `${APP_NAME}. ${SLOGAN} Free. Works offline.` : `${APP_NAME}, a free bowling app. Works offline once opened.` }));
   }
   draw();
   const el = h('section', { class: 'screen list-screen', id: 'kit' },

@@ -33,7 +33,7 @@ async def main():
         b = await pw.chromium.launch()
         # 1 legacy + bad value
         ctx, p, ext = await boot(b, dict(theme='dark')); a = await attrs(p)
-        check(a['b'] == 'wraith' and a['t'] == 'dark' and a['bg'].upper() == '#0A0B12' and a['meta'].upper() == '#0A0B12', 'old install (theme only, no brand saved) -> wraith dark', json.dumps(a)); await ctx.close()
+        check(a['b'] == 'wraith' and a['t'] == 'dark' and a['bg'].upper() == '#0B0F0D' and a['meta'].upper() == '#0B0F0D', 'old install (theme only, no brand saved) -> wraith dark', json.dumps(a)); await ctx.close()
         ctx, p, ext = await boot(b, dict(theme='dark', brand='pine')); a = await attrs(p)
         check(a['b'] == 'pine' and a['t'] == 'dark' and a['bg'].upper() == '#0B0F0D' and a['meta'].upper() == '#0B0F0D', 'explicit pine keeps the v83 tokens', json.dumps(a)); await ctx.close()
         ctx, p, ext = await boot(b, dict(theme='dark', brand='<script>')); a = await attrs(p)

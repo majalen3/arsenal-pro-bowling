@@ -1,4 +1,4 @@
-"""Pinwraith end-to-end tests (Playwright, Chromium).
+"""PinWraith end-to-end tests (Playwright, Chromium).
 usage: python tests/e2e.py [BASE_URL] [--shots DIR]
 Runs every core job at phone (390x844) and desktop (1280x800), plus routing/back, v1 localStorage
 migration, offline (service worker), axe (0 serious/critical) and 44px target checks.
@@ -1369,7 +1369,7 @@ async def armory_cycle(b):
     # Armory: owned balls on lit shelves, gold nameplates, Old Friends behind a tap, marks only when earned. No new tab.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
     await seed(p); await p.goto(BASE + '?arm#/arsenal'); await p.wait_for_selector('#armMine')
-    check(await p.text_content('.arm-team') == 'Pinwraith' and await p.text_content('.appbar .title') == 'Armory', '[armory] header: team line + Armory (no invented name)')
+    check(await p.text_content('.arm-team') == 'PinWraith' and await p.text_content('.appbar .title') == 'Armory', '[armory] header: team line + Armory (no invented name)')
     n = await p.evaluate("() => document.querySelectorAll('#armBag .ped[data-own]').length"); check(n == 0 and await p.query_selector('#armMine #armAddFirst[href=\"#/add-ball\"]') is not None, f'[armory] empty: Add your first ball, no shelves ({n})')
     await p.goto(BASE + '?arm#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnBagLink')
     await p.goto(BASE + '?arm2#/arsenal'); await p.wait_for_selector('#armList [data-own]')

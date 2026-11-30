@@ -1,5 +1,5 @@
 {
-  "_doc": "Zone map for Pinwraith. Prose + rationale: docs/ARCHITECTURE_ZONES.md. Read by tools/zones/boundaries.mjs, tools/zones/locks.mjs and tools/check.mjs. First matching `owns` pattern wins (zones are checked in file order, so list specific zones first). Patterns: exact path, `dir/**` (everything under dir), `*` (within one path segment).",
+  "_doc": "Zone map for PinWraith. Prose + rationale: docs/ARCHITECTURE_ZONES.md. Read by tools/zones/boundaries.mjs, tools/zones/locks.mjs and tools/check.mjs. First matching `owns` pattern wins (zones are checked in file order, so list specific zones first). Patterns: exact path, `dir/**` (everything under dir), `*` (within one path segment).",
   "checks": {
     "flow": {
       "label": "Bag -> game -> log book flow (home_game_flow.py)",

@@ -1,4 +1,4 @@
-// v84 rename: the product name is Pinwraith, but existing installs must keep their data.
+// v84 rename: the product name is PinWraith, but existing installs must keep their data.
 // Cache prefix, IndexedDB name, localStorage keys and the backup format id stay arsenal-pro / ap_*.
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { buildBackup, readBackup, BACKUP_NAME } from '../../js/data/backup.js';
@@ -43,7 +43,7 @@ test('a v83 backup (app: arsenal-pro, no brand in prefs) still reads, and new ba
   assert.equal(got.hashOk, true);
   const rejected = await readBackup(JSON.stringify({ ...built, app: 'not-this-app' }), emptyDb);
   assert.equal(rejected.ok, false);
-  assert.match(rejected.error, /Pinwraith/);
+  assert.match(rejected.error, /PinWraith/);
 });
 
 test('theme-boot and recovery: missing brand -> wraith; explicit pine still allowed', () => {
@@ -53,11 +53,14 @@ test('theme-boot and recovery: missing brand -> wraith; explicit pine still allo
 });
 
 const ui = read('js/ui.js');
-test('product name and slogan are one pair of constants; the emblem is one SVG', () => {
-  assert.match(ui, /export const APP_NAME = 'Pinwraith'/);
-  assert.match(ui, /export const SLOGAN = '/);
+test('product name, tagline and short line are constants; the emblem is one SVG plus a small-size cut', () => {
+  assert.match(ui, /export const APP_NAME = 'PinWraith'/);
+  assert.match(ui, /export const SLOGAN = 'Quiet approaches\. Known angles\.'/);
+  assert.match(ui, /export const SHORT_LINE = 'Nothing Unfinished\.'/);
   assert.match(read('tools/brand/make_icons.py'), /export const APP_NAME/);
   assert.match(read('tools/brand/make_icons.py'), /tools\/brand\/mark\.svg/);
-  assert.match(read('tools/brand/mark.svg'), /LOCKED EMBLEM: Sweep/);
+  assert.match(read('tools/brand/make_icons.py'), /mark-small\.svg/);
+  assert.match(read('tools/brand/mark.svg'), /LOCKED EMBLEM: Ball Key Echo/);
+  assert.match(read('tools/brand/mark-small.svg'), /Echo Stitch/);
   assert.match(read('js/screens/more.js'), /SLOGAN \? h\('/);
 });

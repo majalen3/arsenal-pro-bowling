@@ -1,9 +1,12 @@
-// Product name and slogan live here (one place to swap). The emblem lives in tools/brand/mark.svg;
-// after replacing it, run: python tools/brand/make_icons.py  (writes icons, splash, and the favicon in index.html).
-// SLOGAN is empty until the owner locks it (a separate pass in /workspace/brand-names/pinwraith/). When it is set,
-// the share sheet, About, welcome, kit card, and the iOS splash use it; when it is blank those slots stay hidden or keep the existing supporting line.
-export const APP_NAME = 'Pinwraith';
-export const SLOGAN = '';
+// Product name, tagline and short line live here (one place to swap). The emblem lives in tools/brand/mark.svg
+// (small-size / merch cut: tools/brand/mark-small.svg). After replacing either, run: python tools/brand/make_icons.py
+// (writes icons, splash, and the favicon in index.html from the small-size mark).
+// SLOGAN feeds the share sheet, Me › About, the welcome header, the kit card, and the iOS splash.
+// SHORT_LINE is the store subtitle / short descriptor; static files that cannot import it (manifest description,
+// meta/OG, README) should stay in step when it changes. Keep "Free. Works offline." next to it where that fact is needed.
+export const APP_NAME = 'PinWraith';
+export const SLOGAN = 'Quiet approaches. Known angles.';
+export const SHORT_LINE = 'Nothing Unfinished.';
 // UI kit: element helper, icons, bottom sheet, toast (with undo), confirm, segmented, stepper.
 export const $ = (s, r=document) => r.querySelector(s);
 export const $$ = (s, r=document) => [...r.querySelectorAll(s)];

@@ -1,4 +1,4 @@
-"""20-persona simulation for Pinwraith (scripted agents, not real users). API blocked.
+"""20-persona simulation for PinWraith (scripted agents, not real users). API blocked.
 Each persona: device/viewport, settings (hand, theme, reduced motion, text zoom, keyboard-only), one goal job.
 Pass = goal reached in <=3 taps (job core), no page errors, no horizontal overflow, every visited screen offers a way out."""
 import json, sys, os

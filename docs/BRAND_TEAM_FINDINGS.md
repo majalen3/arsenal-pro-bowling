@@ -116,27 +116,27 @@ Bars: 4.5 for text, 3 for UI and graphics. Every pair passes (282/282). Tints us
 Shipped: `css/theme.css`; look picker (Me > Appearance, Bag > Me > a look = 2 taps) beside Mode (Dark / Light / Auto); lane, pin deck, share cards, print sheet and `theme-color` on tokens; new mark, icons, launch image; tests (`tests/brand/*`).
 Not shipped: per-direction type; icons and splash for B and C (concepts only); an iOS launch image for other devices; any change to merch or naming.
 
-## 7. v84 Pinwraith default look (28 November 2026, America/Chicago)
+## 7. v84 PinWraith default look (28 November 2026, America/Chicago)
 
-The owner locked the product name **Pinwraith**. The default look is a new brand id `wraith` (dark mist, bone pin, spectral mint). Pine & Brass, Maple & Copper and Night Pocket stay selectable; Pine's tokens are the v79–v83 defaults, moved into `[data-brand=pine]`. Theme-boot (v83) still applies a saved look before first paint, now falling back to `wraith`. CSP, fonts and scripts are unchanged: no third-party loads.
+The owner locked the product name **PinWraith**. The default look is a new brand id `wraith` (dark mist, bone pin, spectral mint). Pine & Brass, Maple & Copper and Night Pocket stay selectable; Pine's tokens are the v79–v83 defaults, moved into `[data-brand=pine]`. Theme-boot (v83) still applies a saved look before first paint, now falling back to `wraith`. CSP, fonts and scripts are unchanged: no third-party loads.
 
 ### Palette (WCAG AA)
 
 Checked by `tests/brand/contrast.mjs` (4 looks × 2 modes). Text pairs ≥ 4.5:1; accent-as-UI and lane marks ≥ 3:1.
 
-**Pinwraith dark** (`:root`, `[data-theme=dark]`, `[data-brand=wraith]`)
+**PinWraith dark** (`:root`, `[data-theme=dark]`, `[data-brand=wraith]`)
 
 | Token | Hex | Role |
 |---|---|---|
-| `--bg` | `#0A0B12` | Page field (void / mist) |
+| `--bg` | `#0B0F0D` | Page field (emblem field) |
 | `--surface` / `--surface-2` / `--surface-3` | `#13141C` / `#1B1D28` / `#262838` | Cards and raised surfaces |
 | `--text` / `--text-2` / `--text-3` | `#F2F3F8` / `#B7BCCE` / `#9196AC` | Primary, secondary, tertiary text |
-| `--accent` / `--accent-ink` / `--on-accent` | `#7EE0C8` / `#A6ECD9` / `#071410` | Spectral mint; ink on soft tints; text on the accent |
+| `--accent` / `--accent-ink` / `--on-accent` | `#3FE0B0` / `#7EE0C8` / `#0B0F0D` | Emblem mint family; ink on soft tints; text on the accent |
 | `--good` / `--warn` / `--bad` / `--info` | `#5ED39A` / `#E8B85A` / `#F07A7A` / `#A8B0FF` | Status |
 | `--lane-top` / `--lane-bottom` / `--lane-mark` | `#1A2833` / `#2A3E4C` / `#9AEBDC` | Cool mist lane, mint boards |
-| `--brand` / `--brand-2` / `--brand-hi` | `#1A2433` / `#2A3A4C` / `#7EE0C8` | Print / share / icon (mode-independent) |
+| `--brand` / `--brand-2` / `--brand-hi` | `#10241C` / `#16332C` / `#3FE0B0` | Print / share / icon (mode-independent) |
 
-**Pinwraith light**
+**PinWraith light**
 
 | Token | Hex | Role |
 |---|---|---|
@@ -150,5 +150,5 @@ Checked by `tests/brand/contrast.mjs` (4 looks × 2 modes). Text pairs ≥ 4.5:1
 Representative ratios (full table: `node tests/brand/contrast.mjs --md`): dark text on bg 17.72:1; text-3 on surface-2 5.72:1; accent on bg 12.51:1 (UI 3:1 bar); on-accent on accent 11.99:1; brand-hi on brand 9.96:1; white on brand 15.62:1. Light text on bg 16.53:1; text-3 on surface-2 5.04:1; accent on surface 6.42:1; on-accent on accent 6.42:1. Toast ink `#F2F5F3` on surface-3 (dark) / text (light) also clears 4.5:1.
 
 ### Mark
-**Sweep** (owner-locked): a pin crossed by a ribbon of smoke. Official art is `/workspace/brand-names/pinwraith/v2/emblem/svg/v1-full.svg`; the shipped source is `tools/brand/mark.svg` (same drawing, full-bleed, inset into the 80% maskable safe zone so one file drives 192, 512, maskable 512, apple-touch 180, favicon and splash). Paths only, no fonts. Pine/maple/night icon variants in the in-repo contact sheet are still concepts, not shipped. Attorney search and merch hold are unchanged (still the owner's step). `SLOGAN` in `js/ui.js` stays blank until the owner locks a line.
+**Ball Key Echo** (owner-locked 29 November 2026; supersedes Sweep): a pin in negative space, with an echo, on a mint disc. Official art is `/workspace/brand-names/pinwraith/v7/svg/v7-1-ball-key-echo.svg`; the shipped source is `tools/brand/mark.svg` (same drawing, full-bleed; the 384u disc already sits in the 80% maskable safe zone). **Echo Stitch** (`tools/brand/mark-small.svg`, v8 Variant A) is used for the favicon, sizes at 29px or smaller, and embroidery/patch at 2 inches or larger. Paths only, no fonts. Pine/maple/night icon variants in the in-repo contact sheet are still concepts, not shipped. Attorney search and merch hold are unchanged (still the owner's step). Tagline `SLOGAN` is "Quiet approaches. Known angles."; short line is "Nothing Unfinished." See `docs/brand/BRAND_GUIDE.md`.
 

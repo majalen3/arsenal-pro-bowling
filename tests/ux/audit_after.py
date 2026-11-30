@@ -1,4 +1,4 @@
-"""Pinwraith after-audit: same 5 jobs and KLM model as the v1 baseline (before_jobs.json), plus screenshots.
+"""PinWraith after-audit: same 5 jobs and KLM model as the v1 baseline (before_jobs.json), plus screenshots.
 API blocked (no production writes). Portable: run from any checkout.
 Usage: python tests/ux/audit_after.py [BASE_URL] [--out DIR]   (env: AP_BASE, AP_SHOTS, AP_UX_OUT)"""
 import sys, json, os, argparse

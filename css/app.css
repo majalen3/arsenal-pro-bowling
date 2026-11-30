@@ -1,7 +1,7 @@
 /* THEME TOKENS BEGIN (v80: folded in from css/theme.css so first paint waits on one stylesheet, not two) */
-/* Pinwraith themes (v84). Every color is a token defined here. <html data-theme=dark|light> is the resolved mode,
+/* PinWraith themes (v84). Every color is a token defined here. <html data-theme=dark|light> is the resolved mode,
    data-brand=wraith|pine|maple|night the look (DEFAULT_BRAND = wraith in js/main.js). :root and unprefixed
-   [data-theme] are the Pinwraith look so first paint is the new default; Pine & Brass lives in [data-brand=pine]
+   [data-theme] are the PinWraith look so first paint is the new default; Pine & Brass lives in [data-brand=pine]
    (same tokens as the v79–v83 default, so anyone who picked it keeps it). Roles and the contrast table:
    docs/BRAND_TEAM_FINDINGS.md, checked by tests/brand/contrast.mjs. brand/brand-2/brand-hi are mode-independent
    (print sheet, share cards, icon). Tints are derived. */
@@ -11,14 +11,14 @@
   --line:color-mix(in srgb,var(--text) 10%,transparent); --line-2:color-mix(in srgb,var(--text) 17%,transparent);
   --gold:var(--accent); --primary:var(--accent); --on-primary:var(--on-accent);
 }
-/* ---- Pinwraith (default). Dark mist, bone pin, spectral mint. */
+/* ---- PinWraith (default). Field #0B0F0D, mint #3FE0B0 family, bone pin. */
 :root,[data-theme=dark],[data-brand=wraith][data-theme=dark]{
-  --bg:#0A0B12; --surface:#13141C; --surface-2:#1B1D28; --surface-3:#262838;
+  --bg:#0B0F0D; --surface:#141A18; --surface-2:#1B2320; --surface-3:#252E2B;
   --text:#F2F3F8; --text-2:#B7BCCE; --text-3:#9196AC;
-  --accent:#7EE0C8; --accent-ink:#A6ECD9; --on-accent:#071410;
+  --accent:#3FE0B0; --accent-ink:#7EE0C8; --on-accent:#0B0F0D;
   --good:#5ED39A; --warn:#E8B85A; --bad:#F07A7A; --info:#A8B0FF;
-  --lane-top:#1A2833; --lane-bottom:#2A3E4C; --lane-approach:#101820; --lane-gutter:#05060A; --lane-mark:#9AEBDC;
-  --brand:#1A2433; --brand-2:#2A3A4C; --brand-hi:#7EE0C8;
+  --lane-top:#1A2833; --lane-bottom:#2A3E4C; --lane-approach:#101820; --lane-gutter:#05060A; --lane-mark:#3FE0B0;
+  --brand:#10241C; --brand-2:#16332C; --brand-hi:#3FE0B0;
   --tint:color-mix(in srgb,var(--brand) 55%,var(--surface)); --toast-bg:var(--surface-3); --toast-act:var(--accent-ink);
   --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 28px rgba(0,0,0,.45); --scrim:rgba(0,0,0,.6); --lane-ink:rgba(255,255,255,.55);
   color-scheme:dark;
@@ -33,7 +33,7 @@
   --shadow-1:0 1px 2px rgba(20,22,30,.08); --shadow-2:0 10px 30px rgba(20,22,30,.16); --scrim:rgba(20,22,30,.45); --lane-ink:rgba(255,255,255,.6);
   color-scheme:light;
 }
-[data-brand=wraith]{--lane-mark:#9AEBDC; --brand:#1A2433; --brand-2:#2A3A4C; --brand-hi:#7EE0C8}
+[data-brand=wraith]{--lane-mark:#3FE0B0; --brand:#10241C; --brand-2:#16332C; --brand-hi:#3FE0B0}
 /* ---- Pine & Brass (former default, v79–v83 tokens, unchanged when this look is selected). */
 [data-brand=pine][data-theme=dark]{
   --bg:#0B0F0D; --surface:#131916; --surface-2:#1A221E; --surface-3:#232D28;
@@ -89,7 +89,7 @@
 }
 [data-brand=night]{--lane-top:#0D2547; --lane-bottom:#1A4A85; --lane-approach:#0A1B33; --lane-mark:#FFD166; --brand:#12306A; --brand-2:#1E4FA0; --brand-hi:#5AA9FF}
 /* THEME TOKENS END */
-/* Pinwraith design system — tokens documented in docs/DESIGN_SYSTEM.md; colors live in the THEME TOKENS block at the top of this file */
+/* PinWraith design system — tokens documented in docs/DESIGN_SYSTEM.md; colors live in the THEME TOKENS block at the top of this file */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
   --fs-xs:.75rem; --fs-sm:.8125rem; --fs-md:.9375rem; --fs-lg:1.0625rem; --fs-xl:1.375rem; --fs-2xl:1.75rem; --fs-num:1.625rem;
@@ -445,6 +445,8 @@ thead th{font-size:var(--fs-xs);color:var(--text-2);text-transform:uppercase;let
 /* welcome */
 .welcome{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(var(--s4) + var(--sat)) var(--s5) calc(var(--s5) + var(--sab))}
 .wel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--s6)}
+.wel-id{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;padding-right:12px}
+.wel-slogan{display:block;line-height:1.3}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.01em}
 .wel-body{flex:1;display:flex;flex-direction:column;gap:var(--s3)}
 .wel-body h1:focus{outline:none}
