@@ -1,25 +1,51 @@
 /* THEME TOKENS BEGIN (v80: folded in from css/theme.css so first paint waits on one stylesheet, not two) */
-/* Arsenal Pro themes (v79). Every color is a token defined here. <html data-theme=dark|light> is the resolved mode, data-brand=pine|maple|night the look (DEFAULT_BRAND in js/main.js).
-   Roles and the contrast table: docs/BRAND_TEAM_FINDINGS.md, checked by tests/brand/contrast.mjs. brand/brand-2/brand-hi are mode-independent (print sheet, share cards, icon). Tints are derived. */
+/* PinWraith themes (v84). Every color is a token defined here. <html data-theme=dark|light> is the resolved mode,
+   data-brand=wraith|pine|maple|night the look (DEFAULT_BRAND = wraith in js/main.js). :root and unprefixed
+   [data-theme] are the PinWraith look so first paint is the new default; Pine & Brass lives in [data-brand=pine]
+   (same tokens as the v79–v83 default, so anyone who picked it keeps it). Roles and the contrast table:
+   docs/BRAND_TEAM_FINDINGS.md, checked by tests/brand/contrast.mjs. brand/brand-2/brand-hi are mode-independent
+   (print sheet, share cards, icon). Tints are derived. */
 :root,[data-theme=dark],[data-theme=light]{
   --accent-soft:color-mix(in srgb,var(--accent) 14%,transparent); --good-soft:color-mix(in srgb,var(--good) 13%,transparent); --warn-soft:color-mix(in srgb,var(--warn) 13%,transparent);
   --bad-soft:color-mix(in srgb,var(--bad) 13%,transparent); --info-soft:color-mix(in srgb,var(--info) 13%,transparent);
   --line:color-mix(in srgb,var(--text) 10%,transparent); --line-2:color-mix(in srgb,var(--text) 17%,transparent);
   --gold:var(--accent); --primary:var(--accent); --on-primary:var(--on-accent);
 }
-/* ---- Pine & Brass (default). Dark = the app's look since v68, unchanged. */
-:root,[data-theme=dark]{
+/* ---- PinWraith (default). Field #0B0F0D, mint #3FE0B0 family, bone pin. */
+:root,[data-theme=dark],[data-brand=wraith][data-theme=dark]{
+  --bg:#0B0F0D; --surface:#141A18; --surface-2:#1B2320; --surface-3:#252E2B;
+  --text:#F2F3F8; --text-2:#B7BCCE; --text-3:#9196AC;
+  --accent:#3FE0B0; --accent-ink:#7EE0C8; --on-accent:#0B0F0D;
+  --good:#5ED39A; --warn:#E8B85A; --bad:#F07A7A; --info:#A8B0FF;
+  --lane-top:#1A2833; --lane-bottom:#2A3E4C; --lane-approach:#101820; --lane-gutter:#05060A; --lane-mark:#3FE0B0;
+  --brand:#10241C; --brand-2:#16332C; --brand-hi:#3FE0B0;
+  --tint:color-mix(in srgb,var(--brand) 55%,var(--surface)); --toast-bg:var(--surface-3); --toast-act:var(--accent-ink);
+  --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 28px rgba(0,0,0,.45); --scrim:rgba(0,0,0,.6); --lane-ink:rgba(255,255,255,.55);
+  color-scheme:dark;
+}
+[data-theme=light],[data-brand=wraith][data-theme=light]{
+  --bg:#F3F5F8; --surface:#FFFFFF; --surface-2:#E8EBF2; --surface-3:#D9DEE8;
+  --text:#14161E; --text-2:#4A5060; --text-3:#5C6374;
+  --accent:#0C6B5C; --accent-ink:#0A5A4E; --on-accent:#FFFFFF; --primary:#15202B; --on-primary:#FFFFFF;
+  --good:#0E6A45; --warn:#8A5200; --bad:#B3261E; --info:#3A4BB0;
+  --lane-top:#1A2833; --lane-bottom:#2A3E4C; --lane-approach:#101820; --lane-gutter:#05060A; --lane-mark:#9AEBDC;
+  --tint:color-mix(in srgb,var(--brand-2) 12%,var(--surface)); --toast-bg:var(--text); --toast-act:var(--brand-hi);
+  --shadow-1:0 1px 2px rgba(20,22,30,.08); --shadow-2:0 10px 30px rgba(20,22,30,.16); --scrim:rgba(20,22,30,.45); --lane-ink:rgba(255,255,255,.6);
+  color-scheme:light;
+}
+[data-brand=wraith]{--lane-mark:#3FE0B0; --brand:#10241C; --brand-2:#16332C; --brand-hi:#3FE0B0}
+/* ---- Pine & Brass (former default, v79–v83 tokens, unchanged when this look is selected). */
+[data-brand=pine][data-theme=dark]{
   --bg:#0B0F0D; --surface:#131916; --surface-2:#1A221E; --surface-3:#232D28;
   --text:#EEF2EF; --text-2:#A9B5AE; --text-3:#7F8C85;
   --accent:#DAAF37; --accent-ink:#E6C45F; --on-accent:#14110A;
   --good:#46C285; --warn:#EAA94A; --bad:#F2776A; --info:#6CB2EA;
   --lane-top:#0D3B28; --lane-bottom:#165C3E; --lane-approach:#0C291D; --lane-gutter:#050706; --lane-mark:#DAAF37;
-  --brand:#0F4D34; --brand-2:#17694A; --brand-hi:#DAAF37;
   --tint:color-mix(in srgb,var(--brand) 55%,var(--surface)); --toast-bg:var(--surface-3); --toast-act:var(--accent-ink);
   --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 28px rgba(0,0,0,.45); --scrim:rgba(0,0,0,.6); --lane-ink:rgba(255,255,255,.55);
   color-scheme:dark;
 }
-[data-theme=light]{
+[data-brand=pine][data-theme=light]{
   --bg:#F6F5F0; --surface:#FFFFFF; --surface-2:#F1EFE7; --surface-3:#E6E3D8;
   --text:#111814; --text-2:#4B5751; --text-3:#5F6B64;
   --accent:#8F6A0A; --accent-ink:#7A5E0E; --on-accent:#FFFFFF; --primary:#0F4D34; --on-primary:#FFFFFF;
@@ -29,6 +55,7 @@
   --shadow-1:0 1px 2px rgba(17,24,20,.08); --shadow-2:0 10px 30px rgba(17,24,20,.16); --scrim:rgba(17,24,20,.45); --lane-ink:rgba(255,255,255,.6);
   color-scheme:light;
 }
+[data-brand=pine]{--lane-mark:#DAAF37; --brand:#0F4D34; --brand-2:#17694A; --brand-hi:#DAAF37}
 /* ---- Maple & Copper: warm wood, ink and a copper highlight. */
 [data-brand=maple][data-theme=dark]{
   --bg:#15110D; --surface:#1E1913; --surface-2:#28211A; --surface-3:#342B22;
@@ -62,7 +89,7 @@
 }
 [data-brand=night]{--lane-top:#0D2547; --lane-bottom:#1A4A85; --lane-approach:#0A1B33; --lane-mark:#FFD166; --brand:#12306A; --brand-2:#1E4FA0; --brand-hi:#5AA9FF}
 /* THEME TOKENS END */
-/* Arsenal Pro 2.0 design system — tokens documented in docs/DESIGN_SYSTEM.md; colors live in the THEME TOKENS block at the top of this file */
+/* PinWraith design system — tokens documented in docs/DESIGN_SYSTEM.md; colors live in the THEME TOKENS block at the top of this file */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
   --fs-xs:.75rem; --fs-sm:.8125rem; --fs-md:.9375rem; --fs-lg:1.0625rem; --fs-xl:1.375rem; --fs-2xl:1.75rem; --fs-num:1.625rem;
@@ -418,6 +445,8 @@ thead th{font-size:var(--fs-xs);color:var(--text-2);text-transform:uppercase;let
 /* welcome */
 .welcome{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(var(--s4) + var(--sat)) var(--s5) calc(var(--s5) + var(--sab))}
 .wel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--s6)}
+.wel-id{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;padding-right:12px}
+.wel-slogan{display:block;line-height:1.3}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.01em}
 .wel-body{flex:1;display:flex;flex-direction:column;gap:var(--s3)}
 .wel-body h1:focus{outline:none}

@@ -1,7 +1,7 @@
 // My Bowler Card (BC). Leads with one takeaway + next drill, then ≤6 headline figures league bowlers check
 // (average, single-pin spares, first-ball average, carry, strikes, speed·revs). Everything else is behind a tap.
 // Numbers come from js/cc/card.js with source, n and dates; measured values replace typed ones only after you confirm.
-import { h, toast, confirmSheet } from '../ui.js';
+import { h, toast, confirmSheet, APP_NAME } from '../ui.js';
 import { ready, proj, addMany } from '../hub.js';
 import { on, profile, lsSet, LS, emit, deviceId } from '../store.js';
 import { mkEvent } from '../data/events.js';
@@ -30,7 +30,7 @@ async function sharePng(card, head, figs) {
   const cv = document.createElement('canvas'), W = 1080, H = 1080; cv.width = W; cv.height = H; const g = cv.getContext('2d');
   g.fillStyle = tok('--bg'); g.fillRect(0, 0, W, H);
   g.fillStyle = tok('--accent'); g.font = '800 54px system-ui, sans-serif'; g.fillText('My Bowler Card', 72, 130);
-  g.fillStyle = tok('--text-2'); g.font = '500 30px system-ui, sans-serif'; g.fillText(`${card.sessions} sessions \u00b7 ${card.games} games \u00b7 Arsenal Pro`, 72, 180);
+  g.fillStyle = tok('--text-2'); g.font = '500 30px system-ui, sans-serif'; g.fillText(`${card.sessions} sessions \u00b7 ${card.games} games \u00b7 ${APP_NAME}`, 72, 180);
   figs.forEach((f, i) => { const x = 72 + (i % 2) * 480, y = 290 + Math.floor(i / 2) * 190;
     g.fillStyle = tok('--text'); g.font = '800 72px system-ui, sans-serif'; g.fillText(`${f.v}${f.unit === '%' ? '%' : ''}`, x, y);
     g.fillStyle = tok('--text-2'); g.font = '600 30px system-ui, sans-serif'; g.fillText(f.label + (f.unit && f.unit !== '%' ? ` (${f.unit})` : ''), x, y + 46); });

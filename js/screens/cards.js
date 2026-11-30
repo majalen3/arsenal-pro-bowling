@@ -1,7 +1,7 @@
 // Share cards (owner 2026-10-31, tactic 2): drawn on this phone, never posted for you. Share sheet when the phone has one,
 // else a PNG download. Three cards share one frame: the bag card (js/screens/export.js), Old Friends and Season Wrapped.
 // Non-evaluative: counts and the bowler's own words; no averages, no "best", no comparisons.
-import { toast } from '../ui.js';
+import { toast, APP_NAME } from '../ui.js';
 export const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif';
 export const W = 1080, H = 1350, PAD = 72;
 // v79: share cards wear the chosen look's brand pair (css/app.css (THEME TOKENS block) --brand / --brand-hi); frame() refreshes them, so a theme change shows on the next card.
@@ -16,7 +16,7 @@ export function frame(canvas, { eyebrow, title, sub, note }) {
   c.textBaseline = 'alphabetic'; c.fillStyle = GOLD; c.font = `800 34px ${FONT}`; c.fillText(fit(c, String(eyebrow || '').toUpperCase(), W - 2 * PAD), PAD, 92);
   c.fillStyle = '#fff'; c.font = `800 64px ${FONT}`; c.fillText(fit(c, title, W - 2 * PAD), PAD, 170);
   if (sub) { c.font = `600 30px ${FONT}`; c.fillStyle = 'rgba(255,255,255,.82)'; c.fillText(fit(c, sub, W - 2 * PAD), PAD, 280); }
-  c.fillStyle = '#000'; c.fillRect(0, H - 96, W, 96); c.fillStyle = GOLD; c.font = `700 28px ${FONT}`; c.fillText('Arsenal Pro', PAD, H - 38);
+  c.fillStyle = '#000'; c.fillRect(0, H - 96, W, 96); c.fillStyle = GOLD; c.font = `700 28px ${FONT}`; c.fillText(APP_NAME, PAD, H - 38);
   if (note) { c.fillStyle = 'rgba(255,255,255,.7)'; c.font = `500 24px ${FONT}`; const n = fit(c, note, W - 2 * PAD - 220); c.fillText(n, W - PAD - c.measureText(n).width, H - 38); }
   return c;
 }

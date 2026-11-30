@@ -1,6 +1,6 @@
 // Hash router (IA P2): #/tonight, #/bowl, #/results, #/bag, #/learn, #/me, tools #/lane and #/target, details (#/ball/:id, #/session/:id, #/pattern/:slug, ...). Old hashes redirect.
 // Browser/Android back works through history; sheets push a history entry so back closes them first.
-import { nav, topSheet, closeAllSheets, $ } from './ui.js';
+import { nav, topSheet, closeAllSheets, $, APP_NAME } from './ui.js';
 import * as PERF from './perf.js';
 const routes = [];
 let cur = null, latest = null, first = true, mountEl = null, onTab = null, decorate = null, popped = false, scrollT = 0;
@@ -57,7 +57,7 @@ async function render() {
   if (first) scr.el.classList.add('no-anim');   // v80 perf: the cold-open screen paints at once (an opacity fade-in delayed Lighthouse's LCP to a later, noisier paint); later screens keep the entrance
   mountEl.replaceChildren(scr.el);
   if (decorate) { try { decorate(scr.el, path); } catch (e) { console.error(e); } }
-  document.title = scr.title ? `${scr.title} · Arsenal Pro` : 'Arsenal Pro';
+  document.title = scr.title ? `${scr.title} · ${APP_NAME}` : APP_NAME;
   onTab && onTab(tab);
   const back = popped && history.state && history.state.y > 0 ? history.state.y : 0; popped = false;
   if (back) requestAnimationFrame(() => { scrollTo(0, back); if (Math.abs(scrollY - back) > 2) setTimeout(() => scrollTo(0, back), 150); });

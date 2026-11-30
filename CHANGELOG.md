@@ -1,5 +1,23 @@
 # Changelog
 
+## PinWraith brand lock — 2026-11-29 America/Chicago; offline build v84
+- **Casing is PinWraith** (capital W), locked 29 November 2026. User-facing strings, titles, the manifest, meta/OG tags, Privacy and Terms, the README, owner-kit drafts, the QR card, share text and API copy use that spelling. Persistence keys, the repo name, the GitHub Pages URL and the API origin stay `arsenal-pro` as on 28 November.
+- **Emblem is Ball Key Echo**, a pin in negative space with an echo on a mint disc. Shipped from `tools/brand/mark.svg` (official art: `v7/svg/v7-1-ball-key-echo.svg`). **Echo Stitch** (`tools/brand/mark-small.svg`, v8 Variant A) is the favicon, any size at 29px or smaller, and the merch/embroidery cut (2 inches or larger). `python tools/brand/make_icons.py` writes the 192/512, maskable 512, apple-touch 180, favicon and splash.
+- **Lines.** Tagline `SLOGAN`: "Quiet approaches. Known angles." (About, welcome, kit card, share, splash). Short descriptor `SHORT_LINE`: "Nothing Unfinished." (manifest and meta/OG descriptions, README), with "Free. Works offline." kept where that fact is needed.
+- **Default dark look** aligned to the emblem: field `#0B0F0D`, accent mint `#3FE0B0` / ink `#7EE0C8`. Pine & Brass, Maple & Copper and Night Pocket stay selectable. Contrast re-checked for every look × mode.
+- Brand guide and launch plan: `docs/brand/BRAND_GUIDE.md`, `docs/brand/LAUNCH_BRAND_PLAN.md`. Real-people 5-second test kit: `docs/owner-kit/brand-test/` (drafts only; nothing posted).
+- Visual baselines were updated intentionally for the new mark, chrome, title and tagline.
+- simulatePath unchanged; equivalence 7500/0; no locked file changed. Offline cache stays `arsenal-pro-v84` (this release was not yet deployed).
+
+## PinWraith rename, default look and icons — 2026-11-28 America/Chicago; offline build v84
+- **The product name was locked as Pinwraith** on 28 November 2026 (scored 23.55/30, clean on all seven checks on 27 November). Casing was later locked as **PinWraith** (29 November; see the entry above). The repo name, the GitHub Pages URL and the API origin are unchanged. Historical docs keep the name as of their date.
+- **Your data stays put.** IndexedDB is still `arsenal-pro`, localStorage keys are still `ap_*` / `ap_v1_*`, backups still write `app: "arsenal-pro"` and still download as `arsenal-pro-backup-v1.json`, and the service worker cache is `arsenal-pro-v84` (same prefix, so v83 caches are cleaned on activate). A unit test proves a v83-shaped backup still loads. Offline cache is v84.
+- **New default look: PinWraith** (dark mist, bone pin, spectral mint). Pine & Brass, Maple & Copper and Night Pocket stay in the Look picker; an explicit Pine pick keeps the v79–v83 tokens. An older install that never picked a look lands on PinWraith.
+- **New icon and launch image**, drawn on the box from paths only (no third-party fonts or scripts). CSP is unchanged.
+- **Emblem: Sweep**, a pin crossed by a ribbon of smoke (owner-locked). Shipped from `tools/brand/mark.svg` (official art: `v2/emblem/svg/v1-full.svg`); one command (`python tools/brand/make_icons.py`) writes the 192/512, maskable 512, apple-touch 180, favicon and splash. `SLOGAN` in `js/ui.js` stays blank until the owner locks a line.
+- Visual baselines were updated intentionally for the new default look, title and icon (see docs/DECISIONS.md).
+- simulatePath unchanged; equivalence 7500/0; no locked file changed.
+
 Versions follow [Semantic Versioning](https://semver.org). The offline build id (`arsenal-pro-vNN` in `sw.js`, shown in Me › About) changes with every deploy.
 
 ## Feedback without testers: a one-time opt-in offer, funnel counts, Share the app, no theme flash — 2026-11-22 America/Chicago; offline build v83

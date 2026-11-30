@@ -10,7 +10,7 @@ const lin = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.05
 const L = rgb => .2126 * lin(rgb[0]) + .7152 * lin(rgb[1]) + .0722 * lin(rgb[2]);
 const ratio = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 const mix = (fg, pct, bg) => fg.map((c, i) => c * pct + bg[i] * (1 - pct));
-const BRANDS = ['pine', 'maple', 'night'], MODES = ['dark', 'light'], rows = []; let fails = 0;
+const BRANDS = ['wraith', 'pine', 'maple', 'night'], MODES = ['dark', 'light'], rows = []; let fails = 0;
 const pct = (T, name) => { const m = /color-mix\(in srgb,var\(--(\w+)\) (\d+)%,transparent\)/.exec(T[name] || ''); if (!m) throw Error('tint formula missing for ' + name); return +m[2] / 100; };
 for (const brand of BRANDS) for (const mode of MODES) {
   const T = tokens(brand, mode), c = n => { const v = T[n]; if (!v) throw Error(`${brand}/${mode}: ${n} missing`); if (v.startsWith('var(')) return c(v.slice(4, -1)); return hex(v); };

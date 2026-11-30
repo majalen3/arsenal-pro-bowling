@@ -2,7 +2,7 @@
 // #/add-ball?cat=<catalogue id> in this app with that ball picked; the bowler still checks it and taps Add.
 // Made on this phone with the vendored MIT encoder (js/vendor/qrcode.js). The app never contacts a shop. Printables carry
 // the app name once and nothing else of the brand.
-import { h, icon, toast } from '../ui.js';
+import { h, icon, toast, APP_NAME, SLOGAN } from '../ui.js';
 import { back } from '../router.js';
 import { ready, proj } from '../hub.js';
 import { prefs, setPrefs } from '../store.js';
@@ -49,7 +49,7 @@ export async function render() {
         h('p', { text: 'Point a phone camera at a code. The ball opens filled in from the catalogue; check it and tap Add.' })),
       h('div', { class: 'kit-grid' }, ...ids.map(id => { const e = A.entryById(id);
         return h('figure', { class: 'kit-cell', 'data-kit': id }, qrSvg(kitUrl(id), { label: `Code that adds ${e.brand} ${e.name}` }), h('figcaption', {}, h('b', { text: e.name }), h('span', { text: e.brand }))); })),
-      h('p', { class: 'kit-foot', text: 'Arsenal Pro, a free bowling app. Works offline once opened.' }));
+      h('p', { class: 'kit-foot', text: SLOGAN ? `${APP_NAME}. ${SLOGAN} Free. Works offline.` : `${APP_NAME}, a free bowling app. Works offline once opened.` }));
   }
   draw();
   const el = h('section', { class: 'screen list-screen', id: 'kit' },

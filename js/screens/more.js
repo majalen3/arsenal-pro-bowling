@@ -3,7 +3,7 @@ import * as hub from '../hub.js';
 const { ready } = hub;
 import * as PR from '../cc/protect.js';
 import * as WK from '../cc/wake.js';
-import { h, icon, toast, segmented, sheet } from '../ui.js';
+import { h, icon, toast, segmented, sheet, APP_NAME, SLOGAN } from '../ui.js';
 import { adjust } from '../ctl.js';
 import { go } from '../router.js';
 import * as HAND from '../cc/hand.js';
@@ -94,7 +94,7 @@ export function render() {
       ...(hub.db?.meta.ownershipReview?.confirmed ? [h('button', { class:'btn ghost block', id:'undoOwnershipReview', onclick:async () => { await hub.undoOwnershipReview(); draw(); } }, 'Undo older-bag review (keep all history)')] : []),
       h('div', { class:'card', id:'meFeedback' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Feedback' }),
           h('button', { class:'btn sm primary', id:'meFeedbackBtn', 'aria-haspopup':'dialog', onclick:() => FB.openFeedback() }, 'Send feedback')),
-        h('p', { class:'small muted', text:'A bug, an idea or praise. It goes only to the Arsenal Pro server, never during a game.' }),
+        h('p', { class:'small muted', text: `A bug, an idea or praise. It goes only to the ${APP_NAME} server, never during a game.` }),
         // v83 (owner t177u): word of mouth is the only channel, so sharing the link is one tap. The bowler's own share sheet; we send nothing.
         h('div', { class:'row gap' }, h('button', { class:'btn sm ghost grow', id:'meShareApp', type:'button', onclick:shareApp }, 'Share the app'),
           FB.settings().usage && FB.settings().crash ? null : h('button', { class:'btn sm ghost grow', id:'meHelpMore', type:'button', 'aria-haspopup':'dialog', onclick:() => FB.openOptIn() }, 'Help improve it'))),
@@ -122,7 +122,8 @@ export function render() {
           h('form', { class:'stack', onsubmit:e => { e.preventDefault(); if (useCode(codeIn.value)) { code.textContent = deviceId(); codeIn.value = ''; draw(); paintData(); toast('Chosen code set. Waiting for server acknowledgement.'); } else toast('Code not accepted. Account history cannot move to a backup code.', { kind:'bad' }); } },
             h('label', { class:'fld' }, h('span', { text:'Merge / restore with an authorized backup code' }), codeIn), h('button', { class:'btn primary', type:'submit' }, 'Use code and sync'))) : null),
       h('div', { class:'card' }, h('h2', { class:'card-title', text:'About' }),
-        h('p', { class:'small', text:'Arsenal Pro models how each ball in your arsenal reads the lane, and coaches your next move. Ball specs come from manufacturer data (marked est. where estimated). Pattern library: Kegel Pattern Library via CarryDown.' }),
+        SLOGAN ? h('p', { class:'small muted', id:'aboutSlogan', text: SLOGAN }) : null,
+        h('p', { class:'small', text: `${APP_NAME} models how each ball in your arsenal reads the lane, and coaches your next move. Ball specs come from manufacturer data (marked est. where estimated). Pattern library: Kegel Pattern Library via CarryDown.` }),
         h('p', { class:'small', id:'aboutPrivacy', text:'Privacy: your games, balls and notes are saved on this phone first and work offline. No server copy is made by default. Choose optional backup-code sync or an account; account signout pauses sync, without copying to a code. A server copy is not a permanent retention guarantee. An account is optional and only needs an email and password; you can export or delete it on this screen. My Team is opt-in: teammates see only the items you choose to share (never your email), and leaving a team removes them. Share cards are made on this phone and are never posted for you. No ads, no tracking, and it is free.' }),
         h('div', { class:'row gap wrap' }, h('a', { class:'btn ghost', href:'https://github.com/majalen3/arsenal-pro-bowling/blob/main/CHANGELOG.md', target:'_blank', rel:'noopener', id:'aboutChanges' }, 'What\u2019s new'),
           h('a', { class:'btn ghost', href:'https://github.com/majalen3/arsenal-pro-bowling', target:'_blank', rel:'noopener', id:'aboutSource' }, 'Source code'),
@@ -141,7 +142,7 @@ export function render() {
 }
 
 // v79 (owner t144u): the look picker. Each option carries its own data-brand/data-theme, so its tokens (css/app.css (THEME TOKENS block)) preview the real colors.
-const LOOKS = { pine:['Pine & Brass', 'Green and gold'], maple:['Maple & Copper', 'Warm wood'], night:['Night Pocket', 'Navy and ice'] };
+const LOOKS = { wraith:[APP_NAME, 'Mist and mint'], pine:['Pine & Brass', 'Green and gold'], maple:['Maple & Copper', 'Warm wood'], night:['Night Pocket', 'Navy and ice'] };
 function lookPicker() {
   const cur = () => BRANDS.includes(prefs().brand) ? prefs().brand : DEFAULT_BRAND, mode = () => document.documentElement.dataset.theme || 'dark';
   return h('div', { class:'fld', id:'lookFld' }, h('span', { text:'Look' }),
@@ -157,7 +158,7 @@ function markLook() {   // after a pick or a mode change: tick the chosen option
 // v83: share the app's public link through the phone's own share sheet (or copy it). Only the URL: no ids, no referral codes.
 const APP_URL = 'https://majalen3.github.io/arsenal-pro-bowling/';
 async function shareApp() {
-  try { if (navigator.share) { await navigator.share({ title: 'Arsenal Pro', text: 'Free bowling app: build tonight\u2019s bag, find your line, score your games. Works offline.', url: APP_URL }); UX.count('app.shared'); return; } }
+  try { if (navigator.share) { await navigator.share({ title: APP_NAME, text: (SLOGAN ? SLOGAN + ' ' : '') + 'Free bowling app: build tonight\u2019s bag, find your line, score your games. Works offline.', url: APP_URL }); UX.count('app.shared'); return; } }
   catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(APP_URL); UX.count('app.shared'); toast('Link copied. Paste it anywhere.'); } catch (e) { toast(APP_URL, { ms: 8000 }); }
 }

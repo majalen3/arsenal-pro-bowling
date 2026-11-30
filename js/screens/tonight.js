@@ -5,7 +5,7 @@
 import { START } from '../engine.js';
 import * as PERF from '../perf.js';
 import { fmtHalf } from '../labels.js';
-import { h, icon, toast, segmented } from '../ui.js';
+import { h, icon, toast, segmented, APP_NAME } from '../ui.js';
 import { go, retab } from '../router.js';
 import { ready, proj, add, addMany, loadStarter } from '../hub.js';
 import { on, today, deviceId, prefs, setPrefs, profile, app, saveState } from '../store.js';
@@ -103,7 +103,7 @@ export async function render(o = {}) {
   }
   const gameOf = (P, s, who = 'me') => { const game = s.game || 1, src = who === 'me' ? P.shots : (P.teamShots || []).filter(x => x.who === who), mine = playOrder(src.filter(x => x.sessionId === curSid() && x.frame != null && (x.game || 1) === game));
     return { game, who, mine, st: Q.stateOf(mine.map(x => ({ down: x.down, leave: x.leave || [], foul: !!x.foul }))) }; };
-  function enterGameChrome() { el.querySelector('#tnTitle').textContent = 'Game'; requestAnimationFrame(() => { document.title = 'Game \u00b7 Arsenal Pro'; }); bar.classList.add('game-bar'); el.classList.add('game-screen'); leave.hidden = false; gamePill.hidden = false; sessionStorage.removeItem(LEFT_KEY);
+  function enterGameChrome() { el.querySelector('#tnTitle').textContent = 'Game'; requestAnimationFrame(() => { document.title = 'Game \u00b7 ' + APP_NAME; }); bar.classList.add('game-bar'); el.classList.add('game-screen'); leave.hidden = false; gamePill.hidden = false; sessionStorage.removeItem(LEFT_KEY);
     bar.querySelectorAll('#helpToggle, #meBtn, .help-toggle').forEach(x => x.remove()); }
   function draw() {
     const endDraw = PERF.span('tonight.draw');

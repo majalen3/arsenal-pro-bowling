@@ -1,5 +1,5 @@
 """Brand evidence: Bag, Lane, Score (game page), Arsenal and Me at 390x844 for a theme/mode.
-  python tests/brand/shots.py --base http://localhost:8351/ --out DIR [--brands pine,maple,night | --audit] [--modes dark,light]
+  python tests/brand/shots.py --base http://localhost:8351/ --out DIR [--brands wraith,pine,maple,night | --audit] [--modes dark,light]
 --audit takes today's look with no brand pref (the pre-v79 build ignores it). File names: <brand>_<mode>_<screen>.png"""
 import asyncio, os, sys, datetime, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'journeys'))
