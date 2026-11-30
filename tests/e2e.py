@@ -2140,6 +2140,7 @@ async def account_cycle(b):
     # Second phone: sign in, no local data -> no migration question, pull gives the same arsenal.
     c2, q = await phone('d-e2e-acct-0002')
     await q.goto(BASE + '?acct3#/more'); await q.wait_for_selector('#acctSignIn'); await q.click('#acctSignIn')
+    await q.wait_for_selector('#acctSheet #acctEmail'); await q.wait_for_timeout(120)   # wait for the sheet (and its 50 ms focus) before typing
     await q.fill('#acctEmail', 'e2e@example.com'); await q.fill('#acctPass', 'wrong-password'); await q.click('#acctSubmit')
     # Wait until the attempt finishes (button enabled again) so a slow mock or a cold first request cannot race the assertion.
     await q.wait_for_function("() => { const b=document.querySelector('#acctSubmit'), e=document.querySelector('#acctErr'); return b && !b.disabled && e && e.textContent.length > 0; }", timeout=30000)
@@ -2184,6 +2185,7 @@ async def alpha_cycle(b):
     await p.evaluate("localStorage.setItem('ap_prefs', JSON.stringify({onboarded:true})); localStorage.setItem('ap_device', 'd-e2e-alpha-0001')")
     # fix 9: the recovery key cannot be lost by closing the sheet; the second close is final
     await p.goto(BASE + '?al1#/more'); await p.wait_for_selector('#accountCard #acctCreate'); await p.click('#acctCreate')
+    await p.wait_for_selector('#acctSheet #acctEmail'); await p.wait_for_timeout(120)   # wait for the sheet (and its 50 ms focus) before typing
     await p.fill('#acctEmail', 'alpha@example.com'); await p.fill('#acctPass', 'alpha-pass-1'); await p.click('#acctSubmit'); await p.wait_for_selector('#recKeySheet #recKey')
     await p.wait_for_timeout(400); await p.evaluate("() => document.querySelector('#recKeySheet').closest('.sheet-root').querySelector('.scrim').click()")   # tap outside, like a bowler would
     await p.wait_for_selector('#recKeySheet #recWarn', timeout=8000)
@@ -2192,6 +2194,7 @@ async def alpha_cycle(b):
     check(await p.locator('#recKeySheet').count() == 0, '[alpha] fix 9: I saved it closes the key for good')
     # fix 2: a cold start (503) says "Server waking up" with Try again, never "wrong password"
     await p.click('#acctSignOut'); await p.click('#soKeep'); await p.wait_for_selector('#acctSignIn'); await p.click('#acctSignIn')
+    await p.wait_for_selector('#acctSheet #acctEmail'); await p.wait_for_timeout(120)   # wait for the sheet (and its 50 ms focus) before typing
     m.cold = 1; await p.fill('#acctEmail', 'alpha@example.com'); await p.fill('#acctPass', 'alpha-pass-1'); await p.click('#acctSubmit')
     await p.wait_for_function("() => { const b=document.querySelector('#acctSubmit'), e=document.querySelector('#acctErr'); return b && !b.disabled && e && e.textContent.length > 0; }", timeout=30000)
     er = await p.text_content('#acctErr'); vis = await p.is_visible('#acctRetry')
