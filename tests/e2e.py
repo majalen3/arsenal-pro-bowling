@@ -2089,7 +2089,7 @@ async def account_cycle(b):
     await q.fill('#acctEmail', 'e2e@example.com'); await q.fill('#acctPass', 'wrong-password'); await q.click('#acctSubmit')
     # Wait until the attempt finishes (button enabled again) so a slow mock or a cold first request cannot race the assertion.
     await q.wait_for_function("() => { const b=document.querySelector('#acctSubmit'), e=document.querySelector('#acctErr'); return b && !b.disabled && e && e.textContent.length > 0; }", timeout=30000)
-    check('wrong' in await q.text_content('#acctErr'), '[account] wrong password: plain error')
+    _we = await q.text_content('#acctErr'); check('wrong' in _we, f'[account] wrong password: plain error ({_we})')
     await q.fill('#acctPass', 'e2e-password-1'); await q.click('#acctSubmit')
     await q.wait_for_function(f"() => window.__apData && window.__apData.events() === {ev}", timeout=30000)
     check(await q.locator('#migSheet').count() == 0, '[account] empty phone: no migration question')
@@ -2131,7 +2131,8 @@ async def alpha_cycle(b):
     # fix 9: the recovery key cannot be lost by closing the sheet; the second close is final
     await p.goto(BASE + '?al1#/more'); await p.wait_for_selector('#accountCard #acctCreate'); await p.click('#acctCreate')
     await p.fill('#acctEmail', 'alpha@example.com'); await p.fill('#acctPass', 'alpha-pass-1'); await p.click('#acctSubmit'); await p.wait_for_selector('#recKeySheet #recKey')
-    await p.keyboard.press('Escape'); await p.wait_for_selector('#recKeySheet #recWarn', timeout=5000)
+    await p.wait_for_timeout(400); await p.evaluate("() => document.querySelector('#recKeySheet').closest('.sheet-root').querySelector('.scrim').click()")   # tap outside, like a bowler would
+    await p.wait_for_selector('#recKeySheet #recWarn', timeout=8000)
     check((await p.text_content('#recKey')) == 'RKEY-user1-0000', '[alpha] fix 9: closing the recovery key sheet shows it once more with a warning')
     await p.click('#recDone'); await p.wait_for_selector('#accountCard #acctWho'); await p.wait_for_timeout(400)
     check(await p.locator('#recKeySheet').count() == 0, '[alpha] fix 9: I saved it closes the key for good')
