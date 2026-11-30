@@ -81,23 +81,23 @@ export function restoreIssues(db, parsed) {
   } catch (_) { issues.push('The file cannot be safely projected by this version. Nothing was restored.'); }
   return issues;
 }
-// Nonempty legacy hot mirrors cannot be safely reconciled by hydrateMirror's empty-only path.
+// Older nonempty hot mirrors cannot be safely reconciled by hydrateMirror's empty-only path.
 // Block that UI/core path instead of reporting a successful but partly invisible recovery.
 export function recoverySupport(db, parsed, snapshot = {}) {
   const blockers = [], notes = [];
   const hasData = raw => { if (!raw) return false; try { const v = JSON.parse(raw); return v && (Array.isArray(v) ? v.length > 0 : Object.keys(v).length > 0); } catch (_) { return true; } };
-  if (parsed.backup?.localRecoveryArchive) notes.push('Local recovery checkpoint is an archive only; Import does not apply its journal or sync state.');
-  if (parsed.backup?.pendingAccountRecovery) notes.push('Staged account recovery is an archive only: Import does not apply that stream or rebind sync. Keep the original file to retain its staged records.');
-  if (parsed.backup?.prefs) notes.push('File preferences and saved aiming settings are archived only, not applied. Your current settings stay unchanged; this is not a full phone recovery.');
-  if (parsed.backup?.legacy || parsed.backup?.foundation) notes.push('Older mirror/review snapshots are retained in the source file, not applied to this browser.');
+  if (parsed.backup?.localRecoveryArchive) notes.push('A safety copy from an earlier restore is in this file for your records; Import does not apply it.');
+  if (parsed.backup?.pendingAccountRecovery) notes.push('A pending account-recovery record is in this file for your records; Import does not sign you in or change sync. Keep the original file.');
+  if (parsed.backup?.prefs) notes.push('Settings and aiming notes in the file are kept for your records and are not applied. Your current settings stay unchanged; this is not a full phone recovery.');
+  if (parsed.backup?.legacy || parsed.backup?.foundation) notes.push('Older snapshots in the file are kept for your records and are not applied on this phone.');
   try {
     const before = db.projection(), after = project([...db.events(), ...(parsed.backup?.events || []).filter(e => backupEventOK(e) && !db.has(e.id))]);
     for (const [key, kind, label] of [['ap_lines','lines','saved lines'], ['ap_surface','surface','surface log'], ['ap_notes','notes','pattern notes'], ['ap_shots','shots','older shots']]) {
       const ids = v => new Set(Array.isArray(v) ? v.map(x => x.id) : Object.keys(v));
       const old = ids(before[kind]);
-      if (hasData(snapshot.legacy?.[key]) && [...ids(after[kind])].some(id => !old.has(id))) blockers.push(`This phone already has ${label}. Nonempty legacy-mirror reconciliation is unsupported; nothing will be restored here. Keep both files and use a separate clean local profile for event-only recovery.`);
+      if (hasData(snapshot.legacy?.[key]) && [...ids(after[kind])].some(id => !old.has(id))) blockers.push(`This phone already has ${label}. This restore cannot merge that older copy with what is already here, so nothing from this file was added. Keep both files. To restore this file cleanly, use it on a phone that does not already have ${label}.`);
     }
-    if (hasData(snapshot.legacy?.ap_profile) && Object.keys(after.bowler).some(k => !(k in before.bowler))) blockers.push('New profile facts cannot be safely applied over this phone’s existing profile mirror. Nothing will be restored here; keep both backups for separate review.');
+    if (hasData(snapshot.legacy?.ap_profile) && Object.keys(after.bowler).some(k => !(k in before.bowler))) blockers.push('This phone already has a bowler profile, so new profile facts from the file were not applied and nothing was restored. Keep both backups and review them separately.');
   } catch (_) {} // restoreIssues supplies the validation error; never project invalid data into storage.
   return { blockers, notes };
 }

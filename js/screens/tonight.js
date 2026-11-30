@@ -5,7 +5,7 @@
 import { START } from '../engine.js';
 import * as PERF from '../perf.js';
 import { fmtHalf } from '../labels.js';
-import { h, icon, toast, segmented, APP_NAME } from '../ui.js';
+import { h, icon, toast, segmented, APP_NAME, brandMark } from '../ui.js';
 import { go, retab } from '../router.js';
 import { ready, proj, add, addMany, loadStarter } from '../hub.js';
 import { on, today, deviceId, prefs, setPrefs, profile, app, saveState } from '../store.js';
@@ -37,6 +37,8 @@ import * as HAND from '../cc/hand.js';
 import { handAsk, handLine } from './hand.js';
 import * as ND from '../cc/nightdone.js';
 import * as UX from '../cc/ux.js';   // Now item 5: on-device counts + local flags
+import { TAP_GUARD_MS, tapIgnoredMessage } from '../cc/scoreui.js';
+export { TAP_GUARD_MS, tapIgnoredMessage };
 export { standOf };
 const short = n => String(n || '').replace(/^(Radical|Storm|Hammer|900 Global|Columbia 300|Roto Grip|Motiv)\s+/, '');
 // F03: the Lane screen's ball follows Tonight's pick (or the ball in hand on Bowl). Quiet: no events, Lane reads app.ball on open.
@@ -45,7 +47,14 @@ const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').repl
 const provChip = (prov, label) => h('span', { class: 'prov', 'data-prov': prov || null, text: label });
 const SRC_PROV = { [R.SRC.assumed]: 'assumed', [R.SRC.model]: 'model', [R.SRC.spec]: 'manufacturer', [R.SRC.usbc]: 'usbc', [R.SRC.bowl]: 'usbc', [R.SRC.tag]: 'catalog' };
 export const LEFT_KEY = 'ap_left_game';   // set by Leave: Strike line does not bounce back into an open game this tab session
-export const TAP_GUARD_MS = 400;   // sim bug 2: a second tap on a log button within this window is ignored
+// After the game only. Locked to the quiet card (simulated 10-person panel, 2026-11-29). Never shown mid-scoring.
+export function perfectGameEl(game, onDismiss) {
+  const score = h('p', { class: 'perfect-score', id: 'ql300Score', text: '300' });
+  const line = h('p', { class: 'perfect-line small', id: 'ql300Line', text: game ? `A perfect game · game ${game}.` : 'A perfect game.' });
+  const go = h('button', { class: 'btn ghost', id: 'ql300Dismiss', onclick: onDismiss }, 'Continue');
+  return h('div', { id: 'ql300', role: 'status' }, brandMark({ size: 48, decorative: true }), score, line, go);
+}
+
 let IDX = null, TERT = null;
 // The bowler's hand: only what they told us (cc/hand.js; owner 2026-10-24: no auto-detection). Unset reads boards right-handed.
 export const handOf = () => HAND.handOr();
@@ -73,7 +82,7 @@ export async function render(o = {}) {
   const setNet = () => { net.hidden = navigator.onLine; };
   window.addEventListener('online', setNet); window.addEventListener('offline', setNet);
   const ql = { leave: new Set(), foul: false, tag: null };   // quick-log taps not yet written
-  let bagRowsOpen = false, drillOpen = false, swapOpen = null, lastTap = 0, busy = false, moreOpen = false, savedMsg = '', shownMsg = '', frameT0 = 0, edit = null, lastEdit = null, pickFix = false, ballOpen = false, teamOpen = null;
+  let bagRowsOpen = false, drillOpen = false, swapOpen = null, lastTap = 0, busy = false, moreOpen = false, savedMsg = '', shownMsg = '', frameT0 = 0, edit = null, lastEdit = null, pickFix = false, ballOpen = false, teamOpen = null, hide300 = false, hide300For = 0;
   let local = {};   // UI state not yet written (avoids re-render churn while typing)
   const sess = () => Object.assign({ kind: 'tonight', patternSlug: null, ft: null, ml: null, ratio: null, centerId: null, surface: 'unknown', stage: 'fresh', bagId: null, game: 1, pickId: null, reads: [] }, (proj().sessions || {})[curSid()], local);
   async function save(fields) {
@@ -388,7 +397,14 @@ export async function render(o = {}) {
     // Writes one or more throws (the two-tap spare writes two) as shot.logged events, then shows "Saved".
     const write = async throws => {
       // sim bug 2: a repeat tap inside 400 ms (or while the last write is still in flight) is a double tap, not a second ball.
-      const now = performance.now(); if (live.done || busy || now - lastTap < TAP_GUARD_MS) return; lastTap = now; busy = true; lastEdit = null; pickFix = false; const tapPainted = PERF.tapToPaint('score.tap');
+      const now = performance.now();
+      if (live.done || busy || now - lastTap < TAP_GUARD_MS) {
+        savedMsg = tapIgnoredMessage({ done: live.done, busy });
+        const el = document.getElementById('qlSaved');
+        if (el) { el.textContent = savedMsg; el.className = 'ql-saved small ql-flash'; shownMsg = savedMsg; }
+        return;
+      }
+      lastTap = now; busy = true; lastEdit = null; pickFix = false; const tapPainted = PERF.tapToPaint('score.tap');
       try {
         if (!proj().sessions[sid]) await addMany([mkEvent('session.created', sid, Object.assign({ kind: 'tonight', date: dayKey(Date.now()) }, sess(), { editTs: Date.now() }), { deviceId: deviceId(), prov: { kind: 'user' } })]);   // first throw opens the night
         let seq = mine.map(x => ({ down: x.down, leave: x.leave || [], foul: !!x.foul })), at = live;
@@ -407,7 +423,14 @@ export async function render(o = {}) {
     // Scoring fix 2: fix any frame. The frame is re-entered on the same pad; when it is complete the old shots are voided and
     // the new ones written in one append, so the log keeps both and "Undo fix" puts the old frame back.
     const editPush = async throws => {
-      const now = performance.now(); if (busy || now - lastTap < TAP_GUARD_MS) return; lastTap = now;
+      const now = performance.now();
+      if (busy || now - lastTap < TAP_GUARD_MS) {
+        savedMsg = tapIgnoredMessage({ busy });
+        const el = document.getElementById('qlSaved');
+        if (el) { el.textContent = savedMsg; el.className = 'ql-saved small ql-flash'; shownMsg = savedMsg; }
+        return;
+      }
+      lastTap = now;
       edit.throws.push(...throws); ql.leave.clear(); ql.foul = false;
       if (!Q.editState(edit.f, edit.throws).closed) return draw();
       busy = true;
@@ -448,6 +471,12 @@ export async function render(o = {}) {
     const card = h('div', { class: 'card', id: 'tnLog' }, head, frames, h('div', { class: 'row between ql-sub' }, saved, chip || ''));
     if (live.done && !edit) {
       card.append(h('p', { class: 'coach', text: `${team && team.mode === 'baker' ? 'Team ' : ''}${st.total} in game ${game}.` }));
+      if (Number(st.total) === 300) {
+        if (!(hide300 && hide300For === game)) {
+          const dismiss = () => { hide300 = true; hide300For = game; draw(); };
+          card.append(perfectGameEl(game, dismiss));
+        }
+      }
       if (team) card.append(teamBoard(team, game));
       const rc = nightRecap(P, sid);
       if (rc) card.append(rc);
@@ -533,7 +562,7 @@ export async function render(o = {}) {
     const owned = Object.values(P.owned || {}).filter(o => ST.statusOf(o) !== 'retired').length;
     return h('div', { class: 'card bld-strip', id: 'tnArsenal' },
       h('p', { id: 'tnArsenalLine' }, h('b', { text: `Arsenal: ${owned} ${owned === 1 ? 'ball' : 'balls'}` }), ` \u00b7 Tonight\u2019s bag: ${packedN} packed`),
-      h('div', { class: 'btn-grid' }, h('a', { class: 'btn ghost', id: 'tnPack', href: '#/bag' }, 'Pack bag'), h('a', { class: 'btn ghost', id: 'tnAddBalls', href: '#/welcome' }, 'Add balls'), h('a', { class: 'btn ghost', id: 'tnArmory', href: '#/arsenal' }, 'Armory')));
+      h('div', { class: 'btn-grid' }, h('a', { class: 'btn ghost', id: 'tnPack', href: '#/bag' }, 'Pack bag'), h('a', { class: 'btn ghost', id: 'tnAddBalls', href: '#/welcome' }, 'Add balls'), h('a', { class: 'btn ghost', id: 'tnArmory', href: '#/arsenal' }, 'Arsenal')));
   }
   // The old return page after End night (#/tonight?night=<id>) still shows the Night saved card; End night now goes to the Log book.
   function returnedCard(P) { return ND.nightDoneCard(P, o.query && o.query.get('night'), { here: shareHere, done: shareDone }, draw); }

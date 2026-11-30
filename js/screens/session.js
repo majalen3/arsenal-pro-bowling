@@ -55,7 +55,7 @@ export async function render({ params, query }) {
     if (r.perGame.length) det.append(h('h3', { class: 'section-title', text: 'Game by game' }), h('ul', { class: 'plain small', id: 'sessPerGame' },
       ...r.perGame.map(x => h('li', { text: `Game ${x.game}: ${x.score != null ? x.score : 'not finished'} \u00b7 ${x.balls.map(b => ballName(P, b)).join(', ') || 'ball not set'} \u00b7 ${x.moves} ${x.moves === 1 ? 'move' : 'moves'} \u00b7 ${x.throws} balls thrown` }))));
     if (r.cmp.length) det.append(h('h3', { class: 'section-title', text: 'Compared with' }), h('table', { class: 'bc-tbl', id: 'sessCmp' },
-      h('thead', {}, h('tr', {}, h('th', { text: '' }), h('th', { text: 'Tonight' }), h('th', { text: 'Last' }), h('th', { text: 'Your avg' }))),
+      h('thead', {}, h('tr', {}, h('th', { text: '' }), h('th', { text: 'This night' }), h('th', { text: 'Last' }), h('th', { text: 'Your avg' }))),
       h('tbody', {}, ...r.cmp.map(x => h('tr', { 'data-k': x.k, 'data-small': x.small ? '' : null }, h('th', { text: x.label }),
         // C2: on a small sample the row shows the count ("2 of 2") and no change; rates and changes show from C.MIN_SHOTS chances.
         h('td', { text: x.small && x.count ? `${x.count.made} of ${x.count.n}` : (x.unit === '%' ? Math.round(x.v) : x.v) + (x.unit || '') }), h('td', { text: !x.small && x.dPrev != null ? sign(x.dPrev, x.unit) : '\u2014' }), h('td', { text: !x.small && x.dMean != null ? sign(x.dMean, x.unit) : '\u2014' }))))),

@@ -1,7 +1,7 @@
 import { balls } from '../data.js';
 import { S, RANGES } from '../engine.js';
 import { profile, setOwnedMirror, setPrefs } from '../store.js';
-import { h, segmented, stepper, toast, APP_NAME, SLOGAN } from '../ui.js';
+import { h, segmented, stepper, toast, APP_NAME, SLOGAN, brandMark } from '../ui.js';
 import { adjust } from '../ctl.js';
 import { go } from '../router.js';
 import { ready, proj, addMany } from '../hub.js';
@@ -73,7 +73,7 @@ export async function render({ query } = {}) {
   const finish = (skip = false) => { setPrefs({ onboarded:true }); go('#/bag', { replace:true }); };   // PRODUCT_SPINE: land on the front door, tonight's bag
   // A second physical copy sits right under the ball it copies (live eval: it landed at the bottom, so nicknames went on the wrong row).
   const addDraft = (e, near = false) => { const id = 'own-' + uuid(), base = `${e.brand} ${e.name}`.trim(), same = draft.filter(d => d.entry.id === e.id).length;
-    const row = { id, entry:e, name:same ? `${base} #${same + 1}` : base, copyOf:same ? e.id : null };
+    const row = { id, entry:e, name:same ? `${base} #${same + 1}` : base, copyOf:same ? e.id : null, weight:null };
     if (near && same) { let at = -1; draft.forEach((d, i) => { if (d.entry.id === e.id) at = i; }); draft.splice(at + 1, 0, row); } else draft.push(row); return row; };
   function select(e) { const i = draft.findIndex(d => d.entry.id === e.id); if (i < 0) addDraft(e); else { for (let j = draft.length - 1; j >= 0; j--) if (draft[j].entry.id === e.id) draft.splice(j, 1); } drawResults(); paintChosen(); }
   function drawResults() {
@@ -93,6 +93,9 @@ export async function render({ query } = {}) {
     chosen.replaceChildren();
     for (const d of draft) chosen.append(h('div', { class:'card' + (d.copyOf ? ' wel-copy' : ''), 'data-draft':d.id, 'data-entry':d.entry.id }, h('h2', { class:'card-title', text:`${d.entry.brand} ${d.entry.name}`.trim() + (d.copyOf ? ` \u00b7 copy ${draft.filter(x => x.entry.id === d.entry.id).indexOf(d) + 1}` : '') }),
       h('label', { class:'fld' }, h('span', { text:'Name for this physical copy' }), h('input', { value:d.name, maxlength:100, 'data-nickname':d.id, oninput:e => { d.name = e.target.value.slice(0,100); } })),
+      h('div', { class:'fld' }, h('span', { class:'label', text:'Ball weight' }),
+        segmented('Ball weight', [['', 'Unknown'], ['16', '16 lb'], ['15', '15 lb'], ['14', '14 lb'], ['13', '13 lb'], ['12', '12 lb']], d.weight == null ? '' : String(d.weight), v => { d.weight = v === '' ? null : +v; }, 'wide'),
+        h('p', { class:'small muted', text: d.weight == null ? 'Weight unknown until you set it. Catalog specs may still use a reference weight.' : d.weight + ' lb for this physical ball.' })),
       h('div', { class:'btn-grid' }, h('button', { class:'btn ghost', 'data-copy':d.id, onclick:() => { const c = addDraft(d.entry, true); draw(); const f = chosen.querySelector(`[data-nickname="${c.id}"]`); if (f) f.focus(); } }, 'Add another copy'), h('button', { class:'btn ghost', 'data-remove':d.id, onclick:() => { draft.splice(draft.indexOf(d), 1); draw(); } }, 'Remove'))));
   }
   function draw() {
@@ -100,7 +103,7 @@ export async function render({ query } = {}) {
     if (reviewing) { drawReview(); body.append(chosen, h('button', { class:'btn ghost block', id:'welBack', onclick:() => { reviewing = false; draw(); } }, 'Keep choosing')); }
     else { body.append(h('label', { class:'fld' }, h('span', { text:'Find a ball' }), q), h('label', { class:'fld' }, h('span', { text:'Brand filter' }), brand), result,
       h('details', { class:'card', id:'welManual' }, h('summary', { text:'Ball not found? Add by name' }), manualForm()),
-      h('p', { class:'small', text:`${A.catalog().length} searchable catalog models, not every ball ever made. Catalog facts may describe a reference weight; your weight stays unknown. Missing or unsupported specs have no model path.` }),
+      h('p', { class:'small', text:`${A.catalog().length} searchable catalog models, not every ball ever made. Catalog facts may describe a reference weight. Set your ball’s weight on the next screen, or leave it unknown. Missing or unsupported specs have no model path.` }),
       h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', id:'welMaker', href:'#/add-ball' }, 'Maker lookup / typed specs'), h('a', { class:'btn ghost', href:'#/drill-card' }, 'Existing drill-card scan')),
       h('a', { class:'btn ghost block', href:'#/me' }, 'Restore a file or sign in'),
       h('p', { class:'small muted wel-legal', id:'welLegal' }, 'Your data stays on this phone unless you choose otherwise. ', h('a', { href:'privacy.html', id:'welPrivacy' }, 'Privacy'), ' \u00b7 ', h('a', { href:'terms.html', id:'welTerms' }, 'Terms')));
@@ -122,6 +125,10 @@ export async function render({ query } = {}) {
     } catch (_) { saving = false; paintChosen(); toast('Could not finish saving. Your selections remain here. Retry or download a backup in Me.', { kind:'bad' }); }
   }
   q.oninput = () => { limit = 6; drawResults(); }; brand.onchange = () => { limit = 6; drawResults(); }; draw();
-  const el = h('section', { class:'screen welcome', id:'welcomeSearch' }, h('header', { class:'wel-top' }, h('div', { class:'wel-id' }, h('span', { class:'brand', text: APP_NAME }), SLOGAN ? h('span', { class:'wel-slogan muted small', text: SLOGAN }) : null), h('button', { class:'btn ghost sm', id:'welSkip', onclick:() => finish(true) }, reviewLegacy ? 'Keep older view' : 'Skip for now')), body, h('footer', { class:'wel-foot' }, count, next));
+  const mark = brandMark({ size: 48, decorative: true });
+  const words = h('div', { class:'wel-words' }, h('span', { class:'brand', text: APP_NAME }), SLOGAN ? h('span', { class:'wel-slogan muted small', text: SLOGAN }) : null);
+  const ident = h('div', { class:'wel-id', id:'welBrand' }, mark, words);
+  const el = h('section', { class:'screen welcome', id:'welcomeSearch' }, h('header', { class:'wel-top' }, ident, h('button', { class:'btn ghost sm', id:'welSkip', onclick:() => finish(true) }, reviewLegacy ? 'Keep older view' : 'Skip for now')), body, h('footer', { class:'wel-foot' }, count, next));
+
   return { el, title:'Add your balls' };
 }

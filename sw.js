@@ -3,8 +3,9 @@
 // Atomic cache-first shell: migration and UI modules stay in one installed release, online or offline. API calls are never cached.
 // Updates: a new worker waits and the page shows "A new version is ready · Refresh" (message 'skip').
 // Exception: upgrading from the v1 single-file app (cache 'arsenal-pro-v2'), which has no update prompt, activates immediately.
-const CACHE = 'arsenal-pro-v85';
-const SHELL = ['./', 'index.html', 'privacy.html', 'terms.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg', 'icons/icon-192.png',
+// Offline cache v87. PR #26 (Ruby CSV import) uses v86 and should merge first; this PR follows it.
+const CACHE = 'arsenal-pro-v87';
+const SHELL = ['./', 'index.html', 'privacy.html', 'terms.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg', 'icons/echo-stitch.svg', 'icons/icon-192.png',
   'js/main.js', 'js/store.js', 'js/ui.js', 'js/router.js', 'js/engine.js', 'js/data.js', 'js/lane.js', 'js/deck.js', 'js/pinsim.js', 'js/ctl.js', 'js/laneseed.js', 'js/labels.js', 'js/patdata.js',
   'js/screens/lane.js', 'js/screens/pickers.js', 'js/screens/arsenal.js', 'js/screens/insights.js', 'js/screens/ball.js', 'js/screens/compare.js',
   'js/screens/patterns.js', 'js/screens/pattern.js', 'js/screens/sessions.js', 'js/screens/more.js', 'js/screens/learn.js', 'js/screens/welcome.js', 'data/patterns-index.json',
@@ -21,7 +22,7 @@ const SHELL = ['./', 'index.html', 'privacy.html', 'terms.html', 'css/app.css', 
   // bowler taps "Read the card", then the runtime cache below keeps it for offline use.
   'js/cc/drillcard.js', 'js/screens/drillscan.js',
   // Now items 2-6 (2026-11-02): on-device counters + local flags, Me > Tests and usage, earned badges.
-  'js/cc/ux.js', 'js/cc/provenance.js', 'js/screens/usage.js', 'js/cc/nightdone.js', 'js/screens/strike.js', 'js/cc/pocketfit.js', 'js/cc/keep.js',
+  'js/cc/ux.js', 'js/cc/provenance.js', 'js/screens/usage.js', 'js/cc/nightdone.js', 'js/cc/scoreui.js', 'js/screens/strike.js', 'js/cc/pocketfit.js', 'js/cc/keep.js',
   // v75 (owner t134u): opt-in local perf marks (?perf=1), a no-op otherwise.
   'js/perf.js',
   // v82 (owner t163u): first-party feedback button, post-game survey, opt-in usage counts and crash reports.

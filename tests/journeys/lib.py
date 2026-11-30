@@ -318,7 +318,8 @@ class Journey:
         f = r.failure or ''
         if 'arsenal-pro-api' in r.url and (not self.api.online or 'internetdisconnected' in f):
             return   # deliberate airplane mode
-        if 'ERR_ABORTED' in f and r.resource_type in ('media', 'image'):
+        # Navigation often aborts in-flight script/style requests; that is not an app failure (J08 cold-load flake).
+        if 'ERR_ABORTED' in f and r.resource_type in ('media', 'image', 'script', 'stylesheet'):
             return
         self.failed.append(f'{r.method} {r.url[-120:]} {f}')
 

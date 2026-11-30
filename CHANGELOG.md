@@ -1,5 +1,20 @@
 # Changelog
 
+## Now-phase UX, brand and QA — 2026-11-29 America/Chicago; offline build v87
+- **Welcome asks for ball weight** (12–16 lb or Unknown). Unknown is stored as unknown, not assumed 15. You can set or clear weight on the ball page.
+- **Suggest a bag** still previews first; **Shake it up** still applies now, and says so.
+- **Account and restore copy** is in plain language. Signed-in backups read "On this phone and in your account."
+- **Accidental double taps** on scoring buttons are ignored for 400 ms, with a status line and nothing added to the pad.
+- **A 300** earns a quiet card after the game (Ball Key Echo, a large 300, Continue). Never mid-scoring. Locked after a simulated ten-person review.
+- **The PinWraith emblem appears in the app:** Ball Key Echo beside the welcome wordmark, Echo Stitch in the header. Locked the same way.
+- **The usage opt-in no longer covers the Which-hand card.**
+- **Tonight / Armory leftovers** cleaned up (Arsenal headers, Bag / Arsenal / Strike line / Log book shortcuts, "Scored in PinWraith").
+- **J08 test flake:** aborted script and stylesheet requests during navigation are ignored.
+- This build is v87 and should merge after PR #26 (v86). Do not merge without owner OK.
+- Performance budget: JS 1,132,000 -> 1,138,500 (measured 1,136,385); CSS 88,500 -> 89,600 (measured 89,281); service-worker precache 130 -> 132 (`js/cc/scoreui.js` and `icons/echo-stitch.svg`). Module count stays 124. See docs/PERF_BUDGET.md.
+- simulatePath unchanged; equivalence 7500/0; no locked file changed. Offline cache `arsenal-pro-v87`.
+
+
 ## Alpha test fixes — 2026-11-29 America/Chicago; offline build v85
 - **Delete account with a wrong password keeps you signed in.** It says "Wrong password. Nothing was deleted. Try again." and clears the field for a retry.
 - **Sign-in tells a sleeping server from a wrong password.** A 5xx or timeout says "Server waking up, try again in a moment." with a Try again button.

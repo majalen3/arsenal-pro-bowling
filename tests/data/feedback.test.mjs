@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import * as F from '../../js/cc/feedback.js';
 const root = new URL('../../', import.meta.url);
 
-test('build id matches the service worker cache (v85)', () => {
+test('build id matches the service worker cache (v87)', () => {
   const sw = fs.readFileSync(new URL('sw.js', root), 'utf8');
   assert.equal(`arsenal-pro-${F.BUILD}`, /CACHE = '([^']+)'/.exec(sw)[1]);
   for (const f of ['js/feedback.js', 'js/cc/feedback.js', 'js/screens/feedback.js']) assert.ok(sw.includes(`'${f}'`), f + ' precached');

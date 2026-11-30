@@ -124,7 +124,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 
 #### GAME: Game page / night flow: Tonight scoring screen, fix a frame, league, wake lock
 
-- **Owns:** `js/cc/night.js`, `js/cc/quicklog.js`, `js/cc/gametotal.js`, `js/cc/fix.js`, `js/cc/league.js`, `js/cc/nightdone.js`, `js/screens/tonight.js`, `js/screens/gametotal.js`, `js/screens/fixgame.js`
+- **Owns:** `js/cc/night.js`, `js/cc/quicklog.js`, `js/cc/gametotal.js`, `js/cc/fix.js`, `js/cc/league.js`, `js/cc/nightdone.js`, `js/cc/scoreui.js`, `js/screens/tonight.js`, `js/screens/gametotal.js`, `js/screens/fixgame.js`
 - **Public interface:** `js/cc/night.js`, `js/cc/quicklog.js`, `js/cc/gametotal.js`, `js/cc/fix.js`, `js/cc/league.js`, `js/cc/nightdone.js`, `js/screens/gametotal.js`, `js/screens/fixgame.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/tonight.js`
 - **May import:** SCORING, CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, BAG, LANE, LOGBOOK
@@ -151,7 +151,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Owns:** `js/store.js`, `js/hub.js`, `js/sync.js`, `js/account.js`, `js/data/db.js`, `js/data/idb.js`, `js/data/backup.js`, `js/data/local_recovery.js`, `js/data/privacy.js`, `js/data/foundation.js`, `js/data/seed.js`, `js/data/sync.js`, `js/data/account.js`, `js/data/team.js`, `js/cc/protect.js`, `js/screens/recovery.js`, `js/screens/account.js`, `js/cc/hand.js`, `js/screens/hand.js`, `js/cc/wake.js`
 - **Public interface:** `js/store.js`, `js/hub.js`, `js/sync.js`, `js/account.js`, `js/data/backup.js`, `js/data/local_recovery.js`, `js/data/team.js`, `js/data/account.js`, `js/data/db.js`, `js/data/seed.js`, `js/data/foundation.js`, `js/cc/protect.js`, `js/screens/recovery.js`, `js/screens/account.js`, `js/cc/hand.js`, `js/screens/hand.js`, `js/cc/wake.js`
 - **May import:** EVENT_LOG, CATALOG, ENGINE, SHELL
-- **Tests that cover it:** `account.test.mjs`, `alpha_v85.test.mjs`, `account_races.test.mjs`, `account_recovery.test.mjs`, `d3.test.mjs`, `foundation.test.mjs`, `local_recovery.test.mjs`, `restore_safety.test.mjs`, `protect.test.mjs`, `hand.test.mjs`, `wake.test.mjs`, `team_moderation.test.mjs`, `rename_migrate.test.mjs`, Journey J11 data trust, Local recovery review (local_recovery_smoke.py), Launch foundation smoke (foundation_smoke.py)
+- **Tests that cover it:** `account.test.mjs`, `alpha_v85.test.mjs`, `now_v87.test.mjs`, `account_races.test.mjs`, `account_recovery.test.mjs`, `d3.test.mjs`, `foundation.test.mjs`, `local_recovery.test.mjs`, `restore_safety.test.mjs`, `protect.test.mjs`, `hand.test.mjs`, `wake.test.mjs`, `team_moderation.test.mjs`, `rename_migrate.test.mjs`, Journey J11 data trust, Local recovery review (local_recovery_smoke.py), Launch foundation smoke (foundation_smoke.py)
 
 #### ME: Me: profile, settings, account card, learn, team, handedness
 

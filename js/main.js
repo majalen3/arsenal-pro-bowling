@@ -1,7 +1,7 @@
 import { restoreState, startSync, deviceId, prefs, profile, rawGet } from './store.js';
 import { route, redirect, start, go, setDecorate } from './router.js';
 import { helpToggle } from './screens/help.js';
-import { $, $$, toast, icon } from './ui.js';
+import { $, $$, toast, icon, brandMark } from './ui.js';
 import { listenInstall, isStandalone, askPersist } from './cc/protect.js';
 import { applyTextSize } from './cc/wake.js';
 import * as PERF from './perf.js';
@@ -109,6 +109,11 @@ setDecorate((el, path) => {
   }
   if (path === '/welcome' || path === '/bowl' || location.hash.startsWith('#/bowl')) return;   // the game page keeps only its own Leave button (no Help, no Me)
   const bar = el.querySelector('.appbar'); if (!bar || bar.querySelector('#helpToggle')) return;
+  if (!bar.querySelector('.brand-mark')) {
+    const mark = brandMark({ size: 28, stitch: true, decorative: true });
+    const hook = bar.querySelector('.arm-titles, h1.title');
+    if (hook) bar.insertBefore(mark, hook); else bar.prepend(mark);
+  }
   const t = helpToggle(() => go(location.hash || '#/tonight', { replace:true })), acts = bar.querySelector('.appbar-actions');
   if (acts) acts.prepend(t); else bar.append(t);
   // IA P2: "Me" (profile and settings) top-right on every screen; it replaces the More tab.
@@ -134,7 +139,7 @@ const routePreloads = { __proto__:null,
   // keep their short v80 lists (the full Lane closure made Lighthouse's Lane LCP ~0.26 s worse in 6 of 6 runs); the test allows them a subset.
   '/me':['screens/more','feedback','cc/feedback','account','data/team','data/account','screens/community','cc/community','cc/card','cc/quicklog','cc/rank','screens/account','screens/gametotal','cc/night','cc/status','cc/bag','cc/gametotal','cc/hand','ctl'],
   '/welcome':['screens/welcome','cc/ownership','cc/addball','cc/bag','cc/rank','cc/model','data/match','data/spec_catalog','ctl','cc/hand'],
-  '/tonight':['screens/tonight','cc/nightdone','screens/hand','cc/hand','screens/gametotal','cc/night','cc/quicklog','cc/rank','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/line','cc/model','cc/target','cc/advisor','patdata','cc/fix','labels'],
+  '/tonight':['screens/tonight','cc/scoreui','cc/nightdone','screens/hand','cc/hand','screens/gametotal','cc/night','cc/quicklog','cc/rank','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/line','cc/model','cc/target','cc/advisor','patdata','cc/fix','labels'],
   '/arsenal':['screens/arsenal','cc/keep','cc/status','cc/bag','cc/rank','cc/bagedit','cc/armory','labels','screens/pickers','cc/provenance','ctl','cc/hand'],
   '/bag':['screens/bag','screens/status','cc/status','cc/bag','cc/rank','patdata','cc/night','cc/quicklog','cc/bagedit','cc/advisor'],
   '/lane':['screens/lane','lane','deck','ctl','labels','screens/pickers'],

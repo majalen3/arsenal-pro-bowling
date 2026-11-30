@@ -8,8 +8,8 @@ const strikeGame = (sid, ball, ts) => { const out = []; for (let f = 1; f <= 9; 
 const own = (id, cat, status, name) => mkEvent('ownedBall.created', id, { catalogId: cat, name, status }, { ts: 1 });
 const cat = id => ({ rattler: { id: 'rattler', name: 'Rattler', role: 'Smooth control solid', color: '#86efac', rg: 2.48, diff: 0.035 } })[id] || null;
 test('title never invents a name', () => {
-  assert.deepEqual(title({ bowler: {} }), { team: 'PinWraith', title: 'Armory' });
-  assert.equal(title({ bowler: { name: { v: 'Sam' } } }).title, 'Sam\u2019s Armory');
+  assert.deepEqual(title({ bowler: {} }), { team: 'PinWraith', title: 'Arsenal' });
+  assert.equal(title({ bowler: { name: { v: 'Sam' } } }).title, 'Sam\u2019s Arsenal');
 });
 test('no logged games, no marks', () => {
   const P = project([own('o1', 'rattler', 'inBag', 'Radical Rattler')]);

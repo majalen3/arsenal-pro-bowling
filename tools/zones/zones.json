@@ -431,6 +431,7 @@
         "js/cc/fix.js",
         "js/cc/league.js",
         "js/cc/nightdone.js",
+        "js/cc/scoreui.js",
         "js/screens/tonight.js",
         "js/screens/gametotal.js",
         "js/screens/fixgame.js"
@@ -617,6 +618,7 @@
       "unit": [
         "tests/data/account.test.mjs",
         "tests/data/alpha_v85.test.mjs",
+        "tests/data/now_v87.test.mjs",
         "tests/data/account_races.test.mjs",
         "tests/data/account_recovery.test.mjs",
         "tests/data/d3.test.mjs",

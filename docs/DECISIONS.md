@@ -473,3 +473,33 @@ Fixes from the alpha pass (`/workspace/alpha-test/ALPHA_REPORT.md` on the box), 
 **Deferred** (not in this PR): weight in onboarding; Suggest again (proposes) vs Shake it up (applies) behaving differently; colorway duplicates in catalog search; the engineer-speak account and restore copy; the silent 400 ms double-tap guard for copying a scoresheet in; a 300 celebration; the other P3 copy leftovers ("Tonight" names, the "Armory" header, manifest shortcuts). Arsenal list exports keep `arsenal-list-<date>.csv` (it names the content, and a unit test pins it).
 
 Offline cache `arsenal-pro-v85`, BUILD `v85`. Regression tests: `tests/data/alpha_v85.test.mjs` (units) and the `alpha` cycle in `tests/e2e.py`, plus an Optimize explanation check in the `laneopt` cycle.
+
+## Now-phase UX, brand and QA — 29 November 2026 (America/Chicago), v87 (program plan "Now" items with no owner decision, spend or outside contact)
+
+- **Merge order.** This PR uses offline cache `arsenal-pro-v87` / BUILD `v87`. Open PR #26 (Ruby CSV import) uses v86 and should merge first. Do not merge this PR without owner OK.
+- **Ball weight in onboarding.** The welcome review asks 12–16 lb or Unknown. Unknown is stored as `null` and labelled "Weight unknown until you set it"; it is never assumed to be 15. The ball page can set or clear the same field. `selectionEvents` already passed weight into `ownedEvent`.
+- **Suggest a bag vs Shake it up.** "Suggest a bag" keeps a preview-first path. "Shake it up" still applies immediately, now with a "Applies now" sublabel so the two actions are no longer easy to confuse.
+- **Account and restore copy** is plain language. Signed-in protection reads "On this phone and in your account"; signed-out reads "Saved on this phone only". Restore/import still says "not a full phone recovery" (tests pin that phrase).
+- **400 ms double-tap guard** was already in the write path (`TAP_GUARD_MS = 400` in `js/cc/scoreui.js`). Ignored taps now announce on the existing `#qlSaved` status line. Nothing was added to the scoring pad.
+- **Perfect-game celebration, after the game only.** Shown when `live.done && !edit` and `Number(st.total) === 300`. Dismissible with Continue; not shown mid-scoring. Locked to a quiet mint card with Ball Key Echo, a large 300, and "A perfect game · game N." after a labelled simulated ten-person review of three variants (see below).
+- **Tonight / Armory leftovers.** Arsenal headers say Arsenal (or "Sam's Arsenal"). Manifest `start_url` is `./#/bag` with shortcuts Bag, Arsenal, Strike line, Log book. Log-book source is "Scored in PinWraith"; older "Scored on Tonight" still displays as "Scored". User-facing "Against tonight's bag" / "tonight's oil" no longer interpolate the internal bag name "Tonight".
+- **In-app emblem.** Welcome (and the 300 card) use Ball Key Echo at 48px (`icon.svg`). App bars use Echo Stitch at 28px (`icons/echo-stitch.svg`, precached). Locked to the left-of-wordmark welcome placement after the same simulated panel.
+- **Opt-in vs Which-hand.** The usage opt-in is deferred while `#handAsk` is up or still due on Strike line (`optInBlockedByHand`). A toast already shown is hidden and `optAsked` is cleared, then flushed after the hand is set or dismissed.
+- **J08 harness flake.** `tests/journeys/lib.py` now ignores aborted script and stylesheet requests during navigation, as well as media and image.
+- **Catalog colorway grouping and TBD fill** are a follow-up PR (not this one), still with no invented specs and only maker, archived maker, or Wikipedia sources.
+- **Performance budget** raised only for what this feature bought, per docs/PERF_BUDGET.md: JS 1,132,000 → 1,138,500 (measured 1,136,385); CSS 88,500 → 89,600 (measured 89,281); precache 130 → 132 (`js/cc/scoreui.js` and `icons/echo-stitch.svg`). Module count stays 124.
+
+**Visual review (simulated ten-person panel, 29 November 2026, America/Chicago).** Not a panel of real people. Screenshots: `/workspace/now-v87-review/`.
+
+Welcome emblem (compared to v85, which had no in-app mark):
+- A — 48px Ball Key Echo to the left of the wordmark and tagline. 8 of 10 simulated reviewers preferred this: the mark is present and readable, Skip stays in its place, and "Add your balls" does not drop. The tagline wraps to two lines, a small cost.
+- B — 72px mark stacked above the name. 2 of 10 preferred the larger first impression. The rest found it pushed a catalog row off the first screen and left Skip floating alone.
+- C — mark on the right, next to Skip. 0 of 10. It read as part of the Skip control.
+- Locked: A. Query `?emblem=` and the B/C CSS were removed.
+
+300 celebration (after a completed 300 only):
+- A — quiet mint card in the post-game recap, with the mark, a large 300, and Continue. 7 of 10 simulated reviewers preferred this: earned and tasteful, and it does not cover Start game 2.
+- B — dimmed overlay. 2 of 10 liked the "moment"; the rest said it hid the recap and the next-game button.
+- C — one mint line, no mark. 1 of 10 found it quiet enough; most said a 300 was too easy to miss among the other score lines.
+- Locked: A. Query `?perfect=` and the overlay/line-only CSS were removed.
+

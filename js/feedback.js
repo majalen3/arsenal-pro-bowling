@@ -4,6 +4,7 @@
 import { API_BASE } from './store.js';
 import * as F from './cc/feedback.js';
 import * as UX from './cc/ux.js';
+import * as H from './cc/hand.js';
 
 let st = null;
 const ls = () => { try { return globalThis.localStorage || null; } catch (e) { return null; } };
@@ -103,10 +104,33 @@ export const openFeedback = () => import('./screens/feedback.js').then(m => m.op
 export function offerOptIn(where, { rating } = {}) {
   const s = load();
   if (!F.optInDue(s, { rating }) || inGame() || document.body.classList.contains('has-sheet') || /^#\/(welcome|bowl)/.test(location.hash)) return false;
+  const blocked = F.optInBlockedByHand({ hash: location.hash || '', needsAsk: H.needsAsk(), hasAsk: !!document.getElementById('handAsk') });
+  if (blocked) { pendingOptIn = pendingOptIn || { where, rating }; return false; }
+  pendingOptIn = null;
   F.optInAsked(s); save();
+  lastOptInToast = where !== 'survey';
   import('./screens/feedback.js').then(m => where === 'survey' ? m.openOptIn() : m.optInToast()).catch(() => {});
   return true;
 }
+let pendingOptIn = null, lastOptInToast = false;
+function hideOptInToast() {
+  const host = document.getElementById('toast');
+  if (host) host.innerHTML = '';
+}
+export function flushOptIn() {
+  const blocked = F.optInBlockedByHand({ hash: location.hash || '', needsAsk: H.needsAsk(), hasAsk: !!document.getElementById('handAsk') });
+  if (blocked) {
+    if (lastOptInToast) {
+      hideOptInToast();
+      lastOptInToast = false;
+      const s = load(); if (s.optAsked) { F.optInClearAsked(s); save(); pendingOptIn = pendingOptIn || { where: 'bag' }; }
+    }
+    return;
+  }
+  if (pendingOptIn) { const p = pendingOptIn; pendingOptIn = null; offerOptIn(p.where, { rating: p.rating }); }
+}
+if (typeof addEventListener === 'function') addEventListener('hashchange', () => setTimeout(flushOptIn, 50));
+
 export const openOptIn = () => import('./screens/feedback.js').then(m => m.openOptIn());
 
 // ---- boot (main.js, after the first screen paints): send anything waiting, and again whenever the phone comes back online

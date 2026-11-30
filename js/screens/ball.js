@@ -1,7 +1,7 @@
 import { balls, rgTxt, diffTxt, coverKind, modelOK, specNote } from '../data.js';
 import { readInfo, analyze, S } from '../engine.js';
 import { app, linesForBall, lsGet, LS, applyLine, logFinish, esc } from '../store.js';
-import { h, icon, toast, emptyState, sheet } from '../ui.js';
+import { h, icon, toast, emptyState, sheet, segmented } from '../ui.js';
 import { setBall, modelIn } from '../ctl.js';
 import { seedLine } from '../laneseed.js';
 import { go, back } from '../router.js';
@@ -77,9 +77,9 @@ function instanceEditor(own) {
   const name = h('input', { id:'ownName', value:own.name || '', maxlength:100 });
   const finish = h('input', { id:'ownFinish', value:own.finish || '', maxlength:80, placeholder:'Unknown until entered' });
   const layout = h('input', { id:'ownLayout', value:typeof own.layout === 'string' ? own.layout : '', maxlength:100, placeholder:'Optional; keep the driller’s notation' });
-  return h('details', { class:'tn-more', id:'ownEdit' }, h('summary', { text:'Name, layout and surface for this copy' }),
-    h('label', { class:'fld' }, h('span', { text:'Copy name' }), name), h('label', { class:'fld' }, h('span', { text:'Layout (as recorded, not modeled)' }), layout), h('label', { class:'fld' }, h('span', { text:'Your surface note (not factory specs)' }), finish),
-    h('button', { class:'btn primary block', id:'ownSave', onclick:async () => { await add('ownedBall.edited', own.id, { fields:{ name:name.value.trim().slice(0,100) || own.name, layout:layout.value === (typeof own.layout === 'string' ? own.layout : '') ? own.layout : layout.value.trim().slice(0,100), finish:finish.value.trim().slice(0,80) } }); toast('Saved for this physical copy.'); go(location.hash, { replace:true }); } }, 'Save this copy'),
+  return h('details', { class:'tn-more', id:'ownEdit' }, h('summary', { text:'Name, weight, layout and surface for this copy' }),
+    h('label', { class:'fld' }, h('span', { text:'Copy name' }), name), h('div', { class:'fld', id:'ownWeightFld' }, h('span', { text:'Ball weight' }), segmented('Ball weight', [['', 'Unknown'], ['16', '16 lb'], ['15', '15 lb'], ['14', '14 lb'], ['13', '13 lb'], ['12', '12 lb']], own.weight == null ? '' : String(own.weight), v => { own._w = v === '' ? null : +v; }, 'wide'), h('p', { class:'small muted', id:'ownWeightHint', text: own.weight == null ? 'Weight unknown.' : own.weight + ' lb.' })), h('label', { class:'fld' }, h('span', { text:'Layout (as recorded, not modeled)' }), layout), h('label', { class:'fld' }, h('span', { text:'Your surface note (not factory specs)' }), finish),
+    h('button', { class:'btn primary block', id:'ownSave', onclick:async () => { await add('ownedBall.edited', own.id, { fields:{ name:name.value.trim().slice(0,100) || own.name, weight: Object.prototype.hasOwnProperty.call(own, '_w') ? own._w : (own.weight == null ? null : own.weight), layout:layout.value === (typeof own.layout === 'string' ? own.layout : '') ? own.layout : layout.value.trim().slice(0,100), finish:finish.value.trim().slice(0,80) } }); toast('Saved for this physical copy.'); go(location.hash, { replace:true }); } }, 'Save this copy'),
     h('button', { class:'btn ghost block', id:'ownCopy', onclick:async e => { e.currentTarget.disabled = true; const id = 'own-' + uuid(); await add('ownedBall.created', id, { catalogId:own.catalogId, name:(own.name || 'Ball') + ' (another copy)', status:'benched', weight:null, spec:own.spec || null }); toast('Another physical copy added; layout and weight are unknown.'); go('#/ball/' + id); } }, 'I own another copy of this model'),
     h('button', { class:'btn danger ghost block', id:'ownDelete', onclick:() => deleteBall(own) }, 'Delete this ball'));
 }
@@ -109,7 +109,7 @@ function keepToggle(P, own, b) {
 function recordCard(P, own) {
   const rec = ARM.records(P)[own.id], row = (k, v, id) => [h('dt', { text:k }), h('dd', { id, text:v })];
   return h('div', { class:'card', id:'ballRecord' }, h('h2', { class:'card-title', text:'Record' }),
-    h('dl', { class:'ball-facts' }, ...row('Layout', typeof own.layout === 'string' && own.layout ? own.layout : '\u2014', 'ballFactLayout'),
+    h('dl', { class:'ball-facts' }, ...row('Weight', own.weight != null ? own.weight + ' lb' : 'Weight unknown', 'ballFactWeight'), ...row('Layout', typeof own.layout === 'string' && own.layout ? own.layout : '\u2014', 'ballFactLayout'),
       ...row('Surface', own.finish || '\u2014', 'ballFactSurface'),
       ...row('Games', rec ? `${rec.games} logged${rec.best != null ? ` \u00b7 best ${rec.best}` : ''}` : 'None logged yet', 'ballFactGames')),
     h('a', { class:'btn sm ghost', id:'ballLog', href:'#/results' }, 'Open Log book'));
