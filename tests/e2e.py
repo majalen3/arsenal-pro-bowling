@@ -2131,6 +2131,7 @@ async def alpha_cycle(b):
     await p.evaluate("localStorage.setItem('ap_prefs', JSON.stringify({onboarded:true})); localStorage.setItem('ap_device', 'd-e2e-alpha-0001')")
     # fix 9: the recovery key cannot be lost by closing the sheet; the second close is final
     await p.goto(BASE + '?al1#/more'); await p.wait_for_selector('#accountCard #acctCreate'); await p.click('#acctCreate')
+    await p.wait_for_selector('#acctSheet #acctEmail'); await p.wait_for_timeout(120)  # same as account isolation: wait for the sheet (and its 50 ms focus) before typing
     await p.fill('#acctEmail', 'alpha@example.com'); await p.fill('#acctPass', 'alpha-pass-1'); await p.click('#acctSubmit'); await p.wait_for_selector('#recKeySheet #recKey')
     await p.wait_for_timeout(400); await p.evaluate("() => document.querySelector('#recKeySheet').closest('.sheet-root').querySelector('.scrim').click()")   # tap outside, like a bowler would
     await p.wait_for_selector('#recKeySheet #recWarn', timeout=8000)
