@@ -29,7 +29,14 @@ async def ctx_for(b, kind, **kw):
 LIVE = []   # pages of the running step, dumped (URL, open sheet, visible error, screenshot) when a step crashes
 async def page(c, errs):
     p = await c.new_page(); LIVE.append(p)
-    p.on('pageerror', lambda e: (errs.append(str(e)), print('STACK', (e.stack or '')[:500]) if os.environ.get('E2E_STACK') else None))
+    # WIPE calls indexedDB.deleteDatabase while the app may still have a connection; the
+    # page closes it on versionchange and Chromium reports this as a pageerror. Ignore only that.
+    def on_err(e):
+        s = str(e)
+        if "The database connection is closing" in s: return
+        errs.append(s)
+        if os.environ.get('E2E_STACK'): print('STACK', (e.stack or '')[:500])
+    p.on('pageerror', on_err)
     return p
 
 async def qtap(p, sel):
