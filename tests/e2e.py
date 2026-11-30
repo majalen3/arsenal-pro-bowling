@@ -944,7 +944,7 @@ class MockEvents:
             if not i: return await js(401, {'error': 'Not signed in.'})
             if u.path == '/api/auth/logout': self.tokens = {t: v for t, v in self.tokens.items() if 'Bearer ' + t != auth}; return await js(200, {'ok': True})
             if u.path == '/api/account' and req.method == 'DELETE':
-                if body.get('password') != self.users[i]['password']: return await js(403, {'error': 'Password is wrong.'})
+                if body.get('password') != self.users[i]['password']: return await js(401, {'error': 'password is wrong'})   # same as the real API
                 self.rows = [r for r in self.rows if r[0] != 'u:' + i]; self.tokens = {t: v for t, v in self.tokens.items() if v != i}; del self.users[i]; return await js(200, {'deleted': {'account': 1}})
             if u.path == '/api/account/export': return await js(200, {'user': {'id': i}, 'events': [r[2] for r in self.mine('u:' + i)]})
             if u.path == '/api/account': return await js(200, {'user': {'id': i, 'email': self.users[i]['email']}})
@@ -1429,6 +1429,7 @@ async def laneopt_cycle(b):
         e = await p.evaluate("() => +(document.querySelector('#lane').getAttribute('aria-label').match(/Entry board ([\\d.]+)/) || [])[1]")
         check(16.5 <= e <= 18.5, f'[laneopt] the optimized line ends in the pocket (entry board {e})')
         check(await p.evaluate("() => document.querySelector('#optUndo').getBoundingClientRect().height") >= 44, '[laneopt] Undo is 44 px')
+        wy = await p.text_content('#optWhy'); check('Rule of 31' in wy and 'most room for a miss' in wy and 'kept' in wy, f'[laneopt] alpha fix 6: Optimize explains why it differs from the Strike line start [{wy[:90]}]')
     f = await p.evaluate(fit); check(f[0] <= f[1] and f[2], f'[laneopt] still no scroll with the stat showing {f}')
     if o1['state'] == 'applied':
         await p.click('#optUndo'); await p.wait_for_timeout(500)
@@ -2112,11 +2113,99 @@ async def account_cycle(b):
     check(not errs, f'[account] no page errors {errs[:3]}')
     for c in (c1, c2, c3): await c.close()
 
+class ColdMock(MockEvents):
+    """MockEvents whose next `cold` sign-ins answer 503 (Render free tier waking up)."""
+    def __init__(self): super().__init__(); self.cold = 0
+    async def handle(self, route):
+        if self.cold and route.request.method == 'POST' and route.request.url.split('?')[0].endswith('/api/auth/login'):
+            self.cold -= 1
+            return await route.fulfill(status=503, headers={'Access-Control-Allow-Origin': '*'}, content_type='text/html', body='<h1>Service Unavailable</h1>')
+        return await MockEvents.handle(self, route)
+
+async def alpha_cycle(b):
+    # Alpha test fixes (v85, alpha-test/ALPHA_REPORT.md). Mock API only; feedback POSTs never leave the box (API host is routed).
+    errs = []; m = ColdMock()
+    c = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, accept_downloads=True); c.set_default_timeout(10000)
+    await c.route(API, m.handle); p = await page(c, errs); await p.goto(BASE); await p.evaluate(WIPE)
+    await p.evaluate("localStorage.setItem('ap_prefs', JSON.stringify({onboarded:true})); localStorage.setItem('ap_device', 'd-e2e-alpha-0001')")
+    # fix 9: the recovery key cannot be lost by closing the sheet; the second close is final
+    await p.goto(BASE + '?al1#/more'); await p.wait_for_selector('#accountCard #acctCreate'); await p.click('#acctCreate')
+    await p.fill('#acctEmail', 'alpha@example.com'); await p.fill('#acctPass', 'alpha-pass-1'); await p.click('#acctSubmit'); await p.wait_for_selector('#recKeySheet #recKey')
+    await p.keyboard.press('Escape'); await p.wait_for_selector('#recKeySheet #recWarn', timeout=5000)
+    check((await p.text_content('#recKey')) == 'RKEY-user1-0000', '[alpha] fix 9: closing the recovery key sheet shows it once more with a warning')
+    await p.click('#recDone'); await p.wait_for_selector('#accountCard #acctWho'); await p.wait_for_timeout(400)
+    check(await p.locator('#recKeySheet').count() == 0, '[alpha] fix 9: I saved it closes the key for good')
+    # fix 2: a cold start (503) says "Server waking up" with Try again, never "wrong password"
+    await p.click('#acctSignOut'); await p.click('#soKeep'); await p.wait_for_selector('#acctSignIn'); await p.click('#acctSignIn')
+    m.cold = 1; await p.fill('#acctEmail', 'alpha@example.com'); await p.fill('#acctPass', 'alpha-pass-1'); await p.click('#acctSubmit')
+    await p.wait_for_function("() => { const b=document.querySelector('#acctSubmit'), e=document.querySelector('#acctErr'); return b && !b.disabled && e && e.textContent.length > 0; }", timeout=30000)
+    er = await p.text_content('#acctErr'); vis = await p.is_visible('#acctRetry')
+    check('waking up' in er and 'wrong' not in er.lower() and vis, f'[alpha] fix 2: 503 on sign-in -> "{er}" + Try again ({vis})')
+    rb = await p.eval_on_selector('#acctRetry', 'e => e.getBoundingClientRect().height'); check(rb >= 44, f'[alpha] fix 2: Try again is {rb} px tall')
+    await p.click('#acctRetry'); await p.wait_for_selector('#accountCard #acctWho', timeout=30000)
+    check(await apx(p, "!!localStorage.getItem('ap_account')"), '[alpha] fix 2: Try again signs in once the server is up')
+    await p.fill('#acctEmail', '') if await p.query_selector('#acctSheet #acctEmail') else None
+    # fix 1: delete with a wrong password keeps you signed in and allows a retry
+    await p.click('#acctMore summary'); await p.click('#acctDelete'); await p.fill('#delPass', 'not-my-password'); await p.click('#delConfirm')
+    await p.wait_for_function("() => document.querySelector('#delErr').textContent.length > 0")
+    de = await p.text_content('#delErr'); still = await apx(p, "!!localStorage.getItem('ap_account')")
+    check('Wrong password' in de and still and await p.is_visible('#delSheet #delPass') and 'user1' in m.users, f'[alpha] fix 1: wrong password -> "{de}", still signed in ({still}), sheet open for a retry')
+    await p.fill('#delPass', 'alpha-pass-1'); await p.click('#delConfirm'); await p.wait_for_selector('#acctSignIn')
+    check('user1' not in m.users, '[alpha] fix 1: the retry with the right password deletes the account')
+    # fix 4: exact rev rate, optional range, tilt validated, PAP is a note
+    await p.goto(BASE + '?al2#/more'); await p.click('#editProfile'); await p.wait_for_selector('#profSheet #pRevNum')
+    await p.fill('#pRevNum', '262'); await p.fill('#pTilt', 'abc')
+    check(len(await p.text_content('#pTiltErr')) > 0, '[alpha] fix 4: tilt "abc" is flagged as not a number')
+    await p.click('#profSave'); await p.wait_for_timeout(200)
+    check(await p.locator('#profSheet').count() == 1, '[alpha] fix 4: Save waits until tilt is a number')
+    await p.fill('#pTilt', '15\u00b0'); await p.click('#pRevRange summary'); await p.fill('#pRevLo', '220'); await p.fill('#pRevHi', '304')
+    papHint = await p.text_content('#pPapHint'); await p.click('#profSave'); await p.wait_for_selector('#profSheet', state='detached')
+    pr = await apx(p, "JSON.parse(localStorage.getItem('ap_profile'))")
+    check(pr.get('rev') == 262 and pr.get('tilt') == '15' and pr.get('revLo') == 220 and pr.get('revHi') == 304, f"[alpha] fix 4: rev 262 exact, range 220-304, tilt 15 saved ({pr.get('rev')}, {pr.get('revLo')}-{pr.get('revHi')}, {pr.get('tilt')})")
+    check('does not use' in papHint, '[alpha] fix 4: PAP is labelled an optional note the model does not use')
+    await p.click('#editProfile'); await p.wait_for_selector('#pRevNum'); await p.fill('#pRevNum', '650')
+    check('100 to 600' in await p.text_content('#pRevErr'), '[alpha] fix 4: 650 rpm is out of range (100-600)')
+    await p.fill('#pRevNum', '540'); note = await p.text_content('#pRevNote'); check('500' in note, f'[alpha] fix 4: above the model range is saved and explained ("{note[:70]}")')
+    await p.keyboard.press('Escape'); await p.wait_for_selector('#profSheet', state='detached')
+    # fix 9: feedback Send says a type is needed
+    await p.click('#meFeedbackBtn'); await p.wait_for_selector('#fbSheet #fbSend')
+    need = await p.text_content('#fbNeed'); dis = await p.eval_on_selector('#fbSend', 'e => e.disabled')
+    await p.click('#fbType [role=radio]:first-child'); hid = await p.eval_on_selector('#fbNeed', 'e => e.hidden')
+    check('Pick Bug, Idea or Praise' in need and dis and hid and not await p.eval_on_selector('#fbSend', 'e => e.disabled'), '[alpha] fix 9: feedback says to pick a type; the hint goes once one is picked')
+    await p.keyboard.press('Escape'); await p.wait_for_selector('#fbSheet', state='detached')
+    # fix 3: delete a ball (confirm + Undo); it leaves the arsenal and the bag
+    await load_sample(p); await p.goto(BASE + '?al3#/arsenal'); await p.wait_for_selector('#armList [data-own]')
+    n0 = await apx(p, "Object.keys(window.__apData.projection ? window.__apData.projection().owned : {}).length") if await apx(p, "!!(window.__apData && window.__apData.projection)") else None
+    own = await p.get_attribute('#armList [data-own]', 'data-own'); nA = await p.locator('#armList [data-own]').count()
+    await p.goto(BASE + f'?al4#/ball/{own}'); await p.wait_for_selector('#ownEdit'); await p.click('#ownEdit summary')
+    hb_ = await p.eval_on_selector('#ownDelete', 'e => e.getBoundingClientRect().height'); await p.click('#ownDelete'); await p.wait_for_selector('#delBallSheet #delBallConfirm')
+    await p.click('#delBallConfirm'); await p.wait_for_function("() => location.hash.startsWith('#/arsenal')"); await p.wait_for_selector('#armList'); await p.wait_for_timeout(300)
+    nB = await p.locator('#armList [data-own]').count(); gone = await p.locator(f'#armList [data-own="{own}"]').count() == 0
+    check(nB == nA - 1 and gone and hb_ >= 44, f'[alpha] fix 3: Delete this ball (3 taps, {hb_} px) removes it from the Arsenal ({nA} -> {nB})')
+    inbag = await apx(p, f"(() => {{ const P = window.__apData.projection(); return Object.values(P.bags).some(b => (b.slots || []).some(s => s.owned === '{own}') || b.spare === '{own}'); }})()") if await apx(p, "!!(window.__apData && window.__apData.projection)") else False
+    check(not inbag, '[alpha] fix 3: the deleted ball is in no bag')
+    await p.click('#toast .toast-act'); await p.wait_for_function(f"() => location.hash === '#/ball/{own}'"); await p.goto(BASE + '?al5#/arsenal'); await p.wait_for_selector('#armList [data-own]'); await p.wait_for_timeout(300)
+    check(await p.locator(f'#armList [data-own="{own}"]').count() == 1, '[alpha] fix 3: Undo brings the ball back')
+    # fix 9: downloads use the pinwraith- name
+    await p.goto(BASE + '?al6#/more'); await p.wait_for_selector('#dlBackup')
+    async with p.expect_download() as dl: await p.click('#dlBackup')
+    fn = (await dl.value).suggested_filename; check(re.match(r'^pinwraith-backup-\d{4}-\d{2}-\d{2}\.json$', fn) is not None, f'[alpha] fix 9: backup download is {fn}')
+    # fix 9: Foul on, the main button says it records a foul; after a first-ball foul it says spare, not strike
+    await p.goto(BASE + '?al7#/tonight'); await p.wait_for_selector('#noBag, #tnStartBowl')
+    if await p.query_selector('#tnStartBowl'):
+        await p.click('#tnStartBowl'); await p.wait_for_selector('#qlStrike')
+        await qtap(p, '#qlFoul'); l1 = (await p.text_content('#qlStrike')).strip()
+        await qtap(p, '#qlStrike'); await p.wait_for_timeout(300); l2 = (await p.text_content('#qlStrike')).strip()
+        check(l1.startswith('F Foul') and l2.startswith('/ Spare'), f'[alpha] fix 9: Foul on -> "{l1}"; ball after the foul -> "{l2}"')
+    else: check(False, '[alpha] fix 9: no Start bowling button to test Foul')
+    check(not errs, f'[alpha] no page errors {errs[:3]}')
+    await c.close()
+
 async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch()
         only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
-        steps = [('account', lambda: account_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('offline', lambda: offline(b))]
+        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('offline', lambda: offline(b))]
         for name, fn in steps:
             if only and name not in only: continue
             try: await asyncio.wait_for(fn(), 240)

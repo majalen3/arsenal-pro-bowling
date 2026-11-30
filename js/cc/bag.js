@@ -97,10 +97,12 @@ export function checks(items, spare, ctx = {}) {
   return out;
 }
 // Fill bag: the best set from OWNED balls only (never proShop/retired/excluded; locked always in). Deterministic.
+// Alpha fix 7 (v85): a plastic / polyester ball (or one noted or named as a spare) is a spare ball, never a hook option.
+export const isSpareBall = (o, cat = null) => !!o && (/spare/i.test(o.note || '') || /\bspare\b/i.test(o.name || '') || /polyester|plastic/i.test((cat && (cat.cover || cat.coverstock || cat.role)) || ''));
 export function fill(owned, { format = 'tournament6', size = null, locked = [], excluded = [], spare = null, current = [], ctx = {} } = {}) {
   const n = size || SIZE[format] || 5;
   const pool = owned.filter(o => !['proShop', 'retired'].includes(o.status) && !excluded.includes(o.ownedId));
-  const sp = (spare && pool.find(o => o.ownedId === spare)) || pool.find(o => /spare/i.test(o.note || '')) || null;
+  const sp = (spare && pool.find(o => o.ownedId === spare)) || pool.find(o => /spare/i.test(o.note || '')) || pool.find(o => isSpareBall(o, o.cat)) || null;
   const cand = pool.filter(o => o !== sp).sort((a, b) => a.ownedId < b.ownedId ? -1 : 1), must = cand.filter(o => locked.includes(o.ownedId));
   const free = cand.filter(o => !must.includes(o)), k = Math.max(0, Math.min(n, cand.length) - must.length);
   let best = null;

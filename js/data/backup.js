@@ -1,8 +1,12 @@
 // Backup v1 (DATA_SYSTEM §8): one JSON file with every event + a sha256 over the events. Restore goes through a preview.
-import { SCHEMA_V, stable, sha256Hex } from './schema.js';
+import { SCHEMA_V, stable, sha256Hex, isoDay } from './schema.js';
 import { isEnvelope } from './events.js';
 import { order, project, voidedSet } from './project.js';
-export const BACKUP_NAME = 'arsenal-pro-backup-v1.json';  // filename + app id stay arsenal-pro so v83 files still restore (v84 rename)
+// Alpha fix 9 (v85): downloads carry the PinWraith name and the local date, so a new backup never overwrites the last one.
+// Restore reads the file's contents (app id 'arsenal-pro', format 'backup'), never its name, so v83/v84 files named
+// arsenal-pro-backup-v1.json (LEGACY_BACKUP_NAME) still restore. The app id inside the file is unchanged.
+export const LEGACY_BACKUP_NAME = 'arsenal-pro-backup-v1.json';
+export const backupName = (t = Date.now()) => `pinwraith-backup-${isoDay(t)}.json`;
 const reserved = new Set(['__proto__', 'constructor', 'prototype']);
 function safeTree(v, depth = 0) {
   if (depth > 80) return false;

@@ -616,6 +616,7 @@
       ],
       "unit": [
         "tests/data/account.test.mjs",
+        "tests/data/alpha_v85.test.mjs",
         "tests/data/account_races.test.mjs",
         "tests/data/account_recovery.test.mjs",
         "tests/data/d3.test.mjs",

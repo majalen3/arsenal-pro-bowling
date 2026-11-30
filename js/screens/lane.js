@@ -132,7 +132,7 @@ export function render({ query } = {}) {
     modelNote.hidden = !mi.clamped;
     if (mi.clamped) modelNote.textContent = `Model limit: the model launches at most 0.9 board off the laydown, so its ball starts ${Math.abs(mi.shift)} boards ${(mi.shift > 0) === !isLefty() ? 'left' : 'right'} of your laydown to cross the arrows at ${fmtHalf(target())}. Your stand is unchanged.`;
     if (mi.clamped) modelNote.append(chip('model','model'));
-    lineSum.innerHTML = `<span class="sr-only">Tune shot. </span><span><b class="num">${sd.feet}</b><small>Stand \u00b7 lay ${S.release}</small></span><span class="arrow" aria-hidden="true">→</span><span><b class="num">${fmtHalf(target())}</b><small>Aim</small></span><span><b class="num">${S.speed}</b><small>mph</small></span><span><b class="num">${S.rev}</b><small>rpm</small></span>${icon('tune', 'ls-ic')}`;
+    lineSum.innerHTML = `<span class="sr-only">Tune shot. </span><span><b class="num">${sd.feet}</b><small>Stand \u00b7 laydown ${S.release}</small></span><span class="arrow" aria-hidden="true">→</span><span><b class="num">${fmtHalf(target())}</b><small>Aim</small></span><span><b class="num">${S.speed}</b><small>mph</small></span><span><b class="num">${S.rev}</b><small>rpm</small></span>${icon('tune', 'ls-ic')}`;
     lineSum.querySelectorAll('span').forEach(n => { if (n.querySelector('small')?.textContent === 'mph') n.append(chip(...sp)); if (n.querySelector('small')?.textContent === 'rpm') n.append(chip(...rv)); if (/^(Stand|Aim)/.test(n.querySelector('small')?.textContent || '')) n.append(chip('assumed','input')); });
     const sens = sensitivity(b), n = +sens.split(' ')[0];
     hold.innerHTML = `<span class="hold-bar" aria-hidden="true">${Array.from({ length:6 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span><span>Margin: <b>${sens}</b> small misses still strike</span>`;
@@ -187,10 +187,17 @@ export function render({ query } = {}) {
     const room = h('span', { class:'opt-room', text:`Room ${half(opt.room.left)} left \u00b7 ${half(opt.room.right)} right` });
     optOut.replaceChildren(
       h('div', { class:'opt-line' }, h('span', { class:'prov', 'data-prov':'model', text:'estimate' }), ' ', opt.same ? h('b', { text:'Already your best line' }) : h('b', { text:`${opt.pocket}% pocket` }), opt.same ? null : ` (was ${opt.was}%)`),
-      h('div', { class:'opt-line' }, opt.same ? `${opt.pocket}% pocket \u00b7 ` : null, room));
+      h('div', { class:'opt-line' }, opt.same ? `${opt.pocket}% pocket \u00b7 ` : null, room),
+      opt.same ? null : h('details', { class:'small opt-why', id:'optWhy' }, h('summary', { text:'Why is this different from the Strike line?' }), h('p', { class:'muted', text:optWhy(opt) })));
     optRow.querySelector('#optUndo')?.remove();
     if (!opt.same) optRow.append(h('button', { class:'btn ghost', id:'optUndo', type:'button', 'aria-label':'Undo: back to the line before Optimize', onclick:undoOpt }, h('span', { html:icon('undo') }), h('span', { text:'Undo' })));
     optOut.setAttribute('aria-label', `Estimate from the model, not a measurement. ${opt.same ? 'Already your best line. ' : ''}Pocket ${opt.pocket} percent, ${opt.was} before. You can miss ${half(opt.room.left)} board left or ${half(opt.room.right)} right at the arrows and still enter the pocket window.`);
+  }
+  // Alpha fix 6 (v85): say why Optimize can move far from the Strike line's start. The start is the Rule of 31 line (built for
+  // entry angle); Optimize keeps the line with the most room for a miss, which is often flatter. Numbers are the model's own.
+  function optWhy(o) {
+    const r1 = v => Math.round(v * 10) / 10, flatter = Number.isFinite(o.angle) && Number.isFinite(o.wasAngle) && o.angle < o.wasAngle - 0.4;
+    return `The Strike line starts on the Rule of 31 line, built for entry angle. Optimize keeps the line with the most room for a miss${flatter ? `, here a flatter entry (${r1(o.angle)}\u00b0 vs ${r1(o.wasAngle)}\u00b0), so the read can say Low angle` : ''}. This line is now kept for this ball on Tonight and the Strike line; Undo goes back.`;
   }
   function undoOpt() { if (!opt || !opt.before) return; restore(opt.before); opt = null; paintOpt(); toast('Back on your previous line'); }
   function optimize() {
@@ -207,7 +214,7 @@ export function render({ query } = {}) {
         if (r.none) { opt = null; optOut.hidden = false; optOut.dataset.state = 'none'; optOut.replaceChildren(h('div', { class:'opt-line', text:r.reason })); return; }
         const c = r.forgiving, before = Object.assign(snapshot(), { eyes:app.eyes }), was = r.standard.pocket;
         if (!r.same) adjust({ release:c.lay, target:c.arrows }, { animate:true });
-        opt = { key:optKey(), rel:+S.release, tgt:target(), before, pocket:c.pocket, was, same:r.same, room:F.missRoom(c, lefty) };
+        opt = { key:optKey(), rel:+S.release, tgt:target(), before, pocket:c.pocket, was, same:r.same, room:F.missRoom(c, lefty), angle:c.angle, wasAngle:r.standard.angle };
         paintOpt();
       } finally { optBtn.disabled = false; optBtn.removeAttribute('aria-busy'); optBtn.querySelector('#optLbl').textContent = 'Optimize'; }
     });

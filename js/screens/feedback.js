@@ -27,8 +27,10 @@ export function openFeedback() {
   const text = h('textarea', { id: 'fbText', rows: '4', maxlength: String(F.TEXT_MAX), placeholder: 'What happened, or what would help? (optional)', 'aria-label': 'Your feedback (optional)' });
   const left = h('span', { class: 'small muted', id: 'fbLeft', 'aria-live': 'polite', text: `${F.TEXT_MAX} characters left` });
   text.addEventListener('input', () => { left.textContent = `${F.TEXT_MAX - text.value.length} characters left`; });
-  const send = h('button', { class: 'btn primary block', id: 'fbSend', type: 'button', disabled: true }, 'Send feedback');
-  const kinds = segmented('Feedback type', F.KINDS, null, v => { type = v; send.disabled = false; }, 'wide');
+  // Alpha fix 9 (v85): Send says why it is waiting. The type is the one required choice; the note and screenshot are optional.
+  const need = h('p', { class: 'small', id: 'fbNeed', role: 'status', text: 'Pick Bug, Idea or Praise to send.' });
+  const send = h('button', { class: 'btn primary block', id: 'fbSend', type: 'button', disabled: true, 'aria-describedby': 'fbNeed' }, 'Send feedback');
+  const kinds = segmented('Feedback type', F.KINDS, null, v => { type = v; send.disabled = false; need.hidden = true; }, 'wide');
   kinds.id = 'fbType';
   const file = h('input', { type: 'file', accept: 'image/*', id: 'fbFile', class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true' });
   const shotBox = h('div', { class: 'fb-shot', id: 'fbShotBox' });
@@ -43,7 +45,7 @@ export function openFeedback() {
   };
   file.addEventListener('change', async () => { const f = file.files && file.files[0]; if (!f) return; pick.disabled = true; shot = await shrink(f); pick.disabled = false; if (!shot) toast('That image could not be attached. Try a smaller screenshot.', { kind: 'bad' }); paintShot(); });
   const consent = h('p', { class: 'small muted', id: 'fbConsent', text: `Sends your note, the type, app version ${F.BUILD}, this screen (${where}) and the kind of device (${dev}), only to the ${APP_NAME} server. No name, email, account, balls, scores or ids. Offline, it waits on this phone and sends later.` });
-  const s = sheet({ title: 'Send feedback', id: 'fbSheet', body: h('div', { class: 'stack' }, kinds, text, left, pick, file, shotBox, consent, send,
+  const s = sheet({ title: 'Send feedback', id: 'fbSheet', body: h('div', { class: 'stack' }, kinds, text, left, pick, file, shotBox, consent, need, send,
     h('a', { class: 'small fb-link', href: 'privacy.html#feedback', id: 'fbPrivacy' }, 'What is collected and how to delete it')) });
   send.addEventListener('click', async () => {
     if (!type) return;

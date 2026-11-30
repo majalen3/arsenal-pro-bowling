@@ -143,7 +143,8 @@ export const setProfile = p => {
   const pv = k => p.entered && !p.entered[k] ? { kind:'user', ref:'default' } : { kind:'user' };
   if (p.speed != null && Number.isFinite(+p.speed) && p.speed !== '') f.speed = { v:+p.speed, unit:'mph', at:'unknown', prov:pv('speed') };
   if (p.rev != null && Number.isFinite(+p.rev) && p.rev !== '') f.rev = { v:+p.rev, unit:'rpm', prov:pv('rev') };
-  if (p.pap) f.pap = { v:String(p.pap), unit:'in', prov:{ kind:'user' } }; if (p.tilt) f.tilt = { v:String(p.tilt), unit:null, prov:{ kind:'user' } };
+  if (p.pap) f.pap = { v:String(p.pap), unit:'in', prov:{ kind:'user' } }; if (p.tilt) f.tilt = { v:String(p.tilt), unit:Number.isFinite(+p.tilt) ? 'deg' : null, prov:{ kind:'user' } };
+  if (p.revLo != null && p.revHi != null && Number.isFinite(+p.revLo) && Number.isFinite(+p.revHi)) f.revRange = { lo:+p.revLo, hi:+p.revHi, unit:'rpm', prov:{ kind:'user' } };   // alpha fix 4 (v85)
   record('bowler.edited', 'me', { fields:f });
   emit('profile');
 };

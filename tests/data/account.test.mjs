@@ -82,5 +82,5 @@ test('export returns only my events; delete needs the password and removes the s
 });
 test('network failure on sign-in gives a plain message and stores nothing', async () => {
   const api = mockApi(); const A = await phone(api, 'A', 'code-aaaaaaaa'); api.faults.push('offline');
-  const r = await A.acct.login('x@example.com', 'password-1'); assert.equal(r.ok, false); assert.match(r.error, /reach the server|offline/); assert.equal(A.storage.getItem(KEY), null);
+  const r = await A.acct.login('x@example.com', 'password-1'); assert.equal(r.ok, false); assert.match(r.error, /reach the server|offline|waking up/); assert.equal(A.storage.getItem(KEY), null);
 });

@@ -48,6 +48,12 @@ export function project(events) {
     }
   }
   for (const i of imps) if (P.imports[i]) P.imports[i].undone = true;
+  // Alpha fix 3 (v85): a deleted ball is a tombstone field (ownedBall.edited { deleted: true }, per-field LWW, so it syncs and Undo
+  // writes deleted: false). It leaves P.owned and every bag; its record stays in P.ownedDeleted so history keeps its name.
+  P.ownedDeleted = {};
+  for (const id of Object.keys(P.owned)) if (P.owned[id].deleted === true) { P.ownedDeleted[id] = P.owned[id]; delete P.owned[id]; }
+  for (const id of Object.keys(P.bags)) { const b = P.bags[id], gone = x => x && Object.prototype.hasOwnProperty.call(P.ownedDeleted, x);
+    if ((b.slots || []).some(x => gone(x && x.owned)) || gone(b.spare)) P.bags[id] = Object.assign({}, b, { slots: (b.slots || []).filter(x => !gone(x && x.owned)), spare: gone(b.spare) ? null : b.spare }); }
   for (const a of P.aggregates) { const ss = P.sessions[a.sessionId]; if (ss && ss.ballId && !a.ballId) a.ballId = ss.ballId; }   // BC: a LaneTrax report tagged to a ball
   for (const m of P.measurements) if (accepted.has(m.id)) { m.accepted = true; m.acceptedTs = accepted.get(m.id).ts; }
   // Scoring fix 4: teammates' and Baker throws (data.who) live in P.teamShots, so only the bowler's own frames feed stats

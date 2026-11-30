@@ -74,10 +74,14 @@ export function shakeUp(P, bag, n, rand = Math.random) {
   const shuffle = xs => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const key = ids => ids.slice().sort().join('|'), cur = key(now);
   let ids = null;
-  for (let t = 0; t < 24; t++) {
-    let pick = kept.concat(shuffle(free).slice(0, size - kept.length));
+  // Alpha fix 7 (v85): Ready to bring balls come first; At home balls only fill what Ready balls cannot (first 24 tries), and
+  // only when no other all-Ready mix exists does a shake pull one from home (the last 8 tries).
+  const ready = free.filter(id => !home(P, id)), atHome = free.filter(id => home(P, id));
+  for (let t = 0; t < 32; t++) {
+    const order = t < 24 ? shuffle(ready).concat(shuffle(atHome)) : shuffle(free);
+    let pick = kept.concat(order.slice(0, size - kept.length));
     if (anyModel && !pick.some(id => modeled(P, id))) {   // keep one ball the app can place
-      const m = shuffle(free.filter(id => modeled(P, id)))[0], out = pick.filter(id => !kept.includes(id)).pop();
+      const ms = free.filter(id => modeled(P, id)), m = shuffle(ms.filter(id => !home(P, id)))[0] || shuffle(ms)[0], out = pick.filter(id => !kept.includes(id)).pop();
       if (m && out) pick = pick.filter(id => id !== out).concat([m]);
     }
     ids = pick; if (key(pick) !== cur) break;
