@@ -90,6 +90,9 @@ test('a 300 celebration is after the game only, dismissible, and locked to the q
   const pad = src.slice(src.indexOf("id: 'qlPad'"), src.indexOf("id: 'qlPad'") + 800);
   assert.doesNotMatch(pad, /ql300|perfectGame/);
   assert.doesNotMatch(read('js/screens/welcome.js'), /emblem=|wel-hero|wel-end/);
+  assert.match(read('js/screens/welcome.js'), /id:'welIdent'/);
+  // The brand filter keeps #welBrand; the wordmark must not reuse that id (foundation_smoke select_option).
+  assert.equal([...read('js/screens/welcome.js').matchAll(/id:'welBrand'/g)].length, 1);
 });
 
 test('Tonight / Armory leftovers are gone from user-facing copy, shortcuts and headers', () => {

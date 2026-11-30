@@ -127,7 +127,7 @@ export async function render({ query } = {}) {
   q.oninput = () => { limit = 6; drawResults(); }; brand.onchange = () => { limit = 6; drawResults(); }; draw();
   const mark = brandMark({ size: 48, decorative: true });
   const words = h('div', { class:'wel-words' }, h('span', { class:'brand', text: APP_NAME }), SLOGAN ? h('span', { class:'wel-slogan muted small', text: SLOGAN }) : null);
-  const ident = h('div', { class:'wel-id', id:'welBrand' }, mark, words);
+  const ident = h('div', { class:'wel-id', id:'welIdent' }, mark, words);
   const el = h('section', { class:'screen welcome', id:'welcomeSearch' }, h('header', { class:'wel-top' }, ident, h('button', { class:'btn ghost sm', id:'welSkip', onclick:() => finish(true) }, reviewLegacy ? 'Keep older view' : 'Skip for now')), body, h('footer', { class:'wel-foot' }, count, next));
 
   return { el, title:'Add your balls' };
