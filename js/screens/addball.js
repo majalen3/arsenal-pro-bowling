@@ -44,7 +44,7 @@ export async function render() {
   const body = h('div', { class: 'stack', id: 'abBody' });
   const el = h('section', { class: 'screen list-screen', id: 'addBall' },
     h('header', { class: 'appbar' }, h('button', { class: 'btn ghost', id: 'abBack', 'aria-label': 'Back to Bag', onclick: () => go('#/bag') }, '\u2039 Bag'), h('h1', { class: 'title', text: 'Add a ball' })), body);
-  const st = { q: '', brand: '', pick: null, look: null, lookState: 'idle', lookMsg: '', weight: 15, weightSet: false, level: null, ctl: null, makerCands: null, saving: false, manual: {} };
+  const st = { q: '', brand: '', pick: null, look: null, lookState: 'idle', lookMsg: '', weight: 15, weightSet: false, level: null, ctl: null, makerCands: null, saving: false, manual: {}, openFam: null };
   const q = h('input', { type: 'search', class: 'search', id: 'abQ', placeholder: 'e.g. Storm Hy-Road Pearl', 'aria-label': 'Ball brand and model', autocomplete: 'off', enterkeyhint: 'search' });
   const brandSel = h('select', { id: 'abBrand', 'aria-label': 'Brand for the maker lookup' }, h('option', { value: '', text: 'Brand: detect from name' }),
     ...A.LOOKUP_BRANDS.concat(Object.keys(A.UNSUPPORTED)).map(b => h('option', { value: b, text: b })));
@@ -63,8 +63,26 @@ export async function render() {
         h('span', { class: 'brow-meta', text: (e.src === 'app' ? 'app catalogue' : 'catalogue') + (typeof score === 'string' ? ` \u00b7 ${score}` : score != null ? ` \u00b7 match ${Math.round(score * 100)}%` : ' \u00b7 exact match') })));
     const list = h('div', { class: 'blist', id: 'abList' });
     // Every catalogue entry that contains the typed name (A.browse), the exact alias first; fuzzy-only rows keep their match %.
+    // Colourways of Ice Storm, TZone and Viz-a-Ball collapse to one family row; tap to pick a colourway.
     const scoreOf = new Map(r.candidates.map(c => [c.entry.id, c.score]));
-    A.browse(st.q).forEach(e => list.append(h('div', { class: 'brow' }, row(e, r.exact && e.id === r.exact.id ? null : A.matches(e, st.q) ? 'name match' : scoreOf.get(e.id)))));
+    const items = A.browse(st.q);
+    const scored = e => r.exact && e.id === r.exact.id ? null : A.matches(e, st.q) ? 'name match' : scoreOf.get(e.id);
+    A.groupColorways(items).forEach(g => {
+      if (g.type === 'ball') { list.append(h('div', { class: 'brow' }, row(g.entry, scored(g.entry)))); return; }
+      const open = st.openFam === g.key;
+      list.append(h('div', { class: 'brow' }, h('button', { class: 'brow-main', 'data-family': g.key, 'aria-expanded': String(open), onclick: () => { st.openFam = open ? null : g.key; drawResults(); } },
+        h('span', { class: 'brow-text' }, h('span', { class: 'brow-name', text: `${g.brand} ${g.model}` }),
+          h('span', { class: 'brow-meta', text: `${g.members.length} colorways \u00b7 pick one` })))));
+      if (open) {
+        const ways = h('div', { class: 'brow-ways', role: 'group', 'aria-label': `${g.brand} ${g.model} colorways` });
+        for (const e of g.members) {
+          const label = (A.colorwayFamily(e) || {}).colorway || e.name;
+          ways.append(h('button', { class: 'brow-way', 'data-pick': e.id, onclick: () => pick(e) },
+            h('span', { class: 'brow-name', text: label }), h('span', { class: 'brow-meta', text: (e.src === 'app' ? 'app catalogue' : 'catalogue') + (typeof scored(e) === 'string' ? ` \u00b7 ${scored(e)}` : scored(e) != null ? ` \u00b7 match ${Math.round(scored(e) * 100)}%` : '') })));
+        }
+        list.append(ways);
+      }
+    });
     if (!list.childElementCount) results.append(h('p', { class: 'small', id: 'abNoMatch', text: 'Not in the catalogue.' }));
     results.append(list);
     if (offline()) {   // IA_PLAN §6 midnight/offline: the catalogue still works; the maker lookup needs the network

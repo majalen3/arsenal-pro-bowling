@@ -1,5 +1,13 @@
 # Changelog
 
+## Catalog colourways and TBD re-check — 2026-11-29 America/Chicago; offline build v88
+- **Search no longer lists every Ice Storm, TZone or Viz-a-Ball colourway as a separate first-class hit.** You get one family row, then pick a colourway. Hy-Road models stay separate. Typing a colourway name still finds that exact ball.
+- **Unverified specs were re-checked and left unverified.** Hy-Road Pearl, Solid, X and 40, and Rack Attack, still have no printed RG/diff on a maker page, an archived maker page, or Wikipedia. Nothing was invented. Viz-a-Ball and TZone rows that already omit RG stay TBD.
+- This build is v88 and should merge after PR #27 (v87) and PR #26 (v86). Do not merge without owner OK.
+- Performance budget: JS 1,138,500 -> 1,143,500 (measured 1,141,403); CSS 89,600 -> 89,900 (measured 89,666). No new module or precache entry. See docs/PERF_BUDGET.md.
+- simulatePath unchanged; equivalence 7500/0; no locked file changed. Offline cache `arsenal-pro-v88`.
+
+
 ## Now-phase UX, brand and QA — 2026-11-29 America/Chicago; offline build v87
 - **Welcome asks for ball weight** (12–16 lb or Unknown). Unknown is stored as unknown, not assumed 15. You can set or clear weight on the ball page.
 - **Suggest a bag** still previews first; **Shake it up** still applies now, and says so.

@@ -161,6 +161,38 @@ export function browse(input, { fuzzy = true } = {}) {
   return out;
 }
 
+// Colourway families for search and welcome lists (Now-phase o3). Only models whose maker pages
+// already treat the rows as colourways of one ball: Ice Storm, Brunswick TZone / Target Zone, and Viz-a-Ball.
+// Hy-Road Pearl/Solid/X/40 stay separate models. A lone member is not grouped. browse() itself is unchanged.
+const ICE_STORM_NAMES = new Set(['ice storm', 'ice black white gold', 'ice ocean blue white', 'ice teal silver graphite']);
+export function colorwayFamily(e) {
+  if (!e) return null;
+  const n = canon(e.name), src = String(e.source || '');
+  if (e.brand === 'Storm' && (ICE_STORM_NAMES.has(n) || /ice-storm-bowling-ball/.test(src))) {
+    const colorway = n === 'ice storm' ? 'Colorway not specified' : e.name.replace(/^Ice\s+/i, '').trim() || e.name;
+    return { brand: 'Storm', model: 'Ice Storm', colorway };
+  }
+  const viz = e.name.match(/^(.*?)(?:\s+)viz-?a-?ball$/i);
+  if (viz) return { brand: e.brand, model: 'Viz-a-Ball', colorway: viz[1].trim() || e.name };
+  if (/\bt-?zone\b|\btarget zone\b/i.test(e.name)) {
+    const colorway = e.name.replace(/\btarget zone\b/ig, '').replace(/\bt-?zone\b/ig, '').trim() || e.name;
+    return { brand: e.brand, model: 'TZone', colorway };
+  }
+  return null;
+}
+export function groupColorways(entries) {
+  const groups = new Map(), out = [];
+  for (const e of entries || []) {
+    const f = colorwayFamily(e);
+    if (!f) { out.push({ type: 'ball', entry: e }); continue; }
+    const key = canon(f.brand + ' ' + f.model);
+    let g = groups.get(key);
+    if (!g) { g = { type: 'family', brand: f.brand, model: f.model, key, members: [] }; groups.set(key, g); out.push(g); }
+    g.members.push(e);
+  }
+  return out.map(x => (x.type === 'family' && x.members.length < 2) ? { type: 'ball', entry: x.members[0] } : x);
+}
+
 // ---- Maker lookup result (GET /api/spec-lookup) → fields with manufacturer provenance, for one ball weight.
 export function oilFromCondition(txt) {
   const t = String(txt || '').toLowerCase(), o = [];

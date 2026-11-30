@@ -42,3 +42,29 @@ test('404-gap balls: searchable by the names bowlers type, with maker or archive
   assert.equal(row('Storm Phaze III').fields.diff.v, 0.051); assert.equal(row('Storm PhysiX').fields.intDiff.v, 0.017);
   for (const e of A.catalog().filter(x => x.src === 'catalog')) assert.ok(!/bowlingballvideos|bowwwl|bowlingball\.com|bowlingthismonth/i.test(JSON.stringify(e)), e.name);
 });
+
+test('colourways of Ice Storm, TZone and Viz-a-Ball group; Hy-Road models stay separate', () => {
+  const ice = A.groupColorways(A.browse('Ice Storm'));
+  const iceFam = ice.filter(x => x.type === 'family' && x.model === 'Ice Storm');
+  assert.equal(iceFam.length, 1);
+  assert.ok(iceFam[0].members.length >= 4, 'Ice Storm + three maker colourways');
+  assert.ok(iceFam[0].members.some(e => e.name === 'Ice Storm'));
+  assert.ok(iceFam[0].members.some(e => /Ocean Blue/i.test(e.name)));
+  const tz = A.groupColorways(A.browse('TZone'));
+  const tzFam = tz.find(x => x.type === 'family' && x.model === 'TZone');
+  assert.ok(tzFam, 'TZone family'); assert.ok(tzFam.members.length >= 10);
+  assert.ok(tzFam.members.some(e => /Target Zone/i.test(e.name)), 'Target Zone is the same family');
+  const viz = A.groupColorways(A.browse('Viz-a-Ball'));
+  const vizFam = viz.filter(x => x.type === 'family' && x.model === 'Viz-a-Ball');
+  const br = vizFam.find(x => x.brand === 'Brunswick'), ha = vizFam.find(x => x.brand === 'Hammer');
+  assert.ok(br && br.members.length >= 8, 'Brunswick Viz-a-Ball colourways stay together');
+  assert.ok(ha && ha.members.length >= 2, 'Hammer Viz-a-Ball is a separate family');
+  const hr = A.groupColorways(A.browse('Hy-Road'));
+  assert.equal(hr.filter(x => x.type === 'family').length, 0, 'Hy-Road variants are models, not colourways');
+  assert.ok(hr.filter(x => x.type === 'ball').length >= 5);
+  // A unique colourway name stays a single ball, not a one-member family.
+  const one = A.groupColorways(A.browse('Ice Ocean Blue White').filter(e => /Ocean Blue/i.test(e.name)));
+  assert.equal(one.length, 1); assert.equal(one[0].type, 'ball');
+  // browse() itself is unchanged: every colourway is still listed.
+  assert.ok(A.browse('Ice').filter(e => /ice/i.test(e.name)).length >= 4);
+});
