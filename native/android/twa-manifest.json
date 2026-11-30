@@ -47,7 +47,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "minSdkVersion": 23,
+  "minSdkVersion": 24,
   "orientation": "any",
   "displayOverride": [],
   "fullScopeUrl": "https://majalen3.github.io/arsenal-pro-bowling/",

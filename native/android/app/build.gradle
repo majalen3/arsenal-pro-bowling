@@ -31,8 +31,8 @@ android {
 
     defaultConfig {
         applicationId "app.pinwraith"
-        // androidbrowserhelper 2.8.0 declares minSdk 23; do not lower this.
-        minSdk 23
+        // androidbrowserhelper 2.8.0 declares minSdk 24; do not lower this.
+        minSdk 24
         // Play requires targetSdk 36 for new apps and updates as of 31 Aug 2026.
         targetSdk 36
         versionCode 1
