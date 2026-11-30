@@ -1,3 +1,4 @@
+import { APP_NAME } from '../ui.js';
 // On-device usage counters + local feature flags (docs/PRODUCT_EVAL_1.md §10/§11, Now item 5, 2026-11-02).
 // Nothing here leaves the phone. Counters and flags live in localStorage 'ap_ux', NOT in the IndexedDB event log: the sync
 // outbox uploads every event and backup files carry the log, so a ux.* event there would leave the device (DECISIONS #ux).
@@ -59,9 +60,10 @@ export function followThrough(taps, shots, { need = 3, within = 3 * 3600e3 } = {
   return out;
 }
 // Counts from the event-log projection (read-only). Season night count is a plain count; it never resets for a missed week.
+const localDay = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 export function derived(P, now = now0()) {
   P = P || {}; const d = new Date(now), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1, from = `${y}-08-01`;
-  const sess = Object.values(P.sessions || {}), dayOf = s => s.date || (s.ts ? new Date(s.ts).toISOString().slice(0, 10) : '');
+  const sess = Object.values(P.sessions || {}), dayOf = s => s.date || (s.ts ? localDay(s.ts) : '');   // alpha fix 5: local day
   const nights = new Set(sess.map(dayOf).filter(Boolean));
   return {
     nights: nights.size, seasonNights: [...nights].filter(x => x >= from).length,
@@ -76,7 +78,7 @@ export function summaryOf(st, P, { now = now0(), build = '' } = {}) {
   for (const k of Object.keys(TESTS)) if (st.tests[k] && st.tests[k].on) tests[k] = { arm: armOf(st, k), since: day(st.tests[k].since) };
   const counts = {}; for (const [k, x] of Object.entries(st.c).sort()) counts[k] = { n: x.n, first: day(x.first), last: day(x.last) };
   const flags = {}; for (const k of Object.keys(FLAGS)) flags[k] = flagOf(st, k);
-  return { what: 'Arsenal Pro usage summary (counts only, made on this phone)', made: day(now), build, tests, flags, counts,
+  return { what: `${APP_NAME} usage summary (counts only, made on this phone)`, made: day(now), build, tests, flags, counts,
     data: derived(P, now), s2: followThrough(st.taps, (P && P.shots) || []) };
 }
 // ---- browser wrapper (localStorage; in-memory if storage is blocked)

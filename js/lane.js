@@ -100,7 +100,7 @@ export function createLane(canvas, { onAdjust, lefty = () => false, state = null
     const bStep = lw < 150 ? 10 : 5; for (let b = bStep; b <= 35; b += bStep) g.fillText(String(b), X(boardToX(b, LW)), H - pad.b / 2);
     g.textAlign = 'right';
     [[0,'0'],[15,'15'],[30,'30'],[45,'45'],[60,'60']].forEach(([ft, l]) => { const y = Y(FOUL_Y - ft * PX_FT); g.fillText(l, pad.l - 9, y); g.fillRect(pad.l - 6, y - .5, 3, 1); });
-    g.save(); g.translate(9, (Y(24) + Y(FOUL_Y)) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('FEET', 0, 0); g.restore();
+    g.save(); g.translate(8, (Y(FOUL_Y) + Y(FOUL_Y - 15 * PX_FT)) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('FEET', 0, 0); g.restore();   // alpha fix 9: between the 0 and 15 ticks, never over a number
     if (bp && prog >= 1 && W > 150) {
       const lbl = `${result.bpBoard.toFixed(1)} @ ${Math.round(result.bpFeet)} ft`;
       g.font = '700 11px system-ui, sans-serif'; const tw = g.measureText(lbl).width + 12; let lx = X(bp.x) + 10; if (lx + tw > W - 2) lx = X(bp.x) - 10 - tw;

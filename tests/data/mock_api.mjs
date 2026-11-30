@@ -15,7 +15,7 @@ export function mockApi({ quota = 5000, maxBody = 20480 } = {}) {
     if (u.pathname.startsWith('/api/auth/logout') || u.pathname.startsWith('/api/account')) { const id = who(); if (!id) return res(401, { error: 'Not signed in.' });
       if (u.pathname === '/api/auth/logout') { for (const t in tokens) if (tokens[t] === id && (body.all || 'Bearer ' + t === hd.Authorization)) delete tokens[t]; return res(200, { ok: true }); }
       if (u.pathname === '/api/account' && m === 'GET') return res(200, { user: { id, email: users[id].email }, events: rows.filter(r => r.dev === 'u:' + id).length });
-      if (u.pathname === '/api/account' && m === 'DELETE') { if (body.password !== users[id].password) return res(403, { error: 'Password is wrong.' }); for (let i = rows.length - 1; i >= 0; i--) if (rows[i].dev === 'u:' + id) rows.splice(i, 1); for (const t in tokens) if (tokens[t] === id) delete tokens[t]; delete users[id]; return res(200, { deleted: { account: 1 } }); }
+      if (u.pathname === '/api/account' && m === 'DELETE') { if (body.password !== users[id].password) return res(401, { error: 'password is wrong' }); /* same status as the real API (server.js) */ for (let i = rows.length - 1; i >= 0; i--) if (rows[i].dev === 'u:' + id) rows.splice(i, 1); for (const t in tokens) if (tokens[t] === id) delete tokens[t]; delete users[id]; return res(200, { deleted: { account: 1 } }); }
       if (u.pathname === '/api/account/export') return res(200, { user: { id, email: users[id].email }, events: rows.filter(r => r.dev === 'u:' + id).map(r => r.e) });
       if (u.pathname !== '/api/account/events') return res(404, { error: 'not found' }); dev = 'u:' + id; }
     else if (u.pathname !== '/api/events') return res(404, { error: 'not found' });

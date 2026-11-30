@@ -2,7 +2,7 @@
 // A league team's hub: "Tonight I'm bringing" cards, opt-in plain counts, identity tags, the regular badge and lane-pair notes.
 // Needs an account (the rest of the app does not). Every share is opt-in per team and per item; the secretary invites, removes,
 // sets the league night and handles reports. Offline: the last synced view with an "Offline" chip. Never shown during scoring.
-import { h, icon, toast, sheet, confirmSheet, segmented, emptyState } from '../ui.js';
+import { h, icon, toast, sheet, confirmSheet, segmented, emptyState, APP_NAME } from '../ui.js';
 import { back } from '../router.js';
 import { ready, proj } from '../hub.js';
 import { profile, prefs, setPrefs, on, wakeApi } from '../store.js';
@@ -244,7 +244,7 @@ export async function render({ query }) {
       reports.length ? h('span', { class: 'pill', 'data-tone': 'warn', id: 'tmRepCount', text: `${reports.length} report${reports.length === 1 ? '' : 's'}` }) : null),
       h('button', { class: 'btn primary block', id: 'tmInvite', disabled: !live, onclick: async () => {
         const r = await team.invite(T.id); if (!r.ok) return err(r);
-        const link = joinLink(r.json.code), text = `Join ${T.name} on Arsenal Pro: ${link} (code ${r.json.code}, good for 7 days)`;
+        const link = joinLink(r.json.code), text = `Join ${T.name} on ${APP_NAME}: ${link} (code ${r.json.code}, good for 7 days)`;
         out.innerHTML = ''; out.append(h('p', { class: 'small', text: 'Send this to your teammates yourself (text, group chat). It works for 7 days; the code is shown only now.' }),
           h('code', { class: 'code', id: 'tmCodeOut', text: r.json.code }),
           h('div', { class: 'btn-grid' }, h('button', { class: 'btn ghost', id: 'tmInvShare', onclick: async () => { if (navigator.share) { try { await navigator.share({ title: T.name, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }

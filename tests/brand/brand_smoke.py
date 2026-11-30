@@ -1,8 +1,8 @@
 """v79 brand + theme checks (owner t144u). python tests/brand/brand_smoke.py http://localhost:8351/
- 1. default / legacy: an old install (prefs.theme only) and a bad brand value both land on the default brand (pine) with unchanged dark tokens
+ 1. default / legacy: an old install (prefs.theme only) and a bad brand value both land on the default brand (wraith); an explicit pine pick keeps the v83 tokens
  2. picker: Bag -> Me (tap 1) -> a look (tap 2); the option is >= 44 px, has a tick (not color alone), the page gets data-brand, meta theme-color follows --bg
  3. remembered: reload keeps the look and the mode; Auto follows prefers-color-scheme
- 4. axe serious/critical = 0 on Bag, Lane, Score, Arsenal, Me for all 3 looks x light/dark
+ 4. axe serious/critical = 0 on Bag, Lane, Score, Arsenal, Me for all 4 looks x light/dark
  5. no horizontal scroll and no new vertical scroll on Lane, Score and Arsenal at 390x844 in every look (Bag/Me scroll as before)
 Offline-only: the API is blocked, no external request is allowed (counted)."""
 import asyncio, json, os, sys
@@ -33,9 +33,11 @@ async def main():
         b = await pw.chromium.launch()
         # 1 legacy + bad value
         ctx, p, ext = await boot(b, dict(theme='dark')); a = await attrs(p)
-        check(a['b'] == 'pine' and a['t'] == 'dark' and a['bg'].upper() == '#0B0F0D' and a['meta'].upper() == '#0B0F0D', 'old install (theme only) -> pine dark, tokens unchanged', json.dumps(a)); await ctx.close()
+        check(a['b'] == 'wraith' and a['t'] == 'dark' and a['bg'].upper() == '#0B0F0D' and a['meta'].upper() == '#0B0F0D', 'old install (theme only, no brand saved) -> wraith dark', json.dumps(a)); await ctx.close()
+        ctx, p, ext = await boot(b, dict(theme='dark', brand='pine')); a = await attrs(p)
+        check(a['b'] == 'pine' and a['t'] == 'dark' and a['bg'].upper() == '#0B0F0D' and a['meta'].upper() == '#0B0F0D', 'explicit pine keeps the v83 tokens', json.dumps(a)); await ctx.close()
         ctx, p, ext = await boot(b, dict(theme='dark', brand='<script>')); a = await attrs(p)
-        check(a['b'] == 'pine', 'unknown brand value -> default', json.dumps(a)); await ctx.close()
+        check(a['b'] == 'wraith', 'unknown brand value -> default', json.dumps(a)); await ctx.close()
         # 2 + 3 picker
         ctx, p, ext = await boot(b, dict(theme='dark'))
         await go(p, '/bag'); taps = 0
@@ -52,9 +54,9 @@ async def main():
         check(a['t'] == 'light' and a['b'] == 'maple' and a['bg'].upper() == '#FAF5EB' and a['meta'].upper() == '#FAF5EB', 'Light mode keeps the look; theme-color follows', json.dumps(a))
         check(await p.evaluate("() => document.querySelector('#look-night').dataset.theme") == 'light', 'previews switch to the current mode')
         await p.locator('.seg-opt[data-v=system]').click(); await p.wait_for_timeout(200); a = await attrs(p); check(a['t'] == 'dark', 'Auto follows the phone (dark here)', json.dumps(a)); await ctx.close()
-        ctx, p, ext = await boot(b, dict(theme='system'), scheme='light'); a = await attrs(p); check(a['t'] == 'light' and a['b'] == 'pine', 'Auto + phone light -> light pine', json.dumps(a)); await ctx.close()
+        ctx, p, ext = await boot(b, dict(theme='system'), scheme='light'); a = await attrs(p); check(a['t'] == 'light' and a['b'] == 'wraith', 'Auto + phone light -> light wraith', json.dumps(a)); await ctx.close()
         # 4 + 5 axe and fit, all looks
-        for brand in ('pine', 'maple', 'night'):
+        for brand in ('wraith', 'pine', 'maple', 'night'):
             for mode in ('dark', 'light'):
                 ctx, p, ext = await boot(b, dict(theme=mode, brand=brand)); bad = []; scroll = []
                 for name, r in ROUTES:

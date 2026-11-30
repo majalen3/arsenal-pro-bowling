@@ -1,4 +1,4 @@
-import { h, toast, skeleton, emptyState } from '../ui.js';
+import { h, toast, skeleton, emptyState, APP_NAME } from '../ui.js';
 import { loadIndex, loadSteps, SOURCE } from '../patdata.js';
 import { OIL_LEN } from '../engine.js';
 import { adjust } from '../ctl.js';
@@ -41,7 +41,7 @@ export function render({ params }) {
       const p = (await loadIndex()).find(x => x.slug === slug);
       if (!p) { body.innerHTML = ''; body.append(emptyState('Pattern not found', 'It may have been renamed in the library.', { label:'All patterns', run:() => go('#/learn/patterns') })); return; }
       const steps = await loadSteps(slug); ft = p.ft || 0; g = grid(steps, ft);
-      el.querySelector('.title').textContent = p.name; document.title = p.name + ' \u00b7 Arsenal Pro';
+      el.querySelector('.title').textContent = p.name; document.title = p.name + ' \u00b7 ' + APP_NAME;
       const pre = nearestPreset(ft);
       hm.setAttribute('aria-label', `Oil graph for ${p.name}: ${ft} feet, boards 1 to 39, brighter means more oil loads applied.`);
       cb.setAttribute('aria-label', 'Crossboard oil totals by board.');

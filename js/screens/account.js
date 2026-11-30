@@ -5,18 +5,28 @@ import { on, objGet, wakeApi } from '../store.js';
 import * as hub from '../hub.js';
 import { account } from '../account.js';
 import { EMAIL_RE, passwordProblem } from '../data/account.js';
+import { isoDay } from '../data/schema.js';
 
 const localCounts = () => { const db = hub.db; if (!db) return { balls: 0, games: 0, events: 0, unsynced: 0 };
   const P = db.projection(), ev = db.events(); return { balls: Object.keys(P.owned).length, games: P.games.length, events: ev.length, unsynced: ev.filter(e => !e.synced).length }; };
 const hasData = c => c.balls + c.games > 0;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-function showRecoveryKey(key, done) {
-  const s = sheet({ title: 'Save your recovery key', id: 'recKeySheet', onClose: done, body: h('div', { class: 'stack' },
+// Alpha fix 9 (v85): the key is shown once, so leaving without "I saved it" (scrim, Esc, back, closing the tab) is guarded:
+// the browser asks before unloading, and closing the sheet shows it once more with a warning. The second close is final.
+function showRecoveryKey(key, done, again = false) {
+  let saved = false;
+  const guard = e => { e.preventDefault(); e.returnValue = ''; return ''; };
+  addEventListener('beforeunload', guard);
+  const s = sheet({ title: again ? 'Recovery key not saved yet' : 'Save your recovery key', id: 'recKeySheet', onClose: () => {
+    removeEventListener('beforeunload', guard);
+    if (!saved && !again) { setTimeout(() => showRecoveryKey(key, done, true), 300); return; }
+    done && done(); }, body: h('div', { class: 'stack' },
+    again ? h('p', { class: 'fld-err', id: 'recWarn', role: 'alert', text: 'You closed this before tapping I saved it. Without this key a forgotten password cannot be reset. This is the last time it is shown.' }) : null,
     h('p', { text: 'If you forget your password, this key is the only way back in (there is no email reset). Keep it somewhere safe, like a password manager. It will not be shown again.' }),
     h('code', { class: 'code', id: 'recKey', text: key }),
     h('button', { class: 'btn ghost block', id: 'recCopy', onclick: async () => { try { await navigator.clipboard.writeText(key); toast('Recovery key copied'); } catch (e) { toast('Copy failed. Select the key and copy it.', { kind: 'bad' }); } } }, 'Copy key'),
-    h('button', { class: 'btn primary block', id: 'recDone', onclick: () => s.close() }, 'I saved it')) });
+    h('button', { class: 'btn primary block', id: 'recDone', onclick: () => { saved = true; s.close(); } }, 'I saved it')) });
 }
 
 // Shown right after sign-in when this phone has its own data, and again on Me if the app closed before a choice.
@@ -37,16 +47,18 @@ function authSheet(mode0, after) {
   const key = h('input', { id: 'acctRecKey', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   const form = h('form', { class: 'stack', id: 'acctForm', novalidate: '' });
   const submit = h('button', { class: 'btn primary block', type: 'submit', id: 'acctSubmit' });
+  // Alpha fix 2 (v85): a cold start / 5xx / timeout says so and offers one-tap Try again (same email and password).
+  const retry = h('button', { class: 'btn block', type: 'button', id: 'acctRetry', hidden: true, onclick: () => form.requestSubmit ? form.requestSubmit() : form.onsubmit(new Event('submit')) }, 'Try again');
   const title = { signin: 'Sign in', create: 'Create account', recover: 'Reset password' };
   const s = sheet({ title: 'Account', id: 'acctSheet', body: form });
   function paint() {
-    form.innerHTML = ''; err.textContent = '';
+    form.innerHTML = ''; err.textContent = ''; retry.hidden = true;
     pass.autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
     submit.textContent = title[mode];
     form.append(h('h3', { class: 'card-title', id: 'acctMode', text: title[mode] }),
       h('label', { class: 'fld' }, h('span', { text: 'Email' }), email));
     if (mode === 'recover') form.append(h('label', { class: 'fld' }, h('span', { text: 'Recovery key' }), key));
-    form.append(h('label', { class: 'fld' }, h('span', { text: mode === 'signin' ? 'Password' : 'New password (8+ characters)' }), pass), err, submit);
+    form.append(h('label', { class: 'fld' }, h('span', { text: mode === 'signin' ? 'Password' : 'New password (8+ characters)' }), pass), err, retry, submit);
     if (mode === 'create') form.append(h('p', { class: 'small muted', text: 'Your email is only your sign-in name: no newsletters, no sharing. Your password is stored scrambled (scrypt); nobody can read it.' }));
     const sw = (m, label, id) => h('button', { class: 'btn ghost block', type: 'button', id, onclick: () => { mode = m; paint(); } }, label);
     if (mode !== 'signin') form.append(sw('signin', 'I have an account: sign in', 'acctToSignin'));
@@ -54,7 +66,7 @@ function authSheet(mode0, after) {
     if (mode === 'signin') form.append(sw('recover', 'Forgot password? Use your recovery key', 'acctToRecover'));
   }
   form.onsubmit = async e => {
-    e.preventDefault(); err.textContent = '';
+    e.preventDefault(); err.textContent = ''; retry.hidden = true;
     const em = email.value.trim().toLowerCase(), pw = pass.value;
     if (!EMAIL_RE.test(em)) { err.textContent = 'Enter your email address.'; email.focus(); return; }
     const pp = mode !== 'signin' && passwordProblem(pw); if (pp) { err.textContent = pp; pass.focus(); return; }
@@ -65,7 +77,7 @@ function authSheet(mode0, after) {
     submit.disabled = true; submit.textContent = 'Working\u2026';
     const r = mode === 'create' ? await account.signup(em, pw, { pending }) : mode === 'recover' ? await account.recover(em, key.value.trim(), pw, { pending }) : await account.login(em, pw, { pending });
     submit.disabled = false; submit.textContent = title[mode];
-    if (!r.ok) { err.textContent = r.error; return; }
+    if (!r.ok) { err.textContent = r.error; err.dataset.kind = r.waking ? 'waking' : 'auth'; retry.hidden = !r.waking; return; }
     pass.value = ''; s.close();
     const next = () => { if (pending) chooseMigration(after); else { toast(mode === 'create' ? 'Account created. Signed in.' : 'Signed in. Getting your data\u2026'); after(); } };
     if (r.recoveryKey) showRecoveryKey(r.recoveryKey, next); else next();
@@ -88,7 +100,10 @@ function deleteSheet(after) {
   const s = sheet({ title: 'Delete account', id: 'delSheet', body: h('form', { class: 'stack', onsubmit: async e => {
     e.preventDefault(); if (!pass.value) { err.textContent = 'Enter your password to confirm.'; return; }
     btn.disabled = true; const r = await account.remove(pass.value); btn.disabled = false;
-    if (!r.ok) { err.textContent = r.error; return; }
+    // Alpha fix 1 (v85): a wrong password keeps you signed in, says so, and clears the field for another try.
+    if (!r.ok) { err.textContent = r.error; err.dataset.kind = r.wrongPassword ? 'password' : r.waking ? 'waking' : 'other';
+      if (r.signedOut) { s.close(); toast(r.error, { kind: 'bad' }); after(); return; }
+      if (r.wrongPassword) { pass.value = ''; pass.focus(); } return; }
     s.close(); toast('Account and its server copy deleted. This phone still has your data.'); after(); } },
     h('p', { text: 'This deletes your account, every sign-in, and the copy of your data on the server. It cannot be undone. Data on this phone stays until you remove it.' }),
     h('label', { class: 'fld' }, h('span', { text: 'Password' }), pass), err, btn) });
@@ -97,7 +112,7 @@ function deleteSheet(after) {
 async function exportData() {
   const r = await account.exportAll(); if (!r.ok) { toast(r.error, { kind: 'bad' }); return; }
   const blob = new Blob([JSON.stringify(r.data, null, 1)], { type: 'application/json' });
-  const a = h('a', { href: URL.createObjectURL(blob), download: `arsenal-pro-account-${new Date().toISOString().slice(0, 10)}.json` });
+  const a = h('a', { href: URL.createObjectURL(blob), download: `pinwraith-account-${isoDay(new Date())}.json` });
   a.hidden = true; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast('Account export saved.');
 }

@@ -52,8 +52,8 @@ export function installHow() {
 export function lastBackupAt(meta = {}) { return meta.backupDownloadedAt || 0; }
 // Download the backup file and record when (shared by More and the recap nudge).
 export async function saveBackupFile(db, prefsObj) {
-  const { buildBackup, BACKUP_NAME } = await import('../data/backup.js');
+  const { buildBackup, backupName } = await import('../data/backup.js');
   const b = await buildBackup(db, { prefs: prefsObj, legacy: db.meta.legacySnapshot || null });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' })); a.download = BACKUP_NAME; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' })); a.download = backupName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   await db.setMeta('backupDownloadedAt', Date.now());
 }

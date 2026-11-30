@@ -736,7 +736,7 @@ async def first_viewport(j, sel_or_text, limit=740):
 async def click_text(j, s, pattern, scope='body'):
     loc = j.page.locator(f'{scope} button, {scope} a, {scope} [role=radio], {scope} [role=button], {scope} label, {scope} summary').filter(has_text=re.compile(pattern, re.I))
     if not await loc.count(): return False
-    await loc.first.scroll_into_view_if_needed(); await loc.first.click(); s.taps += 1; await j.settle(400); return True
+    await loc.first.click(); s.taps += 1; await j.settle(400); return True   # click scrolls and re-resolves itself (a screen that re-renders mid-scroll detached the element in CI)
 
 
 async def j13_status(j):
@@ -978,7 +978,7 @@ async def j16_team(j):
             s.check(any(r.get('kind') == 'bag' for r in j.api.acct.reports), 'a report can name the shared item')
             j.api.acct.moderation = 0; j.api.acct.reports.clear()
         async with j.step('Teammate leaves; their shares go with them', task='team') as s:
-            await b.reload(); await b.wait_for_selector('#tmLeave', state='attached'); await b.locator('#tmLeave').scroll_into_view_if_needed(); await b.click('#tmLeave')
+            await b.reload(); await b.wait_for_selector('#tmLeave', state='attached'); await b.wait_for_timeout(300); await b.click('#tmLeave')   # click scrolls and retries if My Team re-renders
             btn = b.locator('.sheet button.danger, [role=dialog] button.danger').first
             if await btn.count(): await btn.click()
             await b.wait_for_timeout(700)

@@ -31,7 +31,7 @@ export async function render({ query } = {}) {
         list.append(h('div', { class:'line-card' },
           h('button', { class:'line-row', onclick:() => { applyLine(l); go('#/lane'); toast(`Loaded \u201c${l.name}\u201d`); } }, h('span', { class:'sr-only', text:'Load on lane: ' }),
             h('span', { class:'swatch', style:{ background:b ? b.color : '#888' } }),
-            h('span', { class:'line-text' }, h('span', { class:'line-name', text:l.name }), h('span', { class:'line-meta', text:`${b ? b.name : l.ballId} \u00b7 Feet ${l.release} \u2192 ${fmtBoard(+arrowsBoard(+l.release, +l.aim).toFixed(1))} \u00b7 ${l.speed} mph \u00b7 ${PATTERN_LABEL[l.pattern] || l.pattern}` }), l.note ? h('span', { class:'line-note', text:l.note }) : null),
+            h('span', { class:'line-text' }, h('span', { class:'line-name', text:l.name }), h('span', { class:'line-meta', text:`${b ? b.name : l.ballId} \u00b7 Laydown ${l.release} \u2192 ${fmtBoard(+arrowsBoard(+l.release, +l.aim).toFixed(1))} \u00b7 ${l.speed} mph \u00b7 ${PATTERN_LABEL[l.pattern] || l.pattern}` }), l.note ? h('span', { class:'line-note', text:l.note }) : null),
             h('span', { class:'sync-ic', title:l.synced ? 'Synced' : 'Not synced yet', html:icon(l.synced ? 'check' : 'cloudOff') })),
           h('button', { class:'icon-btn', 'aria-label':`Delete ${l.name}`, html:icon('trash'), onclick:async () => {
             if (!await confirmSheet({ title:'Delete this line?', text:`\u201c${l.name}\u201d will be removed from this device and the server.` })) return;
@@ -46,7 +46,7 @@ export async function render({ query } = {}) {
     const counts = {}; a.forEach(s => counts[s.miss] = (counts[s.miss] || 0) + 1);
     return [h('div', { class:'chips' }, ...Object.entries(counts).map(([k, n]) => h('span', { class:'pill', text:`${MISS_LABEL[k] || k} \u00d7${n}` }))),
       h('ol', { class:'shot-list' }, ...a.slice(0, 80).map(s => { const b = balls.find(x => x.id === s.ballId);
-        return h('li', {}, h('b', { text:MISS_LABEL[s.miss] || s.miss }), h('span', { text:` \u2192 feet ${s.before.release}\u2192${s.after.release}, speed ${s.before.speed}\u2192${s.after.speed}` }), h('small', { class:'muted', text:` ${b ? b.name : ''} \u00b7 ${PATTERN_LABEL[s.pattern] || ''} \u00b7 ${ago(s.t)}` })); })),
+        return h('li', {}, h('b', { text:MISS_LABEL[s.miss] || s.miss }), h('span', { text:` \u2192 laydown ${s.before.release}\u2192${s.after.release}, speed ${s.before.speed}\u2192${s.after.speed}` }), h('small', { class:'muted', text:` ${b ? b.name : ''} \u00b7 ${PATTERN_LABEL[s.pattern] || ''} \u00b7 ${ago(s.t)}` })); })),
       h('p', { class:'muted small', text:'Shots stay on this device (not synced).' })];
   }
   function notes() {
@@ -75,8 +75,8 @@ export async function render({ query } = {}) {
       if (s.ltx) return `${s.ltx.shots} shots \u00b7 ${s.ltx.strikes} strikes \u00b7 ${s.ltx.spareMade}/${s.ltx.spare} spares`;
       const t = s.throws; return t ? `In progress \u00b7 ${t.strikes} strikes on ${t.first} first balls` : 'Saved'; };
     // IA P2: Results opens on the last night's recap (same headline as the night view), with Fix a frame one tap away.
-    const last = list[0], ls = last.stats || {}, tn = new Date().toISOString().slice(0, 10), isTonight = last.date === tn;
-    const stat = h('div', { class:'lb-stat', id:'lbStat' }, statTile('games', String(ls.games || (ls.ltx ? 1 : 0)), isTonight ? 'games tonight' : 'games last night'),
+    const last = list[0], ls = last.stats || {}, tn = today(), yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, isTonight = last.date === tn;
+    const stat = h('div', { class:'lb-stat', id:'lbStat' }, statTile('games', String(ls.games || (ls.ltx ? 1 : 0)), isTonight ? 'games tonight' : last.date === yday() ? 'games last night' : last.date ? `games on ${fmt(last.date)}` : 'games last time'),
       ls.avg != null ? statTile('avg', String(ls.avg), 'average') : ls.ltx ? statTile('strikes', String(ls.ltx.strikes), 'strikes') : statTile('avg', '\u2014', 'average'));
     const r = C.recapOf(list, last.id, { myAvg: (P.sessions[last.id] || {}).event === 'league' ? (prefs().league || {}).myAvg : null });
     const fixable = last.games.some(g => g.throws && g.throws.length);
@@ -90,7 +90,7 @@ export async function render({ query } = {}) {
         h('span', { class:'pill', text:x.source === 'Scored on Tonight' ? 'Scored' : x.source }))))),
       // GAP (c): every game as a spreadsheet file, made on the phone (toCSV quotes per RFC 4180 and guards formulas).
       h('button', { class:'btn ghost block', id:'gamesCsv', onclick:() => { const rows = C.gamesRows(P, id => ballName(P, id) || id);
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + toCSV(rows)], { type:'text/csv' })); a.download = `arsenal-pro-games-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + toCSV(rows)], { type:'text/csv' })); a.download = `pinwraith-games-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         toast(`Saved ${rows.length - 1} game${rows.length === 2 ? '' : 's'} as CSV`); } }, 'Export games (CSV)')].reduce((acc, x, i, arr) => i === arr.length - 1 ? acc.concat([h('details', { class:'card tn-more', id:'lbMore' }, h('summary', { text:'More: Bowler Card, Season Wrapped, CSV' }), h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/card', id:'goCard' }, 'My Bowler Card'), h('a', { class:'btn ghost', href:'#/wrapped', id:'goWrapped2' }, 'Season Wrapped')), x)]) : acc.concat([x]), []);
   }
   const nightId = query && query.get('night');

@@ -1,7 +1,7 @@
 // "Export my arsenal" (owner item E): one sheet of options reachable from Arsenal and More > Your data, the printable
 // Arsenal sheet (#/arsenal/sheet, window.print with @media print), the bag share card (canvas PNG through the share
 // sheet or a download), the arsenal CSV and the full backup (the existing backup code).
-import { h, toast, sheet } from '../ui.js';
+import { h, toast, sheet, APP_NAME } from '../ui.js';
 import { go } from '../router.js';
 import { ready, proj } from '../hub.js';
 import { profile, prefs } from '../store.js';
@@ -85,9 +85,9 @@ export async function render() {
       m.hall.length ? h('ul', {}, ...m.hall.map(r => h('li', {}, h('b', { text: r.name }), ` retired \u00b7 ${r.games ? r.games + ' games' : 'no games logged'}${r.best != null ? ' \u00b7 best ' + r.best : ''}`))) : h('p', { class: 'ps-muted', text: 'No retired balls.' }),
       m.earned.length ? h('ul', { class: 'ps-marks' }, ...m.earned.map(e => h('li', {}, h('b', { text: e.name }), ' ' + e.marks.join(' \u00b7 ')))) : h('p', { class: 'ps-muted', text: 'Milestones appear from games logged with frames.' })),
     h('footer', { class: 'ps-foot', id: 'psFoot' },
-      h('p', { text: 'Specs: manufacturer data in the Arsenal Pro catalogue' + (m.sources.you ? '; \u2020 specs entered by the bowler from the box or the maker page' : '') + '. TBD = not published or not entered.' }),
-      h('p', { text: 'Games and averages: only games logged with frames in Arsenal Pro, credited to the ball that threw the most first balls; n = complete games. Surface: the bowler\u2019s own finish, else the box finish. Status and bag: as set by the bowler.' }),
-      h('p', { text: m.team && m.team !== 'Arsenal Pro' ? `Arsenal Pro ${m.version} \u00b7 ${m.team}` : `Arsenal Pro ${m.version}` })));
+      h('p', { text: `Specs: manufacturer data in the ${APP_NAME} catalogue` + (m.sources.you ? '; \u2020 specs entered by the bowler from the box or the maker page' : '') + '. TBD = not published or not entered.' }),
+      h('p', { text: `Games and averages: only games logged with frames in ${APP_NAME}, credited to the ball that threw the most first balls; n = complete games. Surface: the bowler\u2019s own finish, else the box finish. Status and bag: as set by the bowler.` }),
+      h('p', { text: m.team && m.team !== APP_NAME ? `${APP_NAME} ${m.version} \u00b7 ${m.team}` : `${APP_NAME} ${m.version}` })));
   const el = h('section', { class: 'screen list-screen ps-screen' },
     h('header', { class: 'appbar no-print' }, h('a', { class: 'btn ghost sm', href: '#/arsenal', id: 'psBack' }, 'Back'), h('h1', { class: 'title', text: 'Sheet' }),
       h('div', { class: 'appbar-actions' }, h('button', { class: 'btn primary sm', id: 'psPrint', 'aria-label': 'Print or save as PDF', onclick: () => window.print() }, 'Print'))),

@@ -1,7 +1,7 @@
 // Me > Tests and usage (Now item 5, docs/PRODUCT_EVAL_1.md §10/§11, docs/SMOKE_TESTS.md). Local feature flags, the three
 // smoke tests (S1/S2/S3) and the on-device counters. Nothing is sent anywhere: "Share my usage summary" opens the phone's
 // own share sheet (or copies the text) only when the bowler taps it.
-import { h, icon, toast, segmented } from '../ui.js';
+import { h, icon, toast, segmented, APP_NAME } from '../ui.js';
 import { back, go } from '../router.js';
 import { ready, proj } from '../hub.js';
 import * as UX from '../cc/ux.js';
@@ -27,7 +27,7 @@ export async function render() {
   const text = () => JSON.stringify(UX.summaryOf(UX.load(), proj(), { build }), null, 1);
   async function share() {
     const t = text();
-    try { if (navigator.share) { await navigator.share({ title: 'Arsenal Pro usage summary', text: t }); UX.count('usage.shared'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { if (navigator.share) { await navigator.share({ title: `${APP_NAME} usage summary`, text: t }); UX.count('usage.shared'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(t); toast('Summary copied. Paste it wherever you like.'); UX.count('usage.shared'); } catch (e) { pre.hidden = false; toast('Copy failed: the summary is shown below.', { kind: 'bad' }); }
   }
   const pre = h('pre', { class: 'small ux-pre', id: 'uxPre', hidden: true, text: text() });
