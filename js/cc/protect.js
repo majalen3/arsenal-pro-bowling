@@ -59,3 +59,23 @@ export async function saveBackupFile(db, prefsObj) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' })); a.download = backupName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   await db.setMeta('backupDownloadedAt', Date.now());
 }
+// n3 (v89): Add to Home Screen help for QR visitors. Pure, so the copy per platform is unit-tested.
+// Platform-correct path: iOS Safari has no install prompt (Share, then Add to Home Screen); Android Chrome can show its own
+// Install prompt when the browser offered one; anything else gets the browser-menu words. The first-visit offline limit is
+// stated plainly: the app can open without signal only after one full open with signal (the service worker must finish).
+export const OFFLINE_LIMIT = 'Open PinWraith once with signal. After that it opens at the lanes without signal.';
+export function installHelp({ ios = false, standalone = false, prompt = false, dismissed = false } = {}) {
+  if (standalone || dismissed) return null;
+  if (ios) return { platform: 'ios', title: 'Put PinWraith on your Home Screen', steps: ['In Safari, tap Share (the square with an arrow).', 'Tap Add to Home Screen, then Add.'], offline: OFFLINE_LIMIT };
+  if (prompt) return { platform: 'prompt', title: 'Install PinWraith on this phone', steps: ['Tap Install. It adds an icon and opens like an app.'], offline: OFFLINE_LIMIT };
+  return { platform: 'menu', title: 'Put PinWraith on your Home Screen', steps: ['Open your browser menu.', 'Tap Install app or Add to Home screen.'], offline: OFFLINE_LIMIT };
+}
+// True once the service worker is active, i.e. the shell is stored for offline use (install waits for the full precache).
+// Waits up to `wait` ms for a first-visit worker to finish installing.
+export async function offlineReady(wait = 8000) {
+  try {
+    if (!('serviceWorker' in navigator)) return false;
+    const r = await navigator.serviceWorker.getRegistration(); if (r && r.active) return true;
+    return await Promise.race([navigator.serviceWorker.ready.then(x => !!(x && x.active)), new Promise(res => setTimeout(() => res(false), wait))]);
+  } catch (_) { return false; }
+}

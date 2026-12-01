@@ -1,6 +1,6 @@
 import { balls } from '../data.js';
 import { S, RANGES } from '../engine.js';
-import { profile, setOwnedMirror, setPrefs } from '../store.js';
+import { profile, setOwnedMirror, setPrefs, prefs } from '../store.js';
 import { h, segmented, stepper, toast, APP_NAME, SLOGAN, brandMark } from '../ui.js';
 import { adjust } from '../ctl.js';
 import { go } from '../router.js';
@@ -8,6 +8,7 @@ import { ready, proj, addMany } from '../hub.js';
 import * as A from '../cc/addball.js';
 import { selectionEvents } from '../cc/ownership.js';
 import { uuid } from '../data/schema.js';
+import * as PR from '../cc/protect.js';
 export const STYLES = [['stroker', 'Stroker'], ['tweener', 'Tweener'], ['cranker', 'Cranker'], ['two', 'Two-handed']];
 export function profileForm(p, onChange) {
   const bad = {};
@@ -61,6 +62,24 @@ function unknownStepper(k, p, set, opts) {
   if (!known) { row.querySelector('output').textContent = 'Not set · model input is assumed'; row.querySelector('input').setAttribute('aria-valuetext', 'Not entered; model input ' + S[k] + ' is assumed'); }
   return row;
 }
+
+// n3 (v89): Add to Home Screen help for league-night QR visitors. Platform-correct steps (cc/protect.installHelp), the honest
+// first-visit offline limit, and a live "ready offline" line once the service worker is active. One tap hides it for good.
+export function installCard({ onDone } = {}) {
+  const help = PR.installHelp({ ios: PR.isIOS(), standalone: PR.isStandalone(), prompt: PR.canPrompt(), dismissed: !!prefsDone() });
+  if (!help) return null;
+  const ready = h('p', { class:'small muted', id:'welInstallReady', role:'status', text:'Saving PinWraith for offline use\u2026' });
+  PR.offlineReady().then(ok => { ready.textContent = ok ? 'Saved for offline. It opens without signal from now on.' : 'Not saved for offline yet. Keep this page open with signal for a moment.'; });
+  const done = () => { setPrefs({ installHelpDone:true }); card.remove(); onDone && onDone(); };
+  const install = help.platform === 'prompt' ? h('button', { class:'btn primary', id:'welInstallBtn', onclick:async () => { if (await PR.promptInstall()) { toast('Installed.'); done(); } } }, 'Install') : null;
+  const card = h('div', { class:'card wel-install', id:'welInstall', role:'group', 'aria-labelledby':'welInstallT' },
+    h('h2', { class:'card-title', id:'welInstallT', text:help.title }),
+    h('ol', { class:'wel-steps small', id:'welInstallSteps' }, ...help.steps.map(t => h('li', { text:t }))),
+    h('p', { class:'small', id:'welInstallOffline', text:help.offline }), ready,
+    h('div', { class:'btn-grid' }, install, h('button', { class:'btn ghost', id:'welInstallDone', onclick:done }, install ? 'Not now' : 'Got it')));
+  return card;
+}
+const prefsDone = () => prefs().installHelpDone === true;
 // Kept for older importers: empty always means empty, including a deliberate all-selected array.
 export async function render({ query } = {}) {
   const db = await ready(), reviewLegacy = !!query?.has('review') && db.meta.ownershipReview?.needed;
@@ -116,7 +135,8 @@ export async function render({ query } = {}) {
       h('div', { class:'btn-grid' }, h('button', { class:'btn ghost', 'data-copy':d.id, onclick:() => { const c = addDraft(d.entry, true); draw(); const f = chosen.querySelector(`[data-nickname="${c.id}"]`); if (f) f.focus(); } }, 'Add another copy'), h('button', { class:'btn ghost', 'data-remove':d.id, onclick:() => { draft.splice(draft.indexOf(d), 1); draw(); } }, 'Remove'))));
   }
   function draw() {
-    body.replaceChildren(h('h1', { class:'title xl', text:reviewing ? 'These are mine' : reviewLegacy ? 'Review your older bag' : 'Add your balls' }), h('p', { class:'muted', text: reviewLegacy ? 'The older app showed 22 catalog models by default. Choose only physical balls you own. Existing saved balls, games and lines stay unchanged.' : 'Your arsenal starts empty. Search the shared catalog, then save only the balls you own. No account needed.' }));
+    const inst = !reviewing && !reviewLegacy ? installCard() : null;
+    body.replaceChildren(inst, h('h1', { class:'title xl', text:reviewing ? 'These are mine' : reviewLegacy ? 'Review your older bag' : 'Add your balls' }), h('p', { class:'muted', text: reviewLegacy ? 'The older app showed 22 catalog models by default. Choose only physical balls you own. Existing saved balls, games and lines stay unchanged.' : 'Your arsenal starts empty. Search the shared catalog, then save only the balls you own. No account needed.' }));
     if (reviewing) { drawReview(); body.append(chosen, h('button', { class:'btn ghost block', id:'welBack', onclick:() => { reviewing = false; draw(); } }, 'Keep choosing')); }
     else { body.append(h('label', { class:'fld' }, h('span', { text:'Find a ball' }), q), h('label', { class:'fld' }, h('span', { text:'Brand filter' }), brand), result,
       h('details', { class:'card', id:'welManual' }, h('summary', { text:'Ball not found? Add by name' }), manualForm()),
