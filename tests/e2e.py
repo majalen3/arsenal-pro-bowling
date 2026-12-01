@@ -2211,11 +2211,46 @@ async def alpha_cycle(b):
     check(not errs, f'[alpha] no page errors {errs[:3]}')
     await c.close()
 
+async def next89_cycle(b):
+    # v89 Next-2-weeks phase (docs/DECISIONS.md 2026-12-01). The API host is blocked (ctx_for), so nothing leaves the box.
+    c = await ctx_for(b, 'phone'); errs = []; p = await page(c, errs)
+    await p.goto(BASE + '#/welcome'); await p.evaluate(WIPE); await p.goto(BASE + '#/welcome'); await p.wait_for_selector('#welInstall')
+    tx = await p.text_content('#welInstall')
+    check('Home Screen' in tx and 'once with signal' in tx, f'[next89] n3 install help with the first-visit offline limit ({tx[:120]!r})')
+    await p.wait_for_function("() => !/^Saving/.test(document.querySelector('#welInstallReady').textContent)", timeout=12000)
+    check('Saved for offline' in await p.text_content('#welInstallReady'), '[next89] n3 says when the app is saved for offline use')
+    small = await p.evaluate("() => [...document.querySelectorAll('#welInstall button, #welInstall a')].filter(e => { const r = e.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).map(e => e.id)")
+    check(not small, f'[next89] n3 targets >= 44px {small}'); await axe_ok(p, '[next89] welcome with install help'); await shot(p, 'next89-install')
+    await p.click('#welInstallDone'); await p.wait_for_function("() => !document.querySelector('#welInstall')")
+    await p.reload(); await p.wait_for_selector('#welSearch')
+    check(not await p.query_selector('#welInstall'), '[next89] n3 Got it hides the help for good')
+    # o10: picks made before Review survive a reload of the tab
+    await p.click('[data-select]'); await p.wait_for_timeout(150); await p.reload(); await p.wait_for_selector('#welNext')
+    check('1 physical ball selected' in await p.text_content('#welCount'), f"[next89] o10 onboarding pick survives a reload ({await p.text_content('#welCount')!r})")
+    # o11: About your throw on the review screen, before the first Strike line
+    await p.click('#welNext'); await p.wait_for_selector('#welThrow')
+    await p.click('#welThrow [data-v="left"]'); await p.fill('#welSpeed', 'fast'); await p.click('#welNext'); await p.wait_for_timeout(300)
+    check(await p.evaluate("() => !!document.querySelector('#welThrow')") and 'Ball speed' in await p.text_content('#welThrowErr'), '[next89] o11 a bad speed is named and nothing saves')
+    await p.fill('#welSpeed', '15.5'); await p.fill('#welRev', '262'); await axe_ok(p, '[next89] review with About your throw'); await shot(p, 'next89-throw')
+    await p.click('#welNext'); await p.wait_for_function("() => location.hash.startsWith('#/bag')")
+    pr = await p.evaluate("() => JSON.parse(localStorage.getItem('ap_profile'))")
+    check(pr.get('hand') == 'left' and pr.get('speed') == 15.5 and pr.get('rev') == 262, f"[next89] o11 hand, speed and revs saved exactly ({pr.get('hand')}, {pr.get('speed')}, {pr.get('rev')})")
+    await p.goto(BASE + '#/tonight'); await p.wait_for_selector('#tonightBody'); await p.wait_for_timeout(600)
+    check(not await p.query_selector('#handAsk') and await p.evaluate("() => JSON.parse(localStorage.getItem('ap_prefs')).handAsked") is True, '[next89] o11 Strike line no longer asks Which hand after the welcome answer')
+    # o10: Restore a file or sign in lands on the account card; units show kg with lb kept beside it
+    await p.goto(BASE + '#/me?focus=account'); await p.wait_for_selector('#accountCard'); await p.wait_for_timeout(500)
+    top = await p.eval_on_selector('#accountCard', 'e => e.getBoundingClientRect().top'); check(0 <= top < 400, f'[next89] o10 #/me?focus=account scrolls to the account card (top {top:.0f})')
+    await p.click('#unitsFld [data-v="metric"]'); await p.wait_for_timeout(200)
+    check(await p.evaluate("() => JSON.parse(localStorage.getItem('ap_prefs')).units") == 'metric', '[next89] units: Me saves kg/m as a display preference')
+    w = await p.evaluate("async () => { const m = await import('./js/cc/units.js'); return m.weight(15, 'metric'); }"); check(w == '6.8 kg (15 lb)', f'[next89] units: 15 lb shows as {w!r}')
+    check(not errs, f'[next89] no page errors {errs[:3]}')
+    await c.close()
+
 async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch()
         only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
-        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('offline', lambda: offline(b))]
+        steps = [('next89', lambda: next89_cycle(b)), ('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('offline', lambda: offline(b))]
         for name, fn in steps:
             if only and name not in only: continue
             try: await asyncio.wait_for(fn(), 240)
