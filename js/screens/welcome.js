@@ -9,6 +9,7 @@ import * as A from '../cc/addball.js';
 import { selectionEvents } from '../cc/ownership.js';
 import { uuid } from '../data/schema.js';
 import * as PR from '../cc/protect.js';
+import * as H from '../cc/hand.js';
 export const STYLES = [['stroker', 'Stroker'], ['tweener', 'Tweener'], ['cranker', 'Cranker'], ['two', 'Two-handed']];
 export function profileForm(p, onChange) {
   const bad = {};
@@ -80,16 +81,27 @@ export function installCard({ onDone } = {}) {
   return card;
 }
 const prefsDone = () => prefs().installHelpDone === true;
+// o10 (v89): onboarding picks survive a reload. Kept in sessionStorage (this tab only), cleared on save or skip.
+// Catalog picks are stored by id and looked up again, so stale catalog copies never come back; typed names keep their own entry.
+const DRAFT_KEY = 'ap_welcome_draft';
+export function draftToStore(draft) { return draft.map(d => ({ id:d.id, name:d.name, copyOf:d.copyOf, weight:d.weight, entryId:d.entry.id, custom:d.entry.src === 'manual' ? { id:d.entry.id, brand:'', name:d.entry.name, fields:{}, src:'manual' } : null })); }
+export function draftFromStore(rows, byId) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map(r => { const entry = r && (r.custom || byId(r.entryId)); return entry ? { id:String(r.id), entry, name:String(r.name || '').slice(0, 100), copyOf:r.copyOf || null, weight:r.weight == null ? null : +r.weight } : null; }).filter(Boolean);
+}
+function keepDraft(draft) { try { if (draft.length) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draftToStore(draft))); else sessionStorage.removeItem(DRAFT_KEY); } catch (_) { /* private mode: picks stay in memory only */ } }
+function loadDraft() { try { const ids = new Map(A.catalog().map(e => [e.id, e])); return draftFromStore(JSON.parse(sessionStorage.getItem(DRAFT_KEY) || '[]'), id => ids.get(id)); } catch (_) { return []; } }
 // Kept for older importers: empty always means empty, including a deliberate all-selected array.
 export async function render({ query } = {}) {
   const db = await ready(), reviewLegacy = !!query?.has('review') && db.meta.ownershipReview?.needed;
+  const p0 = profile() || {}, thr = { hand: H.handOfProfile(p0), speed: p0.entered && !p0.entered.speed ? '' : p0.speed != null ? String(p0.speed) : '', rev: p0.entered && !p0.entered.rev ? '' : p0.rev != null ? String(p0.rev) : '' };
   const draft = [], batchId = 'onboard-' + uuid(); let limit = 6, saving = false, reviewing = false;
   const result = h('div', { class:'blist', id:'welResults', 'aria-live':'polite' }), chosen = h('div', { class:'stack', id:'welChosen' });
   const q = h('input', { type:'search', class:'search', id:'welSearch', placeholder:'Brand or ball name', 'aria-label':'Brand or ball name', autocomplete:'off' });
   const brand = h('select', { id:'welBrand', 'aria-label':'Filter catalog by brand' }, h('option', { value:'', text:'All brands' }), ...[...new Set(A.catalog().map(e => e.brand))].sort().map(b => h('option', { value:b, text:b })));
   const next = h('button', { class:'btn primary block', id:'welNext', onclick:() => { if (reviewing) save(); else { reviewing = true; draw(); } } });
   const body = h('div', { class:'wel-body' }), count = h('p', { class:'small', id:'welCount', role:'status' });
-  const finish = (skip = false) => { setPrefs({ onboarded:true }); go('#/bag', { replace:true }); };   // PRODUCT_SPINE: land on the front door, tonight's bag
+  const finish = (skip = false) => { keepDraft([]); setPrefs({ onboarded:true }); go('#/bag', { replace:true }); };   // PRODUCT_SPINE: land on the front door, tonight's bag
   // A second physical copy sits right under the ball it copies (live eval: it landed at the bottom, so nicknames went on the wrong row).
   const addDraft = (e, near = false) => { const id = 'own-' + uuid(), base = `${e.brand} ${e.name}`.trim(), same = draft.filter(d => d.entry.id === e.id).length;
     const row = { id, entry:e, name:same ? `${base} #${same + 1}` : base, copyOf:same ? e.id : null, weight:null };
@@ -122,8 +134,20 @@ export async function render({ query } = {}) {
     if (groups.length > limit) result.append(h('button', { class:'btn ghost block', id:'welMore', onclick:() => { limit += 6; drawResults(); } }, 'More matches'));
   }
   function paintChosen() {
+    keepDraft(draft);
     count.textContent = `${draft.length} physical ${draft.length === 1 ? 'ball selected' : 'balls selected'} · saved only when you confirm`;
     next.disabled = saving || !draft.length; next.textContent = saving ? 'Saving…' : reviewing ? 'Save my balls' : `Review ${draft.length || ''} selection${draft.length === 1 ? '' : 's'}`;
+  }
+  // o11 (v89): hand, speed and revs before the first Strike line, on the screen they are already on (no extra step or tap).
+  function throwCard() {
+    const err = h('p', { class:'small fld-err', id:'welThrowErr', role:'alert' });
+    const num = (id, label, key, ph, mode) => h('label', { class:'fld' }, h('span', { class:'label', text:label }),
+      h('input', { id, type:'text', inputmode:mode, value:thr[key], placeholder:ph, autocomplete:'off', oninput:e => { thr[key] = e.target.value.slice(0, 8); err.textContent = H.throwPatch({}, thr).problems[0] || ''; } }));
+    return h('div', { class:'card wel-throw', id:'welThrow', role:'group', 'aria-labelledby':'welThrowT' },
+      h('h2', { class:'card-title', id:'welThrowT', text:'About your throw (optional)' }),
+      h('p', { class:'small muted', text:'Strike line uses these. Leave any blank if you are not sure; you can set them later in Me.' }),
+      h('div', { class:'fld' }, h('span', { class:'label', text:'Bowling hand' }), segmented('Bowling hand', [['right', 'Right'], ['left', 'Left']], thr.hand || '', v => { thr.hand = v; }, 'wide')),
+      h('div', { class:'row wel-throw-nums' }, num('welSpeed', 'Ball speed (mph)', 'speed', 'e.g. 15.5', 'decimal'), num('welRev', 'Rev rate (rpm)', 'rev', 'e.g. 300', 'numeric')), err);
   }
   function drawReview() {
     chosen.replaceChildren();
@@ -136,8 +160,8 @@ export async function render({ query } = {}) {
   }
   function draw() {
     const inst = !reviewing && !reviewLegacy ? installCard() : null;
-    body.replaceChildren(inst, h('h1', { class:'title xl', text:reviewing ? 'These are mine' : reviewLegacy ? 'Review your older bag' : 'Add your balls' }), h('p', { class:'muted', text: reviewLegacy ? 'The older app showed 22 catalog models by default. Choose only physical balls you own. Existing saved balls, games and lines stay unchanged.' : 'Your arsenal starts empty. Search the shared catalog, then save only the balls you own. No account needed.' }));
-    if (reviewing) { drawReview(); body.append(chosen, h('button', { class:'btn ghost block', id:'welBack', onclick:() => { reviewing = false; draw(); } }, 'Keep choosing')); }
+    body.replaceChildren(...(inst ? [inst] : []), h('h1', { class:'title xl', text:reviewing ? 'These are mine' : reviewLegacy ? 'Review your older bag' : 'Add your balls' }), h('p', { class:'muted', text: reviewLegacy ? 'The older app showed 22 catalog models by default. Choose only physical balls you own. Existing saved balls, games and lines stay unchanged.' : 'Your arsenal starts empty. Search the shared catalog, then save only the balls you own. No account needed.' }));
+    if (reviewing) { drawReview(); body.append(throwCard(), chosen, h('button', { class:'btn ghost block', id:'welBack', onclick:() => { reviewing = false; draw(); } }, 'Keep choosing')); }
     else { body.append(h('label', { class:'fld' }, h('span', { text:'Find a ball' }), q), h('label', { class:'fld' }, h('span', { text:'Brand filter' }), brand), result,
       h('details', { class:'card', id:'welManual' }, h('summary', { text:'Ball not found? Add by name' }), manualForm()),
       h('p', { class:'small', text:`${A.catalog().length} searchable catalog models, not every ball ever made. Catalog facts may describe a reference weight. Set your ball’s weight on the next screen, or leave it unknown. Missing or unsupported specs have no model path.` }),
@@ -152,15 +176,19 @@ export async function render({ query } = {}) {
     return h('form', { class:'stack', onsubmit:e => { e.preventDefault(); const v = name.value.trim(); if (!v) return; addDraft({ id:'custom-' + uuid(), brand:'', name:v, fields:{}, src:'manual' }); name.value = ''; paintChosen(); toast('Name selected. Review before saving; specs are unknown.'); } }, h('label', { class:'fld' }, h('span', { text:'Ball name (specs optional)' }), name), h('button', { class:'btn ghost block', id:'welManualAdd', type:'submit' }, 'Select this name'));
   }
   async function save() {
-    if (saving || !draft.length) return; saving = true; paintChosen();
+    if (saving || !draft.length) return;
+    const tr = H.throwPatch(profile(), thr); if (tr.problems.length) { toast(tr.problems[0], { kind:'bad' }); const f = document.getElementById('welThrow'); if (f) f.scrollIntoView({ block:'center' }); return; }
+    saving = true; paintChosen();
     try {
       const evs = selectionEvents(draft, batchId);
       await addMany(evs); if (evs.some(e => !db.has(e.id))) throw new Error('Write not confirmed');
       setOwnedMirror([...new Set(Object.values(proj().owned).map(o => o.catalogId).filter(Boolean))], 1);
+      H.saveThrow(thr);
       if (reviewLegacy) await db.setMeta('ownershipReview', { v:1, needed:false, confirmed:true, importId:batchId, at:Date.now() });
       toast(db.backend.kind === 'memory' ? 'Only until this tab closes. Download a backup from Me.' : 'Saved on this phone. Backup is optional in Me.'); finish();
     } catch (_) { saving = false; paintChosen(); toast('Could not finish saving. Your selections remain here. Retry or download a backup in Me.', { kind:'bad' }); }
   }
+  for (const d of loadDraft()) draft.push(d);   // o10 (v89): picks made before Review survive a reload of this tab
   q.oninput = () => { limit = 6; drawResults(); }; brand.onchange = () => { limit = 6; drawResults(); }; draw();
   const mark = brandMark({ size: 48, decorative: true });
   const words = h('div', { class:'wel-words' }, h('span', { class:'brand', text: APP_NAME }), SLOGAN ? h('span', { class:'wel-slogan muted small', text: SLOGAN }) : null);
