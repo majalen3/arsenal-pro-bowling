@@ -56,7 +56,7 @@ test('presets: fingerprint ignores header order/case; second import is one tap',
   assert.equal(headerFingerprint(['Date', 'Speed']), headerFingerprint(['speed', ' DATE']));
   const st = memStore(); assert.equal(presetFor(['a', 'b'], st), null); savePreset(['a', 'b'], { 0: 'date' }, st); assert.deepEqual(presetFor(['B', 'A'], st).mapping, { 0: 'date' });
 });
-test('Ruby preset is a stub awaiting a sample: no fingerprint, no columns', () => { assert.equal(RUBY_PRESET.status, 'awaiting-sample'); assert.equal(RUBY_PRESET.fingerprint, null); assert.ok(!('mapping' in RUBY_PRESET)); });
+test('Ruby preset is ready; detection uses required headers (see ruby.test.mjs)', () => { assert.equal(RUBY_PRESET.status, 'ready'); assert.ok(!('mapping' in RUBY_PRESET)); });
 test('ball matcher: exact alias auto-fills, noise stripped, fuzzy needs confirmation', () => {
   assert.equal(norm('15LB Storm Hy-Road Pearl USED single drill'), 'storm hy road pearl');
   assert.equal(matchBall('Ice Storm').exact, 'ice-storm');

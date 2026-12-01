@@ -283,7 +283,7 @@ async def csv_cycle(b):
     check('4 games in 2 sessions' in txt and '1 row skipped' in txt, '[csv] wide shape detected: 4 games, formula cell skipped as a row error')
     check(await p.query_selector('#impWarn li[data-code=BALL_CONFIRM]') is not None and await p.is_disabled('#impCommit'), '[csv] fuzzy "Big Bite" must be confirmed before import')
     check(await p.evaluate("window.__apData.events()") == n0, '[csv] preview persists nothing')
-    check(await p.query_selector('#csvRuby') is not None, '[csv] Ruby preset stub shown (needs sample)')
+    check(await p.query_selector('#csvRuby') is not None and 'detected automatically' in await p.text_content('#csvRuby'), '[csv] Ruby CSV detection noted on the generic importer')
     await p.click('[data-yes="Big Bite"]'); await p.wait_for_function("() => !document.querySelector('#impCommit').disabled")
     await axe_ok(p, '[csv] preview'); await p.wait_for_timeout(300)
     small = await p.evaluate(SMALL); check(not small, f'[csv] preview targets >= 44px {small[:6]}')
@@ -342,6 +342,62 @@ async def ltx_cycle(b):
     await p.set_input_files('#impFile', pdf); await p.wait_for_selector('#impPreview')
     check(await p.query_selector('#impWarn li[data-code=DUPLICATE]') is not None and await p.is_disabled('#impCommit') and await p.query_selector('#ltxAgain') is not None, '[ltx] same report again: "Already imported" + option to import as a new session')
     check(not errs, '[ltx] no page errors ' + ' | '.join(errs[:2]))
+    await c.close()
+
+async def ruby_cycle(b):
+    # Ruby sensor CSV: Me > Import Ruby CSV > preview (nothing saved) > commit > overlap dedupe > opt-in profile fill.
+    # Uses the synthetic fixture (made-up values). Real owner exports are never in git.
+    import tempfile, subprocess
+    d = tempfile.mkdtemp(); both = os.path.join(d, 'ruby-synthetic.csv'); part = os.path.join(d, 'ruby-session-a.csv'); other = os.path.join(d, 'scores.csv')
+    fx = os.path.abspath('tests/data/fixtures/ruby-synthetic.mjs')
+    subprocess.run(['node', '-e', f"""import('{fx}').then(m=>{{const fs=require('fs');fs.writeFileSync('{both}', m.fileBothSessions());fs.writeFileSync('{part}', m.fileSessionA());fs.writeFileSync('{other}', m.unknownCsv());}})"""], check=True)
+    errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
+    await p.goto(BASE); await p.evaluate(WIPE); await p.evaluate("localStorage.setItem('ap_prefs', JSON.stringify({onboarded:true}))")
+    await p.goto(BASE + '?rb#/me')
+    # Me may paint once, then draw() again when the event log hydrates; a mid-redraw
+    # #goRuby is in the document with a 0x0 box. Wait until the settled button is 44 px.
+    await p.wait_for_function("() => { const e = document.querySelector('#goRuby'); return e && e.getBoundingClientRect().height >= 44; }")
+    hb = await p.eval_on_selector('#goRuby', 'e => e.getBoundingClientRect().height')
+    check(hb >= 44, f'[ruby] Me > Import Ruby CSV is a 44px target ({hb})')
+    await p.click('#goRuby'); await p.wait_for_function("() => location.hash.startsWith('#/import') && location.hash.includes('kind=ruby')")
+    await p.wait_for_selector('#impPick'); await p.wait_for_function("() => window.__apData")
+    check('Import Ruby CSV' in await p.text_content('#impPick'), '[ruby] pick button labelled Import Ruby CSV')
+    n0 = await p.evaluate("window.__apData.events()")
+    await p.set_input_files('#impFile', other); await p.wait_for_selector('#impErr')
+    check('doesn\u2019t look like a Ruby CSV' in await p.text_content('#impErr') and await p.evaluate("window.__apData.events()") == n0, '[ruby] unknown CSV refused, nothing written')
+    await p.set_input_files('#impFile', both); await p.wait_for_selector('#impPreview[data-kind="ruby-csv"]')
+    txt = await p.text_content('#impPreview')
+    check('2 sessions' in txt and '6 unique shot' in txt, f'[ruby] preview counts sessions and unique shots ("{txt[:180]}")')
+    check('Speed' in txt and 'Rev rate' in txt and 'Tilt' in txt and 'PAP' in txt, '[ruby] preview shows speed, revs, tilt and PAP averages')
+    check(await p.evaluate("window.__apData.events()") == n0, '[ruby] preview persists nothing')
+    check(await p.query_selector('[data-ruby-suggest="Yea"]') is not None and await p.input_value('[data-ruby-ball="Yea"]') == '', '[ruby] Yea stays unmapped; Super Nova is only a suggestion')
+    check('Suggestion only' in txt, '[ruby] suggestion is labelled as a suggestion, not applied')
+    await axe_ok(p, '[ruby] preview'); await p.wait_for_timeout(300)
+    small = await p.evaluate(SMALL); check(not small, f'[ruby] preview targets >= 44px {small[:6]}')
+    await shot(p, 'phone-ruby-preview')
+    await p.click('#impCommit'); await p.wait_for_selector('#impDone')
+    n1 = await p.evaluate("() => { const P = window.__apData.projection(); return { ev: window.__apData.events(), shots: P.measurements.filter(m => m.source==='ruby').length, sess: Object.values(P.sessions).filter(s => s.source==='Ruby').length } }")
+    check(n1['shots'] == 6 and n1['sess'] == 2, f'[ruby] commit stored 6 shots in 2 sessions {n1}')
+    await p.set_input_files('#impFile', both); await p.wait_for_selector('#impPreview')
+    check(await p.query_selector('#impWarn li[data-code=DUPLICATE]') is not None and await p.is_disabled('#impCommit'), '[ruby] re-import of the same shots is blocked')
+    # Overlap: a shorter file then the full file adds only the new shots
+    await p.goto(BASE); await p.evaluate(WIPE); await p.evaluate("localStorage.setItem('ap_prefs', JSON.stringify({onboarded:true}))")
+    await p.goto(BASE + '?rb2#/import?kind=ruby'); await p.wait_for_selector('#impPick'); await p.wait_for_function("() => window.__apData")
+    await p.set_input_files('#impFile', part); await p.wait_for_selector('#impPreview[data-kind="ruby-csv"]'); await p.click('#impCommit'); await p.wait_for_selector('#impDone')
+    await p.set_input_files('#impFile', both); await p.wait_for_selector('#impPreview')
+    check('2 new' in await p.text_content('#impPreview') and '4' in await p.text_content('#impWarn'), '[ruby] overlapping file: 4 already saved, 2 new')
+    await p.click('#impCommit'); await p.wait_for_selector('#impDone')
+    shots = await p.evaluate("window.__apData.projection().measurements.filter(m => m.source==='ruby').length")
+    check(shots == 6, f'[ruby] after the overlapping import there are still 6 unique shots ({shots})')
+    await p.goto(BASE + '?rb3#/me'); await p.wait_for_selector('#rubySensor')
+    meta = await p.text_content('#rubySensorMeta'); check('6 shots' in meta and '2 sessions' in meta, f'[ruby] Me profile shows the sensor summary ({meta})')
+    use_h = await p.eval_on_selector('#rubyUseProfile', 'e => e.getBoundingClientRect().height')
+    check(use_h >= 44, f'[ruby] Use these as my profile numbers is a 44px target ({use_h})')
+    await p.click('#rubyUseProfile'); await p.wait_for_timeout(300)
+    pr = await p.evaluate("JSON.parse(localStorage.getItem('ap_profile')||'{}')")
+    check(pr.get('rev') == 256 and pr.get('revLo') == 240 and pr.get('revHi') == 270, f"[ruby] opt-in fills exact rev 256 (not slider-rounded) and the 240–270 range ({pr.get('rev')}, {pr.get('revLo')}-{pr.get('revHi')})")
+    check(pr.get('speed') == 15.17 and pr.get('tilt') and pr.get('pap'), f"[ruby] opt-in fills speed, tilt and PAP ({pr.get('speed')}, {pr.get('tilt')}, {pr.get('pap')})")
+    check(not errs, '[ruby] no page errors ' + ' | '.join(errs[:2]))
     await c.close()
 
 async def tonight_cycle(b):
@@ -2094,6 +2150,7 @@ async def account_cycle(b):
     # Second phone: sign in, no local data -> no migration question, pull gives the same arsenal.
     c2, q = await phone('d-e2e-acct-0002')
     await q.goto(BASE + '?acct3#/more'); await q.wait_for_selector('#acctSignIn'); await q.click('#acctSignIn')
+    await q.wait_for_selector('#acctSheet #acctEmail'); await q.wait_for_timeout(120)   # wait for the sheet (and its 50 ms focus) before typing
     await q.fill('#acctEmail', 'e2e@example.com'); await q.fill('#acctPass', 'wrong-password'); await q.click('#acctSubmit')
     # Wait until the attempt finishes (button enabled again) so a slow mock or a cold first request cannot race the assertion.
     await q.wait_for_function("() => { const b=document.querySelector('#acctSubmit'), e=document.querySelector('#acctErr'); return b && !b.disabled && e && e.textContent.length > 0; }", timeout=30000)
@@ -2147,6 +2204,7 @@ async def alpha_cycle(b):
     check(await p.locator('#recKeySheet').count() == 0, '[alpha] fix 9: I saved it closes the key for good')
     # fix 2: a cold start (503) says "Server waking up" with Try again, never "wrong password"
     await p.click('#acctSignOut'); await p.click('#soKeep'); await p.wait_for_selector('#acctSignIn'); await p.click('#acctSignIn')
+    await p.wait_for_selector('#acctSheet #acctEmail'); await p.wait_for_timeout(120)   # wait for the sheet (and its 50 ms focus) before typing
     m.cold = 1; await p.fill('#acctEmail', 'alpha@example.com'); await p.fill('#acctPass', 'alpha-pass-1'); await p.click('#acctSubmit')
     await p.wait_for_function("() => { const b=document.querySelector('#acctSubmit'), e=document.querySelector('#acctErr'); return b && !b.disabled && e && e.textContent.length > 0; }", timeout=30000)
     er = await p.text_content('#acctErr'); vis = await p.is_visible('#acctRetry')
@@ -2215,7 +2273,7 @@ async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch()
         only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
-        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('offline', lambda: offline(b))]
+        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('ruby', lambda: ruby_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('offline', lambda: offline(b))]
         for name, fn in steps:
             if only and name not in only: continue
             try: await asyncio.wait_for(fn(), 240)

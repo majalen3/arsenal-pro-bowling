@@ -474,9 +474,23 @@ Fixes from the alpha pass (`/workspace/alpha-test/ALPHA_REPORT.md` on the box), 
 
 Offline cache `arsenal-pro-v85`, BUILD `v85`. Regression tests: `tests/data/alpha_v85.test.mjs` (units) and the `alpha` cycle in `tests/e2e.py`, plus an Optimize explanation check in the `laneopt` cycle.
 
+
+## Ruby sensor CSV import — 29 November 2026 (America/Chicago), v86 (owner sent real Ruby CSVs)
+
+The Ruby export columns are no longer unknown. Three real shot/session CSVs (UTF-8 BOM, every field quoted, a narrow no-break space before AM/PM) were read locally and are **not** in git. A clearly labelled synthetic fixture with the same headers drives the tests (`tests/data/fixtures/ruby-synthetic.mjs`).
+
+- **On-device only.** Me › Import Ruby CSV (also reachable as Me › Import a file › Import Ruby CSV). The file never leaves the phone. CSP `script-src 'self'` is unchanged; no new third-party code; no build step. The pick is not on a scoring screen.
+- **Storage.** Per-shot rows are `releaseMeasurement.created` events, plus `session.created` for new Ruby sessions and `import.created` / Undo via `import.voided`. Extra Ruby fields (PAP, timing, skid/hook/roll, the stable `rubyKey`) ride on the existing event `data` object. `project.js` already copies those fields onto `P.measurements`. No locked file (schema, events, migrate, scoring, engine) and no projection code was changed. `simulatePath` is unchanged; equivalence stays 7500/0.
+- **Dedupe.** Identity is Date/Time + Session Start + Shot, after normalising Unicode spaces. In-file repeats keep the first copy. A later file that overlaps an earlier import adds only the new shots (idempotent). An exact same file is also caught by sha256.
+- **Ball nicknames.** Labels such as Yea and Next default to unmapped and never auto-assign. Storm Super Nova is offered only as a suggestion (the owner's usual ball for those nicknames, never applied unless they choose it). An explicit mapping is stored in `ap_ruby_ball_map` for the next import.
+- **Preview, then opt-in profile.** The preview shows sessions, unique shots, date range and averages (speed, revs, tilt, rotation, PAP) before anything is saved. Me › Bowler profile then shows a Ruby sensor summary. **Use these as my profile numbers** fills speed (2 decimals), an exact whole-number rev rate (not snapped to the slider's step of 10) plus `revLo`/`revHi`, tilt and PAP. It is never applied on import.
+- **LaneTrax check (same turn).** The existing PDF importer was run against a real 15 November 2026 session report (56 shots, not in git). It extracts the printed KPIs, outcomes and summary correctly, with no warnings (shot counts add up; KPI impact 12.57 vs table 12.6 is within the 0.05 tolerance). Unusual printed ranges (Entry Board 101.0, Hook Boards 83.4) match the PDF text layer and are kept as printed; the parser was not changed.
+- **Cache.** Offline cache is `arsenal-pro-v86` (v85 is already on main from PR #25).
+- **Deferred.** Witsee / F5 / LaneTrax CSV presets still wait for a real sample of those formats. LaneTalk still has no bowler export. Ruby session aggregates are not written as `sessionAggregate.created` (per-shot measurements are enough; that event stays the LaneTrax shape). Mapping a nickname cannot auto-add a catalog ball to the arsenal.
+
 ## Now-phase UX, brand and QA — 29 November 2026 (America/Chicago), v87 (program plan "Now" items with no owner decision, spend or outside contact)
 
-- **Merge order.** This PR uses offline cache `arsenal-pro-v87` / BUILD `v87`. Open PR #26 (Ruby CSV import) uses v86 and should merge first. Do not merge this PR without owner OK.
+- **Merge order.** Offline cache `arsenal-pro-v87` / BUILD `v87`. PR #26 (v86 Ruby CSV import) is on main; this PR is merged on top of it (owner approved 1 December 2026).
 - **Ball weight in onboarding.** The welcome review asks 12–16 lb or Unknown. Unknown is stored as `null` and labelled "Weight unknown until you set it"; it is never assumed to be 15. The ball page can set or clear the same field. `selectionEvents` already passed weight into `ownedEvent`.
 - **Suggest a bag vs Shake it up.** "Suggest a bag" keeps a preview-first path. "Shake it up" still applies immediately, now with a "Applies now" sublabel so the two actions are no longer easy to confuse.
 - **Account and restore copy** is plain language. Signed-in protection reads "On this phone and in your account"; signed-out reads "Saved on this phone only". Restore/import still says "not a full phone recovery" (tests pin that phrase).

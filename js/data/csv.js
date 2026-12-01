@@ -1,6 +1,6 @@
 // Generic CSV import (DATA_SYSTEM §6.1): RFC 4180 parser, delimiter sniff, header fingerprint presets, auto-mapping,
 // HQ-style score shapes (ported as an algorithm from Bowling-HQ games.py: wide "Game N", frame/shot rows, score column,
-// plain numbers; row errors are collected, never thrown), and a Ruby preset stub that waits for a real sample.
+// plain numbers; row errors are collected, never thrown), and a Ruby preset whose required headers are known (js/data/ruby.js parses the export).
 import { fnv, stable } from './schema.js';
 import { check, toMph, round } from './validate.js';
 import { scoreGame, framesOf } from './scoring.js';
@@ -65,7 +65,10 @@ export function autoMap(headers) {
 export const headerFingerprint = headers => fnv(headers.map(h => String(h).trim().toLowerCase()).sort().join('|'));
 
 // ---- presets (ap_import_presets). storage = {get(): obj, set(obj)} injected so tests stay DOM-free.
-export const RUBY_PRESET = { id: 'ruby-csv', kind: 'ruby-csv', label: 'Ruby release data', status: 'awaiting-sample', fingerprint: null, note: 'Needs a sample file: the Ruby export columns are unknown, so this routes to the generic mapper. No columns are guessed.' };
+// Required Ruby export columns (shot, session, or full-day CSV). Extra or reordered columns are allowed; detection requires all of these names.
+export const RUBY_HEADERS = ['Date / Time','Session Start','Session Type','Shot','Shot Type','Ball','Status','Setup (s)','Approach (s)','Before Pushaway (s)','Pushaway (s)','Swing Height (ft)','Backswing (s)','Downswing (s)','Release (ms)','Release Score','Axis Tilt (°)','Axis Rotation (°)','PAP Over (in)','PAP Up (in)','Loft (ft)','Ball Speed (MPH)','Rev Rate (RPM)','Skid (ft)','Hook (ft)','Breakpoint (ft)','Roll (ft)','Notes','Shot Error'];
+export const RUBY_PRESET = { id: 'ruby-csv', kind: 'ruby-csv', label: 'Ruby release data', status: 'ready', fingerprint: null, note: 'Ruby Bowling CSV (shot, session, or full-day export). Detected by these column names; extra or reordered columns are fine. Ball nicknames stay unmapped until you choose a ball.' };
+
 export function presetFor(headers, storage) { const all = (storage && storage.get()) || {}; return all[headerFingerprint(headers)] || null; }
 export function savePreset(headers, mapping, storage, name) { const all = (storage && storage.get()) || {}; all[headerFingerprint(headers)] = { name: name || null, mapping, savedAt: Date.now() }; storage.set(all); return all; }
 

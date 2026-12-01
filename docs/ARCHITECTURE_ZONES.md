@@ -50,7 +50,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 | **ADD_BALL** |  |  | Add a ball: search, spec-chain client, ownership, pro-shop kit |
 | **GAME** |  |  | Game page / night flow: Tonight scoring screen, fix a frame, league, wake lock |
 | **LOGBOOK** |  |  | Log book: nights, sessions, bowler card, insights, wrapped, exports |
-| **IMPORT** |  |  | Imports: CSV, LaneTrax PDF, backup-file import, validation |
+| **IMPORT** |  |  | Imports: CSV, Ruby sensor CSV, LaneTrax PDF, backup-file import, validation |
 | **PERSISTENCE** |  |  | Local storage, IndexedDB event-log runtime, sync, account, backup, recovery |
 | **ME** |  |  | Me: profile, settings, account card, learn, team, handedness |
 | **SHELL** |  | yes, any change | App shell: index.html, main, router, UI kit, service worker, help, CI |
@@ -138,13 +138,13 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **May import:** SCORING, CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, IMPORT, GAME, LANE, ARSENAL
 - **Tests that cover it:** `card.test.mjs`, `center.test.mjs`, `community.test.mjs`, `corner.test.mjs`, `drill.test.mjs`, Journey J07 recap, Journey J08 insights, Journey J17 cards
 
-#### IMPORT: Imports: CSV, LaneTrax PDF, backup-file import, validation
+#### IMPORT: Imports: CSV, Ruby sensor CSV, LaneTrax PDF, backup-file import, validation
 
-- **Owns:** `js/data/importer.js`, `js/data/csv.js`, `js/data/lanetrax.js`, `js/data/validate.js`, `js/screens/import.js`
-- **Public interface:** `js/data/importer.js`, `js/data/csv.js`, `js/data/lanetrax.js`, `js/data/validate.js`
+- **Owns:** `js/data/importer.js`, `js/data/csv.js`, `js/data/ruby.js`, `js/data/lanetrax.js`, `js/data/validate.js`, `js/screens/import.js`
+- **Public interface:** `js/data/importer.js`, `js/data/csv.js`, `js/data/ruby.js`, `js/data/lanetrax.js`, `js/data/validate.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/import.js`
 - **May import:** SCORING, EVENT_LOG, CATALOG, PERSISTENCE, SHELL
-- **Tests that cover it:** `d1.test.mjs`, `d2.test.mjs`
+- **Tests that cover it:** `d1.test.mjs`, `d2.test.mjs`, `ruby.test.mjs`
 
 #### PERSISTENCE: Local storage, IndexedDB event-log runtime, sync, account, backup, recovery
 
@@ -158,7 +158,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Owns:** `js/screens/more.js`, `js/screens/usage.js`, `js/screens/learn.js`, `js/screens/patterns.js`, `js/screens/conduct.js`, `js/screens/team.js`, `js/screens/welcome.js`, `privacy.html`, `terms.html`
 - **Public interface:** `js/screens/more.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/more.js`, `js/screens/welcome.js`, `js/screens/team.js`, `js/screens/conduct.js`, `js/screens/learn.js`, `js/screens/patterns.js`, `js/screens/usage.js`
-- **May import:** CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, LANE, LOGBOOK, ADD_BALL, ARSENAL, GAME
+- **May import:** CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, LANE, LOGBOOK, ADD_BALL, ARSENAL, GAME, IMPORT
 - **Tests that cover it:** `legal_pages.test.mjs`, `J01`, Journey J09 learning, Journey J16 team
 
 #### SHELL: App shell: index.html, main, router, UI kit, service worker, help, CI

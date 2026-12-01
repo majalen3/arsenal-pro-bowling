@@ -10,7 +10,8 @@ import { saveBackupFile } from '../cc/protect.js';
 import { readBackup, restoreBackup, restoreIssues, recoverySupport } from '../data/backup.js';
 import { planCsv, planLaneTrax } from '../data/importer.js';
 import { parseLaneTrax, BOARD_KEYS } from '../data/lanetrax.js';
-import { FIELDS, RUBY_PRESET, presetFor, savePreset } from '../data/csv.js';
+import { FIELDS, RUBY_PRESET, presetFor, savePreset, parseCSV } from '../data/csv.js';
+import { planRuby, isRubyCsv, rubyRejectMessage, formatPap, loadBallMap, saveBallMap, MAP_KEY } from '../data/ruby.js';
 import { objGet, lsSet } from '../store.js';
 const MAX = 10 * 1024 * 1024;
 export const handlers = [];
@@ -46,6 +47,7 @@ export async function sha256Hex(buf) {
 }
 const PRESETS = 'ap_import_presets';
 const presetStore = { get: () => objGet(PRESETS) || {}, set: v => lsSet(PRESETS, v) };
+const rubyMapStore = { get: () => objGet(MAP_KEY) || {}, set: v => lsSet(MAP_KEY, v) };
 const AT = [['', 'Where was it measured?'], ['release', 'At release'], ['launch', 'At launch (first feet)'], ['average', 'Average down the lane'], ['impact', 'At the pins (impact)'], ['unknown', 'Not sure (kept as unknown)']];
 const SHAPES = { wide: 'Game 1 / Game 2 \u2026 columns', score: 'One score per row', frames: 'Frame-by-frame rows (scored with USBC rules)', plain: 'Plain list of scores' };
 handlers.push({
@@ -53,6 +55,10 @@ handlers.push({
   async preview(f, ctx) {
     const db = await ready(); const buf = await f.arrayBuffer();
     const text = new TextDecoder('utf-8').decode(buf), sha256 = await sha256Hex(buf);
+    const peeked = parseCSV(text);
+    if (ctx.kindHint === 'ruby' && !isRubyCsv(peeked.rows[0])) return { error: rubyRejectMessage() };
+    if (isRubyCsv(peeked.rows[0])) return rubyPreview(f, ctx, text, sha256);
+    if (ctx.kindHint === 'ruby') return { error: rubyRejectMessage() };
     const st = { mapping: null, speedUnit: null, speedAt: null, picks: {}, preset: null };
     const first = planCsv({ text, fileName: f.name, size: f.size, sha256, P: proj(), deviceId: ctx.deviceId });
     if (!first.headers) return { error: first.errors[0] || 'That CSV has no rows. Nothing was imported.' };
@@ -111,12 +117,87 @@ handlers.push({
       }
       wrap.append(h('div', { class: 'row wrap' },
         h('button', { class: 'btn sm ghost', id: 'csvSavePreset', onclick: () => { savePreset(plan.headers, st.mapping, presetStore); st.preset = { mapping: st.mapping }; toast('Mapping saved for files with these columns'); repaint(); } }, 'Save this mapping'),
-        h('span', { class: 'pill', id: 'csvRuby', title: RUBY_PRESET.note, text: 'Ruby preset: needs a sample file' })));
+        h('span', { class: 'pill', id: 'csvRuby', title: RUBY_PRESET.note, text: 'Ruby CSV files are detected automatically' })));
       return wrap;
     };
     build(); return pv;
   },
 });
+function fmtRange(st, unit) {
+  if (!st) return '—';
+  const n = v => unit === 'rpm' ? String(Math.round(v)) : unit === 'mph' ? (Math.round(v * 100) / 100).toFixed(2) : unit === '°' ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100);
+  return `${n(st.avg)} ${unit}  (${n(st.min)}–${n(st.max)})`;
+}
+function fmtWhen(p) {
+  if (!p) return '';
+  const d = new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+}
+function rubyPreview(f, ctx, text, sha256) {
+  const st = { picks: Object.assign({}, loadBallMap(rubyMapStore)) };
+  let importId = null;
+  const pv = { title: 'Import Ruby CSV', kind: 'ruby-csv' };
+  const build = () => {
+    const plan = planRuby({ text, fileName: f.name, size: f.size, sha256, picks: st.picks, mapStorage: rubyMapStore, P: proj(), deviceId: ctx.deviceId, importId });
+    importId = plan.importId;
+    const s = plan.summary, c = plan.counts, warns = [];
+    if (plan.dup && plan.dup.by === 'file') warns.push({ code: 'DUPLICATE', text: 'You already imported this exact file. Undo the earlier import first if you want to bring it in again.' });
+    else if (plan.dup && plan.dup.by === 'shots') warns.push({ code: 'DUPLICATE', text: `All ${c.unique} shot${c.unique === 1 ? '' : 's'} in this file are already in your log. Nothing new to import.` });
+    else if (c.already) warns.push({ code: 'OVERLAP', text: `${c.already} shot${c.already === 1 ? '' : 's'} already in your log will be skipped; ${c.new} new shot${c.new === 1 ? '' : 's'} will be added.` });
+    if (c.inFileDuplicates) warns.push({ code: 'DEDUPED', text: `${c.inFileDuplicates} repeated row${c.inFileDuplicates === 1 ? '' : 's'} in the file were ignored.` });
+    for (const e of (plan.errors || []).slice(0, 5)) warns.push({ code: 'ROW', text: e });
+    for (const i of (plan.issues || []).slice(0, 5)) warns.push({ code: i.level === 'error' ? 'ROW' : 'CHECK', text: i.text });
+    const pap = s && (s.papOver || s.papUp) ? `${formatPap(s.papOver && s.papOver.avg, s.papUp && s.papUp.avg)}  (${formatPap(s.papOver && s.papOver.min, s.papUp && s.papUp.min)} to ${formatPap(s.papOver && s.papOver.max, s.papUp && s.papUp.max)})` : '—';
+    const range = s && s.dateStart ? `${fmtWhen(s.dateStart)} – ${fmtWhen(s.dateEnd)}` : '';
+    Object.assign(pv, {
+      plan, importId: plan.importId, warnings: warns, canCommit: plan.canCommit,
+      summary: [
+        `${c.sessions} session${c.sessions === 1 ? '' : 's'} · ${c.unique} unique shot${c.unique === 1 ? '' : 's'}` + (c.new !== c.unique ? ` · ${c.new} new` : ''),
+        range,
+        `Speed ${fmtRange(s && s.speed, 'mph')}`,
+        `Rev rate ${fmtRange(s && s.rev, 'rpm')}`,
+        `Tilt ${fmtRange(s && s.tilt, '°')} · Rotation ${fmtRange(s && s.rotation, '°')}`,
+        `PAP ${pap}`,
+        'Read on this phone. Nothing is saved until you tap Import. Ball nicknames stay unmapped unless you choose a ball.',
+      ].filter(Boolean),
+      commitLabel: plan.canCommit ? `Import ${c.new} shot${c.new === 1 ? '' : 's'}` : (plan.dup ? 'Already imported' : 'Nothing to import'),
+      async commit() {
+        const mapped = {}; for (const [name, b] of Object.entries(plan.balls)) mapped[name] = b.id || '';
+        saveBallMap(Object.assign(loadBallMap(rubyMapStore), mapped), rubyMapStore);
+        await addMany(plan.events);
+        return `${c.new} Ruby shot${c.new === 1 ? '' : 's'} imported from ${f.name}`;
+      },
+    });
+  };
+  pv.body = repaint => {
+    const plan = pv.plan, wrap = h('div', { class: 'stack', id: 'rubyBody' });
+    wrap.append(h('h3', { class: 'section-title', text: 'Sessions' }),
+      h('ul', { class: 'plain small', id: 'rubySessions' }, ...plan.sessions.map(sess => h('li', { text: `${sess.sessionStart} · ${sess.shots.length} shot${sess.shots.length === 1 ? '' : 's'}${sess.type ? ' · ' + sess.type : ''}` }))));
+    const names = Object.values(plan.balls);
+    if (names.length) {
+      wrap.append(h('h3', { class: 'section-title', text: 'Ball nicknames' }));
+      wrap.append(h('p', { class: 'small muted', text: 'Ruby labels are your nicknames. Leave them unmapped, or choose a ball in your arsenal. A suggestion is only a suggestion.' }));
+      const owned = Object.values((proj().owned) || {});
+      names.forEach((b, i) => {
+        const id = 'rubyBall' + i;
+        const opts = [['', 'Leave unmapped']];
+        if (b.suggestion && !owned.some(o => o.id === b.suggestion.id)) opts.push([b.suggestion.id, b.suggestion.name + ' (catalog)']);
+        for (const o of owned) opts.push([o.id, o.name || o.id]);
+        const sel = h('select', { id, 'data-ruby-ball': b.input, onchange: () => { st.picks[b.input] = sel.value; build(); repaint(); } },
+          ...opts.map(([v, lab]) => h('option', { value: v, text: lab, selected: (b.id || '') === v })));
+        const row = h('div', { class: 'stack', 'data-ruby-row': b.input }, h('label', { for: id, class: 'small', text: `\u201c${b.input}\u201d` }), sel);
+        if (b.suggestion) {
+          const already = b.id && (b.id === b.suggestion.id || b.id === b.suggestion.ownedId);
+          if (!already) row.append(h('p', { class: 'small muted', text: `Suggestion only: this nickname is often the ${b.suggestion.name}. It is not applied unless you choose it.` }),
+            h('button', { class: 'btn ghost block', id: id + 'Hint', 'data-ruby-suggest': b.input, onclick: () => { st.picks[b.input] = b.suggestion.ownedId || b.suggestion.id; build(); repaint(); } }, `Use ${b.suggestion.label}`));
+        }
+        wrap.append(row);
+      });
+    }
+    return wrap;
+  };
+  build(); return pv;
+}
 const LTX_TEXT = {
   SHOT_COUNT_GAP: d => `Shot count: ${d.replace(/^strikes\+leaves\+made\+missed spares = (\d+), Total Shots = (\d+)$/, 'strikes, leaves and spares add up to $1 but the report says $2 total shots')}. Both numbers are kept.`,
   IMPACT_SPEED_KPI_VS_TABLE: d => `Impact speed: ${d.replace(/^KPI ([\d.]+) vs summary mean ([\d.]+)$/, '$1 mph in Key Stats vs $2 mph in the Summary table')}. Both are kept; the Key Stats number may cover strike shots only.`,
@@ -156,9 +237,9 @@ handlers.push({
 export function render({ query }) {
   const kindHint = query.get('kind') || '';
   const out = h('div', { class: 'stack', id: 'impOut', 'aria-live': 'polite' });
-  const input = h('input', { type: 'file', id: 'impFile', class: 'sr-only', accept: kindHint === 'lanetrax' ? '.pdf,application/pdf' : '.json,.csv,.txt,.pdf,application/json,text/csv,application/pdf', onchange: () => { const f = input.files[0]; input.value = ''; if (f) open(f); } });
+  const input = h('input', { type: 'file', id: 'impFile', class: 'sr-only', accept: kindHint === 'lanetrax' ? '.pdf,application/pdf' : kindHint === 'ruby' ? '.csv,.txt,.tsv,text/csv' : '.json,.csv,.txt,.pdf,application/json,text/csv,application/pdf', onchange: () => { const f = input.files[0]; input.value = ''; if (f) open(f); } });
   let openGeneration = 0;
-  const pickLbl = kindHint === 'lanetrax' ? 'Import your LaneTrax session report (PDF)' : 'Choose a file';
+  const pickLbl = kindHint === 'lanetrax' ? 'Import your LaneTrax session report (PDF)' : kindHint === 'ruby' ? 'Import Ruby CSV' : 'Choose a file';
   async function open(f) {
     const ticket = ++openGeneration;
     out.innerHTML = '';
@@ -168,7 +249,7 @@ export function render({ query }) {
     const hd = handlers.find(x => x.match(f, head));
     if (!hd) { out.append(h('p', { class: 'warn-box', role: 'alert', text: `${APP_NAME} can read its own backup (.json), CSV files and LaneTrax session report PDFs. Nothing was imported.` })); return; }
     out.append(h('p', { class: 'muted', text: 'Reading ' + f.name + '\u2026' }));
-    let pv; try { pv = await hd.preview(f, { deviceId: deviceId() }); } catch (e) { console.error(e); pv = { error: 'Could not read that file. Nothing was imported.' }; }
+    let pv; try { pv = await hd.preview(f, { deviceId: deviceId(), kindHint }); } catch (e) { console.error(e); pv = { error: 'Could not read that file. Nothing was imported.' }; }
     if (ticket !== openGeneration) return;
     out.innerHTML = '';
     if (pv.error) { out.append(h('p', { class: 'warn-box', role: 'alert', id: 'impErr', text: pv.error })); return; }
@@ -194,12 +275,12 @@ export function render({ query }) {
   ready().then(() => { const P = proj(); const list = Object.values(P.imports).filter(i => i.kind !== 'seed' || !i.undone).sort((a, b) => b.ts - a.ts);
     if (!list.length) return; imports.append(h('h2', { class: 'section-title', text: 'Past imports' }), ...list.map(i => h('div', { class: 'row between card tight' }, h('span', { class: 'small', text: `${i.label || i.fileName || i.kind}${i.undone ? ' \u00b7 undone' : ''}` }), i.undone ? null : h('button', { class: 'btn sm ghost', 'data-undo': i.id, onclick: async (ev) => { await undoImport(i.id); ev.target.closest('.card').querySelector('span').textContent += ' \u00b7 undone'; ev.target.remove(); toast('Import undone'); } }, 'Undo')))); });
   const el = h('section', { class: 'screen list-screen' },
-    h('header', { class: 'appbar' }, h('button', { class: 'icon-btn', 'aria-label': 'Back', html: icon('back'), onclick: () => back('#/me') }), h('h1', { class: 'title', text: 'Import' })),
+    h('header', { class: 'appbar' }, h('button', { class: 'icon-btn', 'aria-label': 'Back', html: icon('back'), onclick: () => back('#/me') }), h('h1', { class: 'title', text: kindHint === 'ruby' ? 'Import Ruby CSV' : kindHint === 'lanetrax' ? 'LaneTrax report' : 'Import' })),
     h('div', { class: 'stack' },
       h('div', { class: 'card' },
         h('p', { class: 'small', text: 'Files are read on this phone. Nothing is saved until you tap Import. Score imports offer Undo. A backup file restores your games, balls and shots. Some backups also let you review settings on this phone, with an Undo for that review. An account export cannot be restored here, and this is not a full phone recovery.' }),
         h('label', { class: 'btn primary block', for: 'impFile', id: 'impPick', tabindex: '0', onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } } }, pickLbl), input,
-        kindHint === 'lanetrax' ? null : h('button', { class: 'btn ghost block', id: 'impLT', onclick: () => { input.accept = '.pdf,application/pdf'; input.click(); } }, 'Import your LaneTrax session report (PDF)')),
+        kindHint === 'lanetrax' || kindHint === 'ruby' ? null : h('div', { class: 'stack' }, h('button', { class: 'btn ghost block', id: 'impRuby', onclick: () => { location.hash = '#/import?kind=ruby'; } }, 'Import Ruby CSV'), h('button', { class: 'btn ghost block', id: 'impLT', onclick: () => { input.accept = '.pdf,application/pdf'; input.click(); } }, 'Import your LaneTrax session report (PDF)'))),
       recovery, out, imports));
   return { el, title: 'Import', open };
 }
