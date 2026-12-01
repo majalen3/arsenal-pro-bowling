@@ -355,9 +355,20 @@ async def ruby_cycle(b):
     await p.goto(BASE); await p.evaluate(WIPE); await p.evaluate("localStorage.setItem('ap_prefs', JSON.stringify({onboarded:true}))")
     await p.goto(BASE + '?rb#/me')
     # Me may paint once, then draw() again when the event log hydrates; a mid-redraw
-    # #goRuby is in the document with a 0x0 box. Wait until the settled button is 44 px.
-    await p.wait_for_function("() => { const e = document.querySelector('#goRuby'); return e && e.getBoundingClientRect().height >= 44; }")
-    hb = await p.eval_on_selector('#goRuby', 'e => e.getBoundingClientRect().height')
+    # #goRuby is in the document with a 0x0 box. Wait until the height stays at least 44 px
+    # across two frames so the measure does not catch a replacement node at 0 px.
+    hb = await p.evaluate("""async () => {
+      const h = () => { const e = document.querySelector('#goRuby'); return e ? e.getBoundingClientRect().height : 0; };
+      const t0 = Date.now();
+      while (Date.now() - t0 < 10000) {
+        if (h() >= 44) {
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const v = h(); if (v >= 44) return v;
+        }
+        await new Promise(r => requestAnimationFrame(r));
+      }
+      return h();
+    }""")
     check(hb >= 44, f'[ruby] Me > Import Ruby CSV is a 44px target ({hb})')
     await p.click('#goRuby'); await p.wait_for_function("() => location.hash.startsWith('#/import') && location.hash.includes('kind=ruby')")
     await p.wait_for_selector('#impPick'); await p.wait_for_function("() => window.__apData")
