@@ -619,6 +619,7 @@
         "tests/data/account.test.mjs",
         "tests/data/alpha_v85.test.mjs",
         "tests/data/now_v87.test.mjs",
+        "tests/data/next_v89.test.mjs",
         "tests/data/account_races.test.mjs",
         "tests/data/account_recovery.test.mjs",
         "tests/data/d3.test.mjs",
@@ -702,7 +703,9 @@
         "js/screens/feedback.js",
         ".github/**",
         ".nojekyll",
-        ".gitignore"
+        ".gitignore",
+        "js/i18n.js",
+        "js/cc/units.js"
       ],
       "public": [
         "js/router.js",
@@ -713,7 +716,9 @@
         "js/screens/help.js",
         "js/main.js",
         "js/feedback.js",
-        "js/cc/feedback.js"
+        "js/cc/feedback.js",
+        "js/i18n.js",
+        "js/cc/units.js"
       ],
       "allow": [
         "PERSISTENCE",

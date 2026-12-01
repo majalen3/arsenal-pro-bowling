@@ -63,12 +63,12 @@ export async function saveBackupFile(db, prefsObj) {
 // Platform-correct path: iOS Safari has no install prompt (Share, then Add to Home Screen); Android Chrome can show its own
 // Install prompt when the browser offered one; anything else gets the browser-menu words. The first-visit offline limit is
 // stated plainly: the app can open without signal only after one full open with signal (the service worker must finish).
-export const OFFLINE_LIMIT = 'Open PinWraith once with signal. After that it opens at the lanes without signal.';
+import { t } from '../i18n.js';
+export const OFFLINE_LIMIT = t('install.offline');
 export function installHelp({ ios = false, standalone = false, prompt = false, dismissed = false } = {}) {
   if (standalone || dismissed) return null;
-  if (ios) return { platform: 'ios', title: 'Put PinWraith on your Home Screen', steps: ['In Safari, tap Share (the square with an arrow).', 'Tap Add to Home Screen, then Add.'], offline: OFFLINE_LIMIT };
-  if (prompt) return { platform: 'prompt', title: 'Install PinWraith on this phone', steps: ['Tap Install. It adds an icon and opens like an app.'], offline: OFFLINE_LIMIT };
-  return { platform: 'menu', title: 'Put PinWraith on your Home Screen', steps: ['Open your browser menu.', 'Tap Install app or Add to Home screen.'], offline: OFFLINE_LIMIT };
+  const platform = ios ? 'ios' : prompt ? 'prompt' : 'menu', steps = { ios: ['ios1', 'ios2'], prompt: ['prompt1'], menu: ['menu1', 'menu2'] }[platform];
+  return { platform, title: t('install.title.' + platform), steps: steps.map(k => t('install.step.' + k)), offline: t('install.offline') };
 }
 // True once the service worker is active, i.e. the shell is stored for offline use (install waits for the full precache).
 // Waits up to `wait` ms for a first-visit worker to finish installing.

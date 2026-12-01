@@ -10,6 +10,8 @@ import { selectionEvents } from '../cc/ownership.js';
 import { uuid } from '../data/schema.js';
 import * as PR from '../cc/protect.js';
 import * as H from '../cc/hand.js';
+import { t } from '../i18n.js';
+import * as U from '../cc/units.js';
 export const STYLES = [['stroker', 'Stroker'], ['tweener', 'Tweener'], ['cranker', 'Cranker'], ['two', 'Two-handed']];
 export function profileForm(p, onChange) {
   const bad = {};
@@ -69,15 +71,15 @@ function unknownStepper(k, p, set, opts) {
 export function installCard({ onDone } = {}) {
   const help = PR.installHelp({ ios: PR.isIOS(), standalone: PR.isStandalone(), prompt: PR.canPrompt(), dismissed: !!prefsDone() });
   if (!help) return null;
-  const ready = h('p', { class:'small muted', id:'welInstallReady', role:'status', text:'Saving PinWraith for offline use\u2026' });
-  PR.offlineReady().then(ok => { ready.textContent = ok ? 'Saved for offline. It opens without signal from now on.' : 'Not saved for offline yet. Keep this page open with signal for a moment.'; });
+  const ready = h('p', { class:'small muted', id:'welInstallReady', role:'status', text:t('install.saving') });
+  PR.offlineReady().then(ok => { ready.textContent = t(ok ? 'install.ready' : 'install.notReady'); });
   const done = () => { setPrefs({ installHelpDone:true }); card.remove(); onDone && onDone(); };
-  const install = help.platform === 'prompt' ? h('button', { class:'btn primary', id:'welInstallBtn', onclick:async () => { if (await PR.promptInstall()) { toast('Installed.'); done(); } } }, 'Install') : null;
+  const install = help.platform === 'prompt' ? h('button', { class:'btn primary', id:'welInstallBtn', onclick:async () => { if (await PR.promptInstall()) { toast('Installed.'); done(); } } }, t('install.install')) : null;
   const card = h('div', { class:'card wel-install', id:'welInstall', role:'group', 'aria-labelledby':'welInstallT' },
     h('h2', { class:'card-title', id:'welInstallT', text:help.title }),
     h('ol', { class:'wel-steps small', id:'welInstallSteps' }, ...help.steps.map(t => h('li', { text:t }))),
     h('p', { class:'small', id:'welInstallOffline', text:help.offline }), ready,
-    h('div', { class:'btn-grid' }, install, h('button', { class:'btn ghost', id:'welInstallDone', onclick:done }, install ? 'Not now' : 'Got it')));
+    h('div', { class:'btn-grid' }, install, h('button', { class:'btn ghost', id:'welInstallDone', onclick:done }, t(install ? 'install.notNow' : 'install.gotIt'))));
   return card;
 }
 const prefsDone = () => prefs().installHelpDone === true;
@@ -144,10 +146,10 @@ export async function render({ query } = {}) {
     const num = (id, label, key, ph, mode) => h('label', { class:'fld' }, h('span', { class:'label', text:label }),
       h('input', { id, type:'text', inputmode:mode, value:thr[key], placeholder:ph, autocomplete:'off', oninput:e => { thr[key] = e.target.value.slice(0, 8); err.textContent = H.throwPatch({}, thr).problems[0] || ''; } }));
     return h('div', { class:'card wel-throw', id:'welThrow', role:'group', 'aria-labelledby':'welThrowT' },
-      h('h2', { class:'card-title', id:'welThrowT', text:'About your throw (optional)' }),
-      h('p', { class:'small muted', text:'Strike line uses these. Leave any blank if you are not sure; you can set them later in Me.' }),
-      h('div', { class:'fld' }, h('span', { class:'label', text:'Bowling hand' }), segmented('Bowling hand', [['right', 'Right'], ['left', 'Left']], thr.hand || '', v => { thr.hand = v; }, 'wide')),
-      h('div', { class:'row wel-throw-nums' }, num('welSpeed', 'Ball speed (mph)', 'speed', 'e.g. 15.5', 'decimal'), num('welRev', 'Rev rate (rpm)', 'rev', 'e.g. 300', 'numeric')), err);
+      h('h2', { class:'card-title', id:'welThrowT', text:t('throw.title') }),
+      h('p', { class:'small muted', text:t('throw.why') }),
+      h('div', { class:'fld' }, h('span', { class:'label', text:t('throw.hand') }), segmented(t('throw.hand'), [['right', t('throw.right')], ['left', t('throw.left')]], thr.hand || '', v => { thr.hand = v; }, 'wide')),
+      h('div', { class:'row wel-throw-nums' }, num('welSpeed', t('throw.speed'), 'speed', 'e.g. 15.5', 'decimal'), num('welRev', t('throw.rev'), 'rev', 'e.g. 300', 'numeric')), err);
   }
   function drawReview() {
     chosen.replaceChildren();
@@ -155,7 +157,7 @@ export async function render({ query } = {}) {
       h('label', { class:'fld' }, h('span', { text:'Name for this physical copy' }), h('input', { value:d.name, maxlength:100, 'data-nickname':d.id, oninput:e => { d.name = e.target.value.slice(0,100); } })),
       h('div', { class:'fld' }, h('span', { class:'label', text:'Ball weight' }),
         segmented('Ball weight', [['', 'Unknown'], ['16', '16 lb'], ['15', '15 lb'], ['14', '14 lb'], ['13', '13 lb'], ['12', '12 lb']], d.weight == null ? '' : String(d.weight), v => { d.weight = v === '' ? null : +v; }, 'wide wrap'),
-        h('p', { class:'small muted', text: d.weight == null ? 'Weight unknown until you set it. Catalog specs may still use a reference weight.' : d.weight + ' lb for this physical ball.' })),
+        h('p', { class:'small muted', text: d.weight == null ? 'Weight unknown until you set it. Catalog specs may still use a reference weight.' : U.weight(d.weight, prefs().units) + ' for this physical ball.' })),
       h('div', { class:'btn-grid' }, h('button', { class:'btn ghost', 'data-copy':d.id, onclick:() => { const c = addDraft(d.entry, true); draw(); const f = chosen.querySelector(`[data-nickname="${c.id}"]`); if (f) f.focus(); } }, 'Add another copy'), h('button', { class:'btn ghost', 'data-remove':d.id, onclick:() => { draft.splice(draft.indexOf(d), 1); draw(); } }, 'Remove'))));
   }
   function draw() {

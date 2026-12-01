@@ -6,7 +6,7 @@
 // Offline cache v88. Merge after PR #27 (v87 Now-phase UX) and PR #26 (Ruby CSV import, v86).
 const CACHE = 'arsenal-pro-v88';
 const SHELL = ['./', 'index.html', 'privacy.html', 'terms.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg', 'icons/echo-stitch.svg', 'icons/icon-192.png',
-  'js/main.js', 'js/store.js', 'js/ui.js', 'js/router.js', 'js/engine.js', 'js/data.js', 'js/lane.js', 'js/deck.js', 'js/pinsim.js', 'js/ctl.js', 'js/laneseed.js', 'js/labels.js', 'js/patdata.js',
+  'js/main.js', 'js/i18n.js', 'js/cc/units.js', 'js/store.js', 'js/ui.js', 'js/router.js', 'js/engine.js', 'js/data.js', 'js/lane.js', 'js/deck.js', 'js/pinsim.js', 'js/ctl.js', 'js/laneseed.js', 'js/labels.js', 'js/patdata.js',
   'js/screens/lane.js', 'js/screens/pickers.js', 'js/screens/arsenal.js', 'js/screens/insights.js', 'js/screens/ball.js', 'js/screens/compare.js',
   'js/screens/patterns.js', 'js/screens/pattern.js', 'js/screens/sessions.js', 'js/screens/more.js', 'js/screens/learn.js', 'js/screens/welcome.js', 'data/patterns-index.json',
   'js/hub.js', 'js/sync.js', 'js/screens/import.js', 'js/data/schema.js', 'js/data/events.js', 'js/data/project.js', 'js/data/scoring.js', 'js/data/validate.js',

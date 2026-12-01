@@ -151,7 +151,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Owns:** `js/store.js`, `js/hub.js`, `js/sync.js`, `js/account.js`, `js/data/db.js`, `js/data/idb.js`, `js/data/backup.js`, `js/data/local_recovery.js`, `js/data/privacy.js`, `js/data/foundation.js`, `js/data/seed.js`, `js/data/sync.js`, `js/data/account.js`, `js/data/team.js`, `js/cc/protect.js`, `js/screens/recovery.js`, `js/screens/account.js`, `js/cc/hand.js`, `js/screens/hand.js`, `js/cc/wake.js`
 - **Public interface:** `js/store.js`, `js/hub.js`, `js/sync.js`, `js/account.js`, `js/data/backup.js`, `js/data/local_recovery.js`, `js/data/team.js`, `js/data/account.js`, `js/data/db.js`, `js/data/seed.js`, `js/data/foundation.js`, `js/cc/protect.js`, `js/screens/recovery.js`, `js/screens/account.js`, `js/cc/hand.js`, `js/screens/hand.js`, `js/cc/wake.js`
 - **May import:** EVENT_LOG, CATALOG, ENGINE, SHELL
-- **Tests that cover it:** `account.test.mjs`, `alpha_v85.test.mjs`, `now_v87.test.mjs`, `account_races.test.mjs`, `account_recovery.test.mjs`, `d3.test.mjs`, `foundation.test.mjs`, `local_recovery.test.mjs`, `restore_safety.test.mjs`, `protect.test.mjs`, `hand.test.mjs`, `wake.test.mjs`, `team_moderation.test.mjs`, `rename_migrate.test.mjs`, Journey J11 data trust, Local recovery review (local_recovery_smoke.py), Launch foundation smoke (foundation_smoke.py)
+- **Tests that cover it:** `account.test.mjs`, `alpha_v85.test.mjs`, `now_v87.test.mjs`, `next_v89.test.mjs`, `account_races.test.mjs`, `account_recovery.test.mjs`, `d3.test.mjs`, `foundation.test.mjs`, `local_recovery.test.mjs`, `restore_safety.test.mjs`, `protect.test.mjs`, `hand.test.mjs`, `wake.test.mjs`, `team_moderation.test.mjs`, `rename_migrate.test.mjs`, Journey J11 data trust, Local recovery review (local_recovery_smoke.py), Launch foundation smoke (foundation_smoke.py)
 
 #### ME: Me: profile, settings, account card, learn, team, handedness
 
@@ -163,8 +163,8 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 
 #### SHELL: App shell: index.html, main, router, UI kit, service worker, help, CI
 
-- **Owns:** `index.html`, `sw.js`, `js/main.js`, `js/router.js`, `js/ui.js`, `js/perf.js`, `js/cc/ux.js`, `js/cc/help.js`, `js/screens/help.js`, `js/feedback.js`, `js/cc/feedback.js`, `js/screens/feedback.js`, `.github/**`, `.nojekyll`, `.gitignore`
-- **Public interface:** `js/router.js`, `js/ui.js`, `js/perf.js`, `js/cc/ux.js`, `js/cc/help.js`, `js/screens/help.js`, `js/main.js`, `js/feedback.js`, `js/cc/feedback.js`
+- **Owns:** `index.html`, `sw.js`, `js/main.js`, `js/router.js`, `js/ui.js`, `js/perf.js`, `js/cc/ux.js`, `js/cc/help.js`, `js/screens/help.js`, `js/feedback.js`, `js/cc/feedback.js`, `js/screens/feedback.js`, `.github/**`, `.nojekyll`, `.gitignore`, `js/i18n.js`, `js/cc/units.js`
+- **Public interface:** `js/router.js`, `js/ui.js`, `js/perf.js`, `js/cc/ux.js`, `js/cc/help.js`, `js/screens/help.js`, `js/main.js`, `js/feedback.js`, `js/cc/feedback.js`, `js/i18n.js`, `js/cc/units.js`
 - **May import:** PERSISTENCE, BAG, LANE, ARSENAL, ADD_BALL, GAME, LOGBOOK, IMPORT, ME
 - **Tests that cover it:** `help.test.mjs`, `preload_routes.test.mjs`, `sw_precache.test.mjs`, `ux.test.mjs`, `feedback.test.mjs`, Spine tabs + click depth (product_spine.py), `Feedback button, survey, opt-ins (feedback_smoke.py)`
 

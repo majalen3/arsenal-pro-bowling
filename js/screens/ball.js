@@ -1,6 +1,7 @@
 import { balls, rgTxt, diffTxt, coverKind, modelOK, specNote } from '../data.js';
 import { readInfo, analyze, S } from '../engine.js';
-import { app, linesForBall, lsGet, LS, applyLine, logFinish, esc } from '../store.js';
+import { app, linesForBall, lsGet, LS, applyLine, logFinish, esc, prefs } from '../store.js';
+import * as U from '../cc/units.js';
 import { h, icon, toast, emptyState, sheet, segmented } from '../ui.js';
 import { setBall, modelIn } from '../ctl.js';
 import { seedLine } from '../laneseed.js';
@@ -109,7 +110,7 @@ function keepToggle(P, own, b) {
 function recordCard(P, own) {
   const rec = ARM.records(P)[own.id], row = (k, v, id) => [h('dt', { text:k }), h('dd', { id, text:v })];
   return h('div', { class:'card', id:'ballRecord' }, h('h2', { class:'card-title', text:'Record' }),
-    h('dl', { class:'ball-facts' }, ...row('Weight', own.weight != null ? own.weight + ' lb' : 'Weight unknown', 'ballFactWeight'), ...row('Layout', typeof own.layout === 'string' && own.layout ? own.layout : '\u2014', 'ballFactLayout'),
+    h('dl', { class:'ball-facts' }, ...row('Weight', own.weight != null ? U.weight(own.weight, prefs().units) : 'Weight unknown', 'ballFactWeight'), ...row('Layout', typeof own.layout === 'string' && own.layout ? own.layout : '\u2014', 'ballFactLayout'),
       ...row('Surface', own.finish || '\u2014', 'ballFactSurface'),
       ...row('Games', rec ? `${rec.games} logged${rec.best != null ? ` \u00b7 best ${rec.best}` : ''}` : 'None logged yet', 'ballFactGames')),
     h('a', { class:'btn sm ghost', id:'ballLog', href:'#/results' }, 'Open Log book'));
