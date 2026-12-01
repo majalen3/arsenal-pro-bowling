@@ -331,11 +331,16 @@ class Journey:
 
     # --- user actions (counted) ---
     async def _ensure_visible(self, loc):
-        b = await loc.bounding_box()
+        # Count a scroll when the target is off-screen, but let click()/select_option()
+        # scroll and re-resolve themselves. scroll_into_view_if_needed() holds a stale
+        # element; a screen that re-renders mid-scroll detaches it (CI flake in J05).
+        try:
+            b = await loc.bounding_box()
+        except Exception:
+            return
         vh = self.page.viewport_size['height']
         if not b or b['y'] < 0 or b['y'] + b['height'] > vh:
             if self.cur: self.cur.scrolls += 1
-            await loc.scroll_into_view_if_needed()
 
     async def tap(self, sel, throw=False, timeout=6000):
         self._g()

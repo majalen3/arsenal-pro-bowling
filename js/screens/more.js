@@ -11,6 +11,7 @@ import { gameTotalButton } from './gametotal.js';
 import { applyTheme, BRANDS, DEFAULT_BRAND } from '../main.js';
 import { helpDot } from './help.js';
 import { START as S } from '../engine.js';
+import { summarizeRuby, profileFieldsFromRuby } from '../data/ruby.js';
 import { accountCard } from './account.js';
 import { communityCard } from './community.js';
 import { account } from '../account.js';
@@ -70,10 +71,38 @@ export function render() {
   }
   // Hydration often changes only data counts. Do not tear down unchanged account/privacy
   // text (or focused controls) a second time after the first paint.
-  const viewKey = () => JSON.stringify([profile(), hub.db ? Object.keys(hub.db.projection().owned).length : 0,
+  const viewKey = () => JSON.stringify([profile(), hub.db ? Object.keys(hub.db.projection().owned).length : 0, hub.db ? (hub.db.projection().measurements || []).filter(m => m.source === 'ruby').length : 0,
     !!hub.db?.meta.ownershipReview?.needed, !!hub.db?.meta.ownershipReview?.confirmed, hub.db?.meta.accountBinding || null, !!hub.db?.meta.privacyConflict]);
   let paintedKey;
   ready().then(() => { paintData(); if (viewKey() !== paintedKey) draw(); }); paintProtect();
+  function rubyProfileBlock() {
+  const P = hub.db && hub.db.projection();
+  const sum = summarizeRuby(P);
+  if (!sum) return null;
+  const draft = profileFieldsFromRuby(sum);
+  const line = (label, text) => h('div', { class:'row between' }, h('span', { class:'small', text:label }), h('strong', { class:'small', text }));
+  const fmt = (st, unit) => { if (!st) return '—'; const n = v => unit === 'rpm' ? String(Math.round(v)) : unit === 'mph' ? (Math.round(v * 100) / 100).toFixed(2) : unit === '°' ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100); return `${n(st.avg)} ${unit}  (${n(st.min)}–${n(st.max)})`; };
+  const pap = (sum.papOver || sum.papUp) ? `${draft.pap}  (across your shots)` : '—';
+  const range = sum.dateStart && sum.dateEnd ? `${sum.dateStart.dayIso} to ${sum.dateEnd.dayIso}` : '';
+  const apply = () => {
+    const cur = Object.assign({ hand:null, style:null, speed:null, rev:null, entered:{}, pap:'', tilt:'', owned:[] }, profile() || {});
+    const next = Object.assign({}, cur, draft, { entered: Object.assign({}, cur.entered || {}, { speed:true, rev:true, tilt:true, pap:true }) });
+    setProfile(next);
+    adjust(Object.fromEntries(['speed','rev'].filter(k => next[k] != null && next[k] !== '').map(k => [k, +next[k]])));
+    toast('Profile numbers filled from your Ruby shots.');
+    draw();
+  };
+  return h('div', { class:'stack', id:'rubySensor' },
+    h('h3', { class:'section-title', text:'Ruby sensor' }),
+    h('p', { class:'small muted', id:'rubySensorMeta', text:`${sum.shots} shot${sum.shots === 1 ? '' : 's'} in ${sum.sessions} session${sum.sessions === 1 ? '' : 's'}${range ? ' · ' + range : ''}. Averages stay here until you choose to use them.` }),
+    line('Rev rate', fmt(sum.rev, 'rpm')),
+    line('Speed', fmt(sum.speed, 'mph')),
+    line('Tilt', fmt(sum.tilt, '°')),
+    line('Rotation', fmt(sum.rotation, '°')),
+    line('PAP', pap),
+    h('button', { class:'btn ghost block', id:'rubyUseProfile', onclick:apply }, 'Use these as my profile numbers'));
+}
+
   function draw() {
     paintedKey = viewKey();
     const pr = profile();
@@ -89,7 +118,8 @@ export function render() {
       h('div', { class:'card' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Bowler profile' }), h('button', { class:'btn sm ghost', id:'editProfile', onclick:editProfile }, h('span', { html:icon('edit') }), 'Edit')),
         pr ? h('p', { text:`${HAND.handOfProfile(pr) ? HAND.HAND_LABEL[HAND.handOfProfile(pr)] : 'Hand not set'}, ${pr.style === 'two' ? 'two-hander' : (pr.style || 'style not set')}, ${pr.speed != null && pr.speed !== '' ? (+pr.speed).toFixed(1) + ' mph' : 'speed not set'}, ${pr.rev != null && pr.rev !== '' ? pr.rev + ' rpm' : 'revs not set'}${pr.pap ? ', PAP ' + pr.pap : ''}${pr.tilt ? ', tilt ' + pr.tilt : ''}.` }) : h('p', { class:'muted', text:`Not set. The lane uses mid-range starting values (${S.speed} mph, ${S.rev} rpm) until you enter yours.` }),
         h('div', { class:'row between' }, h('span', { text:`Owned arsenal: ${hub.db ? Object.keys(hub.db.projection().owned).length : 0} physical balls` }), h('button', { class:'btn sm ghost', id:'editBag', onclick:editBag }, hub.db?.meta.ownershipReview?.needed ? 'Review older bag' : 'Add balls')),
-        h('div', { class:'row between' }, h('span', { class:'small muted', text:'PAP from your drill card' }), h('a', { class:'btn sm ghost', id:'meDrillScan', href:'#/me/drill-card' }, 'Scan a drill card'))),
+        h('div', { class:'row between' }, h('span', { class:'small muted', text:'PAP from your drill card' }), h('a', { class:'btn sm ghost', id:'meDrillScan', href:'#/me/drill-card' }, 'Scan a drill card')),
+        rubyProfileBlock()),
       ...(hub.db?.meta.ownershipReview?.needed ? [h('div', { class:'card', id:'legacyReview' }, h('p', { class:'small', text:'Your older catalog view is preserved. It did not prove which physical balls you own. Review your selections; saved balls, games, layouts and aims are not removed.' }), h('a', { class:'btn ghost block', href:'#/welcome?review=1' }, 'Review older bag'))] : []),
       ...(hub.db?.meta.ownershipReview?.confirmed ? [h('button', { class:'btn ghost block', id:'undoOwnershipReview', onclick:async () => { await hub.undoOwnershipReview(); draw(); } }, 'Undo older-bag review (keep all history)')] : []),
       h('div', { class:'card', id:'meFeedback' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Feedback' }),
@@ -105,7 +135,7 @@ export function render() {
         hub.db?.meta.localRecovery && !['undone','closed'].includes(hub.db.meta.localRecovery.phase) ? h('a',{class:'btn ghost block',href:'#/import',id:'reviewLocalRecovery'},'Review local recovery') : null,
         h('details', { class:'tn-more', id:'protMore' }, h('summary', { text:'Keep it safe' }), protBody),
         h('details', { class:'tn-more', id:'dataMore' }, h('summary', { text:'What\u2019s saved' }), dataCounts),
-        h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/import', id:'goImport' }, 'Import a file'), h('a', { class:'btn ghost', href:'#/import?kind=lanetrax', id:'goLaneTrax' }, 'LaneTrax report'), h('a', { class:'btn ghost', href:'#/card', id:'goCardMore' }, 'My Bowler Card'), h('a', { class:'btn ghost', href:'#/results', id:'goNights' }, 'Log book'), h('button', { class:'btn ghost', id:'moreExport', onclick:async () => (await import('./export.js')).openExport() }, 'Export my arsenal')),
+        h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/import', id:'goImport' }, 'Import a file'), h('a', { class:'btn ghost', href:'#/import?kind=ruby', id:'goRuby' }, 'Import Ruby CSV'), h('a', { class:'btn ghost', href:'#/import?kind=lanetrax', id:'goLaneTrax' }, 'LaneTrax report'), h('a', { class:'btn ghost', href:'#/card', id:'goCardMore' }, 'My Bowler Card'), h('a', { class:'btn ghost', href:'#/results', id:'goNights' }, 'Log book'), h('button', { class:'btn ghost', id:'moreExport', onclick:async () => (await import('./export.js')).openExport() }, 'Export my arsenal')),
         gameTotalButton('moreAddTotal', { onDone: sid => go('#/session/' + encodeURIComponent(sid)) })),
       h('div', { class:'card' }, h('h2', { class:'card-title', text:'Appearance' }), segmented('Mode', [['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']], prefs().theme || 'dark', v => { setPrefs({ theme:v }); applyTheme(v); markLook(); }, 'wide'),
         lookPicker(),
@@ -164,6 +194,7 @@ async function shareApp() {
 }
 
 // Me > Privacy (owner t163u): the two opt-ins for first-party feedback data, both OFF until the bowler turns them on.
+
 function privacyCard() {
   const st = FB.settings();
   const queued = h('p', { class:'small muted', id:'fbQueued', text: st.queued ? `${st.queued} waiting on this phone to send.` : '' });

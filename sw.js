@@ -3,7 +3,7 @@
 // Atomic cache-first shell: migration and UI modules stay in one installed release, online or offline. API calls are never cached.
 // Updates: a new worker waits and the page shows "A new version is ready · Refresh" (message 'skip').
 // Exception: upgrading from the v1 single-file app (cache 'arsenal-pro-v2'), which has no update prompt, activates immediately.
-const CACHE = 'arsenal-pro-v85';
+const CACHE = 'arsenal-pro-v86';
 const SHELL = ['./', 'index.html', 'privacy.html', 'terms.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg', 'icons/icon-192.png',
   'js/main.js', 'js/store.js', 'js/ui.js', 'js/router.js', 'js/engine.js', 'js/data.js', 'js/lane.js', 'js/deck.js', 'js/pinsim.js', 'js/ctl.js', 'js/laneseed.js', 'js/labels.js', 'js/patdata.js',
   'js/screens/lane.js', 'js/screens/pickers.js', 'js/screens/arsenal.js', 'js/screens/insights.js', 'js/screens/ball.js', 'js/screens/compare.js',
@@ -11,7 +11,7 @@ const SHELL = ['./', 'index.html', 'privacy.html', 'terms.html', 'css/app.css', 
   'js/hub.js', 'js/sync.js', 'js/screens/import.js', 'js/data/schema.js', 'js/data/events.js', 'js/data/project.js', 'js/data/scoring.js', 'js/data/validate.js',
   'js/data/privacy.js', 'js/data/foundation.js', 'js/data/migrate.js', 'js/data/idb.js', 'js/data/db.js', 'js/data/backup.js', 'js/data/local_recovery.js', 'js/screens/recovery.js', 'js/data/seed.js',
   'js/account.js', 'js/data/account.js', 'js/screens/account.js',
-  'js/data/csv.js', 'js/data/match.js', 'js/data/importer.js', 'js/data/lanetrax.js', 'js/data/sync.js',
+  'js/data/csv.js', 'js/data/ruby.js', 'js/data/match.js', 'js/data/importer.js', 'js/data/lanetrax.js', 'js/data/sync.js',
   'js/cc/rank.js', 'js/cc/model.js', 'js/cc/quicklog.js', 'js/cc/fix.js', 'js/cc/center.js', 'js/cc/ownpat.js', 'js/cc/drill.js', 'js/screens/tonight.js', 'js/cc/bag.js', 'js/screens/bag.js', 'js/cc/status.js', 'js/screens/status.js',
   'js/cc/ownership.js', 'js/cc/cats.js', 'js/cc/addball.js', 'js/data/spec_catalog.js', 'js/screens/addball.js', 'js/cc/target.js', 'js/cc/strikeline.js', 'js/cc/geom.js', 'js/screens/target.js', 'js/cc/advisor.js', 'js/cc/bagedit.js', 'js/cc/gametotal.js', 'js/screens/gametotal.js', 'js/cc/corner.js', 'js/screens/corner.js', 'js/cc/export.js', 'js/screens/export.js', 'js/cc/card.js', 'js/screens/card.js', 'js/screens/session.js', 'js/screens/fixgame.js', 'js/cc/night.js', 'js/cc/line.js', 'js/cc/league.js', 'js/cc/protect.js', 'js/cc/wake.js', 'js/cc/aimbox.js', 'js/screens/overlays.js', 'js/cc/armory.js', 'js/cc/help.js', 'js/screens/help.js', 'data/glossary.json', 'js/cc/hand.js', 'js/screens/hand.js',
   // Community (2026-10-31): My Team, conduct, share cards, Season Wrapped, pro shop kit (vendored MIT QR encoder).
@@ -27,7 +27,9 @@ const SHELL = ['./', 'index.html', 'privacy.html', 'terms.html', 'css/app.css', 
   // v82 (owner t163u): first-party feedback button, post-game survey, opt-in usage counts and crash reports.
   'js/feedback.js', 'js/cc/feedback.js', 'js/screens/feedback.js',
   // v84: PinWraith default look; saved Pine/Maple/Night applied before first paint (no theme flash).
-  'js/theme-boot.js'];
+  'js/theme-boot.js',
+  // v86: Ruby Bowling CSV importer (on-device; depends on v85 already being on main).
+];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map(p => new Request(p, { cache:'reload' })))).then(() => caches.has('arsenal-pro-v2')).then((legacy) => { if (legacy) return self.skipWaiting(); }));
 });

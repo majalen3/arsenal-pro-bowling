@@ -4,6 +4,7 @@ import { mkEvent } from './events.js';
 import { fnv, uuid, stable } from './schema.js';
 import { flipBoards, unitsOf } from './lanetrax.js';
 import { parseCSV, autoMap, mapRows, parseScores, scoreShape, semanticKey, headerFingerprint, parseDate } from './csv.js';
+export { planRuby, isRubyCsv, parseRubyCsv } from './ruby.js';
 import { matchBall, aliasIndex } from './match.js';
 import { balls } from '../data.js';
 const RELEASE = ['speed', 'rev', 'axisRotation', 'axisTilt'];
