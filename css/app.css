@@ -1049,3 +1049,5 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 /* v89 o11: About your throw on the welcome review */
 .wel-throw-nums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .wel-throw-nums input{width:100%;min-height:44px}
+.acct-notice{display:flex;gap:12px;align-items:center;justify-content:space-between;border-left:3px solid var(--accent,#3ee0b0);padding:4px 0 4px 12px;margin:4px 0 8px}
+.acct-notice .btn{min-height:44px;min-width:44px}

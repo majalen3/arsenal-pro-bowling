@@ -1,7 +1,7 @@
 // Me → Account (optional; DECISIONS 2026-10-31). Never shown during scoring and never required: everything works signed out.
 // Sign-in flow: credentials → (if this phone has data) a choice: add it to the account, or Not now (signs out again).
 import { h, toast, sheet } from '../ui.js';
-import { on, objGet } from '../store.js';
+import { on, objGet, rawGet, rawSet } from '../store.js';
 import * as hub from '../hub.js';
 import { account } from '../account.js';
 import { EMAIL_RE, passwordProblem } from '../data/account.js';
@@ -10,6 +10,13 @@ import { isoDay } from '../data/schema.js';
 const localCounts = () => { const db = hub.db; if (!db) return { balls: 0, games: 0, events: 0, unsynced: 0 };
   const P = db.projection(), ev = db.events(); return { balls: Object.keys(P.owned).length, games: P.games.length, events: ev.length, unsynced: ev.filter(e => !e.synced).length }; };
 const hasData = c => c.balls + c.games > 0;
+export const alreadyInAccount = (sess, db = hub.db) => !!(sess && db && db.meta.accountBinding && db.meta.accountBinding === sess.user.id && !db.meta.privacyConflict && db.events().every(e => e.synced));
+// o10 (v89): no more silent sign-outs. A sign-out the bowler did not tap (a 401 from sync after a password reset on another
+// phone) and a deleted account both leave a lasting line on the signed-out card until they tap OK.
+export const NOTICE_KEY = 'ap_signout_notice';
+export const NOTICE_TEXT = { lost: 'You were signed out on this phone. That happens after a password reset, or when the account is signed out or deleted on another device. Everything on this phone is still here.', deleted: 'Your account and its server copy were deleted. Everything on this phone is still here.' };
+export function setNotice(why) { if (why) rawSet(NOTICE_KEY, JSON.stringify({ why, at: Date.now() })); else rawSet(NOTICE_KEY, ''); }
+export function signedOutNotice() { try { const n = JSON.parse(rawGet(NOTICE_KEY) || 'null'); return n && NOTICE_TEXT[n.why] || null; } catch (_) { return null; } }
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 // Alpha fix 9 (v85): the key is shown once, so leaving without "I saved it" (scrim, Esc, back, closing the tab) is guarded:
@@ -78,7 +85,11 @@ function authSheet(mode0, after) {
     submit.disabled = false; submit.textContent = title[mode];
     if (!r.ok) { err.textContent = r.error; err.dataset.kind = r.waking ? 'waking' : 'auth'; retry.hidden = !r.waking; return; }
     pass.value = ''; s.close();
-    const next = () => { if (pending) chooseMigration(after); else { toast(mode === 'create' ? 'Account created. Signed in.' : 'Signed in. Getting your data\u2026'); after(); } };
+    // o10 (v89): signing back in to the account this phone already belongs to, with nothing waiting to upload, no longer re-asks
+    // "Add this phone's data?" (it is already there). Any other case still asks first.
+    const already = pending && mode !== 'create' && alreadyInAccount(r.session);
+    const next = () => { if (already && account.confirm() && !account.session()?.pending) { toast('Signed in. This phone\u2019s data is already in this account.'); after(); return; }
+      if (pending) chooseMigration(after); else { toast(mode === 'create' ? 'Account created. Signed in.' : 'Signed in. Getting your data\u2026'); after(); } };
     if (r.recoveryKey) showRecoveryKey(r.recoveryKey, next); else next();
   };
   paint(); setTimeout(() => email.focus(), 50);
@@ -103,7 +114,7 @@ function deleteSheet(after) {
     if (!r.ok) { err.textContent = r.error; err.dataset.kind = r.wrongPassword ? 'password' : r.waking ? 'waking' : 'other';
       if (r.signedOut) { s.close(); toast(r.error, { kind: 'bad' }); after(); return; }
       if (r.wrongPassword) { pass.value = ''; pass.focus(); } return; }
-    s.close(); toast('Account and its server copy deleted. This phone still has your data.'); after(); } },
+    s.close(); setNotice('deleted'); toast('Account and its server copy deleted. This phone still has your data.'); after(); } },
     h('p', { text: 'This deletes your account, every sign-in, and the copy of your data on the server. It cannot be undone. Data on this phone stays until you remove it.' }),
     h('label', { class: 'fld' }, h('span', { text: 'Password' }), pass), err, btn) });
 }
@@ -121,12 +132,16 @@ export function accountCard() {
   function paint() {
     const s = account.session(); card.innerHTML = '';
     if (!s) {
+      const n = signedOutNotice();
       card.append(h('h2', { class: 'card-title', text: 'Account (optional)' }),
+        n ? h('div', { class: 'acct-notice', id: 'acctNotice', role: 'status' }, h('p', { class: 'small', text: n }),
+          h('button', { class: 'btn ghost sm', id: 'acctNoticeOk', onclick: () => { setNotice(null); paint(); } }, 'OK')) : null,
         h('p', { class: 'small', id: 'acctPitch', text: 'Optional account sync. This browser keeps one private account history; switching to another account is blocked to avoid mixing data. Everything works locally without an account.' }),
         h('div', { class: 'btn-grid' }, h('button', { class: 'btn primary', id: 'acctSignIn', onclick: () => authSheet('signin', paint) }, 'Sign in'),
           !objGet('ap_sync_guard')?.account ? h('button', { class: 'btn ghost', id: 'acctCreate', onclick: () => authSheet('create', paint) }, 'Create account') : null));
       return;
     }
+    if (signedOutNotice()) setNotice(null);
     card.append(h('div', { class: 'card-h' }, h('h2', { class: 'card-title', text: 'Account' }), h('span', { class: 'pill gold', id: 'acctPill', text: s.pending ? 'Waiting' : 'Signed in' })),
       h('p', { class: 'small', id: 'acctWho', text: `Signed in as ${s.user.email}. ${s.pending ? "Sync is paused until you choose whether to add this phone’s data." : "This phone is syncing with your account. Backup and sync status are under Your data."}` }));
     if (s.pending) card.append(h('button', { class: 'btn primary block', id: 'acctFinish', onclick: () => chooseMigration(paint) }, 'Finish signing in'));

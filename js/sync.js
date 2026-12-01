@@ -7,7 +7,7 @@ import { account } from './account.js';
 export let sync = null;
 export function startOutbox(db) {
   if (sync || /[?&]nosync\b/.test(location.search)) return sync;
-  sync = createSync({ db, base: API_BASE, deviceId, onState: () => { if (db.meta.accountBinding) rawSet('ap_sync_guard', JSON.stringify({ v: 1, account: db.meta.accountBinding, blocked:!!db.meta.privacyConflict })); emit('sync'); }, auth: () => account.active(), onAuthLost: () => account.end(), allowLegacy: () => rawGet('ap_backup_sync') === 'true', recoverySnapshot:()=>({prefs:prefs(),legacy:Object.fromEntries(LEGACY_KEYS.map(k=>[k,rawGet(k)]))}) });
+  sync = createSync({ db, base: API_BASE, deviceId, onState: () => { if (db.meta.accountBinding) rawSet('ap_sync_guard', JSON.stringify({ v: 1, account: db.meta.accountBinding, blocked:!!db.meta.privacyConflict })); emit('sync'); }, auth: () => account.active(), onAuthLost: () => { if (account.session()) rawSet('ap_signout_notice', JSON.stringify({ why: 'lost', at: Date.now() })); account.end(); }, allowLegacy: () => rawGet('ap_backup_sync') === 'true', recoverySnapshot:()=>({prefs:prefs(),legacy:Object.fromEntries(LEGACY_KEYS.map(k=>[k,rawGet(k)]))}) });
   // Pulled account data on a phone whose ap_* mirror is empty (a new phone): rebuild the profile / lines mirror.
   const run0 = sync.run; sync.run = () => run0().then(r => { if (r && r.pulled) import('./hub.js').then(h => h.hydrateMirror()).catch(() => {}); return r; });
   let t = null; const soon = (ms = 2000) => { clearTimeout(t); t = setTimeout(() => sync.run(), ms); };
