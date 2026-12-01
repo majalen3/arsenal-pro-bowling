@@ -67,7 +67,7 @@ function authSheet(mode0, after) {
   form.onsubmit = async e => {
     e.preventDefault(); err.textContent = ''; retry.hidden = true;
     const em = email.value.trim().toLowerCase(), pw = pass.value;
-    if (!EMAIL_RE.test(em)) { err.textContent = 'Enter your email address.'; email.focus(); return; }
+    if (!EMAIL_RE.test(em)) { err.textContent = em ? 'That email address does not look right. Check it and try again.' : 'Enter your email address.'; email.focus(); return; }
     const pp = mode !== 'signin' && passwordProblem(pw); if (pp) { err.textContent = pp; pass.focus(); return; }
     if (mode === 'signin' && !pw) { err.textContent = 'Enter your password.'; pass.focus(); return; }
     if (mode === 'recover' && !key.value.trim()) { err.textContent = 'Enter your recovery key.'; key.focus(); return; }

@@ -31,7 +31,7 @@ export function createAccount({ base, storage, fetchFn = (...a) => fetch(...a), 
     } catch (e) { const off = typeof navigator !== 'undefined' && navigator.onLine === false; return { status: 0, offline: off, json: { error: off ? 'You are offline. Try again when you have a connection.' : 'Could not reach the server. Try again in a minute.' } }; }
     finally { if (t) clearTimeout(t); }
   }
-  const msg = (r, fallback) => (r.json && r.json.error) || (r.status === 429 ? 'Too many tries. Wait a few minutes.' : fallback);
+  const msg = (r, fallback) => sentence((r.json && r.json.error) || (r.status === 429 ? 'Too many tries. Wait a few minutes.' : fallback));
   // Alpha fix 2 (v85): a 5xx, a timeout or an unreachable server (not offline) is the free-tier API waking up, never "wrong
   // password". The screen shows WAKING and a Try again button; a 4xx keeps the server's own words.
   const fail = (r, fallback) => waking(r) ? { ok: false, status: r.status, waking: true, error: WAKING } : { ok: false, status: r.status, error: msg(r, fallback) };
@@ -58,3 +58,5 @@ export function createAccount({ base, storage, fetchFn = (...a) => fetch(...a), 
       return fail(r, 'Could not delete the account.'); },
   };
 }
+// o10 (v89): server messages arrive lowercase without a full stop ("email or password is wrong"); show them as a sentence.
+export function sentence(t) { t = String(t == null ? '' : t).trim(); if (!t) return t; t = t[0].toUpperCase() + t.slice(1); return /[.!?]$/.test(t) ? t : t + '.'; }

@@ -18,7 +18,7 @@ import * as UX from '../cc/ux.js';   // v83: Share the app count (on-device; sen
 import * as FB from '../feedback.js';   // owner t163u: Send feedback, and the opt-in usage counts / crash reports (both off by default)
 export const VERSION = '1.1.0';   // release version (CHANGELOG.md); the offline build id comes from the service worker cache name
 // IA P2: the Me screen (header button on every tab): profile, data, appearance, sync, about. PRODUCT_SPINE: Learn, Glossary and patterns links live here (no Learn tab).
-export function render() {
+export function render({ query } = {}) {
   const p = Object.assign({ hand:null, style:null, speed:null, rev:null, entered:{}, pap:'', tilt:'', owned:[] }, profile() || {});
   const editProfile = async () => {
     const { profileForm } = await import('./welcome.js');
@@ -138,6 +138,8 @@ export function render() {
   const offA = on('account', () => draw());
   const off = on('status', paintStat), offD = on('data', paintData), offS = on('sync', paintData);
   const el = h('section', { class:'screen list-screen' }, h('header', { class:'appbar' }, h('h1', { class:'title' }, 'Me', helpDot('bm-matchup', 'Speed / rev match'))), body);
+  // o10 (v89): welcome's "Restore a file or sign in" lands on the account card, not the top of a long Me page.
+  if (query && query.get('focus') === 'account') setTimeout(() => { const c = el.querySelector('#accountCard'); if (c) c.scrollIntoView({ block:'start' }); }, 150);
   return { el, title:'Me', destroy:() => { offA(); off(); offD(); offS(); } };
 }
 
@@ -160,7 +162,7 @@ const APP_URL = 'https://majalen3.github.io/arsenal-pro-bowling/';
 async function shareApp() {
   try { if (navigator.share) { await navigator.share({ title: APP_NAME, text: (SLOGAN ? SLOGAN + ' ' : '') + 'Free bowling app: build tonight\u2019s bag, find your line, score your games. Works offline.', url: APP_URL }); UX.count('app.shared'); return; } }
   catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(APP_URL); UX.count('app.shared'); toast('Link copied. Paste it anywhere.'); } catch (e) { toast(APP_URL, { ms: 8000 }); }
+  try { await navigator.clipboard.writeText(APP_URL); UX.count('app.shared'); toast('Link copied. Paste it anywhere.'); } catch (e) { toast('Copy this link to share it: ' + APP_URL, { ms: 8000 }); }
 }
 
 // Me > Privacy (owner t163u): the two opt-ins for first-party feedback data, both OFF until the bowler turns them on.
