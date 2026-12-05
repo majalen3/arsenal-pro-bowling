@@ -873,7 +873,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .line-sum{flex-wrap:wrap;min-width:0;row-gap:6px}
 #tAngle .tile-val{font-size:var(--fs-lg);overflow-wrap:anywhere}
 /* A wrapped title is preferable to clipping the season name on a phone. */
-#wrapped .appbar .title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#wrapped .appbar .title,#prep .appbar .title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 /* Phase1 search-first onboarding: reachable confirmation, no overflow at360px/large text. */
 #welcomeSearch .wel-foot{position:sticky;bottom:0;z-index:3;background:var(--bg);display:flex;flex-direction:column;align-items:stretch;padding:12px 0 calc(12px + var(--sab));margin-top:16px}
 #welcomeSearch .wel-foot p{margin:0}
@@ -1052,3 +1052,8 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 .pm-tbl .pm-d{font-weight:700;color:var(--text)}
 .pm-take{margin:var(--s3) 0 0;font-size:var(--fs-sm)}
 #predMeas #predMeasImport{min-height:var(--tap);min-width:var(--tap)}
+
+/* v90 tournament prep card: 44px checklist rows */
+.prep-check{display:flex;align-items:center;gap:var(--s3);min-height:var(--tap)}
+.prep-check input{width:var(--tap);height:var(--tap);margin:0;flex:none;accent-color:var(--accent)}
+.prep-check label{flex:1;font-weight:600}

@@ -89,7 +89,7 @@ export async function render() {
     const endDraw = PERF.span('bag.draw');
     const P = proj(), bag = ST.currentBag(P);
     body.innerHTML = '';
-    if (!bag) { const have = Object.keys(P.owned || {}).length; body.append(h('div', { class:'card', id:'bagNone' }, h('h2', { class:'card-title', text:have ? 'Your arsenal is saved' : 'No balls owned yet' }), h('p', { class:'muted', text:have ? 'Start an empty bag, then choose Bring for each physical ball you want tonight. Owning a ball does not pack it automatically.' : 'Search the shared catalog and save only the physical balls you own. You can skip and keep using the app.' }), have ? h('button', { class:'btn primary block', id:'bagStartEmpty', onclick:async () => { await add('bag.saved', ST.TONIGHT_BAG, { name:'Tonight', slots:[], spare:null, format:'league3', event:'league', bring:3 }); draw(); } }, 'Start an empty bag') : h('a', { class:'btn primary block', id:'bagFindBalls', href:'#/welcome' }, 'Find my balls'), have ? null : h('a', { class:'btn ghost block', id:'bagAddOwn', href:'#/add-ball' }, 'Add a ball with its specs'))); return; }
+    if (!bag) { const have = Object.keys(P.owned || {}).length; body.append(h('div', { class:'card', id:'bagNone' }, h('h2', { class:'card-title', text:have ? 'Your arsenal is saved' : 'No balls owned yet' }), h('p', { class:'muted', text:have ? 'Start an empty bag, then choose Bring for each physical ball you want tonight. Owning a ball does not pack it automatically.' : 'Search the shared catalog and save only the physical balls you own. You can skip and keep using the app.' }), have ? h('button', { class:'btn primary block', id:'bagStartEmpty', onclick:async () => { await add('bag.saved', ST.TONIGHT_BAG, { name:'Tonight', slots:[], spare:null, format:'league3', event:'league', bring:3 }); draw(); } }, 'Start an empty bag') : h('a', { class:'btn primary block', id:'bagFindBalls', href:'#/welcome' }, 'Find my balls'), have ? null : h('a', { class:'btn ghost block', id:'bagAddOwn', href:'#/add-ball' }, 'Add a ball with its specs'), h('a', { class:'btn ghost block', id:'goPrep', href:'#/prep' }, 'Tournament prep'))); return; }
     const ev = evOf(bag), E = A.EVENTS[ev], bring = bringOfBag(P, bag, ev), n0 = night(P);
     // PRODUCT_SPINE: the Bag is the front door, so an open night is one tap from here too (the game is kept until End night).
     const openSid = openNight(P);
@@ -196,6 +196,7 @@ export async function render() {
         pack.service.length ? h('div', { class: 'warn-box', id: 'bagService' }, h('b', { text: bag.eventDate ? `Service before ${bag.eventDate}` : 'Service due' }),
           ...pack.service.map(s => h('div', {}, `${s.name}: ${s.type} (${s.atLeast ? '\u2265' : ''}${s.n} of ${s.every} games)`, prov(null, s.src))), h('div', { class: 'small', text: 'Before the first ball for score.' })) : null),
       h('label', { class: 'fld', id: 'bagHead' }, h('span', {}, 'Event date ', bag.eventDate ? null : prov('assumed', 'not set')), dateIn)));
+    body.append(h('a', { class: 'btn ghost block', id: 'goPrep', href: '#/prep' }, 'Tournament prep'));
     careId = careId && P.owned[careId] ? careId : ((items[0] || all[0]) || {}).ownedId;
     if (!careId) return;
     const cx = itemOf(P, careId), hl = P.health[careId] || null, care = G.careOf(catOf(cx.catalogId));
@@ -210,7 +211,7 @@ export async function render() {
       h('div', { class: 'fld' }, h('span', { text: 'Status' }), segmented('Status', ST.STATUS, cx.status, async v => { await add('ownedBall.edited', careId, { fields: { status: v } }); draw(); }, 'wide')),
       h('div', { class: 'btn-grid' }, ...SVC.map(([t, l]) => h('button', { class: 'btn', 'data-svc': t, onclick: async () => { await add('ball.serviced', 'svc-' + careId + '-' + Date.now(), { ballId: careId, type: t }); toast(`${cx.name}: ${l.toLowerCase()} logged.`); draw(); } }, 'Log ' + l.toLowerCase()))),
       // Scoring fix 4 / education: USBC Rule 18 (and 18/2: competition starts with the first ball thrown for score).
-      h('p', { class: 'muted small', id: 'bagRule18' }, 'Sand, polish or clean before league or tournament play starts. Once any bowler throws a ball for score, no abrasive, cleaner, rosin or powder on any ball; a dry towel is fine.', prov('usbc', 'USBC Rule 18'))));
+      h('p', { class: 'muted small', id: 'bagRule18' }, G.RULE18, prov('usbc', 'USBC Rule 18'))));
     endDraw();
   }
   draw();

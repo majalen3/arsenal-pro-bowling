@@ -50,6 +50,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 | **ADD_BALL** |  |  | Add a ball: search, spec-chain client, ownership, pro-shop kit |
 | **GAME** |  |  | Game page / night flow: Tonight scoring screen, fix a frame, league, wake lock |
 | **LOGBOOK** |  |  | Log book: nights, sessions, bowler card, insights, wrapped, exports |
+| **PREP** |  |  | Tournament or travel prep card: dated event, suggested bag, checklist, recent form |
 | **IMPORT** |  |  | Imports: CSV, Ruby sensor CSV, LaneTrax PDF, backup-file import, validation |
 | **PERSISTENCE** |  |  | Local storage, IndexedDB event-log runtime, sync, account, backup, recovery |
 | **ME** |  |  | Me: profile, settings, account card, learn, team, handedness |
@@ -138,6 +139,14 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **May import:** SCORING, CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, IMPORT, GAME, LANE, ARSENAL
 - **Tests that cover it:** `card.test.mjs`, `predmeas.test.mjs`, `center.test.mjs`, `community.test.mjs`, `corner.test.mjs`, `drill.test.mjs`, Journey J07 recap, Journey J08 insights, Journey J17 cards
 
+#### PREP: Tournament or travel prep card: dated event, suggested bag, checklist, recent form
+
+- **Owns:** `js/cc/prep.js`, `js/screens/prep.js`
+- **Public interface:** `js/cc/prep.js`
+- **Route entries (only the SHELL router imports these):** `js/screens/prep.js`
+- **May import:** BAG, LOGBOOK, CATALOG, PERSISTENCE, SHELL
+- **Tests that cover it:** `prep.test.mjs`
+
 #### IMPORT: Imports: CSV, Ruby sensor CSV, LaneTrax PDF, backup-file import, validation
 
 - **Owns:** `js/data/importer.js`, `js/data/csv.js`, `js/data/ruby.js`, `js/data/lanetrax.js`, `js/data/validate.js`, `js/screens/import.js`
@@ -165,7 +174,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 
 - **Owns:** `index.html`, `sw.js`, `js/main.js`, `js/router.js`, `js/ui.js`, `js/perf.js`, `js/cc/ux.js`, `js/cc/help.js`, `js/screens/help.js`, `js/feedback.js`, `js/cc/feedback.js`, `js/screens/feedback.js`, `.github/**`, `.nojekyll`, `.gitignore`
 - **Public interface:** `js/router.js`, `js/ui.js`, `js/perf.js`, `js/cc/ux.js`, `js/cc/help.js`, `js/screens/help.js`, `js/main.js`, `js/feedback.js`, `js/cc/feedback.js`
-- **May import:** PERSISTENCE, BAG, LANE, ARSENAL, ADD_BALL, GAME, LOGBOOK, IMPORT, ME
+- **May import:** PERSISTENCE, BAG, LANE, ARSENAL, ADD_BALL, GAME, LOGBOOK, IMPORT, ME, PREP
 - **Tests that cover it:** `help.test.mjs`, `preload_routes.test.mjs`, `sw_precache.test.mjs`, `ux.test.mjs`, `feedback.test.mjs`, Spine tabs + click depth (product_spine.py), `Feedback button, survey, opt-ins (feedback_smoke.py)`
 
 #### THEME: UI theme: CSS, theme tokens, icons, manifest, brand assets

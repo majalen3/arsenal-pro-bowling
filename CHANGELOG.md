@@ -1,5 +1,9 @@
 # Changelog
 
+## Tournament prep card — 2026-12-05 America/Chicago; offline build v90
+- **Tournament prep** is a pre-event card at `#/prep`, two taps from Bag or Me (Tournament prep on the Bag screen and in Me › Your data). It shows the event name, date, center and pattern only when you set them or they are already in your history — a blank stays blank, and the app never invents a pattern length, oil shape or a center. A suggested 6-ball bag (plus a spare) comes from the existing bag advisor, care due is listed for that bag, and the USBC Rule 18 wording already on Bag is reused. The packing checklist (shoes, tape, towel, grips, rosin, shammy, cleaner, plus anything you add) and the event itself are saved under `ap_prefs.preps`. Recent form is the last finished games from the log book. Not on the scoring pad. Works offline.
+- This build is v90 on top of live v89 (PR #31, `815a956`). Do not merge without owner OK.
+
 ## Predicted vs measured panel — 2026-12-04 America/Chicago; offline build v89
 - **Predicted vs measured** sits in the log book and on an owned ball. When a session or ball has imported Ruby sensor shots, the panel shows the model's rev rate, speed, breakpoint and entry next to your measured averages, the difference, and one plain takeaway. With no Ruby shots it points to Import Ruby CSV. Read-only: it never auto-calibrates or writes your profile.
 - This build is v89 on top of live v88 (PR #30, c5a05f7). Do not merge without owner OK.

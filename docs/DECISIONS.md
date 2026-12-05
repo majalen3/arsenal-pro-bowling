@@ -541,3 +541,13 @@ Welcome emblem (compared to v85, which had no in-app mark):
 - **Performance budget** raised only for what this feature bought, per docs/PERF_BUDGET.md: JS 1,170,000 → 1,183,000 (measured 1,180,768); CSS 90,200 → 90,800 (measured 90,642); modules 125 → 126; precache 133 → 134 (`js/cc/predmeas.js`).
 - **Tests.** `tests/data/predmeas.test.mjs` plus the zones checks. Full suite is left to CI. Do not merge without owner OK.
 
+## Tournament prep card — 5 December 2026 (America/Chicago), v90
+
+- **Scope.** Lean owner request (5 December 2026): only this card. Branched from main after PR #31 (v89, `815a956`).
+- **Cache.** Offline cache `arsenal-pro-v90` / BUILD `v90`.
+- **What it shows.** A dated event (name, date, center, pattern) built only from what the bowler enters or from centers and patterns already in their history or the shipped pattern index. A blank stays blank; a typed pattern name without a known length is shown but is not fed to bag demand. The suggested 6-ball bag and spare use `advisor.advise` / `bag.fill` (tournament, bring 6) from Ready to bring balls; the packed list is saved on the prep record under `ap_prefs.preps`, not as `bag.saved`, so it does not become tonight's bag. Care due uses existing `packList` / `dueOf` (no invented games-until-event). USBC Rule 18 wording is the same string as Bag (`RULE18` in `js/cc/bag.js`). The checklist is editable (defaults plus custom items) and persisted on that record. Recent form is `lastGames` from the log book.
+- **Where.** `#/prep`, linked from Bag (`#goPrep`) and Me › Your data. At most 2 taps from a spine tab, 44 px targets, off the scoring pad, CSP `script-src 'self'`, no third-party code, works offline (the card and the pattern index are in the service worker shell).
+- **Performance budget** raised only for what this feature bought, per docs/PERF_BUDGET.md: JS 1,183,000 → 1,204,000 (measured 1,200,319); CSS 90,800 → 91,200 (measured 90,903); modules 126 → 128; precache 134 → 136 (`js/cc/prep.js`, `js/screens/prep.js`).
+- **Locked zones.** `simulatePath` and the locked engine, scoring and event-log files are untouched. Equivalence stays 7500/0.
+- **Tests.** `tests/data/prep.test.mjs` plus the zones checks. Full suite is left to CI. Do not merge without owner OK.
+
