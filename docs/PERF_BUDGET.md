@@ -39,6 +39,7 @@ Lighthouse is noisy here: the same build scored 0.79, 0.86, 0.88, 0.79, 0.79 on 
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v90 | JS limit 1,183,000 -> 1,204,000 (measured 1,200,319); CSS 90,800 -> 91,200 (measured 90,903); modules 126 -> 128; precache 134 -> 136 | Tournament prep card (`js/cc/prep.js`, `js/screens/prep.js`, both precached). |
 | v89 | JS limit 1,170,000 -> 1,183,000 (measured 1,180,768); CSS 90,200 -> 90,800 (measured 90,642); modules 125 -> 126; precache 133 -> 134 | Predicted-vs-measured panel (`js/cc/predmeas.js`, precached). Read-only Ruby comparison on log book, session and owned ball. |
 | v75 | Budget created from the v75 measurements above | first budget |
 | v75 | Tighten `#/arsenal` cold JS to 5% over its pre-preload measurement (265,464 B, 44 modules) | the preload experiment was reverted |

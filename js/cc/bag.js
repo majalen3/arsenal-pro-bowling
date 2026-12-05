@@ -36,6 +36,7 @@ export const CARE = { Brunswick: { refresh: 10, resurface: 60, detox: 60, src: '
   Motiv: { refresh: null, resurface: 50, detox: null, src: 'Motiv (F/S)' }, Hammer: { refresh: null, resurface: 50, detox: null, src: 'Hammer blog (S, unverified)' },
   none: { refresh: 10, resurface: 60, detox: 60, src: 'no brand guidance (conservative = Brunswick)' } };
 export const LEAD = 6;
+export const RULE18 = 'Sand, polish or clean before league or tournament play starts. Once any bowler throws a ball for score, no abrasive, cleaner, rosin or powder on any ball; a dry towel is fine.';
 export function careOf(cat) {
   const fam = cat ? FAMILY[cat.brand] || 'none' : 'none', r = Object.assign({ family: fam }, CARE[fam]);
   if (cat && coverKind(cat) === 'Urethane') r.detox = null;   // urethane does not absorb oil (USBC cover study F)

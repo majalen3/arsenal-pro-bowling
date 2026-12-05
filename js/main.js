@@ -36,6 +36,7 @@ route(/^\/add-ball$/, 'arsenal', () => import('./screens/addball.js'));
 route(/^\/team$/, 'bag', () => import('./screens/team.js'));
 route(/^\/conduct$/, 'bag', () => import('./screens/conduct.js'));
 route(/^\/drill-card$/, 'bag', () => import('./screens/drillscan.js'));
+route(/^\/prep$/, 'bag', () => import('./screens/prep.js'));
 route(/^\/me\/drill-card$/, 'me', () => import('./screens/drillscan.js'));
 // Bag tab: the bag builder (front door). Arsenal tab: the Armory (#/arsenal; the old #/bag?view=all still renders it under the Arsenal tab).
 route(/^\/arsenal$/, 'arsenal', () => import('./screens/arsenal.js'));   // PRODUCT_SPINE: the arsenal manager is its own place (was #/bag?view=all, still works)

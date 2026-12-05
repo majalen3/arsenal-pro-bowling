@@ -538,6 +538,30 @@
         "js/screens/export.js"
       ]
     },
+    "PREP": {
+      "title": "Tournament or travel prep card: dated event, suggested bag, checklist, recent form",
+      "owns": [
+        "js/cc/prep.js",
+        "js/screens/prep.js"
+      ],
+      "public": [
+        "js/cc/prep.js"
+      ],
+      "allow": [
+        "BAG",
+        "LOGBOOK",
+        "CATALOG",
+        "PERSISTENCE",
+        "SHELL"
+      ],
+      "unit": [
+        "tests/data/prep.test.mjs"
+      ],
+      "browser": [],
+      "entry": [
+        "js/screens/prep.js"
+      ]
+    },
     "IMPORT": {
       "title": "Imports: CSV, Ruby sensor CSV, LaneTrax PDF, backup-file import, validation",
       "owns": [
@@ -731,7 +755,8 @@
         "GAME",
         "LOGBOOK",
         "IMPORT",
-        "ME"
+        "ME",
+        "PREP"
       ],
       "unit": [
         "tests/data/help.test.mjs",

@@ -62,6 +62,7 @@ Secondary actions sit off the main chrome (top bar). They are measured too, and 
 | Learn / Glossary / Oil patterns | Me › link | 2 |
 | Import or restore a backup | Me › Import a file | 2 |
 | Tests and usage | Me › Tests and usage | 2 |
+| Tournament prep | Bag › Tournament prep, or Me › Tournament prep | 2 |
 
 ### Exceptions (documented)
 - **The game page has no tab bar.** That is deliberate, so scoring stays focused. From `#/bowl`, add one tap (**← Strike line**, or **← Game** from in-game Lane/Targeting) to reach the spine. Logging the next ball while in the game is 1 tap.
@@ -85,7 +86,7 @@ Secondary actions sit off the main chrome (top bar). They are measured too, and 
 | `#/results`, `#/sessions` (redirect), `#/session/:id`, `#/card`, `#/wrapped` | Log book screens | Log book |
 | `#/me`, `#/me/usage`, `#/kit`, `#/import`, `#/more` (redirect) | Me | none (tab bar shown) |
 | `#/learn`, `#/learn/patterns`, `#/patterns` (redirect), `#/pattern/:slug`, `#/glossary`, `#/guide` | Learn | none (tab bar shown) |
-| `#/team`, `#/conduct`, `#/drill-card` | Bag screens | Bag |
+| `#/team`, `#/conduct`, `#/drill-card`, `#/prep` | Bag screens (tournament prep) | Bag |
 | `#/welcome` | Welcome (first run, Find my balls) | none |
 
 Saved data does not change. No migration was needed: tabs and routes are UI only. Existing arsenals and bags load as before. A new profile starts empty.
