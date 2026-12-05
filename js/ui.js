@@ -7,6 +7,16 @@
 export const APP_NAME = 'PinWraith';
 export const SLOGAN = 'Quiet approaches. Known angles.';
 export const SHORT_LINE = 'Nothing Unfinished.';
+// Ball Key Echo (hero, 32px+) is icon.svg. Echo Stitch (29px and below) is icons/echo-stitch.svg.
+export function brandMark({ size = 48, stitch = false, decorative = false } = {}) {
+  const small = stitch || size <= 29;
+  const src = small ? 'icons/echo-stitch.svg' : 'icon.svg';
+  const attrs = { class: 'brand-mark' + (small ? ' stitch' : ''), src, width: String(size), height: String(size), decoding: 'async' };
+  if (decorative) { attrs.alt = ''; attrs['aria-hidden'] = 'true'; }
+  else attrs.alt = APP_NAME;
+  return h('img', attrs);
+}
+
 // UI kit: element helper, icons, bottom sheet, toast (with undo), confirm, segmented, stepper.
 export const $ = (s, r=document) => r.querySelector(s);
 export const $$ = (s, r=document) => [...r.querySelectorAll(s)];

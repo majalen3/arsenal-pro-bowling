@@ -1,7 +1,7 @@
 import { restoreState, startSync, deviceId, prefs, profile, rawGet } from './store.js';
 import { route, redirect, start, go, setDecorate } from './router.js';
 import { helpToggle } from './screens/help.js';
-import { $, $$, toast, icon } from './ui.js';
+import { $, $$, toast, icon, brandMark } from './ui.js';
 import { listenInstall, isStandalone, askPersist } from './cc/protect.js';
 import { applyTextSize } from './cc/wake.js';
 import * as PERF from './perf.js';
@@ -93,6 +93,19 @@ function gameContext(path) {
   else if (!GAME_TOOLS.has(path)) sessionStorage.removeItem(GAME_CTX);
   return GAME_TOOLS.has(path) && sessionStorage.getItem(GAME_CTX) === '1';
 }
+function titleClipped(h1) {
+  if (!h1) return false;
+  if (h1.scrollWidth >= h1.clientWidth) return true;
+  // Flex titles with overflow:hidden + ellipsis can report equal scroll/client widths while the letters are still cut off.
+  const cs = getComputedStyle(h1), probe = document.createElement('span');
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0;margin:0;padding:0;border:0';
+  probe.style.fontFamily = cs.fontFamily; probe.style.fontSize = cs.fontSize;
+  probe.style.fontWeight = cs.fontWeight; probe.style.fontStyle = cs.fontStyle;
+  probe.style.letterSpacing = cs.letterSpacing; probe.style.fontStretch = cs.fontStretch;
+  probe.textContent = (h1.textContent || '').trim();
+  document.body.append(probe); const w = probe.offsetWidth; probe.remove();
+  return w >= h1.clientWidth;
+}
 setDecorate((el, path) => {
   UX.count('screen.' + (path.split('/')[1] || 'tonight'));
   const inGame = gameContext(path);
@@ -117,6 +130,15 @@ setDecorate((el, path) => {
   if (!/^\/(me|lane|target)$/.test(path)) { const h0 = bar.offsetHeight, fb = Object.assign(document.createElement('button'), { className:'icon-btn fb-btn', id:'fbBtn', type:'button', innerHTML:icon('chat'), onclick:() => import('./feedback.js').then(m => m.openFeedback()) }); fb.setAttribute('aria-label', 'Send feedback'); fb.setAttribute('aria-haspopup', 'dialog'); t.before(fb);
     // Only where it fits: if the bar would grow (a title or the actions wrap) or a title would be cut, the screen keeps just Me (Feedback is the first card there, 2 taps).
     const h1 = bar.querySelector('h1'); if (bar.offsetHeight > h0 + 1 || (h1 && h1.scrollWidth > h1.clientWidth + 1)) fb.remove(); }
+  // After Help, Me and Feedback are in the bar, add Echo Stitch only when it still fits. Welcome still shows Ball Key Echo at 48 px.
+  if (!bar.querySelector('.brand-mark')) {
+    const h0 = bar.offsetHeight, w0 = document.documentElement.scrollWidth;
+    const mark = brandMark({ size: 28, stitch: true, decorative: true });
+    const hook = bar.querySelector('.arm-titles, h1.title');
+    if (hook) bar.insertBefore(mark, hook); else bar.prepend(mark);
+    const h1 = bar.querySelector('h1:not(.sr-only)') || bar.querySelector('h1');
+    if (bar.offsetHeight > h0 + 1 || document.documentElement.scrollWidth > Math.max(w0, innerWidth) + 1 || titleClipped(h1)) mark.remove();
+  }
   if (fbRaw().includes('"surveyDue":true')) import('./feedback.js').then(m => m.maybeSurvey()).catch(() => {});
 });
 // Feedback state (js/feedback.js) is read here as a string so the module loads only when something needs it.
@@ -134,7 +156,7 @@ const routePreloads = { __proto__:null,
   // keep their short v80 lists (the full Lane closure made Lighthouse's Lane LCP ~0.26 s worse in 6 of 6 runs); the test allows them a subset.
   '/me':['screens/more','feedback','cc/feedback','account','data/team','data/account','data/ruby','data/csv','data/validate','screens/community','cc/community','cc/card','cc/quicklog','cc/rank','screens/account','screens/gametotal','cc/night','cc/status','cc/bag','cc/gametotal','cc/hand','ctl'],
   '/welcome':['screens/welcome','cc/ownership','cc/addball','cc/bag','cc/rank','cc/model','data/match','data/spec_catalog','ctl','cc/hand'],
-  '/tonight':['screens/tonight','cc/nightdone','screens/hand','cc/hand','screens/gametotal','cc/night','cc/quicklog','cc/rank','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/line','cc/model','cc/target','cc/advisor','patdata','cc/fix','labels'],
+  '/tonight':['screens/tonight','cc/scoreui','cc/nightdone','screens/hand','cc/hand','screens/gametotal','cc/night','cc/quicklog','cc/rank','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/line','cc/model','cc/target','cc/advisor','patdata','cc/fix','labels'],
   '/arsenal':['screens/arsenal','cc/keep','cc/status','cc/bag','cc/rank','cc/bagedit','cc/armory','labels','screens/pickers','cc/provenance','ctl','cc/hand'],
   '/bag':['screens/bag','screens/status','cc/status','cc/bag','cc/rank','patdata','cc/night','cc/quicklog','cc/bagedit','cc/advisor'],
   '/lane':['screens/lane','lane','deck','ctl','labels','screens/pickers'],

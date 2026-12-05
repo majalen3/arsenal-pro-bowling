@@ -21,9 +21,11 @@ test('plain words for last backup', () => {
   assert.equal(lastBackupText(now - 5 * DAY, now), 'Last backup file: 5 days ago.');
 });
 test('protect label', () => {
-  assert.equal(protectLabel({}), 'Local storage only');
-  assert.equal(protectLabel({ persisted: true }), 'Retention requested');
-  assert.equal(protectLabel({ standalone: true }), 'Retention requested');
+  assert.equal(protectLabel({}), 'Saved on this phone only');
+  assert.equal(protectLabel({ persisted: true }), 'Saved on this phone');
+  assert.equal(protectLabel({ standalone: true }), 'Saved on this phone');
+  assert.equal(protectLabel({ signedIn: true }), 'On this phone and in your account');
+  assert.equal(protectLabel({ signedIn: true, persisted: true }), 'On this phone and in your account');
 });
 test('file backup date never treats code copying or a server acknowledgement as a download', () => {
   assert.equal(lastBackupAt({ codeCopiedAt: 5 }), 0);

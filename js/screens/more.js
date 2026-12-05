@@ -43,7 +43,7 @@ export function render() {
   const lastBk = h('p', { class:'small', id:'lastBackup' });
   const protBody = h('div', { class:'stack', id:'protBody' });
   async function paintProtect() {
-    const st = await PR.state(); protChip.textContent = st.label; protChip.className = 'pill' + (st.label === 'Retention requested' ? ' gold' : '');
+    const st = await PR.state({ signedIn: !!account.session() }); protChip.textContent = st.label; protChip.className = 'pill' + (st.signedIn || st.standalone || st.persisted ? ' gold' : '');
     protBody.innerHTML = '';
     protBody.append(h('p', { class:'small', text: st.standalone ? 'Installed on this phone. Browser storage can still be lost; keep a separate backup.' : 'Browsers can clear website data. Home Screen installation may improve retention, but is not a backup.' }));
     if (!st.standalone) { const how = PR.installHow();

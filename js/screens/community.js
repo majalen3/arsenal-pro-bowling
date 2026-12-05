@@ -23,7 +23,7 @@ export function communityCard() {
       h('div', { class: 'chips me-tags', id: 'tagPicker', role: 'group', 'aria-label': 'Identity tags' }, ...C.TAGS.map(t => h('button', { class: 'chip', type: 'button', 'data-tag': t,
         'aria-pressed': String(on.includes(t)), onclick: () => { setPrefs({ tags: C.toggleTag(pr, prefs().tags || {}, t) }); paint(); } }, C.TAG_LABEL[t]))),
       auto.length ? h('p', { class: 'small muted', id: 'tagAuto', text: `From your profile: ${auto.map(t => C.TAG_LABEL[t]).join(', ')}. Tap to switch off.` }) : null,
-      h('label', { class: 'fld', id: 'homeCenterFld' }, h('span', {}, 'Home center', helpDot('regular', 'Regular badge')), centers.length ? sel : h('p', { class: 'small muted', text: 'Log a night at a center first (Tonight > center).' })),
+      h('label', { class: 'fld', id: 'homeCenterFld' }, h('span', {}, 'Home center', helpDot('regular', 'Regular badge')), centers.length ? sel : h('p', { class: 'small muted', text: 'Log a night at a center first (Bag › Oil & lanes, or the game page).' })),
       reg ? h('p', { class: 'small', id: 'regularLine' }, reg.regular ? h('span', { class: 'pill gold', id: 'regularBadge', text: `Regular at ${reg.center}` }) : null,
         ` ${reg.nights} night${reg.nights === 1 ? '' : 's'} there in the last ${reg.days} days${reg.regular ? '.' : ` (the badge shows at ${reg.need}).`}`,
         h('span', { class: 'prov', text: ' from your logged nights' })) : null,

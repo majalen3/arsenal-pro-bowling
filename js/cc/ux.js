@@ -15,7 +15,7 @@ export const DEFAULTS = { laneView: 'summary', stepPreview: true, nextUp: false 
 export const FLAGS = {
   laneView: { label: 'Lane: path summary line and model chips', values: ['summary', 'baseline'], names: { summary: 'Summary', baseline: 'Before' } },
   stepPreview: { label: 'Weaker/Stronger: next ball preview and feet/eyes-first hint', values: [true, false], names: { true: 'On', false: 'Off' } },
-  nextUp: { label: 'Armory: one \u201cNext up\u201d line', values: [false, true], names: { false: 'Off', true: 'On' } },
+  nextUp: { label: 'Arsenal: one \u201cNext up\u201d line', values: [false, true], names: { false: 'Off', true: 'On' } },
 };
 // arms[0] = A, arms[1] = B. B is the change being tested.
 export const TESTS = {

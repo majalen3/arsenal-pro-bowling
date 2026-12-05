@@ -1,5 +1,20 @@
 # Changelog
 
+## Now-phase UX, brand and QA — 2026-11-29 America/Chicago; offline build v87
+- **Welcome asks for ball weight** (12–16 lb or Unknown). Unknown is stored as unknown, not assumed 15. You can set or clear weight on the ball page.
+- **Suggest a bag** still previews first; **Shake it up** still applies now, and says so.
+- **Account and restore copy** is in plain language. Signed-in backups read "On this phone and in your account."
+- **Accidental double taps** on scoring buttons are ignored for 400 ms, with a status line and nothing added to the pad.
+- **A 300** earns a quiet card after the game (Ball Key Echo, a large 300, Continue). Never mid-scoring. Locked after a simulated ten-person review.
+- **The PinWraith emblem appears in the app:** Ball Key Echo beside the welcome wordmark, Echo Stitch in the header. Locked the same way.
+- **The usage opt-in no longer covers the Which-hand card.**
+- **Tonight / Armory leftovers** cleaned up (Arsenal headers, Bag / Arsenal / Strike line / Log book shortcuts, "Scored in PinWraith").
+- **J08 test flake:** aborted script and stylesheet requests during navigation are ignored.
+- This build is v87, on top of PR #26 (v86 Ruby CSV import, now on main). Owner approved the merge on 1 December 2026.
+- Performance budget after merging v86: JS 1,158,000 -> 1,165,000 (measured 1,163,735); CSS stays 89,800 (measured 89,658); modules 124 -> 125; precache 132 -> 133 (`js/data/ruby.js` plus v87 `js/cc/scoreui.js` and `icons/echo-stitch.svg`). See docs/PERF_BUDGET.md.
+- simulatePath unchanged; equivalence 7500/0; no locked file changed. Offline cache `arsenal-pro-v87`.
+
+
 ## Ruby sensor CSV import — 2026-11-29 America/Chicago; offline build v86
 - **Import Ruby CSV** from Me (or Me → Import a file → Import Ruby CSV). The file is read on this phone; nothing is uploaded. Preview shows sessions, unique shots, the date range and averages (speed, revs, tilt, rotation, PAP) before anything is saved.
 - Overlapping exports are deduped on Date/Time + Session Start + Shot, so bringing in a later file that contains an earlier session will not double-count shots.

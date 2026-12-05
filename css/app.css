@@ -204,8 +204,10 @@ body[data-tab=bowl] #tnLog .help-dot,body[data-tab=bowl] #tnNow .help-dot{displa
 .chip .chip-k{color:var(--text-2);font-weight:500}
 .chip .ic{width:18px;height:18px}
 .seg{display:inline-flex;padding:3px;gap:2px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line)}
-.seg.wide{display:flex}.seg.wide .seg-opt{flex:1}
+.seg.wide{display:flex}.seg.wide .seg-opt{flex:1;min-width:44px}
+.seg.wide.wrap .seg-opt{flex:1 1 calc(33.33% - 4px);min-width:44px}
 .seg.wrap{flex-wrap:wrap;border-radius:var(--r-md)}
+details:not([open])>:not(summary){display:none}
 .seg-opt{min-height:38px;padding:0 14px;border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:700;color:var(--text-2)}
 @media (pointer:coarse){.seg-opt{min-height:var(--tap)}}
 .seg-opt[aria-checked=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-1)}
@@ -445,9 +447,13 @@ thead th{font-size:var(--fs-xs);color:var(--text-2);text-transform:uppercase;let
 /* welcome */
 .welcome{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(var(--s4) + var(--sat)) var(--s5) calc(var(--s5) + var(--sab))}
 .wel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--s6)}
-.wel-id{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;padding-right:12px}
+.wel-id{display:flex;flex-direction:row;align-items:center;gap:12px;min-width:0;flex:1;padding-right:12px}
+.wel-words{display:flex;flex-direction:column;gap:2px;min-width:0}
 .wel-slogan{display:block;line-height:1.3}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.01em}
+.brand-mark{display:block;flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:transparent}
+.brand-mark.stitch,.appbar > .brand-mark,.arm-head > .brand-mark{width:28px;height:28px;flex-basis:28px}
+.appbar > .brand-mark,.arm-head > .brand-mark{margin-right:2px}
 .wel-body{flex:1;display:flex;flex-direction:column;gap:var(--s3)}
 .wel-body h1:focus{outline:none}
 .wel-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s6)}
@@ -660,6 +666,14 @@ noscript p{padding:24px}
 .ql-saved{margin:0;min-height:1.2em;color:var(--text-2);min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ql-saved.ql-flash{animation:qlFlash 2.6s step-end forwards}
 .ql-saved.ql-quiet{visibility:hidden}
+/* Earned 300 — after the game only, never on the pad. Quiet mint card; reduced-motion keeps the type, drops motion. */
+#ql300{margin-top:var(--s3);padding:var(--s4);border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));text-align:center}
+#ql300 .perfect-score{margin:0;font-size:2.2rem;font-weight:900;color:var(--accent);letter-spacing:.04em;line-height:1}
+#ql300 .perfect-line{margin:6px 0 var(--s3);color:var(--text-2)}
+#ql300 .brand-mark{margin:0 auto 8px}
+@media (prefers-reduced-motion:reduce){
+  #ql300 .perfect-score,.ql-saved.ql-flash{animation:none}
+}
 @keyframes qlFlash{0%{visibility:visible}100%{visibility:hidden}}
 .ql-sub{gap:8px;flex-wrap:nowrap}.ql-sub .ql-ball{flex:0 0 auto}
 /* scoring fix 2: fix any frame */
@@ -880,7 +894,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .bag-lane .btn{white-space:nowrap;min-height:44px}
 .bag-undo{gap:8px;margin-top:8px;align-items:center}
 .bag-undo .small{flex:1;min-width:0}
-#bagShuffleRow{margin-top:10px}
+#bagShuffleRow{margin-top:10px;grid-template-columns:1fr 1fr}#bagShake,#bagFill{min-width:0}
 /* v73 Arsenal: one compact row per ball (no big ball emblems at the top: owner t126u) */
 #armMine{display:grid;gap:var(--s2)}
 /* v74 (owner t129u): My balls = 3-across grid of tiles, picture + name only; Keep is a corner badge */
@@ -1022,3 +1036,5 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 .theme-dots{display:flex;gap:4px;margin-bottom:4px}.theme-dots i{width:14px;height:14px;border-radius:50%;background:var(--accent)}.theme-dots i:nth-child(2){background:var(--lane-bottom)}.theme-dots i:nth-child(3){background:var(--text-2)}
 /* Feedback + post-game survey (screens/feedback.js) */
 #fbType .seg-opt{min-height:var(--tap)}.sv-rate{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s1)}.sv-opt{min-height:48px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface-2);font-weight:800;font-size:var(--fs-lg)}.sv-opt[aria-checked=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}.fb-link{display:inline-flex;align-items:center;min-height:var(--tap)}.fb-shot{display:flex;gap:var(--s2);align-items:flex-start}.fb-shot img{max-width:96px;max-height:160px;border-radius:var(--r-sm);border:1px solid var(--line)}
+
+#bag .status-btn,#bag [data-bring],#bagCare .seg-opt,#bagCare .btn,#bagLeft .btn{scroll-margin-top:calc(68px + var(--sat));scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 88px)}

@@ -29,7 +29,14 @@ async def ctx_for(b, kind, **kw):
 LIVE = []   # pages of the running step, dumped (URL, open sheet, visible error, screenshot) when a step crashes
 async def page(c, errs):
     p = await c.new_page(); LIVE.append(p)
-    p.on('pageerror', lambda e: (errs.append(str(e)), print('STACK', (e.stack or '')[:500]) if os.environ.get('E2E_STACK') else None))
+    # WIPE calls indexedDB.deleteDatabase while the app may still have a connection; the
+    # page closes it on versionchange and Chromium reports this as a pageerror. Ignore only that.
+    def on_err(e):
+        s = str(e)
+        if "The database connection is closing" in s: return
+        errs.append(s)
+        if os.environ.get('E2E_STACK'): print('STACK', (e.stack or '')[:500])
+    p.on('pageerror', on_err)
     return p
 
 async def qtap(p, sel):
@@ -348,9 +355,20 @@ async def ruby_cycle(b):
     await p.goto(BASE); await p.evaluate(WIPE); await p.evaluate("localStorage.setItem('ap_prefs', JSON.stringify({onboarded:true}))")
     await p.goto(BASE + '?rb#/me')
     # Me may paint once, then draw() again when the event log hydrates; a mid-redraw
-    # #goRuby is in the document with a 0x0 box. Wait until the settled button is 44 px.
-    await p.wait_for_function("() => { const e = document.querySelector('#goRuby'); return e && e.getBoundingClientRect().height >= 44; }")
-    hb = await p.eval_on_selector('#goRuby', 'e => e.getBoundingClientRect().height')
+    # #goRuby is in the document with a 0x0 box. Wait until the height stays at least 44 px
+    # across two frames so the measure does not catch a replacement node at 0 px.
+    hb = await p.evaluate("""async () => {
+      const h = () => { const e = document.querySelector('#goRuby'); return e ? e.getBoundingClientRect().height : 0; };
+      const t0 = Date.now();
+      while (Date.now() - t0 < 10000) {
+        if (h() >= 44) {
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const v = h(); if (v >= 44) return v;
+        }
+        await new Promise(r => requestAnimationFrame(r));
+      }
+      return h();
+    }""")
     check(hb >= 44, f'[ruby] Me > Import Ruby CSV is a 44px target ({hb})')
     await p.click('#goRuby'); await p.wait_for_function("() => location.hash.startsWith('#/import') && location.hash.includes('kind=ruby')")
     await p.wait_for_selector('#impPick'); await p.wait_for_function("() => window.__apData")
@@ -1376,12 +1394,12 @@ async def protect_cycle(b):
     await p.wait_for_function("() => !document.querySelector('#tnBackup')")
     await p.evaluate(old, 15); await p.reload(); await p.wait_for_selector('#tnBackupLater'); await p.click('#tnBackupLater')
     await p.reload(); await p.wait_for_selector('#qlNext'); check(not await p.query_selector('#tnBackup'), '[protect] "Remind me in 14 days" holds the nudge back')
-    await p.goto(BASE + '#/more'); await p.wait_for_selector('#protChip'); await p.wait_for_function("() => /Retention requested|Local storage only/.test(document.querySelector('#protChip').textContent)")
+    await p.goto(BASE + '#/more'); await p.wait_for_selector('#protChip'); await p.wait_for_function("() => /Saved on this phone|On this phone and in your account/.test(document.querySelector('#protChip').textContent)")
     await p.wait_for_function("() => (document.querySelector('#lastBackup') || {}).textContent")
     lb = await p.text_content('#lastBackup'); chip = await p.text_content('#protChip')
     check(lb.startswith('Last backup file: 15 days ago') or 'days ago' in lb, f'[protect] More: last backup in plain words ({lb!r})')
     await p.click('#protMore summary'); pm = await p.text_content('#protMore')
-    check(chip in ('Retention requested', 'Local storage only') and 'not a backup' in pm and 'backup file' in pm, f'[protect] More: chip {chip!r}; why + fixes behind "Keep it safe"')
+    check(chip in ('Saved on this phone only', 'Saved on this phone', 'On this phone and in your account') and 'not a backup' in pm and 'backup file' in pm, f'[protect] More: chip {chip!r}; why + fixes behind "Keep it safe"')
     await axe_ok(p, '[protect] More'); small = await p.evaluate(SMALL); check(not small, f'[protect] More targets >= 44px {small[:6]}')
     await shot(p, 'phone-protect-more')
     check(not errs, '[protect] no page errors ' + ' | '.join(errs[:2]))
@@ -1426,7 +1444,7 @@ async def armory_cycle(b):
     # Armory: owned balls on lit shelves, gold nameplates, Old Friends behind a tap, marks only when earned. No new tab.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
     await seed(p); await p.goto(BASE + '?arm#/arsenal'); await p.wait_for_selector('#armMine')
-    check(await p.text_content('.arm-team') == 'PinWraith' and await p.text_content('.appbar .title') == 'Armory', '[armory] header: team line + Armory (no invented name)')
+    check(await p.text_content('.arm-team') == 'PinWraith' and await p.text_content('.appbar .title') == 'Arsenal', '[armory] header: team line + Arsenal (no invented name)')
     n = await p.evaluate("() => document.querySelectorAll('#armBag .ped[data-own]').length"); check(n == 0 and await p.query_selector('#armMine #armAddFirst[href=\"#/add-ball\"]') is not None, f'[armory] empty: Add your first ball, no shelves ({n})')
     await p.goto(BASE + '?arm#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnBagLink')
     await p.goto(BASE + '?arm2#/arsenal'); await p.wait_for_selector('#armList [data-own]')
@@ -2188,7 +2206,7 @@ async def alpha_cycle(b):
     await p.evaluate("localStorage.setItem('ap_prefs', JSON.stringify({onboarded:true})); localStorage.setItem('ap_device', 'd-e2e-alpha-0001')")
     # fix 9: the recovery key cannot be lost by closing the sheet; the second close is final
     await p.goto(BASE + '?al1#/more'); await p.wait_for_selector('#accountCard #acctCreate'); await p.click('#acctCreate')
-    await p.wait_for_selector('#acctSheet #acctEmail'); await p.wait_for_timeout(120)   # wait for the sheet (and its 50 ms focus) before typing
+    await p.wait_for_selector('#acctSheet #acctEmail'); await p.wait_for_timeout(120)  # same as account isolation: wait for the sheet (and its 50 ms focus) before typing
     await p.fill('#acctEmail', 'alpha@example.com'); await p.fill('#acctPass', 'alpha-pass-1'); await p.click('#acctSubmit'); await p.wait_for_selector('#recKeySheet #recKey')
     await p.wait_for_timeout(400); await p.evaluate("() => document.querySelector('#recKeySheet').closest('.sheet-root').querySelector('.scrim').click()")   # tap outside, like a bowler would
     await p.wait_for_selector('#recKeySheet #recWarn', timeout=8000)

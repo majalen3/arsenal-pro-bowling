@@ -5,9 +5,9 @@ import { playOrder } from '../data/scoring.js';
 import { APP_NAME } from '../ui.js';
 export const TEAM = APP_NAME;   // app name line (product name; not a bowling team)
 const short = n => String(n || '').replace(/^(Radical|Storm|Hammer|900 Global|Columbia 300|Roto Grip|Motiv|Brunswick|DV8|Ebonite|Track)\s+/, '');
-// Header line: "PinWraith · Sam's Armory". No name on file means plain "Armory" (we never make one up).
+// Header line: "PinWraith · Sam's Arsenal". No name on file means plain "Arsenal" (we never make one up).
 export function title(P) { const b = (P && P.bowler) || {}, n = b.name && typeof b.name === 'object' ? b.name.v : b.name;
-  return { team: TEAM, title: n && String(n).trim() ? `${String(n).trim()}\u2019s Armory` : 'Armory' }; }
+  return { team: TEAM, title: n && String(n).trim() ? `${String(n).trim()}\u2019s Arsenal` : 'Arsenal' }; }
 // Per owned ball: games it threw the most first balls in (its "games"), best complete game among those.
 export function records(P) {
   const by = {}, games = {};

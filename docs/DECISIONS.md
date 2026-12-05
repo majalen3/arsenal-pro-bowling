@@ -474,6 +474,7 @@ Fixes from the alpha pass (`/workspace/alpha-test/ALPHA_REPORT.md` on the box), 
 
 Offline cache `arsenal-pro-v85`, BUILD `v85`. Regression tests: `tests/data/alpha_v85.test.mjs` (units) and the `alpha` cycle in `tests/e2e.py`, plus an Optimize explanation check in the `laneopt` cycle.
 
+
 ## Ruby sensor CSV import — 29 November 2026 (America/Chicago), v86 (owner sent real Ruby CSVs)
 
 The Ruby export columns are no longer unknown. Three real shot/session CSVs (UTF-8 BOM, every field quoted, a narrow no-break space before AM/PM) were read locally and are **not** in git. A clearly labelled synthetic fixture with the same headers drives the tests (`tests/data/fixtures/ruby-synthetic.mjs`).
@@ -487,3 +488,39 @@ The Ruby export columns are no longer unknown. Three real shot/session CSVs (UTF
 - **Cache.** Offline cache is `arsenal-pro-v86` (v85 is already on main from PR #25).
 - **Deferred.** Witsee / F5 / LaneTrax CSV presets still wait for a real sample of those formats. LaneTalk still has no bowler export. Ruby session aggregates are not written as `sessionAggregate.created` (per-shot measurements are enough; that event stays the LaneTrax shape). Mapping a nickname cannot auto-add a catalog ball to the arsenal.
 
+## Now-phase UX, brand and QA — 29 November 2026 (America/Chicago), v87 (program plan "Now" items with no owner decision, spend or outside contact)
+
+- **Merge order.** Offline cache `arsenal-pro-v87` / BUILD `v87`. PR #26 (v86 Ruby CSV import) is on main; this PR is merged on top of it (owner approved 1 December 2026).
+- **Ball weight in onboarding.** The welcome review asks 12–16 lb or Unknown. Unknown is stored as `null` and labelled "Weight unknown until you set it"; it is never assumed to be 15. The ball page can set or clear the same field. `selectionEvents` already passed weight into `ownedEvent`.
+- **Suggest a bag vs Shake it up.** "Suggest a bag" keeps a preview-first path. "Shake it up" still applies immediately, now with a "Applies now" sublabel so the two actions are no longer easy to confuse.
+- **Account and restore copy** is plain language. Signed-in protection reads "On this phone and in your account"; signed-out reads "Saved on this phone only". Restore/import still says "not a full phone recovery" (tests pin that phrase).
+- **400 ms double-tap guard** was already in the write path (`TAP_GUARD_MS = 400` in `js/cc/scoreui.js`). Ignored taps now announce on the existing `#qlSaved` status line. Nothing was added to the scoring pad.
+- **Perfect-game celebration, after the game only.** Shown when `live.done && !edit` and `Number(st.total) === 300`. Dismissible with Continue; not shown mid-scoring. Locked to a quiet mint card with Ball Key Echo, a large 300, and "A perfect game · game N." after a labelled simulated ten-person review of three variants (see below).
+- **Tonight / Armory leftovers.** Arsenal headers say Arsenal (or "Sam's Arsenal"). Manifest `start_url` is `./#/bag` with shortcuts Bag, Arsenal, Strike line, Log book. Log-book source is "Scored in PinWraith"; older "Scored on Tonight" still displays as "Scored". User-facing "Against tonight's bag" / "tonight's oil" no longer interpolate the internal bag name "Tonight".
+- **In-app emblem.** Welcome (and the 300 card) use Ball Key Echo at 48px (`icon.svg`). App bars use Echo Stitch at 28px (`icons/echo-stitch.svg`, precached). Locked to the left-of-wordmark welcome placement after the same simulated panel.
+- **Opt-in vs Which-hand.** The usage opt-in is deferred while `#handAsk` is up or still due on Strike line (`optInBlockedByHand`). A toast already shown is hidden and `optAsked` is cleared, then flushed after the hand is set or dismissed.
+- **J08 harness flake.** `tests/journeys/lib.py` now ignores aborted script and stylesheet requests during navigation, as well as media and image.
+- **Catalog colorway grouping and TBD fill** are a follow-up PR (not this one), still with no invented specs and only maker, archived maker, or Wikipedia sources.
+- **Performance budget** raised only for what this feature bought, per docs/PERF_BUDGET.md: JS 1,132,000 → 1,138,500 (measured 1,136,385); CSS 88,500 → 89,600 (measured 89,281); precache 130 → 132 (`js/cc/scoreui.js` and `icons/echo-stitch.svg`). Module count stays 124.
+
+**Visual review (simulated ten-person panel, 29 November 2026, America/Chicago).** Not a panel of real people. Screenshots: `/workspace/now-v87-review/`.
+
+Welcome emblem (compared to v85, which had no in-app mark):
+- A — 48px Ball Key Echo to the left of the wordmark and tagline. 8 of 10 simulated reviewers preferred this: the mark is present and readable, Skip stays in its place, and "Add your balls" does not drop. The tagline wraps to two lines, a small cost.
+- B — 72px mark stacked above the name. 2 of 10 preferred the larger first impression. The rest found it pushed a catalog row off the first screen and left Skip floating alone.
+- C — mark on the right, next to Skip. 0 of 10. It read as part of the Skip control.
+- Locked: A. Query `?emblem=` and the B/C CSS were removed.
+
+300 celebration (after a completed 300 only):
+- A — quiet mint card in the post-game recap, with the mark, a large 300, and Continue. 7 of 10 simulated reviewers preferred this: earned and tasteful, and it does not cover Start game 2.
+- B — dimmed overlay. 2 of 10 liked the "moment"; the rest said it hid the recap and the next-game button.
+- C — one mint line, no mark. 1 of 10 found it quiet enough; most said a 300 was too easy to miss among the other score lines.
+- Locked: A. Query `?perfect=` and the overlay/line-only CSS were removed.
+
+**CI e2e follow-up (same day, America/Chicago).** After the first ui-tests run failed on this PR:
+- Closed `<details>` on the ball page leaked the weight control because author `.fld { display:flex }` overrode the UA rule that hides everything but `<summary>`. Those fields are now `display:none` until open, and Ball weight uses `.seg.wide.wrap` so each option stays at least 44px on a 360px phone.
+- The 28px Echo Stitch is added after Help, Me and Feedback are already in the bar, and is removed when it would wrap the bar, widen the page, or clip a title. Flex titles with ellipsis can report scrollWidth only 1px over (or equal to) clientWidth while the letters are cut off, so the fit check also measures the text in a hidden probe with the title's font. Import at 360px keeps the full word "Import" and no mark. Welcome still shows Ball Key Echo at 48px.
+- Shake it up / Suggest a bag keep their visible sublabels but no longer have a longer `aria-label`. Axe `label-content-name-mismatch` requires the visible text to appear as a contiguous string in the accessible name; a newline between the title and "Applies now" / "Preview first" made a colon-separated label fail. The two buttons sit in a `1fr 1fr` grid so the row stays inside 360px.
+- Bag status, care, and "balls left out" controls have scroll-margin so the sticky header and Pack dock do not cover them when scrolled into view.
+- CSS limit 89,600 → 89,800 (measured 89,658).
+- Visual baselines refreshed for the ball page at 360×780 and 414×896 (Record now lists Weight, and the copy says "Name, weight, layout and surface for this copy") and for Arsenal at 414×896 (the app already said Arsenal; the old baseline still said Armory). Other screens stay within tolerance without a baseline change: at 360px the stitch is held off Lane, bag, insights and other tight bars.

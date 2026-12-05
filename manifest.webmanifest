@@ -3,7 +3,7 @@
   "short_name": "PinWraith",
   "description": "Nothing Unfinished. Free. Works offline.",
   "id": "./",
-  "start_url": "./#/lane",
+  "start_url": "./#/bag",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
@@ -17,8 +17,9 @@
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Lane", "url": "./#/lane" },
+    { "name": "Bag", "url": "./#/bag" },
     { "name": "Arsenal", "url": "./#/arsenal" },
-    { "name": "Patterns", "url": "./#/patterns" }
+    { "name": "Strike line", "url": "./#/lane" },
+    { "name": "Log book", "url": "./#/results" }
   ]
 }

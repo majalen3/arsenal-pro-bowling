@@ -39,7 +39,7 @@ test('walk/throwStats: strikes, single-pin conversion, opens (test data)', () =>
   assert.equal(t.first, 10); assert.equal(t.strikes, 4); assert.equal(t.strikePct, 40);
   assert.equal(t.single, 6); assert.equal(t.singleMade, 3); assert.equal(t.multi, 0); assert.equal(t.opens, 3); assert.equal(t.frames, 10);
   assert.deepEqual(t.leaves[0], { leave: '10', n: 6, made: 3 }); assert.equal(t.firstAvg, 9.4); assert.equal(t.carryPct, 40);
-  assert.equal(s.source, 'Scored on Tonight'); assert.equal(s.stats.games, 1);
+  assert.equal(s.source, 'Scored in PinWraith'); assert.equal(s.stats.games, 1);
 });
 test('LaneTrax fixture: session row, card numbers carry source + n + dates', () => {
   const p = planLaneTrax({ record: EXPECTED, now: 9000, deviceId: 'd' });

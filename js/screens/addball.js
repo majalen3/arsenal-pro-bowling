@@ -164,7 +164,7 @@ export async function render() {
         segmented('Oil strength', [['5', 'Heavy'], ['4', 'Med-hvy'], ['3', 'Medium'], ['2', 'Med-lt'], ['1', 'Light']], st.level ? String(st.level) : null, v => { st.level = +v; draw(); }, 'wide')) : null));
     // ---- 3. engine card
     const b = P.bowler || {}, num = f => { const v = f && typeof f === 'object' ? f.v : f; return v == null || isNaN(+v) ? null : +v; };
-    const s = (P.sessions || {})[openNight(P) || ''] || {}, ft = s.ft != null ? s.ft : HOUSE_ASSUMED.ft, patName = s.ft != null ? (s.patternName || s.patternSlug || 'Tonight') : 'House shot (assumed)';
+    const s = (P.sessions || {})[openNight(P) || ''] || {}, ft = s.ft != null ? s.ft : HOUSE_ASSUMED.ft, patName = s.ft != null ? (s.patternName || s.patternSlug || "tonight’s oil") : 'House shot (assumed)';
     const speed = num(b.speed) || START.speed, rev = num(b.rev) || START.rev, eng = h('div', { class: 'card', id: 'abEngine' }, h('h2', { class: 'card-title', text: '3. Ball motion vs the benchmark' }));
     const miss = A.missing(fields);
     if (miss.length) eng.append(h('p', { class: 'small', id: 'abNoEngine', text: `No engine run until ${miss.join(', ')} ${miss.length === 1 ? 'is' : 'are'} known.` }));
@@ -212,7 +212,7 @@ export async function render() {
       if (!pl.overlaps.length && !pl.fills.length) why.push(`${e.name} sits at level ${pl.level}, ${pl.shape}, with no overlap.`);
     }
     detail.append(h('div', { class: 'card', id: 'abPlace' }, h('h2', { class: 'card-title', text: '4. Where it lands in your bag' }),
-      h('p', { class: 'muted small' }, bag ? `Against ${bag.name || 'your bag'}. ` : 'Against the balls marked in bag. ', prov('assumed', 'shape (estimate)')), grid,
+      h('p', { class: 'muted small' }, bag ? 'Against tonight’s bag. ' : 'Against the balls marked in bag. ', prov('assumed', 'shape (estimate)')), grid,
       h('ul', { class: 'plain small', id: 'abWhy' }, ...why.map(t => h('li', { text: t })))));
     // ---- 5. save
     const dup = Object.values(P.owned).some(o => o.catalogId === cat.id);

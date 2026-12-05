@@ -33,7 +33,7 @@ function showRecoveryKey(key, done, again = false) {
 export function chooseMigration(after = () => {}) {
   const c = localCounts(), a = account.session(); if (!a) return;
   const s = sheet({ title: 'This phone\u2019s data', id: 'migSheet', body: h('div', { class: 'stack' },
-    h('p', { text: `This phone has ${plural(c.balls, 'ball')} and ${plural(c.games, 'game')} saved. Add them to ${a.user.email}? They stay on this phone either way. Account history is also received. Conflicting first-time recovery pauses for separate review; settings/nonempty mirrors are not fully recovered here.` }),
+    h('p', { text: `This phone has ${plural(c.balls, 'ball')} and ${plural(c.games, 'game')} saved. Add them to ${a.user.email}? They stay on this phone either way, and your account history will also arrive. If this phone and the account disagree, we will ask you to review before anything is merged. Some settings cannot be recovered this way.` }),
     h('button', { class: 'btn primary block', id: 'migAdd', onclick: () => { if (!account.confirm() || account.session()?.pending) { toast('Sign in to the original account for this browser. Nothing was copied.', { kind:'bad' }); return; } s.close(); toast('Signed in. Adding this phone\u2019s data to your account\u2026'); after(); } }, 'Add this phone\u2019s data to my account'),
     h('button', { class: 'btn ghost block', id: 'migNot', onclick: async () => { s.close(); await account.logout(); toast('Not signed in. Nothing was shared.'); after(); } }, 'Not now (stay signed out)')) });
 }
@@ -128,12 +128,12 @@ export function accountCard() {
       return;
     }
     card.append(h('div', { class: 'card-h' }, h('h2', { class: 'card-title', text: 'Account' }), h('span', { class: 'pill gold', id: 'acctPill', text: s.pending ? 'Waiting' : 'Signed in' })),
-      h('p', { class: 'small', id: 'acctWho', text: `Signed in as ${s.user.email}. ${s.pending ? "Sync is paused until you choose whether to add this phone’s data." : "Sync target: this account. Server acknowledgement and backup status are shown under Your data."}` }));
+      h('p', { class: 'small', id: 'acctWho', text: `Signed in as ${s.user.email}. ${s.pending ? "Sync is paused until you choose whether to add this phone’s data." : "This phone is syncing with your account. Backup and sync status are under Your data."}` }));
     if (s.pending) card.append(h('button', { class: 'btn primary block', id: 'acctFinish', onclick: () => chooseMigration(paint) }, 'Finish signing in'));
     card.append(h('div', { class: 'btn-grid' },
       h('button', { class: 'btn ghost', id: 'acctExport', onclick: exportData }, 'Export my data'),
       h('button', { class: 'btn ghost', id: 'acctSignOut', onclick: () => signOutSheet(paint) }, 'Sign out')),
-      h('p', {class:'small muted',id:'acctExportScope',text:'Account export is a private archive of server-acknowledged events and your team footprint, not an app-restorable backup or full phone/settings recovery. Download this phone’s backup below as well.'}),
+      h('p', {class:'small muted',id:'acctExportScope',text:'This download is a private copy of what the server has for your account and team. It is not a backup you can restore in the app. Also download this phone’s backup below if you want a file you can restore.'}),
       h('details', { class: 'tn-more', id: 'acctMore' }, h('summary', { text: 'Delete account' }),
         h('button', { class: 'btn ghost block', id: 'acctDelete', onclick: () => deleteSheet(paint) }, 'Delete account and server data')));
   }

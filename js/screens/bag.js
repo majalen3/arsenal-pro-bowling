@@ -118,12 +118,12 @@ export async function render() {
     // one short line for what Keep means (owner t121u), shown once when any ball is kept
     if (rows.some(r => locked.includes(r.ownedId))) top.append(h('p', { class: 'small keep-hint', id: 'bagKeepHint', text: ST.KEEP_HINT }));
     // Shake it up (owner t120): a different random-but-sensible bag of the same size from your own balls; Kept balls stay; Undo.
-    const shakeBtn = h('button', { class: 'btn ghost', id: 'bagShake', 'aria-label': 'Shake it up: pack a different random bag', onclick: async () => {
+    const shakeBtn = h('button', { class: 'btn ghost', id: 'bagShake', onclick: async () => {
       const P2 = proj(), b2 = ST.currentBag(P2), r = BE.shakeUp(P2, b2, Math.max(bring, ST.packedIds(P2, b2).length));
       if (r.same) { toast(r.ids.length ? 'No other mix to shake to: every ball you can bring is already in (or kept).' : 'Add balls you own first.'); return; }
       const nm = id => (itemOf(P2, id) || { name: id }).name, prev = Object.assign({}, b2); delete prev.id; delete prev.ts;
       undoBag = prev; shakeMsg = `In: ${r.added.map(nm).join(', ') || 'none'} \u00b7 Out: ${r.removed.map(nm).join(', ') || 'none'}`; proposal = null;
-      await saveBag(b2, r.data, ev, bring); } }, 'Shake it up');
+      await saveBag(b2, r.data, ev, bring); } }, 'Shake it up', h('span', { class: 'btn-sub', text: 'Applies now' }));
     top.append(h('div', { class: 'btn-grid', id: 'bagShuffleRow' }, shakeBtn, null));
     if (undoBag) top.append(h('div', { class: 'row between bag-undo', id: 'bagShakeMsg', role: 'status' }, h('span', { class: 'small', text: shakeMsg }),
       h('button', { class: 'btn sm ghost', id: 'bagShakeUndo', onclick: async () => { const u = undoBag; undoBag = null; shakeMsg = ''; await saveBag(ST.currentBag(proj()), u, ev, bring); toast('Bag put back.'); } }, 'Undo')));
@@ -134,7 +134,7 @@ export async function render() {
       const r = Object.assign({}, r0, BE.topUp(P, r0, Math.max(bring, packed.length), packed));   // never shrink to one ball when you own more
       const d = G.diffBags({ slots: packed.map(owned => ({ owned })), spare: bag.spare }, { slots: r.slots.concat(r.spare ? [r.spare] : []).map(owned => ({ owned })), spare: r.spare });
       proposal = d.in.length || d.out.length || d.spare !== undefined ? { r, d } : null; undoBag = null;
-      if (!proposal) toast('Your bag is already the best fit from the balls you own.'); draw(); } }, 'Suggest again');
+      if (!proposal) toast('Your bag is already the best fit from the balls you own.'); draw(); } }, 'Suggest a bag', h('span', { class: 'btn-sub', text: 'Preview first' }));
     top.querySelector('#bagShuffleRow').append(fillBtn);
     if (proposal) { const nm = id => (itemOf(P, id) || { name: id }).name;
       top.append(h('div', { class: 'warn-box', id: 'bagDiff' },

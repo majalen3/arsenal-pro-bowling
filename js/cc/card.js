@@ -74,7 +74,7 @@ export function sessionsOf(P) {
   return Object.values(S).map(x => {
     x.games.sort((a, b) => a.game - b.game);
     x.date = x.meta.date || x.date || (x.ts ? dayOf(x.ts) : null);
-    x.source = x.agg ? 'LaneTrax' : x.games.length ? 'Scored on Tonight' : x.scores.some(s => s.importId) ? 'CSV import' : 'Logged scores';
+    x.source = x.agg ? 'LaneTrax' : x.games.length ? 'Scored in PinWraith' : x.scores.some(s => s.importId) ? 'CSV import' : 'Logged scores';
     x.ballId = x.meta.ballId || (x.agg && x.agg.ballId) || null;
     x.stats = statsOf(x);
     return x;

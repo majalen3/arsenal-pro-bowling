@@ -16,8 +16,10 @@ export function lastBackupText(at, now = Date.now()) {
   return 'Last backup file: ' + (d <= 0 ? 'today.' : d === 1 ? 'yesterday.' : d + ' days ago.');
 }
 // Retention permission / installation is not a backup or a permanent-storage promise.
-export function protectLabel({ persisted = false, standalone = false } = {}) {
-  return persisted || standalone ? 'Retention requested' : 'Local storage only';
+export function protectLabel({ persisted = false, standalone = false, signedIn = false } = {}) {
+  if (signedIn) return 'On this phone and in your account';
+  if (persisted || standalone) return 'Saved on this phone';
+  return 'Saved on this phone only';
 }
 // ---- browser glue (no-ops where unsupported)
 let deferred = null;
@@ -42,7 +44,7 @@ export async function persisted() {
 export async function askPersist() {
   try { return !!(navigator.storage && navigator.storage.persist && await navigator.storage.persist()); } catch (_) { return false; }
 }
-export async function state() { const p = await persisted(), s = isStandalone(); return { persisted: p, standalone: s, label: protectLabel({ persisted: p, standalone: s }) }; }
+export async function state({ signedIn = false } = {}) { const p = await persisted(), s = isStandalone(); return { persisted: p, standalone: s, signedIn, label: protectLabel({ persisted: p, standalone: s, signedIn }) }; }
 // How to install, in plain words for this browser.
 export function installHow() {
   if (canPrompt()) return null; // the Install button does it

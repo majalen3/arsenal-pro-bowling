@@ -10,13 +10,13 @@ const backupSrc = read('js/data/backup.js');
 const boot = read('js/theme-boot.js');
 const rec = read('js/data/local_recovery.js');
 
-test('SW cache is arsenal-pro-v86 and activate still cleans the arsenal-pro- prefix', () => {
-  assert.match(sw, /const CACHE = 'arsenal-pro-v86'/);
+test('SW cache is arsenal-pro-v87 and activate still cleans the arsenal-pro- prefix', () => {
+  assert.match(sw, /const CACHE = 'arsenal-pro-v87'/);
   assert.match(sw, /k\.startsWith\('arsenal-pro-'\) && k !== CACHE/);
   assert.doesNotMatch(sw, /pinwraith-v\d+/);
 });
 
-test('IndexedDB name, localStorage prefixes and backup app id are unchanged; v85 backup filename is pinwraith-backup-<local date>', () => {
+test('IndexedDB name, localStorage prefixes and backup app id are unchanged; v87 backup filename is pinwraith-backup-<local date>', () => {
   assert.match(idb, /export async function idbBackend\(name = 'arsenal-pro'/);
   assert.match(idb, /prefix = 'ap_v1_'/);
   assert.equal(LEGACY_BACKUP_NAME, 'arsenal-pro-backup-v1.json'); assert.match(backupName(Date.UTC(2026, 10, 28, 12)), /^pinwraith-backup-2026-11-28\.json$/);
