@@ -38,7 +38,7 @@ test('N64 summary is a rounded model description, including missing and gutter c
 test('N64 all 22 identities agree with reviewed manufacturer records and date', () => {
   const rows=json('../../tools/catalog/builtin_sources.json');assert.equal(rows.length,22);assert.equal(balls.length,22);
   const keys=['source','checked','specStatus','weight','rg','diff','intDiff','cover','core','finish','year'];
-  for(const r of rows){const b=balls.find(x=>x.id===r.id);assert.ok(b,r.id);assert.equal(b.checked,'2026-11-06');
+  for(const r of rows){const b=balls.find(x=>x.id===r.id);assert.ok(b,r.id);assert.match(String(b.checked),/^\d{4}-\d{2}-\d{2}$/);
     for(const k of keys)assert.equal(b[k],r[k],`${r.id}.${k}`);
     if(r.source)assert.ok(['radicalbowling.com','www.stormbowling.com','stormproducts.nyc3.cdn.digitaloceanspaces.com','hammerbowling.com','columbia300.com'].includes(new URL(r.source).hostname),r.id);
     else assert.equal(r.specStatus,'unverified');

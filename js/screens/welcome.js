@@ -78,12 +78,29 @@ export async function render({ query } = {}) {
   function select(e) { const i = draft.findIndex(d => d.entry.id === e.id); if (i < 0) addDraft(e); else { for (let j = draft.length - 1; j >= 0; j--) if (draft[j].entry.id === e.id) draft.splice(j, 1); } drawResults(); paintChosen(); }
   function drawResults() {
     const text = q.value.trim(), all = A.browse(text);   // every catalog match, not only the one exact alias (live eval: Hy-Road showed 1 of 5)
-    const items = all.filter(e => !brand.value || e.brand === brand.value); result.replaceChildren();
-    for (const e of items.slice(0, limit)) { const n = draft.filter(d => d.entry.id === e.id).length;
-      result.append(h('button', { class:'brow-main', 'data-select':e.id, 'aria-pressed':String(n > 0), onclick:() => select(e) }, h('span', { class:'brow-text' }, h('span', { class:'brow-name', text:`${e.brand} ${e.name}` }), h('span', { class:'brow-meta', text:n ? `Selected · ${n} physical ${n === 1 ? 'ball' : 'balls'}` : 'Catalog model · not owned until you save' })))); }
+    const items = all.filter(e => !brand.value || e.brand === brand.value);
+    const groups = A.groupColorways(items); result.replaceChildren();
+    const ballRow = e => { const n = draft.filter(d => d.entry.id === e.id).length;
+      return h('button', { class:'brow-main', 'data-select':e.id, 'aria-pressed':String(n > 0), onclick:() => select(e) }, h('span', { class:'brow-text' }, h('span', { class:'brow-name', text:`${e.brand} ${e.name}` }), h('span', { class:'brow-meta', text:n ? `Selected \u00b7 ${n} physical ${n === 1 ? 'ball' : 'balls'}` : 'Catalog model \u00b7 not owned until you save' }))); };
+    for (const g of groups.slice(0, limit)) {
+      if (g.type === 'ball') { result.append(ballRow(g.entry)); continue; }
+      const open = openFam === g.key, nSel = g.members.reduce((n, e) => n + draft.filter(d => d.entry.id === e.id).length, 0);
+      result.append(h('button', { class:'brow-main', 'data-family':g.key, 'aria-expanded':String(open), onclick:() => { openFam = open ? null : g.key; drawResults(); } },
+        h('span', { class:'brow-text' }, h('span', { class:'brow-name', text:`${g.brand} ${g.model}` }),
+          h('span', { class:'brow-meta', text:nSel ? `Selected \u00b7 ${nSel} physical ${nSel === 1 ? 'ball' : 'balls'}` : `${g.members.length} colorways \u00b7 pick one to save` }))));
+      if (open) {
+        const ways = h('div', { class:'brow-ways', role:'group', 'aria-label':`${g.brand} ${g.model} colorways` });
+        for (const e of g.members) {
+          const n = draft.filter(d => d.entry.id === e.id).length, label = (A.colorwayFamily(e) || {}).colorway || e.name;
+          ways.append(h('button', { class:'brow-way', 'data-select':e.id, 'aria-pressed':String(n > 0), onclick:() => select(e) },
+            h('span', { class:'brow-name', text:label }), h('span', { class:'brow-meta', text:n ? `Selected \u00b7 ${n}` : 'Catalog colorway \u00b7 not owned until you save' })));
+        }
+        result.append(ways);
+      }
+    }
     if (!items.length) result.append(h('p', { class:'muted', text:'No catalog match. Add by name below; specs can stay unknown.' }));
     else if (text) result.prepend(h('p', { class:'small muted', id:'welMatchCount', role:'status', text:`${items.length} catalog ${items.length === 1 ? 'match' : 'matches'} for \u201c${text}\u201d` }));
-    if (items.length > limit) result.append(h('button', { class:'btn ghost block', id:'welMore', onclick:() => { limit += 6; drawResults(); } }, 'More matches'));
+    if (groups.length > limit) result.append(h('button', { class:'btn ghost block', id:'welMore', onclick:() => { limit += 6; drawResults(); } }, 'More matches'));
   }
   function paintChosen() {
     count.textContent = `${draft.length} physical ${draft.length === 1 ? 'ball selected' : 'balls selected'} · saved only when you confirm`;

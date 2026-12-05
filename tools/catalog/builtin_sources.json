@@ -40,9 +40,9 @@
     "intDiff": 0.019,
     "cover": "Solid Reactive",
     "core": "Asymmetric",
-    "coreName": "Ignition™ Core Asymmetrical Core",
-    "coverName": "NeX™ Solid Reactive",
-    "finish": "2000-grit Abralon®",
+    "coreName": "Ignition\u2122 Core Asymmetrical Core",
+    "coverName": "NeX\u2122 Solid Reactive",
+    "finish": "2000-grit Abralon\u00ae",
     "year": 2022
   },
   {
@@ -56,7 +56,7 @@
     "diff": 0.046,
     "cover": "Hybrid Reactive",
     "core": "Symmetric",
-    "coreName": "Inverted Fe² Technology",
+    "coreName": "Inverted Fe\u00b2 Technology",
     "coverName": "R2S Hybrid Reactive",
     "finish": "Power Edge",
     "year": 2008
@@ -64,22 +64,22 @@
   {
     "id": "hy-road-pearl",
     "source": "https://www.stormbowling.com/products/featured/bowling-balls-archive/bbmthy-hy-road-pearl",
-    "checked": "2026-11-06",
+    "checked": "2026-11-29",
     "specStatus": "unverified",
     "weight": null,
     "cover": "",
     "core": "",
-    "note": "Maker archive confirms the name only; no spec block or tech sheet was available. Specs unverified."
+    "note": "Re-checked 2026-11-29: the maker archive page still has the name only (no spec block or tech sheet). Wikipedia has no article for this ball. Specs remain unverified."
   },
   {
     "id": "hy-road-solid",
     "source": "https://www.stormbowling.com/products/featured/bowling-balls-archive/bbmtys-hy-road-solid",
-    "checked": "2026-11-06",
+    "checked": "2026-11-29",
     "specStatus": "unverified",
     "weight": null,
     "cover": "",
     "core": "",
-    "note": "Maker archive confirms the name only; no spec block or tech sheet was available. Specs unverified."
+    "note": "Re-checked 2026-11-29: the maker archive page still has the name only (no spec block or tech sheet). Wikipedia has no article for this ball. Specs remain unverified."
   },
   {
     "id": "astrophysix",
@@ -92,8 +92,8 @@
     "intDiff": 0.017,
     "cover": "Pearl Reactive",
     "core": "Asymmetric",
-    "coreName": "Atomic™ Asymmetrical Core",
-    "coverName": "R2S™ Pearl Reactive",
+    "coreName": "Atomic\u2122 Asymmetrical Core",
+    "coverName": "R2S\u2122 Pearl Reactive",
     "finish": "1500-grit Polished",
     "year": 2019
   },
@@ -187,12 +187,12 @@
   {
     "id": "rack-attack",
     "source": null,
-    "checked": "2026-11-06",
+    "checked": "2026-11-29",
     "specStatus": "unverified",
     "weight": null,
     "cover": "",
     "core": "",
-    "note": "No manufacturer-hosted spec page found. Kept for saved arsenals; specs unverified."
+    "note": "Re-checked 2026-11-29: still no manufacturer-hosted spec page. Wikipedia has no article for this ball. Specs remain unverified."
   },
   {
     "id": "conspiracy-pearl",
@@ -222,7 +222,7 @@
     "core": "Asymmetric",
     "coreName": "Asymmetric with Offset and Scoop Technology",
     "finish": "500 & 1,500 Siaair Micro Pad",
-    "note": "Solid resin type read from the maker’s colour label and resin description. Coverstock trade name not published."
+    "note": "Solid resin type read from the maker\u2019s colour label and resin description. Coverstock trade name not published."
   },
   {
     "id": "counter-attack",
@@ -256,22 +256,22 @@
   {
     "id": "hy-road-40",
     "source": "https://www.stormbowling.com/page-building-6",
-    "checked": "2026-11-06",
+    "checked": "2026-11-29",
     "specStatus": "unverified",
     "weight": null,
     "cover": "",
     "core": "",
-    "note": "Maker lists the core family, but the linked product page is unavailable. Specs unverified."
+    "note": "Re-checked 2026-11-29: stormbowling.com/page-building-6 still names Hy-Road 40 as using Inverted Fe\u00b2 with the original Hy-Road; no product page or printed RG/diff was found. Wikipedia has no article. Numbers from the original Hy-Road were not copied over. Specs remain unverified."
   },
   {
     "id": "hy-road-x",
     "source": "https://www.stormbowling.com/products/featured/bowling-balls-archive/bbmtyo-hy-road-x",
-    "checked": "2026-11-06",
+    "checked": "2026-11-29",
     "specStatus": "unverified",
     "weight": null,
     "cover": "",
     "core": "",
-    "note": "Maker archive confirms the name only; no spec block or tech sheet was available. Specs unverified."
+    "note": "Re-checked 2026-11-29: the maker archive page still has the name only (no spec block or tech sheet). Wikipedia has no article for this ball. Specs remain unverified."
   },
   {
     "id": "rattler-nu",
