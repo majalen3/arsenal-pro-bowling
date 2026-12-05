@@ -73,9 +73,11 @@ export async function render({ query } = {}) {
     const P = proj(), list = P ? C.sessionsOf(P) : [];
     // v73 30-second test: one key stat first (big number), the rest one tap down (docs/CUTS_V73.md).
     const statTile = (k, v, sub) => h('div', { class:'lb-tile', 'data-stat':k }, h('b', { class:'num', text:v }), h('span', { class:'small muted', text:sub }));
-    if (!list.length) return [h('div', { class:'lb-stat', id:'lbStat' }, statTile('games', '0', 'games logged'), statTile('avg', '\u2014', 'average')),
-      predMeasEmpty('your log book'),
-      h('a', { class:'btn primary block', id:'lbScore', href:'#/tonight' }, 'Score a game')];
+    // v91: a real empty state (what lands here, then the one next step) instead of two zero tiles; the sensor card waits below the primary action.
+    if (!list.length) return [h('div', { class:'card empty-state', id:'lbStat' }, h('h2', { class:'card-title', text:'No games logged yet' }),
+        h('p', { class:'muted', text:'Score a game and every frame, average and night lands here. Nothing is guessed.' }),
+        h('a', { class:'btn primary block', id:'lbScore', href:'#/tonight' }, 'Score a game')),
+      predMeasEmpty('your log book')];
     const fmt = d => { if (!d) return 'Undated'; const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' }); };
     const line = x => { const s = x.stats; if (s.avg != null) return `${s.games} game${s.games === 1 ? '' : 's'} \u00b7 ${s.avg} avg${s.games > 1 ? ' \u00b7 ' + s.series + ' series' : ''}`;
       if (s.ltx) return `${s.ltx.shots} shots \u00b7 ${s.ltx.strikes} strikes \u00b7 ${s.ltx.spareMade}/${s.ltx.spare} spares`;

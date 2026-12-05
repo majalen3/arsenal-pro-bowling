@@ -551,3 +551,11 @@ Welcome emblem (compared to v85, which had no in-app mark):
 - **Locked zones.** `simulatePath` and the locked engine, scoring and event-log files are untouched. Equivalence stays 7500/0.
 - **Tests.** `tests/data/prep.test.mjs` plus the zones checks. Full suite is left to CI. Do not merge without owner OK.
 
+
+## Brand and UI/UX polish — 5 December 2026 (America/Chicago), v91
+
+- **Scope.** Owner request (5 December 2026): "Do a branding polish and ui and UX". Polish only; the brand is locked (name, subtitle, tagline, Ball Key Echo with Echo Stitch at 29 px and below, mint on black). Branched from main after PR #32 (v90, `a53e9ae`). Cache `arsenal-pro-v91` / BUILD `v91`.
+- **Method.** 390x844 audit of 13 screens, a DOM pass for tap targets, contrast, type sizes and radii, then a simulated ten-person panel (not real people) that kept 7 fixes. Audit, votes and before/after shots: `/workspace/v91-polish/PANEL.md` on the box. Tap targets under 44 px and contrast under AA were both 0, so no change there.
+- **Fixes.** (1) `titleClipped()` always returned true, so the Echo Stitch emblem was never added to app bars; fixed, so it shows where it fits (Strike line, Log book, Me, and others), still dropped when the bar is full (Bag, Arsenal). Feedback stays one tap, so it keeps its place over the emblem. (2) Arsenal's text eyebrow hides when the emblem shows. (3) The Strike line screen title matches its tab (was "Targeting"). (4) Log book empty state: what lands here and the primary action first, the sensor card second, instead of two zero tiles. (5) Arsenal with no balls no longer shows the empty "Shelf view" row. (6) 11 px and .82rem text moved to the 12 px and 13 px tokens (the scoring frame grid is left alone). (7) Grid buttons use the pill radius like every other button.
+- **Not changed.** `simulatePath`, the locked engine, scoring and event-log files; equivalence stays 7500/0. Nothing added during active scoring; the game screen only picks up the shared type and radius tokens. No new colours, files, or third-party code.
+- **Do not merge without owner OK.** Journey visual baselines change by design (emblem, 12 px labels, pill buttons).

@@ -96,7 +96,7 @@ function gameContext(path) {
 }
 function titleClipped(h1) {
   if (!h1) return false;
-  if (h1.scrollWidth >= h1.clientWidth) return true;
+  if (h1.scrollWidth > h1.clientWidth + 1) return true;   // v91: was >=, which is always true, so the emblem never showed
   // Flex titles with overflow:hidden + ellipsis can report equal scroll/client widths while the letters are still cut off.
   const cs = getComputedStyle(h1), probe = document.createElement('span');
   probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0;margin:0;padding:0;border:0';
@@ -105,7 +105,7 @@ function titleClipped(h1) {
   probe.style.letterSpacing = cs.letterSpacing; probe.style.fontStretch = cs.fontStretch;
   probe.textContent = (h1.textContent || '').trim();
   document.body.append(probe); const w = probe.offsetWidth; probe.remove();
-  return w >= h1.clientWidth;
+  return w > h1.clientWidth + 1;
 }
 setDecorate((el, path) => {
   UX.count('screen.' + (path.split('/')[1] || 'tonight'));
