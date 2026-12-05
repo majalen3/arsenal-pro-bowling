@@ -139,6 +139,15 @@ setDecorate((el, path) => {
     if (hook) bar.insertBefore(mark, hook); else bar.prepend(mark);
     const h1 = bar.querySelector('h1:not(.sr-only)') || bar.querySelector('h1');
     if (bar.offsetHeight > h0 + 1 || document.documentElement.scrollWidth > Math.max(w0, innerWidth) + 1 || titleClipped(h1)) mark.remove();
+    else {
+      // v91: layout can settle after this first measure (fonts, late header buttons); drop the emblem if the title ends up cut, never the title.
+      const recheck = () => { if (mark.isConnected && (h1 ? h1.scrollWidth > h1.clientWidth + 1 : false)) mark.remove(); };
+      requestAnimationFrame(() => requestAnimationFrame(recheck)); setTimeout(recheck, 400);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(recheck);
+      // A text-size change (Me > Text size, or a restored profile) re-flows the bar after this measure: re-check then too.
+      const mo = new MutationObserver(() => { requestAnimationFrame(recheck); if (!mark.isConnected) mo.disconnect(); });
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-text'] });
+    }
   }
   if (fbRaw().includes('"surveyDue":true')) import('./feedback.js').then(m => m.maybeSurvey()).catch(() => {});
 });
