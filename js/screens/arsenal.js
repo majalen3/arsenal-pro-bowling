@@ -136,7 +136,7 @@ export async function render() {
   const el = h('section', { class:'screen list-screen' },
     h('header', { class:'appbar arm-head' }, h('div', { class:'arm-titles' }, h('span', { class:'arm-team', text:T.team }), h('h1', { class:'title', text:T.title })), h('div', { class:'appbar-actions' }, h('a', { class:'btn primary sm', id:'arsAdd', href:'#/add-ball' }, 'Add ball'), h('a', { class:'btn ghost sm', href:'#/arsenal/insights' }, 'Insights'))),
     P ? mine(P, () => go(location.hash, { replace:true })) : null,
-    P ? h('details', { class:'card tn-more', id:'armShelvesD' }, h('summary', { text:'Shelf view, milestones, Old Friends' }), armory(P)) : null,
+    P && Object.keys(P.owned || {}).length ? h('details', { class:'card tn-more', id:'armShelvesD' }, h('summary', { text:'Shelf view, milestones, Old Friends' }), armory(P)) : null,
     h('details', { class:'card tn-more', id:'armMoreD' }, h('summary', { text:'More: export, catalog reference' }),
     P ? h('div', { class:'arm-export' }, h('button', { class:'btn ghost', id:'arsExport', onclick:async () => (await import('./export.js')).openExport() }, 'Export my arsenal')) : null,   // item E: sheet, bag card, CSV, backup
     h('a', { class:'btn ghost block', id:'arsFullCatalog', href:'#/welcome' }, 'Search the complete shared catalog'),

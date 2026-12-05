@@ -161,7 +161,7 @@ export async function render({ query } = {}) {
 
   const aimPill = h('span', { class: 'pill', id: 'tgAimPill', hidden: true }), aimWhy = h('p', { class: 'muted small', id: 'tgAimWhy', hidden: true });
   const el = h('section', { class: 'screen target-screen', id: 'target' },
-    h('header', { class: 'appbar' }, h('button', { class: 'icon-btn', 'aria-label': 'Back to Lane', html: icon('back'), onclick: () => go('#/lane') }), h('h1', { class: 'title', text: 'Targeting' }), helpBtn),
+    h('header', { class: 'appbar' }, h('button', { class: 'icon-btn', 'aria-label': 'Back to Lane', html: icon('back'), onclick: () => go('#/lane') }), h('h1', { class: 'title', text: 'Strike line' }), helpBtn),
     tourBox,
     h('div', { class: 'tg-top' }, ballSel, h('span', { class: 'muted small', id: 'tgCond' })),
     coach, handAsk(), limits, findBtn, findOut,
@@ -246,6 +246,6 @@ export async function render({ query } = {}) {
   }
   let aimSig = JSON.stringify(prefs().aimBox || {});
   const offPrefs = on('prefs', () => { const sg = JSON.stringify(prefs().aimBox || {}); if (sg === aimSig || !r) return; aimSig = sg; update(false); });
-  return { el, title: 'Targeting', mounted() { if (!prefs().tgTour && !(query && query.get('find')) && !(query && query.get('game') === '1') && sessionStorage.getItem('ap_game_ctx') !== '1') { tour(0); setPrefs({ tgTour: 1 }); }   // v70: no tour over an open game   // C10: first visit only; "?" replays it
+  return { el, title: 'Strike line', mounted() { if (!prefs().tgTour && !(query && query.get('find')) && !(query && query.get('game') === '1') && sessionStorage.getItem('ap_game_ctx') !== '1') { tour(0); setPrefs({ tgTour: 1 }); }   // v70: no tour over an open game   // C10: first visit only; "?" replays it
     update(true); if (query && query.get('find')) runFind(); }, destroy() { offPrefs(); lane.destroy(); deck.destroy(); } };
 }
