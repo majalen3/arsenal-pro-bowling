@@ -18,10 +18,18 @@
 - **The usage opt-in no longer covers the Which-hand card.**
 - **Tonight / Armory leftovers** cleaned up (Arsenal headers, Bag / Arsenal / Strike line / Log book shortcuts, "Scored in PinWraith").
 - **J08 test flake:** aborted script and stylesheet requests during navigation are ignored.
-- This build is v87 and should merge after PR #26 (v86). Do not merge without owner OK.
-- Performance budget: JS 1,132,000 -> 1,138,500 (measured 1,136,385); CSS 88,500 -> 89,600 (measured 89,281); service-worker precache 130 -> 132 (`js/cc/scoreui.js` and `icons/echo-stitch.svg`). Module count stays 124. See docs/PERF_BUDGET.md.
+- This build is v87, on top of PR #26 (v86 Ruby CSV import, now on main). Owner approved the merge on 1 December 2026.
+- Performance budget after merging v86: JS 1,158,000 -> 1,165,000 (measured 1,163,735); CSS stays 89,800 (measured 89,658); modules 124 -> 125; precache 132 -> 133 (`js/data/ruby.js` plus v87 `js/cc/scoreui.js` and `icons/echo-stitch.svg`). See docs/PERF_BUDGET.md.
 - simulatePath unchanged; equivalence 7500/0; no locked file changed. Offline cache `arsenal-pro-v87`.
 
+
+## Ruby sensor CSV import — 2026-11-29 America/Chicago; offline build v86
+- **Import Ruby CSV** from Me (or Me → Import a file → Import Ruby CSV). The file is read on this phone; nothing is uploaded. Preview shows sessions, unique shots, the date range and averages (speed, revs, tilt, rotation, PAP) before anything is saved.
+- Overlapping exports are deduped on Date/Time + Session Start + Shot, so bringing in a later file that contains an earlier session will not double-count shots.
+- Ruby ball labels (nicknames such as Yea or Next) stay unmapped unless you choose an arsenal ball. Storm Super Nova is offered only as a suggestion and is never applied automatically. Your mapping is remembered for the next file.
+- After import, Me › Bowler profile shows a Ruby sensor summary. **Use these as my profile numbers** is opt-in and fills speed, an exact (not slider-rounded) rev rate plus the optional low/high range, tilt and PAP.
+- LaneTrax: the existing Me › LaneTrax report importer was checked against a real 15 November 2026 session report (56 shots). It reads the report correctly; no parser change. Unusual printed ranges in that report (Entry Board 101.0, Hook Boards 83.4) match the PDF text and are kept as printed.
+- simulatePath unchanged; equivalence 7500/0; no locked file changed. Offline cache `arsenal-pro-v86`.
 
 ## Alpha test fixes — 2026-11-29 America/Chicago; offline build v85
 - **Delete account with a wrong password keeps you signed in.** It says "Wrong password. Nothing was deleted. Try again." and clears the field for a retry.
