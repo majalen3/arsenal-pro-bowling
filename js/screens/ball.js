@@ -1,6 +1,6 @@
 import { balls, rgTxt, diffTxt, coverKind, modelOK, specNote } from '../data.js';
 import { readInfo, analyze, S } from '../engine.js';
-import { app, linesForBall, lsGet, LS, applyLine, logFinish, esc } from '../store.js';
+import { app, linesForBall, lsGet, LS, applyLine, logFinish, esc, profile } from '../store.js';
 import { h, icon, toast, emptyState, sheet, segmented } from '../ui.js';
 import { setBall, modelIn } from '../ctl.js';
 import { seedLine } from '../laneseed.js';
@@ -23,7 +23,8 @@ export function backBar(title, fallback) {
   return h('header', { class:'appbar' }, h('button', { class:'icon-btn', 'aria-label':'Back', html:icon('back'), onclick:() => back(fallback) }), h('h1', { class:'title', text:title }));
 }
 export async function render({ params }) {
-  await ready(); const P = proj(), copies = Object.values(P.owned).filter(o => o.catalogId === params[0]);
+  await ready(); const { comparePredMeas, predMeasPanel } = await import('../cc/predmeas.js');
+  const P = proj(), copies = Object.values(P.owned).filter(o => o.catalogId === params[0]);
   const resolved = ballFor(params[0]);
   const own = P.owned[params[0]] || (copies.length === 1 && !location.hash.includes('catalog=1') ? copies[0] : null);
   const b = own ? ballFor(own.id) : resolved;
@@ -49,6 +50,7 @@ export async function render({ params }) {
     specNote(b) ? h('p', { class:'small muted spec-note', id:'ballSpecNote', text:specNote(b) }) : null,
     own ? keepToggle(P, own, b) : null,
     own ? recordCard(P, own) : null,
+    own ? predMeasPanel(comparePredMeas({ P, profile: profile(), ballId: own.id, cat: b }), { scope: 'this ball' }) : null,
     ownCard,
     copies.length > 1 ? h('div', { class:'card', id:'ballCopies' }, h('h2', { class:'card-title', text:'Your physical copies' }), ...copies.map(o => h('a', { class:'btn ghost block', href:'#/ball/' + o.id }, o.name || b.name))) : null,
     own && (linesForBall(b.id).length || lsGet(LS.surface).some(x => x.ballId === b.id)) ? h('a', { class:'btn ghost block', id:'ballOlderLines', href:'#/ball/' + b.id + '?catalog=1' }, 'Older catalog lines (physical copy not recorded)') : null,

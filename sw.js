@@ -3,8 +3,8 @@
 // Atomic cache-first shell: migration and UI modules stay in one installed release, online or offline. API calls are never cached.
 // Updates: a new worker waits and the page shows "A new version is ready · Refresh" (message 'skip').
 // Exception: upgrading from the v1 single-file app (cache 'arsenal-pro-v2'), which has no update prompt, activates immediately.
-// Offline cache v88. PR #26 (v86 Ruby CSV) and PR #27 (v87 Now-phase UX) are on main; this PR follows both.
-const CACHE = 'arsenal-pro-v88';
+// Offline cache v89. PR #26 (v86 Ruby CSV) and PR #27 (v87 Now-phase UX) are on main; this PR follows v88 (PR #30).
+const CACHE = 'arsenal-pro-v89';
 const SHELL = ['./', 'index.html', 'privacy.html', 'terms.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg', 'icons/echo-stitch.svg', 'icons/icon-192.png',
   'js/main.js', 'js/store.js', 'js/ui.js', 'js/router.js', 'js/engine.js', 'js/data.js', 'js/lane.js', 'js/deck.js', 'js/pinsim.js', 'js/ctl.js', 'js/laneseed.js', 'js/labels.js', 'js/patdata.js',
   'js/screens/lane.js', 'js/screens/pickers.js', 'js/screens/arsenal.js', 'js/screens/insights.js', 'js/screens/ball.js', 'js/screens/compare.js',
@@ -29,6 +29,8 @@ const SHELL = ['./', 'index.html', 'privacy.html', 'terms.html', 'css/app.css', 
   'js/feedback.js', 'js/cc/feedback.js', 'js/screens/feedback.js',
   // v84: PinWraith default look; saved Pine/Maple/Night applied before first paint (no theme flash).
   'js/theme-boot.js',
+  // v89: read-only predicted vs measured panel (Ruby imports; log book, session, ball).
+  'js/cc/predmeas.js',
   // v86: Ruby Bowling CSV importer (on-device; depends on v85 already being on main).
 ];
 self.addEventListener('install', (e) => {

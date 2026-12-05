@@ -1043,3 +1043,12 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 #fbType .seg-opt{min-height:var(--tap)}.sv-rate{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s1)}.sv-opt{min-height:48px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface-2);font-weight:800;font-size:var(--fs-lg)}.sv-opt[aria-checked=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}.fb-link{display:inline-flex;align-items:center;min-height:var(--tap)}.fb-shot{display:flex;gap:var(--s2);align-items:flex-start}.fb-shot img{max-width:96px;max-height:160px;border-radius:var(--r-sm);border:1px solid var(--line)}
 
 #bag .status-btn,#bag [data-bring],#bagCare .seg-opt,#bagCare .btn,#bagLeft .btn{scroll-margin-top:calc(68px + var(--sat));scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 88px)}
+
+/* v89: predicted vs measured (log book, session, owned ball). Read-only comparison. */
+.pm-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.pm-tbl th,.pm-tbl td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line);vertical-align:baseline}
+.pm-tbl th:first-child,.pm-tbl td:first-child{text-align:left;font-weight:600;color:var(--text-2)}
+.pm-tbl thead th{color:var(--text-2);font-weight:600}
+.pm-tbl .pm-d{font-weight:700;color:var(--text)}
+.pm-take{margin:var(--s3) 0 0;font-size:var(--fs-sm)}
+#predMeas #predMeasImport{min-height:var(--tap);min-width:var(--tap)}

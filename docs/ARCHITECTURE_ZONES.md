@@ -132,11 +132,11 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 
 #### LOGBOOK: Log book: nights, sessions, bowler card, insights, wrapped, exports
 
-- **Owns:** `js/cc/card.js`, `js/cc/center.js`, `js/cc/community.js`, `js/cc/corner.js`, `js/cc/drill.js`, `js/screens/sessions.js`, `js/screens/session.js`, `js/screens/card.js`, `js/screens/cards.js`, `js/screens/wrapped.js`, `js/screens/insights.js`, `js/screens/corner.js`, `js/screens/community.js`, `js/screens/export.js`
-- **Public interface:** `js/cc/card.js`, `js/cc/center.js`, `js/cc/community.js`, `js/cc/corner.js`, `js/cc/drill.js`, `js/screens/cards.js`, `js/screens/session.js`, `js/screens/corner.js`, `js/screens/export.js`, `js/screens/community.js`
+- **Owns:** `js/cc/card.js`, `js/cc/predmeas.js`, `js/cc/center.js`, `js/cc/community.js`, `js/cc/corner.js`, `js/cc/drill.js`, `js/screens/sessions.js`, `js/screens/session.js`, `js/screens/card.js`, `js/screens/cards.js`, `js/screens/wrapped.js`, `js/screens/insights.js`, `js/screens/corner.js`, `js/screens/community.js`, `js/screens/export.js`
+- **Public interface:** `js/cc/card.js`, `js/cc/predmeas.js`, `js/cc/center.js`, `js/cc/community.js`, `js/cc/corner.js`, `js/cc/drill.js`, `js/screens/cards.js`, `js/screens/session.js`, `js/screens/corner.js`, `js/screens/export.js`, `js/screens/community.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/sessions.js`, `js/screens/card.js`, `js/screens/wrapped.js`, `js/screens/insights.js`, `js/screens/export.js`
 - **May import:** SCORING, CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, IMPORT, GAME, LANE, ARSENAL
-- **Tests that cover it:** `card.test.mjs`, `center.test.mjs`, `community.test.mjs`, `corner.test.mjs`, `drill.test.mjs`, Journey J07 recap, Journey J08 insights, Journey J17 cards
+- **Tests that cover it:** `card.test.mjs`, `predmeas.test.mjs`, `center.test.mjs`, `community.test.mjs`, `corner.test.mjs`, `drill.test.mjs`, Journey J07 recap, Journey J08 insights, Journey J17 cards
 
 #### IMPORT: Imports: CSV, Ruby sensor CSV, LaneTrax PDF, backup-file import, validation
 

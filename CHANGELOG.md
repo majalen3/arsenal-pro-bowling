@@ -1,5 +1,11 @@
 # Changelog
 
+## Predicted vs measured panel — 2026-12-04 America/Chicago; offline build v89
+- **Predicted vs measured** sits in the log book and on an owned ball. When a session or ball has imported Ruby sensor shots, the panel shows the model's rev rate, speed, breakpoint and entry next to your measured averages, the difference, and one plain takeaway. With no Ruby shots it points to Import Ruby CSV. Read-only: it never auto-calibrates or writes your profile.
+- This build is v89 on top of live v88 (PR #30, c5a05f7). Do not merge without owner OK.
+- Performance budget: JS 1,170,000 -> 1,183,000 (measured 1,180,768); CSS 90,200 -> 90,800 (measured 90,642); modules 125 -> 126; precache 133 -> 134 (`js/cc/predmeas.js`). See docs/PERF_BUDGET.md.
+- simulatePath unchanged; equivalence 7500/0; no locked file changed. Offline cache `arsenal-pro-v89`.
+
 ## Catalog colourways and TBD re-check — 2026-11-29 America/Chicago; offline build v88
 - **Search no longer lists every Ice Storm, TZone or Viz-a-Ball colourway as a separate first-class hit.** You get one family row, then pick a colourway. Hy-Road models stay separate. Typing a colourway name still finds that exact ball.
 - **Unverified specs were re-checked and left unverified.** Hy-Road Pearl, Solid, X and 40, and Rack Attack, still have no printed RG/diff on a maker page, an archived maker page, or Wikipedia. Nothing was invented. Viz-a-Ball and TZone rows that already omit RG stay TBD.

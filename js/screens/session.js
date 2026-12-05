@@ -3,7 +3,7 @@
 import { h, icon, toast, emptyState } from '../ui.js';
 import { go, back } from '../router.js';
 import { ready, proj, add } from '../hub.js';
-import { on, prefs, setPrefs } from '../store.js';
+import { on, prefs, setPrefs, profile } from '../store.js';
 import { catOf } from '../cc/cats.js';
 import * as C from '../cc/card.js';
 import { fixState, fixPanel } from './fixgame.js';
@@ -23,6 +23,7 @@ export function marksRow(g) {
 }
 export async function render({ params, query }) {
   await ready();
+  const { comparePredMeas, predMeasPanel } = await import('../cc/predmeas.js');
   const id = params[0], el = h('section', { class: 'screen bc' }), body = h('div', { class: 'stack' });
   el.append(backBar('Session', '#/results'), body);
   const fx = fixState();   // sim2 #4: fix a frame of any game on this night
@@ -43,6 +44,8 @@ export async function render({ params, query }) {
           return h('button', { class: 'btn ghost block', id: 'sessSetFocus', 'aria-pressed': String(set), onclick: () => { setPrefs({ focus: set ? null : { text: r.focus.text, from: id, ts: Date.now() } }); toast(set ? 'Focus cleared.' : 'Saved. It shows on Strike line next time.'); draw(); } }, set ? 'Next-time focus saved \u2713' : 'Make this my next focus'); })() : null,
         // Item 3: corner pin left alone (flat/ring 10, flat/ring 7 for LH), only with enough first balls; counts from frames.
         cornerBlock('sessCorner', CO.cornerInsight(CO.cornerLeaves(s.games, hand()), { scope: 'night', hand: hand() }))));
+    const rubyCmp = comparePredMeas({ P, profile: profile(), sessionId: id });
+    if (!rubyCmp.empty) body.append(predMeasPanel(rubyCmp, { scope: 'this session' }));
     if (s.games.length || s.scores.length) body.append(h('div', { class: 'card', id: 'sessGames' }, withHelp(h('h2', { class: 'card-title', text: s.games.length + s.scores.length === 1 ? 'Game' : `Games \u00b7 ${st.series != null ? st.series + ' series' : ''}` }), 'sc-average', 'Series and average'),
       ...s.games.map(g => h('div', { class: 'bc-game' }, h('div', { class: 'row between' }, h('b', { text: `Game ${g.game}` }), h('span', { class: 'bc-score', text: g.score != null ? String(g.score) + (g.complete ? '' : ' (in progress)') : '\u2014' })), marksRow(g), fixPanel(id, g, fx, draw))),
       ...s.scores.map(x => h('div', { class: 'row between bc-game' }, h('b', { text: `Game ${x.game || ''}` }), h('span', { class: 'bc-score', text: String(x.score) })))));

@@ -1,4 +1,4 @@
-// v87 Now-phase fixes plus v88 catalog colourway grouping (docs/DECISIONS.md 2026-11-29). No network. Engine, scoring and event-log zones are not imported for mutation.
+// v87 Now-phase fixes plus v88 catalog colourway grouping and v89 predicted-vs-measured (docs/DECISIONS.md 2026-11-29). No network. Engine, scoring and event-log zones are not imported for mutation.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { selectionEvents } from '../../js/cc/ownership.js';
@@ -12,14 +12,14 @@ import { project } from '../../js/data/project.js';
 const root = new URL('../../', import.meta.url);
 const read = f => fs.readFileSync(new URL(f, root), 'utf8');
 
-test('SW cache and build id are v88; Echo Stitch is precached; merge-after notes name #27 and #26', () => {
+test('SW cache and build id are v89; Echo Stitch is precached; merge-after notes name #27 and #26', () => {
   const sw = read('sw.js');
-  assert.match(sw, /const CACHE = 'arsenal-pro-v88'/);
+  assert.match(sw, /const CACHE = 'arsenal-pro-v89'/);
   assert.match(sw, /icons\/echo-stitch\.svg/);
   assert.match(sw, /PR #27/);
   assert.match(sw, /PR #26/);
   assert.match(sw, /v86/);
-  assert.equal(BUILD, 'v88');
+  assert.equal(BUILD, 'v89');
   assert.equal(`arsenal-pro-${BUILD}`, /CACHE = '([^']+)'/.exec(sw)[1]);
 });
 
