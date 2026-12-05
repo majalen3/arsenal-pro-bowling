@@ -71,14 +71,21 @@ export function sessionsOf(P) {
   for (const g of Object.values(byGame)) { g.throws = playOrder(g.throws); const x = get(g.sessionId); const st = stateOf(g.throws); x.games.push({ game: g.game, throws: g.throws, balls: [...g.balls].sort(), score: st.ok ? st.total : null, complete: !!(st.ok && st.complete), frames: st.frames, ts: g.ts }); x.ts = Math.max(x.ts, g.ts); }
   for (const sc of P.scores || []) if (sc.sessionId) { const x = get(sc.sessionId); x.scores.push(sc); x.ts = Math.max(x.ts, sc.ts); if (sc.date) x.date = x.date || sc.date; }
   for (const a of P.aggregates || []) if (a.sessionId) { const x = get(a.sessionId); x.agg = a; x.ts = Math.max(x.ts, a.ts); x.date = a.date || x.date; }
+  for (const m of P.measurements || []) if (m.sessionId && m.source === 'ruby') {
+    const x = get(m.sessionId);
+    x.ruby = (x.ruby || 0) + 1;
+    x.ts = Math.max(x.ts, m.ts || 0);
+    x.date = x.date || m.date || null;
+    if (!x.ballId && m.ballId) x.ballId = m.ballId;
+  }
   return Object.values(S).map(x => {
     x.games.sort((a, b) => a.game - b.game);
     x.date = x.meta.date || x.date || (x.ts ? dayOf(x.ts) : null);
-    x.source = x.agg ? 'LaneTrax' : x.games.length ? 'Scored in PinWraith' : x.scores.some(s => s.importId) ? 'CSV import' : 'Logged scores';
-    x.ballId = x.meta.ballId || (x.agg && x.agg.ballId) || null;
+    x.source = x.agg ? 'LaneTrax' : (x.meta.source === 'Ruby' || x.ruby) && !x.games.length && !x.scores.length ? 'Ruby' : x.games.length ? 'Scored in PinWraith' : x.scores.some(s => s.importId) ? 'CSV import' : 'Logged scores';
+    x.ballId = x.ballId || x.meta.ballId || (x.agg && x.agg.ballId) || null;
     x.stats = statsOf(x);
     return x;
-  }).filter(x => x.games.length || x.scores.length || x.agg).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts);
+  }).filter(x => x.games.length || x.scores.length || x.agg || x.ruby).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts);
 }
 export function statsOf(x) {
   const scores = [...x.games.filter(g => g.complete && g.score != null).map(g => g.score), ...x.scores.map(s => +s.score).filter(Number.isFinite)];
@@ -264,7 +271,7 @@ export function recapOf(list, id, { myAvg = null } = {}) {
   if (!head) for (const k of ['sparePct', 'strikePct', 'openPct']) { const x = by(k); if (x && !x.small && x.dPrev != null && Math.abs(x.dPrev) >= 5) { head = `${word[k]}: ${Math.round(x.v)}%, ${x.dPrev > 0 ? 'up' : 'down'} ${Math.abs(Math.round(x.dPrev))} points from last session.`; break; } }   // C2: only on enough chances
   if (!head && a && a.dPrev != null) head = `${a.v} average, about the same as last session (${a.prev}).`;
   if (!head) head = s.avg != null ? `${s.avg} average over ${PLURAL(s.games, 'game')}${s.high != null && s.games > 1 ? `, high ${s.high}` : ''}.`
-    : s.ltx ? `${s.ltx.strikes} strikes on ${s.ltx.first} first balls; ${s.ltx.spareMade} of ${s.ltx.spare} spares made.` : t ? `${t.strikes} strikes on ${t.first} first balls.` : 'Session saved.';
+    : s.ltx ? `${s.ltx.strikes} strikes on ${s.ltx.first} first balls; ${s.ltx.spareMade} of ${s.ltx.spare} spares made.` : t ? `${t.strikes} strikes on ${t.first} first balls.` : me.ruby ? `${me.ruby} Ruby sensor shot${me.ruby === 1 ? '' : 's'} imported.` : 'Session saved.';
   const sup = [];
   // Sim2 #10: the pocket part shows only once a non-strike first ball is tagged (strikes alone are not tags).
   // Sim bug 7: first-ball strikes (pocket when tagged) and spares made with the pins they left, each with its sample size.

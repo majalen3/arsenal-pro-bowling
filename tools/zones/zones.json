@@ -477,6 +477,7 @@
       "title": "Log book: nights, sessions, bowler card, insights, wrapped, exports",
       "owns": [
         "js/cc/card.js",
+        "js/cc/predmeas.js",
         "js/cc/center.js",
         "js/cc/community.js",
         "js/cc/corner.js",
@@ -493,6 +494,7 @@
       ],
       "public": [
         "js/cc/card.js",
+        "js/cc/predmeas.js",
         "js/cc/center.js",
         "js/cc/community.js",
         "js/cc/corner.js",
@@ -517,6 +519,7 @@
       ],
       "unit": [
         "tests/data/card.test.mjs",
+        "tests/data/predmeas.test.mjs",
         "tests/data/center.test.mjs",
         "tests/data/community.test.mjs",
         "tests/data/corner.test.mjs",

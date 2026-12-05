@@ -39,6 +39,7 @@ Lighthouse is noisy here: the same build scored 0.79, 0.86, 0.88, 0.79, 0.79 on 
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v89 | JS limit 1,170,000 -> 1,183,000 (measured 1,180,768); CSS 90,200 -> 90,800 (measured 90,642); modules 125 -> 126; precache 133 -> 134 | Predicted-vs-measured panel (`js/cc/predmeas.js`, precached). Read-only Ruby comparison on log book, session and owned ball. |
 | v75 | Budget created from the v75 measurements above | first budget |
 | v75 | Tighten `#/arsenal` cold JS to 5% over its pre-preload measurement (265,464 B, 44 modules) | the preload experiment was reverted |
 | v81 (measured, owner t160u) | Lighthouse 12 mobile, `python -m http.server`, 3 runs each, v80 -> v81: **Bag** 0.89/0.90/0.89 -> 0.92/0.93/0.92 (LCP 3.5-3.6 s -> 3.15 s, JS 289,752 -> 235,412 B, 55 -> 45 requests); **Arsenal** 0.91/0.90/0.91 -> 0.93/0.93/0.92 (LCP 3.30 -> 3.15 s); **Team** 0.89/0.88/0.90 -> 0.90/0.90/0.90 (LCP 3.53-3.76 -> 3.45 s); **Tonight** 0.86-0.87 -> 0.86-0.87 and **Bowl** 0.86-0.87 -> 0.87 (unchanged); **Lane** 0.88-0.90 -> 0.88-0.90 (kept its v80 preload list: the full list measured 0.86-0.87 in 6 of 6 runs). `--browser` gate 29/29 on v81; route-to-painted times moved both ways between two v80/v81 pairs (Bag 479 vs 591 ms, then 734 vs 650 ms), i.e. within this box's noise | No limit changed. cold `#/bag` JS 281,059 -> 228,503-256,518 B, modules 45 -> 35-40 |

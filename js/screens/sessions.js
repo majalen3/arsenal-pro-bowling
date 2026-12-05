@@ -14,6 +14,11 @@ import { nightDoneCard } from '../cc/nightdone.js';
 const st = { tab:null, q:'' };
 const seen = { here:new Set(), done:new Set() };   // PRODUCT_SPINE: one share offer per night (cc/nightdone.js)   // first open: Nights if any session exists, else Lines if you saved one
 const MISS_LABEL = { left:'Left', right:'Right', high:'High', light:'Light' };
+const predMeasEmpty = (scope) => h('div', { class:'card', id:'predMeas' },
+  h('h2', { class:'card-title', text:'Predicted vs measured' }),
+  h('p', { class:'muted', id:'predMeasEmpty', text:'No imported Ruby sensor shots for ' + scope + '. Import a Ruby CSV to compare what the model predicted with your sensor averages.' }),
+  h('a', { class:'btn ghost', href:'#/import?kind=ruby', id:'predMeasImport' }, 'Import Ruby CSV'));
+
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : new Date(t).toLocaleDateString(); };
 export async function render({ query } = {}) {
   await ready();
@@ -69,10 +74,12 @@ export async function render({ query } = {}) {
     // v73 30-second test: one key stat first (big number), the rest one tap down (docs/CUTS_V73.md).
     const statTile = (k, v, sub) => h('div', { class:'lb-tile', 'data-stat':k }, h('b', { class:'num', text:v }), h('span', { class:'small muted', text:sub }));
     if (!list.length) return [h('div', { class:'lb-stat', id:'lbStat' }, statTile('games', '0', 'games logged'), statTile('avg', '\u2014', 'average')),
+      predMeasEmpty('your log book'),
       h('a', { class:'btn primary block', id:'lbScore', href:'#/tonight' }, 'Score a game')];
     const fmt = d => { if (!d) return 'Undated'; const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' }); };
     const line = x => { const s = x.stats; if (s.avg != null) return `${s.games} game${s.games === 1 ? '' : 's'} \u00b7 ${s.avg} avg${s.games > 1 ? ' \u00b7 ' + s.series + ' series' : ''}`;
       if (s.ltx) return `${s.ltx.shots} shots \u00b7 ${s.ltx.strikes} strikes \u00b7 ${s.ltx.spareMade}/${s.ltx.spare} spares`;
+      if (x.ruby) return `${x.ruby} Ruby shot${x.ruby === 1 ? '' : 's'} \u00b7 predicted vs measured`;
       const t = s.throws; return t ? `In progress \u00b7 ${t.strikes} strikes on ${t.first} first balls` : 'Saved'; };
     // IA P2: Results opens on the last night's recap (same headline as the night view), with Fix a frame one tap away.
     const last = list[0], ls = last.stats || {}, tn = today(), yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, isTonight = last.date === tn;
@@ -84,7 +91,8 @@ export async function render({ query } = {}) {
       h('p', { class:'bc-headline', id:'resLastHead', text:r ? r.head : line(last) }),
       h('div', { class:'btn-grid' }, h('a', { class:'btn primary', id:'resRecap', href:'#/session/' + encodeURIComponent(last.id) }, 'Full recap \u203a'),
         fixable ? h('a', { class:'btn ghost', id:'resFix', href:'#/session/' + encodeURIComponent(last.id) + '?fix=1' }, 'Fix a frame') : null));
-    return [stat, lastCard,
+    const rubyCard = list.some(x => x.ruby) ? null : predMeasEmpty('your log book');
+    return [stat, ...(rubyCard ? [rubyCard] : []), lastCard,
       h('ul', { class:'plain night-list', id:'nightList' }, ...list.map(x => h('li', {}, h('a', { class:'night-row', href:'#/session/' + encodeURIComponent(x.id), 'data-sid':x.id },
         h('span', { class:'line-text' }, h('span', { class:'line-name', text:fmt(x.date) }), h('span', { class:'line-meta', text:line(x) })),
         h('span', { class:'pill', text:x.source === 'Scored in PinWraith' || x.source === 'Scored on Tonight' ? 'Scored' : x.source }))))),
