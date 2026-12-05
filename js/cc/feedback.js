@@ -2,7 +2,7 @@
 // What may leave the phone, and only to our own API (store.js API_BASE): a feedback note the bowler writes and sends, a post-game
 // survey answer, and, only after the bowler turns them on in Me > Privacy (both OFF by default), aggregate usage counts for a few
 // key actions and scrubbed crash reports. Never: names, emails, ball lists, scores, notes, account or device ids, team data.
-export const BUILD = 'v91';   // keep in step with sw.js CACHE (tests/data/feedback.test.mjs checks)
+export const BUILD = 'v92';   // keep in step with sw.js CACHE (tests/data/feedback.test.mjs checks)
 export const KEY = 'ap_fb';
 export const KINDS = [['bug', 'Bug'], ['idea', 'Idea'], ['praise', 'Praise']];
 export const TEXT_MAX = 1000, NOTE_MAX = 140;

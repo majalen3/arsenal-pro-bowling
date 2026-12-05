@@ -1061,3 +1061,7 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 .arm-head > .brand-mark + .arm-titles .arm-team{display:none}   /* the emblem is the brand cue; the text eyebrow only shows when the emblem does not fit */
 .empty-state .card-title{margin:0 0 var(--s2)}
 .empty-state p{margin:0 0 var(--s4)}
+
+/* v92 series export + adjustment notes */
+#adjText{min-height:calc(var(--tap)*2);resize:vertical}
+#adjChips .chip,#sessAddNote,#sessExportCsv,#sessPrint,#tnAddNote,#tnExportSeries,#tnNightNote,#tnNightExport{min-height:var(--tap)}

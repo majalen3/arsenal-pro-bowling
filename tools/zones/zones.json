@@ -490,7 +490,8 @@
         "js/screens/insights.js",
         "js/screens/corner.js",
         "js/screens/community.js",
-        "js/screens/export.js"
+        "js/screens/export.js",
+        "js/cc/nightsheet.js"
       ],
       "public": [
         "js/cc/card.js",
@@ -503,7 +504,8 @@
         "js/screens/session.js",
         "js/screens/corner.js",
         "js/screens/export.js",
-        "js/screens/community.js"
+        "js/screens/community.js",
+        "js/cc/nightsheet.js"
       ],
       "allow": [
         "SCORING",
@@ -523,7 +525,8 @@
         "tests/data/center.test.mjs",
         "tests/data/community.test.mjs",
         "tests/data/corner.test.mjs",
-        "tests/data/drill.test.mjs"
+        "tests/data/drill.test.mjs",
+        "tests/data/nightsheet.test.mjs"
       ],
       "browser": [
         "J07",
