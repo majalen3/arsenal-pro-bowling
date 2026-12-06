@@ -77,7 +77,7 @@ test('CSV reuses toCSV (formula guard) and includes notes; missing fields stay e
   ev.push(mkEvent('session.created', sid, { kind: 'tonight', date: '2026-12-05' }, { ts: 2000 }));
   ev.push(mkEvent('game.logged', sid, { sessionId: sid, game: 1, score: 200 }, { ts: 2100 }));
   const P = project(ev);
-  NS.upsertNote([], { id: 'adj-test', sessionId: sid, game: 1, frame: 3, text: '=2 left with feet', ts: 1 });
+  NS.upsertNote([], { id: 'adj-test', sessionId: sid, game: 1, frame: 3, text: '=2 boards left', ts: 1 });
   const sh = NS.seriesOf(P, sid);
   const rows = NS.seriesRows(sh);
   assert.deepEqual(rows[0], NS.SERIES_CSV_HEAD);
@@ -89,12 +89,12 @@ test('CSV reuses toCSV (formula guard) and includes notes; missing fields stay e
   assert.equal(rows[1][8], 200);
   const csv = NS.seriesCSV(sh);
   assert.equal(csv, toCSV(rows));
-  assert.match(csv, /'=2 left with feet/); // formula guard
+  assert.match(csv, /'=2 boards left/); // formula guard
   assert.match(csv, /Game 1, frame 3/);
   const html = NS.printHTML(sh, { title: 'PinWraith' });
   assert.match(html, /2026-12-05/);
   assert.match(html, /Series 200/);
-  assert.match(html, /2 left with feet/);
+  assert.match(html, /2 boards left/);
   assert.doesNotMatch(html, /<script/);
 });
 
@@ -103,9 +103,9 @@ test('adjustment notes: normalize, persist under ap_adjnotes, optional game/fram
   assert.equal(NS.loadNotes().length, 0);
   assert.equal(NS.normalizeNote({ sessionId: 's', text: '   ' }), null);
   assert.equal(NS.normalizeNote({ text: 'hi' }), null);
-  const list = NS.upsertNote([], { sessionId: 's1', text: '  2 left with feet  ', game: 2, frame: 4, ts: 9 });
+  const list = NS.upsertNote([], { sessionId: 's1', text: '  2 boards left  ', game: 2, frame: 4, ts: 9 });
   assert.equal(list.length, 1);
-  assert.equal(list[0].text, '2 left with feet');
+  assert.equal(list[0].text, '2 boards left');
   assert.equal(list[0].game, 2);
   assert.equal(list[0].frame, 4);
   assert.equal(NS.noteLabel(list[0]), 'Game 2, frame 4');

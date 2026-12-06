@@ -12,14 +12,14 @@ import { project } from '../../js/data/project.js';
 const root = new URL('../../', import.meta.url);
 const read = f => fs.readFileSync(new URL(f, root), 'utf8');
 
-test('SW cache and build id are v92; Echo Stitch is precached; merge-after notes name #27 and #26', () => {
+test('SW cache and build id are v93; Echo Stitch is precached; merge-after notes name #27 and #26', () => {
   const sw = read('sw.js');
-  assert.match(sw, /const CACHE = 'arsenal-pro-v92'/);
+  assert.match(sw, /const CACHE = 'arsenal-pro-v93'/);
   assert.match(sw, /icons\/echo-stitch\.svg/);
   assert.match(sw, /PR #27/);
   assert.match(sw, /PR #26/);
   assert.match(sw, /v86/);
-  assert.equal(BUILD, 'v92');
+  assert.equal(BUILD, 'v93');
   assert.equal(`arsenal-pro-${BUILD}`, /CACHE = '([^']+)'/.exec(sw)[1]);
 });
 
