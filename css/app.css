@@ -1091,3 +1091,6 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 /* v92 series export + adjustment notes */
 #adjText{min-height:calc(var(--tap)*2);resize:vertical}
 #adjChips .chip,#sessAddNote,#sessExportCsv,#sessPrint,#tnAddNote,#tnExportSeries,#tnNightNote,#tnNightExport{min-height:var(--tap)}
+
+#laneStrike{margin:0 0 8px;font-size:var(--fs-md);line-height:1.35}
+#optRow:has(#optimize[hidden]){margin:0;min-height:0}

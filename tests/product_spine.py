@@ -1,7 +1,7 @@
 """PRODUCT_SPINE (v71, v72 strike finder before scoring) check + 360 px screenshots. Owner 2026-11-11: "bag building first, then arsenal manager, then the strike
 finder, then a log book; everything a max three clicks away".
 Checks: the default home is the Bag; the four spine tabs in order; first run starts empty (no preload) and lands on the Bag; the
-Bag -> Strike line -> Find my strike line -> game -> End night -> Log book flow; the focused game chrome (and in-game Lane/Targeting);
+Bag -> Strike line -> auto result -> game -> End night -> Log book flow; the focused game chrome (and in-game Lane/Targeting);
 old and new deep links; and a click-depth audit: every core action, from each of the four spine screens, in <= 3 taps (the tab tap
 counts). Secondary items (Me, Help, Learn, Glossary, import, backup, tests) are measured too and reported. docs/PRODUCT_SPINE.md.
 Usage: python tests/product_spine.py http://localhost:8413/ [--shots /tmp/shots-product-spine]. Fictional data, no API calls."""
@@ -31,8 +31,8 @@ CORE = [
     ('Open a ball\u2019s specs', 'arsenal', ['#view a[href^="#/ball/"] >> nth=0'], "() => location.hash.startsWith('#/ball/')"),
     ('Start a compare (pick a ball)', 'arsenal', ['#armMoreD summary', '#view .cmp-btn >> nth=0'], "() => !!document.querySelector('#tray:not([hidden])')"),
     ('Arsenal insights', 'arsenal', ['#view a[href="#/arsenal/insights"]'], "() => location.hash === '#/arsenal/insights'"),
-    ('Your strike line = the Lane view (v78)', 'tonight', ['#tnFindLine'], "() => location.hash.startsWith('#/lane') && !!document.querySelector('#ballBtn') && !!document.querySelector('#optimize')"),
-    ('Optimize (v78)', 'tonight', ['#tnFindLine', '#optimize'], "() => !!document.querySelector('#optOut:not([hidden])')"),
+    ('Your strike line = the Lane view (v78)', 'tonight', ['#tnFindLine'], "() => location.hash.startsWith('#/lane') && !!document.querySelector('#ballBtn') && !!document.querySelector('#laneStrike')"),
+    ('Strike line auto result (v95)', 'tonight', ['#tnFindLine'], "() => !!document.querySelector('#optOut:not([hidden])') && !!document.querySelector('#laneStrike')"),
     ('Targeting (Stand \u00b7 Aim)', 'tonight', ['#tnAimChip'], "() => location.hash.startsWith('#/target') && !!document.querySelector('#tgBall')"),
     ('Open last night', 'results', ['#resRecap'], "() => location.hash.startsWith('#/session/')"),
     ('Fix a frame', 'results', ['#resFix'], "() => location.hash.includes('fix=1')"),
@@ -89,11 +89,10 @@ async def main():
         await p.wait_for_function("() => location.hash.startsWith('#/tonight')"); await p.wait_for_selector('#tnFindLine')
         if await p.locator('#handAsk').count(): await p.click('#handR'); await p.wait_for_selector('#tnHand')   # the one-time hand question
         r = await p.evaluate("() => ({ title: document.querySelector('#tnTitle').textContent, cur: (document.querySelector('#tabs [aria-current=page]') || {}).dataset.tab, find: document.querySelector('#tnFindLine').getBoundingClientRect().bottom, start: document.querySelector('#tnStartBowl').getBoundingClientRect().bottom, startTop: document.querySelector('#tnStartBowl').getBoundingClientRect().top, fold: document.querySelector('#tabs').getBoundingClientRect().top, findPrimary: document.querySelector('#tnFindLine').classList.contains('primary'), startPrimary: document.querySelector('#tnStartBowl').classList.contains('primary') })")
-        check(r['title'] == 'Strike line' and r['cur'] == 'tonight' and r['find'] <= r['fold'] and r['start'] <= r['fold'], f'Pack -> Strike line: Find my strike line and Start bowling above the tab bar on the first screen {r}')
-        check(r['find'] < r['startTop'] and r['findPrimary'] and not r['startPrimary'], 'v72: Find my strike line is the primary button, above Start bowling (strike finder before scoring)')
+        check(r['title'] == 'Strike line' and r['cur'] == 'tonight' and r['find'] <= r['fold'] and r['start'] <= r['fold'], f'Pack -> Strike line: Strike line and Start bowling above the tab bar on the first screen {r}')
+        check(r['find'] < r['startTop'] and r['findPrimary'] and not r['startPrimary'], 'Strike line is the primary button, above Start bowling')
         await shot(p, '04-strike-finder.png', 'v72 Strike line: where you bowl and the start line, then Your strike line (primary, opens the Lane view), Stand \u00b7 Aim, who is bowling, then Start bowling (secondary); the bag rows fold under one line of ball names')
-        await p.click('#tnFindLine'); await p.wait_for_selector('#optimize', timeout=20000); await p.wait_for_timeout(500)
-        await p.click('#optimize'); await p.wait_for_selector('#optOut:not([hidden])', timeout=20000); await p.wait_for_timeout(300)
+        await p.click('#tnFindLine'); await p.wait_for_selector('#laneStrike', timeout=20000); await p.wait_for_selector('#optOut:not([hidden])', timeout=20000); await p.wait_for_timeout(400)
         sl = await p.evaluate("() => ({ pocket: document.querySelector('#optOut').dataset.pocket, was: document.querySelector('#optOut').dataset.was, est: !!document.querySelector('#optOut [data-prov=model]'), strikePct: /strike/i.test(document.querySelector('#optOut').innerText), lineSum: !!document.querySelector('#lineSum'), deck: !!document.querySelector('#deck'), old: !!document.querySelector('#slTiles'), scroll: document.documentElement.scrollHeight, h: innerHeight })")
         check(p.url.split('#')[-1].startswith('/lane') and await cur() == 'tonight' and sl['est'] and not sl['strikePct'] and int(sl['pocket']) >= int(sl['was']) and sl['lineSum'] and sl['deck'] and not sl['old'] and sl['scroll'] <= sl['h'] + 1, f'v78 Your strike line = the Lane view, Optimize: stand/aim + pocket % (estimate) vs the line before, no strike %, no scroll {sl}')
         await shot(p, '04b-lane-optimize.png', 'v78 Your strike line = the Lane view: lane picture, pin deck, stand/aim, one Optimize button with the pocket % (estimate) and miss room, Undo; everything else behind Details')

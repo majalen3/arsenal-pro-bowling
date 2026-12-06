@@ -84,7 +84,7 @@ export function render({ query } = {}) {
   let foundAt = null, optGen = 0;
   const showRecheck = () => { const dirty = foundAt && (foundAt.key !== optKey() || foundAt.rel !== +S.release || foundAt.tgt !== target()); optBtn.hidden = !dirty; };
   const MISS_AUTO = 'auto', fmtMiss = v => v === 1.5 ? '1\u00bd' : String(v);
-  const optMiss = h('select', { id:'optMissSel', onchange:e => { setPrefs({ slMiss:e.target.value === MISS_AUTO ? null : +e.target.value }); opt = null; paintOpt(); } });
+  const optMiss = h('select', { id:'optMissSel', onchange:e => { setPrefs({ slMiss:e.target.value === MISS_AUTO ? null : +e.target.value }); opt = null; paintOpt(); showRecheck(); } });
   const el = h('section', { class:'screen lane-screen' },
     h('header', { class:'appbar' }, h('h1', { class:'sr-only', id:'laneH1' }), ballBtn, h('div', { class:'appbar-actions' }, syncDot, tgBtn, linesBtn, saveBtn)),
     h('div', { class:'ctl-bar' },
@@ -174,7 +174,7 @@ export function render({ query } = {}) {
   let opt = null, F = null;   // F = cc/strikeline.js, loaded after the first paint (the Lane view does not need it until Optimize or Details)
   const loadF = () => F ? Promise.resolve(F) : import('../cc/strikeline.js').then(m => (F = m));
   const half = n => n === 0 ? '0' : n === 0.5 ? '\u00bd' : String(n).replace('.5', '\u00bd');
-  const optKey = () => [ballKey(app.ball), S.pattern, S.finish, +S.oil, +S.speed, +S.rev, isLefty()].join('|');
+  const optKey = () => [ballKey(app.ball), S.pattern, S.finish, +S.oil, +S.speed, +S.rev, isLefty(), missPref()].join('|');
   const missPref = () => { const v = +prefs().slMiss; return Number.isFinite(v) && v ? v : null; };
   const forgCache = new Map();
   function paintOpt() {

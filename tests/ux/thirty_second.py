@@ -62,7 +62,7 @@ async def measure(b, vp, tag, safe=False):
     for name, hsh in ROUTES:
         await p.goto(BASE + f'?m{name}{tag}' + hsh); await p.wait_for_timeout(900)
         if name == 'strike-lane':
-            try: await p.wait_for_selector('#optimize, #tgFindCard', timeout=20000)
+            try: await p.wait_for_selector('#laneStrike, #tgFindCard, #optOut:not([hidden])', timeout=20000)
             except Exception: pass
         if safe: await p.add_style_tag(content=SAFE)
         await p.evaluate("() => document.querySelectorAll('.toast').forEach(t => t.remove())")
@@ -105,12 +105,11 @@ async def scripts(b):
     check(pinned and taps <= 2 and dt < 15, f'[script] Arsenal: tap a ball, keep it in the bag in {taps} taps, {dt:.1f}s')
     # Strike line (v78): 1 tap on the tab button opens the Lane view, 1 tap on Optimize = stand, target, pocket %, room. 2 taps from the tab.
     t0 = time.time(); await p.goto(BASE + '?s3#/tonight'); await p.wait_for_selector('#tnFindLine')
-    await p.click('#tnFindLine'); await p.wait_for_selector('#optimize', timeout=20000); await p.wait_for_timeout(500)
-    await p.click('#optimize'); await p.wait_for_selector('#optOut:not([hidden])', timeout=20000); dt = time.time() - t0
-    seen = await p.evaluate("() => ['#lineSum', '#optOut', '#optimize', '#lane'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [s, r.bottom <= innerHeight && r.top >= 0]; })")
+    await p.click('#tnFindLine'); await p.wait_for_selector('#laneStrike', timeout=20000); await p.wait_for_selector('#optOut:not([hidden])', timeout=20000); dt = time.time() - t0
+    seen = await p.evaluate("() => ['#lineSum', '#optOut', '#laneStrike', '#lane'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [s, r.bottom <= innerHeight && r.top >= 0]; })")
     o = await p.evaluate("() => ({...document.querySelector('#optOut').dataset})")
-    res['strike'] = {'taps': 2, 'seconds': round(dt, 1), 'on_screen': seen, 'pocket': o.get('pocket'), 'was': o.get('was'), 'room': o.get('room')}
-    check(all(x[1] for x in seen) and o.get('pocket') and int(o['pocket']) >= int(o['was']) and dt < 10, f'[script] Strike line: tab button + Optimize = 2 taps -> stand, aim, pocket {o.get("pocket")}% (was {o.get("was")}%), room {o.get("room")} all on screen, {dt:.1f}s')
+    res['strike'] = {'taps': 1, 'seconds': round(dt, 1), 'on_screen': seen, 'pocket': o.get('pocket'), 'was': o.get('was'), 'room': o.get('room')}
+    check(all(x[1] for x in seen) and o.get('pocket') and int(o['pocket']) >= int(o['was']) and dt < 10, f'[script] Strike line: tab button auto-runs = 1 tap -> stand, aim, pocket {o.get("pocket")}% (was {o.get("was")}%), room {o.get("room")} all on screen, {dt:.1f}s')
     # Log book: tonight's games + one key stat in 1 tap
     await p.goto(BASE + '?s4#/bag'); await p.wait_for_selector('#tabs'); t0 = time.time()
     await p.click('#tabs a[href="#/results"]'); await p.wait_for_selector('#lbStat', timeout=10000); dt = time.time() - t0

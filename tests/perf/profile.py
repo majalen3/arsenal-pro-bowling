@@ -96,7 +96,7 @@ async def data_run(b):
     await visit('#/arsenal', 'route_arsenal', '#armList [data-own]')
     await visit('#/results', 'route_log', '#view .screen')
     await visit('#/tonight', 'route_strikeline', '#tnFindLine')
-    await visit('#/lane', 'route_lane', '#optimize')
+    await visit('#/lane', 'route_lane', '#laneStrike')
     await visit('#/me', 'route_me', '#view .screen')
     await visit('#/bowl', 'route_game', '#qlStrike, #qlSpare, #noBag')
     # replay in the page itself: the cost of one projection of the whole log
@@ -120,8 +120,16 @@ async def data_run(b):
     # v78 (owner t143u): the strike page is the Lane view; Optimize runs the Forgiving sweep on the tap (never on load). Measured on the tap.
     ff = []
     for i in range(RUNS):
-        SEQ[0] += 1; await p.goto(BASE + f'?perf=1&g={SEQ[0]}#/lane'); await p.wait_for_selector('#optimize', timeout=30000); await p.wait_for_timeout(300)
-        await p.evaluate("() => { window.__perf.entries.length = 0; }"); await p.click('#optimize'); await p.wait_for_selector('#optOut:not([hidden])', timeout=30000); await p.wait_for_timeout(200)
+        SEQ[0] += 1; await p.goto(BASE + f'?perf=1&g={SEQ[0]}#/lane'); await p.wait_for_selector('#laneStrike', timeout=30000); await p.wait_for_selector('#optOut:not([hidden])', timeout=30000); await p.wait_for_timeout(300)
+        # dirty the line so Re-check is tappable, then time the existing search
+        await p.evaluate("() => { window.__perf.entries.length = 0; }");
+        if await p.evaluate("() => document.querySelector('#optimize').hidden"):
+            await p.evaluate("() => document.querySelector('#laneDetails summary') && document.querySelector('#laneDetails summary').click()")
+            await p.wait_for_timeout(200)
+            if await p.locator('#optMissSel').count():
+                await p.select_option('#optMissSel', '1')
+                await p.wait_for_timeout(200)
+        await p.click('#optimize'); await p.wait_for_selector('#optOut:not([hidden])', timeout=30000); await p.wait_for_timeout(200)
         ff += [e[1] for e in await entries(p, 'lane.optimize')]
     res['strike'] = {'optimize_ms': med(ff)}
     # scoring tap-to-paint: on the game page, a strike every ~600 ms
