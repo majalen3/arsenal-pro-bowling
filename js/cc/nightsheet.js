@@ -6,7 +6,7 @@ import { handicap as hdcpOf, DEFAULTS as LEAGUE_DEFAULTS } from './league.js';
 import { toCSV } from '../data/csv.js';
 
 export const TEXT_MAX = 280;
-export const CHIPS = ['2 left with feet', '2 right with feet', 'Ball change', 'Speed up', 'Speed down'];
+export const CHIPS = ['2 boards left', '2 boards right', 'Ball change', 'Speed up', 'Speed down'];
 export const KEY = 'ap_adjnotes';
 
 const cleanStr = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);

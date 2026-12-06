@@ -1,8 +1,13 @@
 # Changelog
 
+## Adjustment note wording — 2026-12-05 America/Chicago; offline build v93
+- Chip and placeholder wording is now the bowling-correct **"2 boards left"** / **"2 boards right"** (was "2 left with feet" / "2 right with feet"). No other behavior changed.
+- This build is v93 on top of live v92 (PR #34, `3a18ece`). Do not merge without owner OK.
+
+
 ## League-night series export and adjustment notes — 2026-12-05 America/Chicago; offline build v92
 - **Series export** is on a log-book night recap: Download series (CSV) and Print series. The sheet lists the date and center only when known, each game's score and frames, series, average, balls used if logged, and handicap only when it is a league night with an average set. Blanks stay blank. CSV reuses the existing exporter. File only — no LeagueSecretary login or API.
-- **Adjustment notes** are a short note (moves like "2 left with feet", a ball change, speed, or free text) tied to that night and optionally a game or frame. Add them from the night recap, after a game ends, or from the Night saved card — never during scoring. They show on the recap and in the Log book Notes tab, and they go out with the export. Saved under `ap_adjnotes` (and a copy on prefs so a backup includes them).
+- **Adjustment notes** are a short note (moves like "2 boards left", a ball change, speed, or free text) tied to that night and optionally a game or frame. Add them from the night recap, after a game ends, or from the Night saved card — never during scoring. They show on the recap and in the Log book Notes tab, and they go out with the export. Saved under `ap_adjnotes` (and a copy on prefs so a backup includes them).
 - This build is v92 on top of live v91 (PR #33, `0fea304`). Do not merge without owner OK.
 
 
