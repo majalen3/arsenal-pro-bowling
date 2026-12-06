@@ -77,9 +77,12 @@ export function render({ query } = {}) {
   const missing = h('p', { class:'card', id:'laneMissing', hidden:true, text:'Specs unverified or cover not supported. No model path: choose another ball, or check your specs in Bag.' });
   // ---- v78 Optimize (owner t143u): one tap runs the existing Forgiving sweep (cc/strikeline.js forgive(), simulatePath unchanged) from the line
   // on the lane, puts the best stand and target on the lane and shows pocket % (estimate) vs the line it replaced, the miss room, and Undo.
-  const optBtn = h('button', { class:'btn primary block', id:'optimize', type:'button', onclick:() => optimize() }, h('span', { id:'optLbl', text:'Optimize' }));
+  const strikeLine = h('p', { class:'coach', id:'laneStrike', role:'status' });
+  const optBtn = h('button', { class:'btn ghost sm', id:'optimize', type:'button', hidden:true, onclick:() => optimize() }, h('span', { id:'optLbl', text:'Re-check' }));
   const optRow = h('div', { class:'opt-row', id:'optRow' }, optBtn);
   const optOut = h('div', { class:'opt-out', id:'optOut', 'aria-live':'polite', hidden:true });
+  let foundAt = null, optGen = 0;
+  const showRecheck = () => { const dirty = foundAt && (foundAt.key !== optKey() || foundAt.rel !== +S.release || foundAt.tgt !== target()); optBtn.hidden = !dirty; };
   const MISS_AUTO = 'auto', fmtMiss = v => v === 1.5 ? '1\u00bd' : String(v);
   const optMiss = h('select', { id:'optMissSel', onchange:e => { setPrefs({ slMiss:e.target.value === MISS_AUTO ? null : +e.target.value }); opt = null; paintOpt(); } });
   const el = h('section', { class:'screen lane-screen' },
@@ -90,7 +93,7 @@ export function render({ query } = {}) {
       h('div', { class:'lane-col' }, canvas),
       h('section', { class:'deck-card', id:'deckCard', 'aria-labelledby':'deckH' }, h('div', { class:'deck-side' }, h('h2', { class:'deck-h', id:'deckH', text:'Pin deck' }), h('div', { class:'row call-row' }, callBadge, helpDot('bm-shr', 'Skid, hook, roll')), deckRead,
         h('p', { class:'deck-cap', id:'deckMirror', hidden:true, text:'Mirrored for left hand.' }))),
-      handAsk({ compact:true }), h('div', { class:'read-col' }, lineSum, optRow, optOut, missRow),
+      handAsk({ compact:true }), h('div', { class:'read-col' }, strikeLine, lineSum, optRow, optOut, missRow),
       h('details', { class:'card more-fold lane-more', id:'laneDetails' }, h('summary', { text:'Details' }),
         qRow, modelNote, pathSum, h('div', { class:'tiles' }, tEntry, tAngle, tBp), coach, hold,
         h('div', { class:'legend', 'aria-hidden':'true' }, h('span', { html:`<i style="background:${C_SKID}"></i>Skid` }), h('span', { html:`<i style="background:${C_HOOK}"></i>Hook` }), h('span', { html:`<i style="background:${C_ROLL}"></i>Roll` }), h('span', { html:'<i class="bp"></i>Breakpoint' })),
@@ -165,7 +168,7 @@ export function render({ query } = {}) {
     el.querySelector('#deckMirror').hidden = !lefty;
     el.querySelector('#deckCard').dataset.tone = tone;
     el.querySelector('#deckCap').innerHTML = `Pin action: approximate 2-D model, assumed 15 lb ball, no spin. <a href="${DEFL_DOC}" target="_blank" rel="noopener">Full write-up</a>`;
-    lastKey = key; paintOpt(); optBtn.disabled = optBtn.hasAttribute('aria-busy');
+    lastKey = key; paintOpt(); showRecheck(); optBtn.disabled = optBtn.hasAttribute('aria-busy');
   }
   // ---- Optimize state. `opt` = what the last tap did on THIS ball + conditions + line; it is dropped the moment any of those change.
   let opt = null, F = null;   // F = cc/strikeline.js, loaded after the first paint (the Lane view does not need it until Optimize or Details)
@@ -175,6 +178,8 @@ export function render({ query } = {}) {
   const missPref = () => { const v = +prefs().slMiss; return Number.isFinite(v) && v ? v : null; };
   const forgCache = new Map();
   function paintOpt() {
+    if (modelOK(app.ball)) { const sd = standOf(S.release); strikeLine.textContent = `Your strike line: stand ${sd.feet}, aim ${fmtHalf(target())}`; strikeLine.hidden = false; }
+    else strikeLine.hidden = true;
     if (opt && (opt.key !== optKey() || opt.rel !== +S.release || opt.tgt !== target())) opt = null;   // anything moved: the stat no longer describes the lane
     if (F) { const a = F.spreadFrom(proj()).arrows, have = prefs().slMiss ? String(prefs().slMiss) : MISS_AUTO;
       optMiss.replaceChildren(h('option', { value:MISS_AUTO, text:`Auto (${a.src === 'device' ? 'your LaneTrax' : 'assumed'} \u00b1${fmtMiss(a.v)})` }), ...F.MISS_CHOICES.map(v => h('option', { value:String(v), text:`\u00b1${fmtMiss(v)} boards` })));
@@ -200,23 +205,26 @@ export function render({ query } = {}) {
     return `The Strike line starts on the Rule of 31 line, built for entry angle. Optimize keeps the line with the most room for a miss${flatter ? `, here a flatter entry (${r1(o.angle)}\u00b0 vs ${r1(o.wasAngle)}\u00b0), so the read can say Low angle` : ''}. This line is now kept for this ball on Tonight and the Strike line; Undo goes back.`;
   }
   function undoOpt() { if (!opt || !opt.before) return; restore(opt.before); opt = null; paintOpt(); toast('Back on your previous line'); }
-  function optimize() {
+  function optimize(opts = {}) {
     const cat = app.ball; if (!modelOK(cat) || optBtn.disabled) return;
-    UX.count('optimize.used'); UX.once('first.optimize');   // on-device counts; sent only as opt-in totals
-    optBtn.disabled = true; optBtn.setAttribute('aria-busy', 'true'); optBtn.querySelector('#optLbl').textContent = 'Optimizing\u2026';
+    if (!opts.auto) { UX.count('optimize.used'); UX.once('first.optimize'); }   // on-device counts; sent only as opt-in totals
+    const gen = ++optGen;
+    optBtn.disabled = true; optBtn.setAttribute('aria-busy', 'true'); optBtn.querySelector('#optLbl').textContent = 'Checking\u2026';
     loadF().then(() => new Promise(r => setTimeout(r, 20))).then(() => {
+      if (gen !== optGen) return;
       try {
         const P = proj(), pn = patNow(), ft = pn.ft != null ? pn.ft : (OIL_LEN[S.pattern] || 38), miss = missPref(), lefty = isLefty();
         const start = { lay:+S.release, arr:target() }, speed = +S.speed, rev = +S.rev;
         const ck = [ballKey(cat), miss, ft, speed, rev, start.lay, start.arr].join('|');
         if (!forgCache.has(ck)) { const end = PERF.span('lane.optimize'); forgCache.set(ck, F.forgive(cat, { speed, rev, ft, spread:F.spreadFrom(P), miss, start })); end(); PERF.count('cache.forgiving.miss'); } else PERF.count('cache.forgiving.hit');
         const r = forgCache.get(ck);
-        if (r.none) { opt = null; optOut.hidden = false; optOut.dataset.state = 'none'; optOut.replaceChildren(h('div', { class:'opt-line', text:r.reason })); return; }
+        if (r.none) { opt = null; foundAt = null; optOut.hidden = false; optOut.dataset.state = 'none'; optOut.replaceChildren(h('div', { class:'opt-line', text:r.reason })); showRecheck(); return; }
         const c = r.forgiving, before = Object.assign(snapshot(), { eyes:app.eyes }), was = r.standard.pocket;
         if (!r.same) adjust({ release:c.lay, target:c.arrows }, { animate:true });
         opt = { key:optKey(), rel:+S.release, tgt:target(), before, pocket:c.pocket, was, same:r.same, room:F.missRoom(c, lefty), angle:c.angle, wasAngle:r.standard.angle };
-        paintOpt();
-      } finally { optBtn.disabled = false; optBtn.removeAttribute('aria-busy'); optBtn.querySelector('#optLbl').textContent = 'Optimize'; }
+        foundAt = { key:opt.key, rel:opt.rel, tgt:opt.tgt };
+        paintOpt(); showRecheck();
+      } finally { if (gen === optGen) { optBtn.disabled = false; optBtn.removeAttribute('aria-busy'); optBtn.querySelector('#optLbl').textContent = 'Re-check'; } }
     });
   }
   let qKey = '';
@@ -249,7 +257,7 @@ export function render({ query } = {}) {
   const seedLine = () => { if (seedShared()) seeded = true; };
   const keepMoved = () => { if (seeded) keepShared(); };
   ready().then(seedLine).catch(() => {});
-  const offs = [on('ball', seedLine), on('state', d => { keepMoved(); queue(d); }), on('lines', () => update()), on('prefs', () => { qKey = ''; queue(); }), on('status', drawSync)];
-  return { el, title:'Lane', mounted() { update({ animate:true }); drawSync(); setTimeout(() => loadF().then(paintOpt), 0); }, destroy() { cancelAnimationFrame(rq); offs.forEach(f => f()); lane.destroy(); deck.destroy(); } };
+  const offs = [on('ball', () => { seedLine(); optimize({ auto:true }); }), on('state', d => { keepMoved(); queue(d); }), on('lines', () => update()), on('prefs', () => { qKey = ''; queue(); }), on('status', drawSync)];
+  return { el, title:'Strike line', mounted() { update({ animate:true }); drawSync(); setTimeout(() => loadF().then(() => { paintOpt(); optimize({ auto:true }); }), 0); }, destroy() { cancelAnimationFrame(rq); offs.forEach(f => f()); lane.destroy(); deck.destroy(); } };
 }
 
