@@ -706,7 +706,7 @@ async def j12_coach(j):
 # by visible bowler words (IA_PLAN §4 glossary) and the event store, not by ids that do not exist yet.
 STATUS_WORDS = ['Ready to bring', 'At home', 'At the pro shop', 'Retired']   # 2026-11-10: inBag reads "Ready to bring"
 OLD_WORDS = re.compile(r'\b(Exclude[ds]?|Benched|Bench & pro shop|Bench and pro shop|Lock(ed)?|Hall of Fame)\b')
-ROLES = re.compile(r'Start ball|If it hooks early|If it stops hooking|For heavy oil|Spares?|Specs to check', re.I)
+ROLES = re.compile(r'Start ball|If it hooks early|If it stops hooking|For heavy oil|Spares?|Specs to add', re.I)
 
 def name_in(n, t):
     """Catalogue names carry the brand ("Radical Rattler Big Bite"); screens often drop it ("Rattler Big Bite")."""

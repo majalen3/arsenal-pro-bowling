@@ -279,6 +279,7 @@
         "tests/data/oneline.test.mjs",
         "tests/data/pocketfit.test.mjs",
         "tests/data/targeting.test.mjs",
+        "tests/data/strike_line_copy.test.mjs",
         "tests/data/ownpat.test.mjs"
       ],
       "browser": [
@@ -786,12 +787,14 @@
         "js/themes/**",
         "tools/brand/**",
         "tests/brand/**",
-        "tests/data/theme_boot.test.mjs"
+        "tests/data/theme_boot.test.mjs",
+        "tests/data/ios_zoom.test.mjs"
       ],
       "public": [],
       "allow": [],
       "unit": [
-        "tests/data/theme_boot.test.mjs"
+        "tests/data/theme_boot.test.mjs",
+        "tests/data/ios_zoom.test.mjs"
       ],
       "browser": [
         "flow",

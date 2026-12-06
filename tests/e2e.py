@@ -468,7 +468,7 @@ async def bag_cycle(b):
     check(steps[:2] == ['Tonight\u2019s bag', 'Why not the others? (7)'], f'[bag] v73 order: tonight\'s bag (+ oil) first, then Bring, then the others {steps[:3]}')
     check('Oil:' in await p.text_content('#bagWhereLine') and await p.query_selector('#bagTonight #bagWhereChange') and await p.query_selector('#bagTonight [aria-label="Lane condition"]'), '[bag] oil / lane condition sits in the Tonight\'s bag card')
     roles = await p.eval_on_selector_all('#bagRows [data-role-label]', 'e => e.map(x => x.textContent)')
-    check(roles and roles[0] == 'Start ball' and roles[-1] == 'Spares' and all(r in ('Start ball', 'If it hooks early', 'If it stops hooking', 'For heavy oil', 'Spares', 'Specs to check') for r in roles), f'[bag] roles in bowler words {roles}')
+    check(roles and roles[0] == 'Start ball' and roles[-1] == 'Spares' and all(r in ('Start ball', 'If it hooks early', 'If it stops hooking', 'For heavy oil', 'Spares', 'Specs to add') for r in roles), f'[bag] roles in bowler words {roles}')
     lines = await p.eval_on_selector_all('#bagRows .bb-name', 'e => e.map(x => x.title.trim())'); check(len(lines) >= len(roles) and all(lines), '[bag] each row keeps its one-line why (tooltip; full why in the Pack list)')
     check(await p.query_selector('#bagGrid') is None and not await p.eval_on_selector('#bagLadder', 'e => e.open') and not await p.eval_on_selector('#bagChecksD', 'e => e.open'), '[bag] no 5x3 grid; ladder and checks behind a tap')
     n = await p.evaluate("() => document.querySelectorAll('#bagChecks [data-check]').length"); check(n == 10, f'[bag] 10 checks listed ({n})')
