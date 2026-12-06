@@ -3,18 +3,62 @@
 import * as ST from './status.js';
 import { levelOf } from './rank.js';
 import { catOf } from './cats.js';
+import { isSpareBall, cellOf } from './bag.js';
 export const formatOfBring = n => n <= 3 ? 'league3' : n === 4 ? 'league4' : n === 6 ? 'tournament6' : 'custom';
 const base = bag => { const nb = Object.assign({ slots: [], spare: null, excluded: [] }, bag); delete nb.id; delete nb.ts; nb.slots = (bag && bag.slots || []).map(s => Object.assign({}, s)); return nb; };
 const home = (P, id) => ST.statusOf(P.owned[id]) === 'benched';
 const lvl = (P, id) => levelOf(catOf((P.owned[id] || {}).catalogId));
 const slotFor = (P, id, locked = false) => Object.assign({ owned: id, locked }, home(P, id) ? { fromHome: true } : {});
+// One-line effect for a swap candidate (strength vs the ball coming out, or spare-ball wording).
+export function swapEffect(from, to) {
+  if (!from || !to) return '';
+  if (isSpareBall(to, to.cat) || isSpareBall(from, from.cat)) {
+    const cover = String((to.cat && (to.cat.coverstock || to.cat.cover || to.cat.role)) || '');
+    return /polyester|plastic/i.test(cover) ? 'Plastic cover goes straight: aim at the pins left.' : 'Goes straighter: aim at the pins left.';
+  }
+  const fc = cellOf(from.catalogId), c = cellOf(to.catalogId);
+  if (!fc || !c || fc.tbd || c.tbd) return 'Specs not published: the app can’t say how it differs.';
+  if (c.level > fc.level) return `Stronger (level ${c.level} vs ${fc.level}): more hook on heavier oil.`;
+  if (c.level < fc.level) return `Weaker (level ${c.level} vs ${fc.level}): less hook, for drier lanes.`;
+  if (c.shape !== fc.shape) return `Same strength, ${c.shape} shape instead of ${fc.shape}.`;
+  return 'Same strength and shape: little changes.';
+}
+
+// Candidates to swap in for fromId. A spare row only offers other spare balls (isSpareBall); never a hook ball.
+export function swapPlan(P, bag, fromId) {
+  const from = ST.itemOfOwned(P, fromId); if (!from) return null;
+  const packed = new Set(ST.packedIds(P, bag));
+  const spareSwap = !!(bag && bag.spare === fromId);
+  let list = Object.keys(P.owned || {}).map(id => ST.itemOfOwned(P, id)).filter(x => x && x.ownedId !== fromId && !packed.has(x.ownedId) && ST.offered(x));
+  if (spareSwap) list = list.filter(x => isSpareBall(x, x.cat));
+  const row = x => Object.assign({}, x, { effect: swapEffect(from, x) });
+  const mine = list.filter(x => x.status === 'inBag').map(row);
+  const home = list.filter(x => x.status === 'benched').map(row);
+  const nameSort = (a, b) => (a.name || '').localeCompare(b.name || '');
+  mine.sort(nameSort); home.sort(nameSort);
+  return {
+    from, spareSwap, title: spareSwap ? `Swap spare · ${from.name}` : `Swap ${from.name}`,
+    mine, home, empty: !list.length,
+    emptyText: spareSwap
+      ? 'No other spare ball Ready to bring or At home. Change a ball’s Status on its page, or add a spare ball.'
+      : 'No other ball Ready to bring or At home. Change a ball’s Status on its page.'
+  };
+}
+
 // Swap one ball for another (the replacement takes the slot; "grab from home" when it is At home).
+// Swapping the spare only accepts another spare ball and keeps the spare role; a hook ball is a no-op.
 export function swap(P, bag, fromId, toId) {
-  const nb = base(bag), i = nb.slots.findIndex(s => s.owned === fromId);
+  const nb = base(bag);
+  if (!toId || toId === fromId || !P.owned[toId] || !ST.offered(P.owned[toId])) return nb;
+  const spareSwap = nb.spare === fromId;
+  if (spareSwap) {
+    const to = ST.itemOfOwned(P, toId);
+    if (!to || !isSpareBall(to, to.cat)) return nb;
+  }
   nb.slots = nb.slots.filter(s => s.owned !== toId);
-  const j = nb.slots.findIndex(s => s.owned === fromId), sl = slotFor(P, toId);
-  if (j >= 0) nb.slots[j] = sl; else if (i >= 0) nb.slots.push(sl); else nb.slots.push(sl);
-  if (nb.spare === fromId) nb.spare = toId;
+  const sl = slotFor(P, toId), j = nb.slots.findIndex(s => s.owned === fromId);
+  if (j >= 0) nb.slots[j] = sl; else nb.slots.push(sl);
+  if (spareSwap) nb.spare = toId;
   return nb;
 }
 // [Bring] from "Left out" is additive (live eval 2026-11-10: it used to swap out a packed ball, once the only one with specs):

@@ -574,3 +574,10 @@ Welcome emblem (compared to v85, which had no in-app mark):
 
 - Owner correction (5 December 2026): the bowling-correct move is "2 boards left" / "2 boards right", not "2 left with feet". Chips in `js/cc/nightsheet.js` and the note placeholder on the session recap now use that wording. No other behavior changed. Branched from main after PR #34 (v92, `3a18ece`). Cache `arsenal-pro-v93` / BUILD `v93`. Do not merge without owner OK.
 
+## Fix Swap — 6 December 2026 (America/Chicago), v94
+
+- Owner report (6 December 2026, live v93): tapping Swap on tonight's bag "doesn't look good or work," especially the spare row, and "Shake it up" showed a truncated "Applies n…" subtitle. Branched from main after PR #35 (v93, `3365d46`). Cache `arsenal-pro-v94` / BUILD `v94`.
+- **Functional.** `BE.swap` + `BE.swapPlan` (`js/cc/bagedit.js`): swapping the spare only accepts another `isSpareBall` (plastic / polyester / named or noted as a spare). A hook ball is a no-op and is not listed. Candidates are grouped In my bag, then At home, each with a one-line effect. Empty copy is explicit when no other spare (or no bench ball) is offered. The shared sheet (`openSwapSheet` in `js/screens/bag.js`) is also used from Strike line's bag rows. Tonight's saved bag is unchanged except through `bag.saved`. Locked engine, scoring and event-log zones were not touched; the scoring pad is unchanged. Equivalence stays 7500/0.
+- **Visual.** Bag rows use a name | Swap | Keep grid with 44 px targets (v91 tokens). Shake it up / Suggest a bag are column-flex so the subtitle is fully visible. CSP `script-src 'self'`, no third-party code.
+- **Tests.** `tests/data/bagedit.test.mjs` covers the spare-role no-op and `swapPlan` grouping. Full suite is left to CI. Do not merge without owner OK.
+

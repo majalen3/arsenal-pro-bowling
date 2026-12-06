@@ -129,3 +129,42 @@ test('Keep in bag survives Bring-size changes and Suggest again (resize + fromAn
   const fa = BE.fromAnswer(P0, pinned, Object.assign({}, a, BE.topUp(P0, a, 3, ids)));
   assert.ok(fa.slots.some(s => s.owned === keepId && s.locked), 'Suggest again keeps it');
 });
+
+test('swap of the spare only accepts another spare ball and keeps the spare role (v94)', () => {
+  const P = structuredClone(P0);
+  P.owned['own-ice-backup'] = { id: 'own-ice-backup', name: 'Storm Ice Storm Pearl', catalogId: 'ice-storm', status: 'inBag', note: 'Spare' };
+  const bag = P.bags['bag-league'];
+  const hook = BE.swap(P, bag, 'own-ice-storm', 'own-super-nova');
+  assert.equal(hook.spare, 'own-ice-storm', 'a hook ball must not take the spare slot');
+  assert.ok(hook.slots.some(s => s.owned === 'own-ice-storm'));
+  assert.ok(!hook.slots.some(s => s.owned === 'own-super-nova'));
+  const ok = BE.swap(P, bag, 'own-ice-storm', 'own-ice-backup');
+  assert.equal(ok.spare, 'own-ice-backup');
+  assert.ok(!ok.slots.some(s => s.owned === 'own-ice-storm'));
+  assert.ok(ok.slots.some(s => s.owned === 'own-ice-backup'));
+  assert.equal(ok.slots.length, bag.slots.length);
+  assert.ok(ok.slots.some(s => s.owned === 'own-rattler-big-bite'));
+  assert.ok(ok.slots.some(s => s.owned === 'own-hy-road-pearl'));
+});
+
+test('swapPlan: a spare row lists only other spare balls, grouped, or a clear empty state', () => {
+  const empty = BE.swapPlan(P0, P0.bags['bag-league'], 'own-ice-storm');
+  assert.equal(empty.spareSwap, true);
+  assert.equal(empty.empty, true);
+  assert.match(empty.emptyText, /spare ball/);
+  assert.ok(empty.title.startsWith('Swap spare'));
+  const P = structuredClone(P0);
+  P.owned['own-ice-home'] = { id: 'own-ice-home', name: 'Backup Ice Storm', catalogId: 'ice-storm', status: 'benched', note: 'Spare' };
+  P.owned['own-ice-bag'] = { id: 'own-ice-bag', name: 'House Spare', catalogId: 'ice-storm', status: 'inBag', note: 'Spare' };
+  const plan = BE.swapPlan(P, P.bags['bag-league'], 'own-ice-storm');
+  assert.equal(plan.empty, false);
+  assert.deepEqual(plan.mine.map(x => x.ownedId), ['own-ice-bag']);
+  assert.deepEqual(plan.home.map(x => x.ownedId), ['own-ice-home']);
+  assert.ok(plan.mine[0].effect);
+  assert.ok(!plan.mine.concat(plan.home).some(x => x.ownedId === 'own-super-nova'));
+  const strike = BE.swapPlan(P0, P0.bags['bag-league'], 'own-hy-road-pearl');
+  assert.equal(strike.spareSwap, false);
+  assert.ok(strike.mine.concat(strike.home).some(x => x.ownedId === 'own-super-nova'));
+  assert.ok(!strike.mine.concat(strike.home).some(x => x.ownedId === 'own-ice-storm'));
+});
+

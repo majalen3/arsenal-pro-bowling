@@ -29,6 +29,19 @@ const LEFT_SHOWN = 4;
 let TERT = null;
 // IA P2 / PRODUCT_SPINE: tonight's bag (this builder, Bag tab) and All my balls (the Armory, Arsenal tab #/arsenal); this switch links the two.
 // (v73) the Tonight's bag | All my balls switch is gone: Arsenal is its own tab; #/bag?view=all still opens it.
+
+export function openSwapSheet(P, bag, fromId, { onPick } = {}) {
+  const plan = BE.swapPlan(P, bag, fromId); if (!plan) return null;
+  const btn = x => h('button', { class: 'btn ghost block swap-cand', 'data-cand': x.ownedId, 'data-swap-to': x.ownedId, type: 'button', onclick: async () => { s.close(); if (onPick) await onPick(plan.from, x); } },
+    h('b', { text: x.name + (x.status === 'benched' ? ` \u00b7 ${ST.HOME_TAG}` : '') }), h('span', { class: 'small muted', text: x.effect }));
+  const s = sheet({ title: plan.title, id: 'bagSwap', body: h('div', { class: 'stack' },
+    plan.empty ? h('p', { class: 'muted', id: 'bagSwapEmpty', text: plan.emptyText }) : null,
+    plan.mine.length ? h('h3', { class: 'small', text: 'In my bag' }) : null, ...plan.mine.map(btn),
+    plan.home.length ? h('h3', { class: 'small', text: 'At home' }) : null, ...plan.home.map(btn),
+    h('button', { class: 'btn ghost block', id: 'bagSwapCancel', type: 'button', onclick: () => s.close() }, 'Cancel')) });
+  return s;
+}
+
 export async function render() {
   OPEN.care = false; OPEN.left = false;
   await ready();
@@ -69,21 +82,12 @@ export async function render() {
       : r.removed.length ? `Bring ${n}: took out ${r.removed.map(nm).join(', ')}.` + (r.size > n ? ` ${r.size} stay (spare or ${ST.ALWAYS}).` : '')
       : r.size < n ? `Bring ${n}: all ${r.size} ready balls are packed. Mark more balls ${ST.LABEL.inBag} or Bring one from home.` : `Bring ${n}.`);
   }
-  // [Swap]: In my bag first, then At home ("grab from home"), each with one line on what changes.
+  // [Swap]: In my bag first, then At home, each with one line on what changes. A spare row only offers other spare balls.
   function swapSheet(P, bag, ev, bring, fromId) {
-    const from = itemOf(P, fromId), fc = G.cellOf(from.catalogId), packed = ST.packedIds(P, bag);
-    const cands = ownedItems(P).filter(x => !packed.includes(x.ownedId) && ST.offered(x)).map(x => Object.assign({}, x, { c: G.cellOf(x.catalogId) }))
-      .sort((a, b) => (Math.abs((a.c.level ?? 9) - (fc.level ?? 0)) - Math.abs((b.c.level ?? 9) - (fc.level ?? 0))) || (a.name < b.name ? -1 : 1));
-    const what = x => x.c.tbd || fc.tbd ? 'Specs not published: the app can\u2019t say how it differs.' : x.c.level > fc.level ? `Stronger (level ${x.c.level} vs ${fc.level}): more hook on heavier oil.`
-      : x.c.level < fc.level ? `Weaker (level ${x.c.level} vs ${fc.level}): less hook, for drier lanes.` : x.c.shape !== fc.shape ? `Same strength, ${x.c.shape} shape instead of ${fc.shape}.` : 'Same strength and shape: little changes.';
-    const btn = x => h('button', { class: 'btn ghost block swap-cand', 'data-cand': x.ownedId, onclick: async () => { s.close(); await saveBag(bag, BE.swap(P, bag, fromId, x.ownedId), ev, bring); toast(`${x.name} in, ${from.name} out.`); } },
-      h('b', { text: x.name + (x.status === 'benched' ? ` \u00b7 ${ST.HOME_TAG}` : '') }), h('span', { class: 'small muted', text: what(x) }));
-    const mine = cands.filter(x => x.status === 'inBag'), home = cands.filter(x => x.status === 'benched');
-    const s = sheet({ title: `Swap ${from.name} for\u2026`, id: 'bagSwap', body: h('div', { class: 'stack' },
-      cands.length ? null : h('p', { class: 'muted', text: 'No other ball Ready to bring or At home. Change a ball\u2019s Status on its page.' }),
-      mine.length ? h('h3', { class: 'small', text: ST.LABEL.inBag }) : null, ...mine.map(btn),
-      home.length ? h('h3', { class: 'small', text: 'At home' }) : null, ...home.map(btn),
-      h('button', { class: 'btn ghost block', id: 'bagSwapCancel', onclick: () => s.close() }, 'Cancel')) });
+    openSwapSheet(P, bag, fromId, { onPick: async (from, x) => {
+      await saveBag(bag, BE.swap(P, bag, fromId, x.ownedId), ev, bring);
+      toast(`${x.name} in, ${from.name} out.`);
+    } });
   }
   function draw() {
     const endDraw = PERF.span('bag.draw');
@@ -113,7 +117,7 @@ export async function render() {
         onclick: () => saveBag(bag, BE.pin(bag, r.ownedId, !on), ev, bring) }, h('span', { html: icon('pin', on ? 'pin-on' : 'pin-off') }), on ? 'Kept' : 'Keep'); };
     top.append(h('ul', { class: 'plain stack', id: 'bagRows' }, ...rows.map(r => h('li', { class: 'bb-row', 'data-own': r.ownedId, 'data-ball': r.ownedId, 'data-role': r.role },
       h('div', { class: 'bb-main' }, h('b', { class: 'bb-name', text: r.name, title: r.line }), h('span', { class: 'bb-role small' }, h('span', { 'data-role-label': '', text: r.label }), r.home ? ` \u00b7 ${ST.HOME_TAG}` : '')),
-      h('button', { class: 'btn sm ghost', 'data-swap': r.ownedId, 'aria-haspopup': 'dialog', 'aria-label': `Swap ${r.name}`, onclick: () => swapSheet(proj(), ST.currentBag(proj()), ev, bring, r.ownedId) }, 'Swap'), keepBtn(r),
+      h('button', { class: 'btn ghost', 'data-swap': r.ownedId, 'aria-haspopup': 'dialog', 'aria-label': `Swap ${r.name}`, type: 'button', onclick: () => swapSheet(proj(), ST.currentBag(proj()), ev, bring, r.ownedId) }, 'Swap'), keepBtn(r),
       r.warning ? h('p', { class: 'small adv-warn', 'data-warn': '' }, '\u26a0 ' + r.warning) : null))));
     // one short line for what Keep means (owner t121u), shown once when any ball is kept
     if (rows.some(r => locked.includes(r.ownedId))) top.append(h('p', { class: 'small keep-hint', id: 'bagKeepHint', text: ST.KEEP_HINT }));

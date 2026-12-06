@@ -899,7 +899,9 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .bag-lane .btn{white-space:nowrap;min-height:44px}
 .bag-undo{gap:8px;margin-top:8px;align-items:center}
 .bag-undo .small{flex:1;min-width:0}
-#bagShuffleRow{margin-top:10px;grid-template-columns:1fr 1fr}#bagShake,#bagFill{min-width:0}
+#bagShuffleRow{margin-top:10px;grid-template-columns:1fr 1fr}
+#bagShake,#bagFill{min-width:0;flex-direction:column;align-items:center;justify-content:center;white-space:normal;height:auto;gap:2px;padding:8px var(--s2);text-align:center;overflow:visible}
+#bagShake .btn-sub,#bagFill .btn-sub{display:block;white-space:nowrap;overflow:visible;text-overflow:clip}
 /* v73 Arsenal: one compact row per ball (no big ball emblems at the top: owner t126u) */
 #armMine{display:grid;gap:var(--s2)}
 /* v74 (owner t129u): My balls = 3-across grid of tiles, picture + name only; Keep is a corner badge */
@@ -947,12 +949,13 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .lb-tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;display:flex;flex-direction:column}
 .lb-tile b{font-size:32px;line-height:1.1}
 /* v73 Bag rows: one line per ball (name + role, Swap, Keep) so tonight's bag, oil, Bring and Pack fit one screen (owner t127u) */
-#bagRows .bb-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}
+#bagRows .bb-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 #bagRows .bb-row:last-child{border-bottom:0}
-.bb-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.bb-main{min-width:0;display:flex;flex-direction:column}
 .bb-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bb-role{color:var(--text-2)}
-#bagRows .bb-row .adv-warn{flex-basis:100%;margin:0}
+#bagRows .bb-row .adv-warn{grid-column:1/-1;margin:0}
+#bagRows .bb-row > [data-swap],#bagRows .keep-btn{min-height:var(--tap);min-width:var(--tap);padding:0 14px}
 #bagRows .keep-btn{min-width:84px}
 #bagTonight .fld{margin:6px 0}
 #bagTonight .card-h{margin-bottom:4px}

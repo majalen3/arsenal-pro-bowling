@@ -5,7 +5,7 @@
 import { START } from '../engine.js';
 import * as PERF from '../perf.js';
 import { fmtHalf } from '../labels.js';
-import { h, icon, toast, segmented, APP_NAME, brandMark } from '../ui.js';
+import { h, icon, toast, segmented, sheet, APP_NAME, brandMark } from '../ui.js';
 import { go, retab } from '../router.js';
 import { ready, proj, add, addMany, loadStarter } from '../hub.js';
 import { on, today, deviceId, prefs, setPrefs, profile, app, saveState } from '../store.js';
@@ -641,10 +641,23 @@ export async function render(o = {}) {
         h('div', { class: 'adv-head' }, h('b', { text: r.name }), h('span', { class: 'pill' + (r.role === 'benchmark' ? ' gold' : ''), text: r.label || r.role })),
         h('p', { class: 'small muted', text: r.reason }),
         r.warning ? h('p', { class: 'small adv-warn', 'data-warn': '' }, '\u26a0 ' + r.warning) : null);
-      if (r.role !== 'spare') li.append(h('button', { class: 'btn sm ghost', 'data-swap': r.ownedId, 'aria-expanded': String(swapOpen === r.ownedId), 'aria-label': `Swap ${r.name}`, onclick: () => {
-        if (!a.bench.length) { toast('No other ball in your bag or at home. Change a ball\u2019s Status on its page.'); return; } swapOpen = swapOpen === r.ownedId ? null : r.ownedId; draw(); } }, 'Swap'));
-      if (swapOpen === r.ownedId) li.append(h('div', { class: 'chips', role: 'group', 'aria-label': `Swap ${r.name} for` }, ...a.bench.map(x => h('button', { class: 'btn sm', 'data-swap-to': x.ownedId, onclick: async () => {
-        if (mine) { swapOpen = null; await swapIn(P, mine, r.ownedId, x.ownedId); toast(`${x.name} in for ${r.name}.`); return; }
+      li.append(h('button', { class: 'btn ghost', 'data-swap': r.ownedId, 'aria-haspopup': 'dialog', 'aria-label': `Swap ${r.name}`, type: 'button', onclick: () => {
+        if (mine) {
+          const plan = BE.swapPlan(P, mine, r.ownedId); if (!plan) return;
+          const btn = x => h('button', { class: 'btn ghost block swap-cand', 'data-cand': x.ownedId, 'data-swap-to': x.ownedId, type: 'button', onclick: async () => {
+            s.close(); await swapIn(proj(), ST.currentBag(proj()) || mine, plan.from.ownedId, x.ownedId); toast(`${x.name} in, ${plan.from.name} out.`);
+          } }, h('b', { text: x.name + (x.status === 'benched' ? ` \u00b7 ${ST.HOME_TAG}` : '') }), h('span', { class: 'small muted', text: x.effect }));
+          const s = sheet({ title: plan.title, id: 'bagSwap', body: h('div', { class: 'stack' },
+            plan.empty ? h('p', { class: 'muted', id: 'bagSwapEmpty', text: plan.emptyText }) : null,
+            plan.mine.length ? h('h3', { class: 'small', text: 'In my bag' }) : null, ...plan.mine.map(btn),
+            plan.home.length ? h('h3', { class: 'small', text: 'At home' }) : null, ...plan.home.map(btn),
+            h('button', { class: 'btn ghost block', id: 'bagSwapCancel', type: 'button', onclick: () => s.close() }, 'Cancel')) });
+          return;
+        }
+        if (!a.bench.length) { toast('No other ball in your bag or at home. Change a ball\u2019s Status on its page.'); return; }
+        swapOpen = swapOpen === r.ownedId ? null : r.ownedId; draw();
+      } }, 'Swap'));
+      if (swapOpen === r.ownedId && !mine) li.append(h('div', { class: 'chips', role: 'group', 'aria-label': `Swap ${r.name} for` }, ...a.bench.map(x => h('button', { class: 'btn ghost', 'data-swap-to': x.ownedId, type: 'button', onclick: async () => {
         const m = Object.assign({}, prefs().advisor), e2 = Object.assign({}, m[ev]); e2.swaps = Object.assign({}, e2.swaps); for (const [k, v] of Object.entries(e2.swaps)) if (v === r.ownedId) delete e2.swaps[k];
         e2.swaps[r.ownedId] = x.ownedId; m[ev] = e2; swapOpen = null; setPrefs({ advisor: m }); draw(); toast(`${x.name} in for ${r.name}.`); } }, x.home ? `${x.name} \u00b7 ${ST.HOME_TAG}` : x.name))));
       return li; }));
