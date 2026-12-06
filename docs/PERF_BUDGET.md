@@ -39,6 +39,7 @@ Lighthouse is noisy here: the same build scored 0.79, 0.86, 0.88, 0.79, 0.79 on 
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v94 | CSS limit 91,900 -> 92,300 (measured 91,977) | Swap fix: bag-row grid and Shake/Suggest stacked subtitles. |
 | v92 | JS limit 1,204,000 -> 1,221,000 (measured 1,217,855); CSS 91,200 -> 91,900 (measured 91,575; v91 polish was already over the v90 CSS cap of 91,200); modules 128 -> 129; precache 136 -> 137 | League-night series export and adjustment notes (`js/cc/nightsheet.js`, precached). |
 | v90 | JS limit 1,183,000 -> 1,204,000 (measured 1,200,319); CSS 90,800 -> 91,200 (measured 90,903); modules 126 -> 128; precache 134 -> 136 | Tournament prep card (`js/cc/prep.js`, `js/screens/prep.js`, both precached). |
 | v89 | JS limit 1,170,000 -> 1,183,000 (measured 1,180,768); CSS 90,200 -> 90,800 (measured 90,642); modules 125 -> 126; precache 133 -> 134 | Predicted-vs-measured panel (`js/cc/predmeas.js`, precached). Read-only Ruby comparison on log book, session and owned ball. |

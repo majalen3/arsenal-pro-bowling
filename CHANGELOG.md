@@ -1,5 +1,11 @@
 # Changelog
 
+## Fix Swap — 2026-12-06 America/Chicago; offline build v94
+- **Swap on tonight's bag** (including the spare row) was offering hook balls for the spare, which could replace Ice Storm and label a reactive ball "Spares". The spare row now only lists other spare balls, grouped **In my bag** then **At home**, each with a one-line effect, or a clear empty state when there is no other spare. A hook-ball swap for the spare is a no-op. Selection still persists on the saved bag.
+- **Shake it up / Suggest a bag** subtitles now stack under the title so "Applies now" is not truncated. Swap and Keep on bag rows are 44 px targets in a one-line grid.
+- This build is v94 on top of live v93 (PR #35, `3365d46`). Journey bag baselines at 360×780 and 414×896 were refreshed from the CI artifact for the intended Shake/Suggest subtitle stack and 44 px Swap/Keep grid. Do not merge without owner OK.
+
+
 ## Adjustment note wording — 2026-12-05 America/Chicago; offline build v93
 - Chip and placeholder wording is now the bowling-correct **"2 boards left"** / **"2 boards right"** (was "2 left with feet" / "2 right with feet"). No other behavior changed.
 - This build is v93 on top of live v92 (PR #34, `3a18ece`). Do not merge without owner OK.
