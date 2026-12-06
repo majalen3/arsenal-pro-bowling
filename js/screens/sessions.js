@@ -11,6 +11,7 @@ import { toCSV } from '../data/csv.js';
 import { ballName } from './session.js';
 import { helpDot, withHelp } from './help.js';
 import { nightDoneCard } from '../cc/nightdone.js';
+import * as NS from '../cc/nightsheet.js';
 const st = { tab:null, q:'' };
 const seen = { here:new Set(), done:new Set() };   // PRODUCT_SPINE: one share offer per night (cc/nightdone.js)   // first open: Nights if any session exists, else Lines if you saved one
 const MISS_LABEL = { left:'Left', right:'Right', high:'High', light:'Light' };
@@ -66,7 +67,14 @@ export async function render({ query } = {}) {
       h('div', { class:'card' }, withHelp(h('h2', { class:'card-title', text:'Pattern notes' }), 'ln-oil', 'Pattern notes'),
         h('form', { class:'stack', onsubmit:e => { e.preventDefault(); if (saveNote(lane.value, oil.value, adj.value)) { toast('Note saved'); draw(); } else toast('Fill in all three fields', { kind:'bad' }); } },
           h('label', { class:'fld' }, h('span', { text:'Center / lanes' }), lane), h('label', { class:'fld' }, h('span', { text:'Oil' }), oil), h('label', { class:'fld' }, h('span', { text:'What worked' }), adj), h('button', { class:'btn primary', type:'submit' }, 'Save note')),
-        ns.length ? h('ul', { class:'plain' }, ...ns.slice(0, 30).map(x => h('li', {}, h('b', { text:x.lane }), ` \u00b7 ${x.oil}: ${x.adjustment}`))) : h('p', { class:'muted', text:'No notes yet.' }))];
+        ns.length ? h('ul', { class:'plain' }, ...ns.slice(0, 30).map(x => h('li', {}, h('b', { text:x.lane }), ` \u00b7 ${x.oil}: ${x.adjustment}`))) : h('p', { class:'muted', text:'No notes yet.' })),
+      (adjN => h('div', { class:'card', id:'lbAdjNotes' }, h('h2', { class:'card-title', text:'Adjustment notes' }),
+        adjN.length ? h('ul', { class:'plain stack', id:'lbAdjList' }, ...adjN.slice(0, 40).map(n => {
+          const ses = (proj().sessions || {})[n.sessionId] || {};
+          const when = ses.date || '';
+          return h('li', {}, h('a', { href:'#/session/' + encodeURIComponent(n.sessionId), class:'block' },
+            h('b', { text:(when ? when + ' \u00b7 ' : '') + NS.noteLabel(n) }), h('div', { class:'small', text:n.text })));
+        })) : h('p', { class:'muted', id:'lbAdjEmpty', text:'No adjustment notes yet. Add one from a night recap, or after a game ends.' })))(NS.loadNotes())];
   }
   // Nights (BC): every scored or imported session, newest first. One line each: what you'd check first (average or strikes).
   function nights() {
@@ -107,7 +115,7 @@ export async function render({ query } = {}) {
   if (nightId) st.tab = 'nights';   // End night lands here (PRODUCT_SPINE: the night goes into the Log book)
   function draw() { body.innerHTML = ''; const done = st.tab === 'nights' && nightId ? nightDoneCard(proj(), nightId, seen, draw) : null; if (done) body.append(done); body.append(...(st.tab === 'nights' ? nights() : st.tab === 'lines' ? lines() : st.tab === 'shots' ? shots() : notes())); }
   draw();
-  const offs = [on('data', () => st.tab === 'nights' && draw()), on('lines', () => st.tab === 'lines' && draw()), on('alley', () => st.tab === 'notes' && !body.contains(document.activeElement) && draw())];
+  const offs = [on('data', () => st.tab === 'nights' && draw()), on('lines', () => st.tab === 'lines' && draw()), on('alley', () => st.tab === 'notes' && !body.contains(document.activeElement) && draw()), on('prefs', () => st.tab === 'notes' && !body.contains(document.activeElement) && draw())];
   const el = h('section', { class:'screen list-screen' }, h('header', { class:'appbar' }, h('h1', { class:'title' }, 'Log book', helpDot('sc-average', 'Average'))), h('div', { class:'list-tools' }, seg), body);
   return { el, title:'Log book', destroy() { offs.forEach(f => f()); } };
 }

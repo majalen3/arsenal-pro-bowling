@@ -6,7 +6,7 @@ import { BOARDS } from './cc/geom.js';
 const eyesOf = v => { const x = v === '' || v == null ? NaN : +v; return Number.isFinite(x) && x >= BOARDS[0] && x <= BOARDS[1] ? Math.round(x * 2) / 2 : null; };
 export const API_BASE = new URLSearchParams(location.search).get('api') || 'https://arsenal-pro-api.onrender.com';
 const API_TIMEOUT = 8000, API_WRITE_TIMEOUT = 25000; // writes wait out a free-tier cold start; UI never blocks on them
-export const LS = { lines:'ap_lines', surface:'ap_surface', notes:'ap_notes', dels:'ap_dels', shots:'ap_shots', profile:'ap_profile', prefs:'ap_prefs' };
+export const LS = { lines:'ap_lines', surface:'ap_surface', notes:'ap_notes', dels:'ap_dels', shots:'ap_shots', profile:'ap_profile', prefs:'ap_prefs', adjnotes:'ap_adjnotes' };
 const mem = {}; export let memMode = false;   // fallback when localStorage is blocked/full (private mode, quota)
 export const rawGet = k => { if (k in mem) return mem[k]; try { return localStorage.getItem(k); } catch(e) { memMode = true; return null; } };
 export const rawSet = (k, str) => { try { localStorage.setItem(k, str); delete mem[k]; } catch(e) { memMode = true; mem[k] = str; } };

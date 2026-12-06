@@ -63,6 +63,7 @@ Secondary actions sit off the main chrome (top bar). They are measured too, and 
 | Import or restore a backup | Me › Import a file | 2 |
 | Tests and usage | Me › Tests and usage | 2 |
 | Tournament prep | Bag › Tournament prep, or Me › Tournament prep | 2 |
+| Export a night series or add an adjustment note | Log book › a night, or Night saved after End night | 2–3 |
 
 ### Exceptions (documented)
 - **The game page has no tab bar.** That is deliberate, so scoring stays focused. From `#/bowl`, add one tap (**← Strike line**, or **← Game** from in-game Lane/Targeting) to reach the spine. Logging the next ball while in the game is 1 tap.

@@ -1,5 +1,11 @@
 # Changelog
 
+## League-night series export and adjustment notes — 2026-12-05 America/Chicago; offline build v92
+- **Series export** is on a log-book night recap: Download series (CSV) and Print series. The sheet lists the date and center only when known, each game's score and frames, series, average, balls used if logged, and handicap only when it is a league night with an average set. Blanks stay blank. CSV reuses the existing exporter. File only — no LeagueSecretary login or API.
+- **Adjustment notes** are a short note (moves like "2 left with feet", a ball change, speed, or free text) tied to that night and optionally a game or frame. Add them from the night recap, after a game ends, or from the Night saved card — never during scoring. They show on the recap and in the Log book Notes tab, and they go out with the export. Saved under `ap_adjnotes` (and a copy on prefs so a backup includes them).
+- This build is v92 on top of live v91 (PR #33, `0fea304`). Do not merge without owner OK.
+
+
 ## Tournament prep card — 2026-12-05 America/Chicago; offline build v90
 - **Tournament prep** is a pre-event card at `#/prep`, two taps from Bag or Me (Tournament prep on the Bag screen and in Me › Your data). It shows the event name, date, center and pattern only when you set them or they are already in your history — a blank stays blank, and the app never invents a pattern length, oil shape or a center. A suggested 6-ball bag (plus a spare) comes from the existing bag advisor, care due is listed for that bag, and the USBC Rule 18 wording already on Bag is reused. The packing checklist (shoes, tape, towel, grips, rosin, shammy, cleaner, plus anything you add) and the event itself are saved under `ap_prefs.preps`. Recent form is the last finished games from the log book. Not on the scoring pad. Works offline.
 - This build is v90 on top of live v89 (PR #31, `815a956`). Do not merge without owner OK.

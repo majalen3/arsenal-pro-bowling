@@ -15,5 +15,6 @@ export function nightDoneCard(P, id, seen, redraw) {
     h('button', { class: 'btn ghost', id: 'tnShareSkip', onclick: () => { seen.done.add(id); redraw(); } }, 'Not now')) : null;
   return h('div', { class: 'card', id: 'tnNightDone', role: 'status' }, h('h2', { class: 'card-title', text: 'Night saved' }), h('p', { id: 'tnNightLine', text: line }),
     h('a', { class: 'btn block', id: 'tnNightResults', href: '#/session/' + encodeURIComponent(id) }, 'Open the night \u203a'),
+    h('div', { class: 'btn-grid' }, h('a', { class: 'btn ghost', id: 'tnNightNote', href: '#/session/' + encodeURIComponent(id) + '?note=1' }, 'Add an adjustment note'), h('a', { class: 'btn ghost', id: 'tnNightExport', href: '#/session/' + encodeURIComponent(id) + '?export=1' }, 'Export series')),
     shareRow);
 }

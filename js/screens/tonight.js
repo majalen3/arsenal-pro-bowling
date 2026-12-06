@@ -478,7 +478,7 @@ export async function render(o = {}) {
         }
       }
       if (team) card.append(teamBoard(team, game));
-      const rc = nightRecap(P, sid);
+      const rc = nightRecap(P, sid, game);
       if (rc) card.append(rc);
       card.append(h('button', { class: 'btn primary block', id: 'qlNext', onclick: () => save({ game: game + 1 }) }, `Start game ${game + 1}`),
         h('button', { class: 'btn ghost block', id: 'qlEnd', onclick: async () => { await save({ ended: true, endedTs: Date.now() }); import('../feedback.js').then(m => m.gamesFinished(game)).catch(() => {}); toast('Night saved in your Log book.'); go('#/results?night=' + encodeURIComponent(sid)); } }, 'End night'));
@@ -584,7 +584,7 @@ export async function render(o = {}) {
       h('button', { class: 'btn ghost block', id: 'tnBackupLater', onclick: () => { setPrefs({ backupSnooze: Date.now() + PR.NUDGE_DAYS * PR.DAY }); draw(); } }, 'Remind me in 14 days'));
   }
   // ---- between games / end of night (sim bug 7): series vs average, strikes, spares with pins left, one focus.
-  function nightRecap(P, sid) {
+  function nightRecap(P, sid, gameNo) {
     const lgAvg = (P.sessions[sid] || {}).event === 'league' ? (prefs().league || {}).myAvg : null;   // sim2 #8
     const list = sessionsOf(P), r = recapOf(list, sid, { myAvg: lgAvg }); if (!r) return null;
     const box = h('div', { class: 'tn-recap', id: 'tnRecap' }, h('p', { class: 'bc-headline', id: 'tnRecapHead', text: r.head }),
@@ -593,7 +593,10 @@ export async function render(o = {}) {
       box.append(h('p', { class: 'bc-focus', id: 'tnRecapFocus', text: r.focus.text }),
         h('button', { class: 'btn ghost block', id: 'tnSetFocus', 'aria-pressed': String(!!set), onclick: () => { setPrefs({ focus: set ? null : { text: r.focus.text, from: sid, ts: Date.now() } }); toast(set ? 'Focus cleared.' : 'Saved. It shows on Strike line next time.'); draw(); } }, set ? 'Next-time focus saved \u2713' : 'Make this my next focus')); }
     const gr = DR.goalResult(P, sid, (P.sessions[sid] || {}).goal); if (gr) box.append(h('p', { class: 'small', id: 'tnGoalResult', text: 'Your goal: ' + gr.text }));
-    box.append(h('a', { class: 'btn ghost block', id: 'tnRecapAll', href: '#/session/' + encodeURIComponent(sid) }, 'Whole night, game by game \u203a'));
+    box.append(h('a', { class: 'btn ghost block', id: 'tnRecapAll', href: '#/session/' + encodeURIComponent(sid) }, 'Whole night, game by game \u203a'),
+      h('div', { class: 'btn-grid', id: 'tnAdjRow' },
+        h('button', { class: 'btn ghost', id: 'tnAddNote', type: 'button', onclick: () => import('./session.js').then(m => m.openAdjSheet(sid, { game: gameNo, onSaved: draw })) }, 'Add an adjustment note'),
+        h('a', { class: 'btn ghost', id: 'tnExportSeries', href: '#/session/' + encodeURIComponent(sid) + '?export=1' }, 'Export series')));
     return box;
   }
   // ---- Bag Advisor (TEAM_PROMPT_BAG_ADVISOR.md): event \u2192 packed bag with roles, evidence and a start line.

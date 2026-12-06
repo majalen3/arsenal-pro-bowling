@@ -1,6 +1,6 @@
 // Session results (BC): after a session, what changed and what to work on. One headline, ≤2 supporting stats, one
 // next focus; games, comparison, LaneTrax detail and import notes sit behind "Details". Pure numbers from js/cc/card.js.
-import { h, icon, toast, emptyState } from '../ui.js';
+import { h, icon, toast, emptyState, sheet, APP_NAME } from '../ui.js';
 import { go, back } from '../router.js';
 import { ready, proj, add } from '../hub.js';
 import { on, prefs, setPrefs, profile } from '../store.js';
@@ -14,6 +14,7 @@ import { gameTotalButton } from './gametotal.js';
 import * as CO from '../cc/corner.js';
 import { cornerBlock } from './corner.js';
 import { hand } from '../cc/hand.js';
+import * as NS from '../cc/nightsheet.js';
 export const ballName = (P, id) => { const o = id && P.owned && P.owned[id]; return o ? (o.name || (catOf(o.catalogId) || {}).name || 'Ball') : id ? ((catOf(id) || {}).name || id) : null; };
 const fmtDate = d => { if (!d) return 'Undated'; const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
 export const backBar = (title, fallback) => h('header', { class: 'appbar' }, h('button', { class: 'icon-btn', 'aria-label': 'Back', html: icon('back'), onclick: () => back(fallback) }), h('h1', { class: 'title', text: title }));
@@ -21,6 +22,54 @@ const sign = (d, u) => { const r = Math.round(d); return (r > 0 ? '+' : r < 0 ? 
 export function marksRow(g) {
   return h('ol', { class: 'bc-frames', 'aria-label': `Game ${g.game} frames` }, ...g.frames.map(f => h('li', {}, h('span', { class: 'bc-m', text: f.marks.join(' ') || '\u00a0' }), h('span', { class: 'bc-c', text: f.cum != null ? String(f.cum) : '' }))));
 }
+
+export function seriesSheet(P, id) {
+  const nameOf = bid => ballName(P, bid) || '';
+  const leagueCfg = (P.sessions[id] || {}).event === 'league' ? (prefs().league || {}) : null;
+  return NS.seriesOf(P, id, { nameOf, leagueCfg });
+}
+export function downloadSeries(sheet) {
+  if (!sheet) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + NS.seriesCSV(sheet)], { type: 'text/csv' }));
+  a.download = NS.fileStem(sheet) + '.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+export function printSeries(sheet) {
+  if (!sheet) return;
+  const w = window.open('', '_blank');
+  if (!w) { toast('Allow pop-ups to print the series sheet.'); return; }
+  w.document.open(); w.document.write(NS.printHTML(sheet, { title: APP_NAME })); w.document.close(); w.focus();
+  setTimeout(() => { try { w.print(); } catch (e) {} }, 250);
+}
+export function openAdjSheet(sid, { game = null, frame = null, onSaved = null } = {}) {
+  const P = proj(), s = C.sessionsOf(P).find(x => x.id === sid);
+  const games = s ? [...new Set([...s.games.map(g => g.game), ...s.scores.map(x => x.game)].filter(n => n != null))].sort((a, b) => a - b) : [];
+  let gSel = game, fSel = frame;
+  const text = h('textarea', { id: 'adjText', maxlength: String(NS.TEXT_MAX), rows: '3', 'aria-label': 'Adjustment note', placeholder: 'e.g. 2 left with feet' });
+  const frameSel = () => {
+    const sel = h('select', { id: 'adjFrame', 'aria-label': 'Frame (optional)', onchange: e => { fSel = e.target.value ? +e.target.value : null; } },
+      h('option', { value: '', selected: fSel == null ? '' : null, text: 'Whole game' }),
+      ...Array.from({ length: 10 }, (_, i) => h('option', { value: String(i + 1), selected: fSel === i + 1 ? '' : null, text: 'Frame ' + (i + 1) })));
+    return h('label', { class: 'fld', id: 'adjFrameFld', hidden: gSel == null ? '' : null }, h('span', { text: 'Frame' }), sel);
+  };
+  let frameWrap = frameSel();
+  const gameBox = h('label', { class: 'fld' }, h('span', { text: 'Tied to' }), h('select', { id: 'adjGame', 'aria-label': 'Game (optional)', onchange: e => {
+    gSel = e.target.value ? +e.target.value : null; if (gSel == null) fSel = null;
+    const next = frameSel(); frameWrap.replaceWith(next); frameWrap = next;
+  } }, h('option', { value: '', selected: gSel == null ? '' : null, text: 'Whole night' }), ...games.map(n => h('option', { value: String(n), selected: gSel === n ? '' : null, text: 'Game ' + n }))));
+  const chips = h('div', { class: 'row gap wrap', id: 'adjChips' }, ...NS.CHIPS.map((c, i) => h('button', { class: 'chip', type: 'button', id: 'adjChip' + i, onclick: () => { text.value = (text.value ? text.value.replace(/\s+$/, '') + ' ' : '') + c; text.focus(); } }, c)));
+  const sh = sheet({ title: 'Adjustment note', id: 'adjSheet', body: h('div', { class: 'stack' },
+    h('p', { class: 'small muted', text: 'A short note after the game or at the end of the night. Nothing is added during scoring.' }),
+    chips, h('label', { class: 'fld' }, h('span', { text: 'Note' }), text), gameBox, frameWrap,
+    h('button', { class: 'btn primary block', id: 'adjSave', type: 'button', onclick: () => {
+      const v = text.value.trim(); if (!v) { toast('Write a short note first.'); return; }
+      const saved = NS.upsertNote(NS.loadNotes(), { sessionId: sid, game: gSel, frame: gSel ? fSel : null, text: v, ts: Date.now() }); setPrefs({ adjNotes: saved });
+      sh.close(); toast('Note saved.'); if (onSaved) onSaved();
+    } }, 'Save note')) });
+  return sh;
+}
+
 export async function render({ params, query }) {
   await ready();
   const { comparePredMeas, predMeasPanel } = await import('../cc/predmeas.js');
@@ -97,7 +146,19 @@ export async function render({ params, query }) {
       det.append(h('label', { class: 'fld' }, h('span', { text: 'Ball used (feeds Bag Advisor)' }), sel));
       if (L.warnings && L.warnings.length) det.append(h('h3', { class: 'section-title', text: `Import notes (${L.warnings.length})` }), h('ul', { class: 'plain small', id: 'sessWarn' }, ...L.warnings.map(w => h('li', { text: typeof w === 'string' ? w : `${String(w.code || '').replace(/_/g, ' ').toLowerCase()}${w.detail ? ': ' + w.detail : ''}` }))));
     }
+    const sheetModel = seriesSheet(P, id);
+    const adj = NS.notesFor(id);
+    body.append(h('div', { class: 'card', id: 'sessExport' }, h('h2', { class: 'card-title', text: 'Series export' }),
+      h('p', { class: 'small muted', text: sheetModel && sheetModel.n ? `${sheetModel.n} game${sheetModel.n === 1 ? '' : 's'}${sheetModel.series != null ? ' \u00b7 series ' + sheetModel.series : ''}${sheetModel.average != null ? ' \u00b7 avg ' + sheetModel.average : ''}${sheetModel.handicap != null ? ' \u00b7 handicap ' + sheetModel.handicap : ''}` : 'Export the scores that are already on this night. Blank fields stay blank.' }),
+      h('div', { class: 'btn-grid' }, h('button', { class: 'btn ghost', id: 'sessExportCsv', type: 'button', onclick: () => { if (!sheetModel) return; downloadSeries(sheetModel); toast('Series CSV saved.'); } }, 'Download series (CSV)'),
+        h('button', { class: 'btn ghost', id: 'sessPrint', type: 'button', onclick: () => printSeries(sheetModel) }, 'Print series'))));
+    body.append(h('div', { class: 'card', id: 'sessAdj' }, h('h2', { class: 'card-title', text: 'Adjustment notes' }),
+      adj.length ? h('ul', { class: 'plain stack', id: 'sessAdjList' }, ...adj.map(n => h('li', { class: 'row between', 'data-adj': n.id },
+        h('div', {}, h('b', { text: NS.noteLabel(n) }), h('p', { class: 'small', text: n.text })),
+        h('button', { class: 'icon-btn', type: 'button', id: 'sessAdjDel-' + n.id, 'aria-label': 'Remove note', html: icon('close'), onclick: () => { const left = NS.dropNote(NS.loadNotes(), n.id); setPrefs({ adjNotes: left }); toast('Note removed'); draw(); } })))) : h('p', { class: 'muted', id: 'sessAdjEmpty', text: 'No notes on this night yet.' }),
+      h('button', { class: 'btn ghost block', id: 'sessAddNote', type: 'button', onclick: () => openAdjSheet(id, { onSaved: draw }) }, 'Add an adjustment note')));
     // M3: spare drill tries on this night (practice only; never in a score or average).
+
     const dr = DR.drillStats((P.sessions[id] || {}).drill);
     if (dr.n) det.append(h('h3', { class: 'section-title', text: 'Spare drill' }), h('ul', { class: 'plain small', id: 'sessDrill' }, ...dr.byLeave.map(x => h('li', { text: `${x.leave.includes('-') ? x.leave : x.leave + ' pin'}: ${x.made} of ${x.n} made` }))));
     // M1: a note for next time at this center (shown on Tonight before the first ball there). Behind Details; plain text.
@@ -109,6 +170,8 @@ export async function render({ params, query }) {
     body.append(h('a', { class: 'btn ghost block', href: '#/card', id: 'sessToCard' }, 'My Bowler Card'));
   }
   draw();
+  if (query && query.get('note') === '1') setTimeout(() => openAdjSheet(id, { onSaved: draw }), 0);
+  if (query && query.get('export') === '1') setTimeout(() => { const elx = body.querySelector('#sessExport'); if (elx) elx.scrollIntoView({ block: 'start' }); }, 0);
   if (fixFirst) setTimeout(() => { const b = el.querySelector(`.fix-game[data-game="${fx.game}"]`); if (b) b.scrollIntoView({ block: "center" }); }, 60);
   const off = on('data', () => { if (body.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return; const o = new Set([...body.querySelectorAll('details[open]')].map(d => d.id)); draw(); for (const i of o) { const d = body.querySelector('#' + i); if (d) d.open = true; } });
   return { el, title: 'Session', destroy() { off(); } };
