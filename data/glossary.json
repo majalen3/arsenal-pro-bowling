@@ -17,7 +17,7 @@
    "Styles & Approaches",
    "Lane & Oil",
    "Ball Motion",
-   "Targeting & Spares"
+   "Strike line & Spares"
   ],
   "counts": {
    "Scoring & League Basics": 18,
@@ -26,7 +26,7 @@
    "Styles & Approaches": 15,
    "Lane & Oil": 12,
    "Ball Motion": 18,
-   "Targeting & Spares": 11
+   "Strike line & Spares": 11
   },
   "added_2026_10_24": "Terms added in the help-bubbles pass (owner approved adding sourced, neutral terms): eq-core, tg-hit, ap-model, ap-use-when, ap-compare, ap-status, ap-why-not, bm-flat10"
  },
@@ -1320,7 +1320,7 @@
    "level": "Beginner",
    "bubble": "Heels at the foul line, take 4½ normal steps back (5½ for a 5-step), and turn around. That's your start.",
    "glossary": "Where you stand to begin your approach, both distance from the line and board. Adjust if you finish short of the line or foul.",
-   "placement": "Bubble (Targeting (#/target) Feet control) + Glossary",
+   "placement": "Bubble (Strike line (#/target) Feet control) + Glossary",
    "priority": "High",
    "sources": [
     {
@@ -1354,7 +1354,7 @@
    "level": "Beginner",
    "bubble": "39 boards, counted from your gutter side; the arrows sit every 5 boards (5, 10, 15…). Note the board under the inside edge of your slide foot so you can repeat it.",
    "glossary": "The lane is 39 boards wide. Dots on the approach and arrows on the lane line up with boards, so you can stand and aim on the same numbers every shot.",
-   "placement": "Bubble (Targeting (#/target) Feet / Eyes controls) + Glossary",
+   "placement": "Bubble (Strike line (#/target) Feet / Eyes controls) + Glossary",
    "priority": "High",
    "sources": [
     {
@@ -2840,7 +2840,7 @@
    "level": "Intermediate",
    "bubble": "Breakpoint = where the ball turns hardest toward the pocket. On a typical house shot that's around board 8–10, near 40 ft.",
    "glossary": "The farthest point from the pocket on your ball path, where the hook takes over. The app uses it for its targeting.",
-   "placement": "Bubble (Targeting (#/target) break box) + Glossary",
+   "placement": "Bubble (Strike line (#/target) break box) + Glossary",
    "priority": "High",
    "sources": [
     {
@@ -2985,12 +2985,12 @@
   },
   {
    "id": "tg-arrows",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "Aim at the arrows, not the pins",
    "level": "Beginner",
    "bubble": "Look at the arrows (about 15–16 ft away), not the pins (60 ft). A small miss at the arrows becomes a big miss at the pins.",
    "glossary": "The seven arrows on the lane are your aiming marks. They're closer than the pins, so they're easier to hit consistently.",
-   "placement": "Bubble (Targeting (#/target)) + Glossary",
+   "placement": "Bubble (Strike line (#/target)) + Glossary",
    "priority": "High",
    "sources": [
     {
@@ -3031,12 +3031,12 @@
   },
   {
    "id": "tg-start-target",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "Beginner starting line",
    "level": "Beginner",
    "bubble": "Start with the inside of your slide foot on board 20 (the center dot) and aim at the 2nd arrow from your gutter. Adjust from there.",
    "glossary": "USBC's suggested first setup for most beginners. It leaves room for error on both sides.",
-   "placement": "Bubble (Targeting (#/target)) + Glossary",
+   "placement": "Bubble (Strike line (#/target)) + Glossary",
    "priority": "High",
    "sources": [
     {
@@ -3059,12 +3059,12 @@
   },
   {
    "id": "tg-move-miss",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "Move toward the miss",
    "level": "Beginner",
    "bubble": "Missed left? Move your feet left. Missed right? Move right. Keep the same target.",
    "glossary": "USBC's Golden Rule: keep your target as the pivot and shift your feet in the direction the ball missed.",
-   "placement": "Bubble (Targeting (#/target) move suggestions) + Glossary",
+   "placement": "Bubble (Strike line (#/target) move suggestions) + Glossary",
    "priority": "High",
    "sources": [
     {
@@ -3087,12 +3087,12 @@
   },
   {
    "id": "tg-2and1",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "2-and-1 move",
    "level": "Intermediate",
    "bubble": "Feet 2 boards, eyes 1 board, both in the same direction. That changes your angle while keeping the breakpoint close.",
    "glossary": "A paired adjustment that moves your feet twice as far as your target. Other ratios exist.",
-   "placement": "Bubble (Targeting (#/target) move suggestions) + Glossary",
+   "placement": "Bubble (Strike line (#/target) move suggestions) + Glossary",
    "priority": "High",
    "sources": [
     {
@@ -3109,12 +3109,12 @@
   },
   {
    "id": "tg-drift",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "Drift",
    "level": "Intermediate",
    "bubble": "Drift = how far you walk left or right on the approach. 1–2 boards is fine if it's the same every time.",
    "glossary": "Sideways movement during the approach. Consistency matters more than walking perfectly straight.",
-   "placement": "Bubble (Targeting (#/target)) + Glossary",
+   "placement": "Bubble (Strike line (#/target)) + Glossary",
    "priority": "Medium",
    "sources": [
     {
@@ -3137,7 +3137,7 @@
   },
   {
    "id": "tg-key-pin",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "Key pin",
    "level": "Beginner",
    "bubble": "Key pin = the pin closest to you, usually the lowest number. Hit it and the rest usually follow.",
@@ -3159,12 +3159,12 @@
   },
   {
    "id": "tg-369",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "3-6-9 spare system",
    "level": "Beginner",
    "bubble": "Same target; move your feet 3 boards per column the key pin is from the headpin, opposite the pin. 10 pin = 9 boards left (right-handers).",
    "glossary": "USBC's spare system for straighter or slight-hook bowlers. Know your strike board, find the key pin, move 3, 6 or 9 boards, and roll across the lane at it.",
-   "placement": "Bubble (Targeting (#/target) spare mode / Quick log leave) + Glossary",
+   "placement": "Bubble (Strike line (#/target) spare mode / Quick log leave) + Glossary",
    "priority": "High",
    "sources": [
     {
@@ -3187,7 +3187,7 @@
   },
   {
    "id": "tg-10pin",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "10 pin (RH) / 7 pin (LH)",
    "level": "Beginner",
    "bubble": "Shoot across the lane at it with a flatter release or a plastic ball, so it can't hook into the gutter. Right-handers: move 9 boards left (3-6-9).",
@@ -3227,7 +3227,7 @@
   },
   {
    "id": "tg-leaves",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "Common leave names",
    "level": "Beginner",
    "bubble": null,
@@ -3249,7 +3249,7 @@
   },
   {
    "id": "tg-laydown",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "Laydown & geometry",
    "level": "Advanced",
    "bubble": null,
@@ -3300,7 +3300,7 @@
   },
   {
    "id": "tg-hit",
-   "tree": "Targeting & Spares",
+   "tree": "Strike line & Spares",
    "term": "High, light and solid hits",
    "level": "Beginner",
    "bubble": "High = too much headpin; it often leaves the 4, 4-7 or 4-9. Light = the side of the headpin; it often leaves the 10, 2 or 2-8.",
@@ -3340,7 +3340,7 @@
    "level": "Beginner",
    "bubble": "Numbers marked “model” come from this app's lane simulation, not a measurement. Use them to compare balls and lines, not as exact values.",
    "glossary": "The lane model simulates skid, hook and roll from the ball's specs, your speed and revs, and a pattern. It was checked against itself (engine equivalence) and against published rules of thumb. Its angles are in the model's drawn units, about 1° real, so they are labelled “model”. Real ball tracking (for example a LaneTrax report) beats the model when you have it.",
-   "placement": "Bubble (Ball page › model; Lane; Targeting) + Guide",
+   "placement": "Bubble (Ball page › model; Lane; Strike line) + Guide",
    "priority": "High",
    "sources": [
     {

@@ -70,7 +70,7 @@ redirect(/^\/patterns$/, '/learn/patterns');
 // (#/tonight) is home; scoring (#/bowl) is a focused game page with no tab of its own and no tab bar, entered from the Building.
 // PRODUCT_SPINE (owner 2026-11-11, t115/t116: "bag building first, then arsenal manager, then the strike finder, then a log book;
 // everything a max three clicks away"): the four tabs ARE the spine, in that order. The Bag (#/bag) is the front door. Strike line
-// is the old Building (#/tonight: where, start line, Find my strike line, Lane, Start bowling); scoring (#/bowl) sits inside the night.
+// is the old Building (#/tonight: where, start line, Strike line, Start bowling); scoring (#/bowl) sits inside the night.
 // Learn and the Glossary moved off the tab bar: Help "?" and Me (top right) on every spine screen, Learn from Me and from Strike line.
 // Click-depth map and exceptions: docs/PRODUCT_SPINE.md.
 const TABS = [['bag', 'Bag', 'bag'], ['arsenal', 'Arsenal', 'arsenal'], ['tonight', 'Strike line', 'target'], ['results', 'Log book', 'results']];

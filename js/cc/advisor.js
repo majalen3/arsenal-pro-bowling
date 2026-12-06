@@ -29,7 +29,8 @@ export function roleWords(rows) {
     else if (r.role === 'shape change') { const more = r.ang != null && A && A.ang != null && r.ang > A.ang;
       r.label = more ? 'If it stops hooking' : 'If it hooks early'; r.line = more ? 'Same strength, sharper turn at the end.' : 'Same strength, smoother arc.'; }
     else if (r.role === 'spare') { r.label = 'Spares'; r.line = r.plastic ? 'Plastic cover goes straight: aim at the pins left.' : 'Goes straighter: aim at the pins left.'; }
-    else { r.label = 'Specs to check'; r.line = 'Specs not published, so the app can\u2019t place it yet.'; }
+    else { const miss = []; if (!r.cat || r.cat.rg == null) miss.push('RG'); if (!r.cat || r.cat.diff == null) miss.push('differential');
+      r.label = 'Specs to add'; r.line = miss.length ? `${miss.join(' and ')} ${miss.length === 1 ? 'isn\u2019t' : 'aren\u2019t'} published, so the app can\u2019t place it yet. Open the ball to add ${miss.length === 1 ? 'it' : 'them'}.` : 'A published spec is missing, so the app can\u2019t place it yet. Open the ball to add it.'; }
   }
   void lv; return rows;
 }
@@ -87,7 +88,11 @@ export function advise(P, opts = {}) {
   const itemOf = o => { const c = catOf(o.catalogId);
     return { ownedId: o.id, catalogId: o.catalogId || null, name: o.name || (c && c.name) || 'Unknown ball', benchmark: !!o.benchmark, status: ST.statusOf(o), note: o.note || '', finish: o.finish || 'factory', cat: c }; };
   const pool = Object.values(P.owned || {}).filter(ST.offered).map(itemOf), owned = pool.filter(AVAILABLE);
-  if (!owned.length && !(opts.fixed?.slots || []).some(id => pool.some(o => o.ownedId === id))) return { none: true, reason: 'No ball is marked Ready to bring yet. Set a ball\u2019s Status to Ready to bring on its page (At home, pro shop and retired balls are left out).' };
+  if (!owned.length && !(opts.fixed?.slots || []).some(id => pool.some(o => o.ownedId === id))) {
+    const home = Object.values(P.owned || {}).filter(o => ST.statusOf(o) === 'benched').length;
+    const reason = home ? `You have ${home} ball${home === 1 ? '' : 's'} marked At home, so the bag preview has nothing to pack yet. Open a ball and set Status to Ready to bring \u2014 one tap.` : 'Add a ball first. A new ball starts as Ready to bring, so it shows in the bag preview right away.';
+    return { none: true, reason };
+  }
   const pat = opts.pattern || null, stage = 'fresh';
   const d = demandOf({ pattern: pat, tert: opts.tert, surface: opts.surface || 'unknown', stage });
   // spec/engine fit order (rank.js) + results: a ball with ≥ MIN_GAMES games and a higher strike % moves ahead of a

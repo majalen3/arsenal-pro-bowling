@@ -20,7 +20,7 @@ export function ballRow(b, { onPick, onCompare, current }) {
     h('button', { class:'brow-main', 'aria-current':current ? 'true' : null, onclick:() => onPick(b) },
       h('span', { class:'swatch', style:{ background:b.color }, 'aria-hidden':'true' }),
       h('span', { class:'brow-text' }, h('span', { class:'brow-name', text:b.name }), h('span', { class:'brow-meta' }, `${coverKind(b)} · RG ${rgTxt(b)}`, b.rg != null ? h('span', {class:'prov','data-prov':specSource(b, 'rg')[0],text:specSource(b, 'rg')[1]}) : null, r ? ` · reads ${r.tag}` : '', r ? h('span',{class:'prov','data-prov':'model',text:'model'}) : null)),
-      current ? h('span', { class:'pill gold', text:'On lane' }) : null),
+      current ? h('span', { class:'pill gold', text:'Strike line' }) : null),
     onCompare && !current ? h('button', { class:'icon-btn', 'aria-label':`Compare ${b.name} with ${app.ball.name}`, title:'Compare with ball on lane', html:icon('compare'), onclick:() => onCompare(b) }) : null);
   return row;
 }
@@ -75,7 +75,7 @@ export function openTune() { const p = tunePanel(); const s = sheet({ title:'Tun
 export function openLines() {
   const ls = linesForBall();
   const body = h('div', { class:'stack' });
-  if (!ls.length) body.append(h('p', { class:'muted', text:`No saved lines for ${app.ball.name} yet. Tap the bookmark on the lane to save the line you're throwing.` }));
+  if (!ls.length) body.append(h('p', { class:'muted', text:`No saved lines for ${app.ball.name} yet. Tap the bookmark on Strike line to save the line you're throwing.` }));
   ls.forEach(l => body.append(h('button', { class:'line-row', onclick:() => { applyLine(l); s.close(); } },
     h('span', { class:'line-name', text:l.name }), h('span', { class:'line-meta', text:`Laydown ${l.release} · Target ${fmtBoard(l.eyes != null ? +l.eyes : +arrowsBoard(+l.release, +l.aim).toFixed(1))} · ${l.speed} mph · ${PATTERN_LABEL[l.pattern] || l.pattern}${l.synced ? '' : ' · on this device'}` }))));
   body.append(h('button', { class:'btn ghost', onclick:() => { s.close(); go('#/results'); } }, 'All lines and sessions'));

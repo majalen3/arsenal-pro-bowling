@@ -1,6 +1,6 @@
 // #/add-ball (docs/TEAM_PROMPT_ADD_BALL.md). Type a name → catalogue match → maker-site lookup (server, allowlisted,
 // cached) → confirm every field with its source chip → engine card vs the benchmark on tonight's pattern → grid placement
-// → save as an owned ball At home (status key `benched`). Nothing is saved until the user taps Add. Unknown fields read "spec TBD".
+// → save as an owned ball Ready to bring (status key `inBag`). Nothing is saved until the user taps Add. Unknown fields read "spec TBD".
 import { catOf } from '../cc/cats.js';
 import { uuid } from '../data/schema.js';
 import { START } from '../engine.js';
@@ -44,12 +44,20 @@ export async function render() {
   const body = h('div', { class: 'stack', id: 'abBody' });
   const el = h('section', { class: 'screen list-screen', id: 'addBall' },
     h('header', { class: 'appbar' }, h('button', { class: 'btn ghost', id: 'abBack', 'aria-label': 'Back to Bag', onclick: () => go('#/bag') }, '\u2039 Bag'), h('h1', { class: 'title', text: 'Add a ball' })), body);
-  const st = { q: '', brand: '', pick: null, look: null, lookState: 'idle', lookMsg: '', weight: 15, weightSet: false, level: null, ctl: null, makerCands: null, saving: false, manual: {}, openFam: null };
+  const st = { q: '', brand: '', pick: null, look: null, lookState: 'idle', lookMsg: '', weight: 15, weightSet: false, level: null, ctl: null, makerCands: null, saving: false, manual: {}, openFam: null, justAdded: null, justAddedCat: null };
   const q = h('input', { type: 'search', class: 'search', id: 'abQ', placeholder: 'e.g. Storm Hy-Road Pearl', 'aria-label': 'Ball brand and model', autocomplete: 'off', enterkeyhint: 'search' });
   const brandSel = h('select', { id: 'abBrand', 'aria-label': 'Brand for the maker lookup' }, h('option', { value: '', text: 'Brand: detect from name' }),
     ...A.LOOKUP_BRANDS.concat(Object.keys(A.UNSUPPORTED)).map(b => h('option', { value: b, text: b })));
   const results = h('div', { id: 'abResults', 'aria-live': 'polite' }), detail = h('div', { class: 'stack', id: 'abDetail' });
-  body.append(h('div', { class: 'card', id: 'abSearch' }, h('h2', { class: 'card-title', text: '1. Find it' }),
+  const ownedN = () => Object.keys(proj().owned || {}).length;
+  const ownedCopies = id => id ? Object.values(proj().owned || {}).filter(o => o.catalogId === id) : [];
+  const ownedMark = (e, fam) => {
+    const n = fam ? fam.reduce((s, x) => s + ownedCopies(x.id).length, 0) : ownedCopies(e && e.id).length;
+    return n ? h('span', { class: 'pill', 'data-owned': '1', text: n > 1 ? `In your arsenal \u2713 \u00b7 ${n}` : 'In your arsenal \u2713' }) : null;
+  };
+  const countEl = h('p', { class: 'small', id: 'abOwnedCount', text: `${ownedN()} in your arsenal` });
+  const syncCount = () => { countEl.textContent = `${ownedN()} in your arsenal`; };
+  body.append(h('div', { class: 'card', id: 'abSearch' }, h('h2', { class: 'card-title', text: '1. Find it' }), countEl,
     h('label', { class: 'fld' }, h('span', { text: 'Brand and model' }), q), h('label', { class: 'fld' }, h('span', { text: 'Brand' }), brandSel), results), detail);
   q.addEventListener('input', () => { st.q = q.value; drawResults(); });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { const r = A.search(st.q); if (r.exact) pick(r.exact); else makerOnly(); } });
@@ -58,9 +66,9 @@ export async function render() {
   function drawResults() {
     results.innerHTML = ''; const r = A.search(st.q), brand = brandOf(r);
     if (!st.q.trim()) { results.append(h('p', { class: 'muted small', text: `${A.catalog().length} balls in the catalogue. ${A.CATALOG_NOTE}` })); return; }
-    const row = (e, score) => h('button', { class: 'brow-main', 'data-pick': e.id, onclick: () => pick(e) },
+    const row = (e, score) => h('button', { class: 'brow-main' + (ownedCopies(e.id).length ? ' owned' : ''), 'data-pick': e.id, 'data-owned': ownedCopies(e.id).length ? '1' : null, onclick: () => pick(e) },
       h('span', { class: 'brow-text' }, h('span', { class: 'brow-name', text: `${e.brand} ${e.name}` }),
-        h('span', { class: 'brow-meta', text: (e.src === 'app' ? 'app catalogue' : 'catalogue') + (typeof score === 'string' ? ` \u00b7 ${score}` : score != null ? ` \u00b7 match ${Math.round(score * 100)}%` : ' \u00b7 exact match') })));
+        h('span', { class: 'brow-meta', text: (e.src === 'app' ? 'app catalogue' : 'catalogue') + (typeof score === 'string' ? ` \u00b7 ${score}` : score != null ? ` \u00b7 match ${Math.round(score * 100)}%` : ' \u00b7 exact match') })), ownedMark(e));
     const list = h('div', { class: 'blist', id: 'abList' });
     // Every catalogue entry that contains the typed name (A.browse), the exact alias first; fuzzy-only rows keep their match %.
     // Colourways of Ice Storm, TZone and Viz-a-Ball collapse to one family row; tap to pick a colourway.
@@ -72,13 +80,13 @@ export async function render() {
       const open = st.openFam === g.key;
       list.append(h('div', { class: 'brow' }, h('button', { class: 'brow-main', 'data-family': g.key, 'aria-expanded': String(open), onclick: () => { st.openFam = open ? null : g.key; drawResults(); } },
         h('span', { class: 'brow-text' }, h('span', { class: 'brow-name', text: `${g.brand} ${g.model}` }),
-          h('span', { class: 'brow-meta', text: `${g.members.length} colorways \u00b7 pick one` })))));
+          h('span', { class: 'brow-meta', text: `${g.members.length} colorways \u00b7 pick one` }), ownedMark(null, g.members)))));
       if (open) {
         const ways = h('div', { class: 'brow-ways', role: 'group', 'aria-label': `${g.brand} ${g.model} colorways` });
         for (const e of g.members) {
           const label = (A.colorwayFamily(e) || {}).colorway || e.name;
-          ways.append(h('button', { class: 'brow-way', 'data-pick': e.id, onclick: () => pick(e) },
-            h('span', { class: 'brow-name', text: label }), h('span', { class: 'brow-meta', text: (e.src === 'app' ? 'app catalogue' : 'catalogue') + (typeof scored(e) === 'string' ? ` \u00b7 ${scored(e)}` : scored(e) != null ? ` \u00b7 match ${Math.round(scored(e) * 100)}%` : '') })));
+          ways.append(h('button', { class: 'brow-way', 'data-pick': e.id, 'data-owned': ownedCopies(e.id).length ? '1' : null, onclick: () => pick(e) },
+            h('span', { class: 'brow-name', text: label }), h('span', { class: 'brow-meta', text: (e.src === 'app' ? 'app catalogue' : 'catalogue') + (typeof scored(e) === 'string' ? ` \u00b7 ${scored(e)}` : scored(e) != null ? ` \u00b7 match ${Math.round(scored(e) * 100)}%` : '') }), ownedMark(e)));
         }
         list.append(ways);
       }
@@ -234,9 +242,11 @@ export async function render() {
       h('ul', { class: 'plain small', id: 'abWhy' }, ...why.map(t => h('li', { text: t })))));
     // ---- 5. save
     const dup = Object.values(P.owned).some(o => o.catalogId === cat.id);
+    const just = st.justAdded && st.justAddedCat === cat.id;
     detail.append(h('div', { class: 'card', id: 'abSaveCard' },
-      h('button', { class: 'btn primary block', id: 'abSave', disabled: st.saving ? true : null, onclick: () => save(fields, conflicts, cat, made) }, dup ? `Add another ${e.name}` : `Add ${e.name} to my arsenal`),
-      h('p', { class: 'muted small', text: 'Saved as At home with the values above and their sources. Change its Status on its page or in Bag.' })));
+      h('button', { class: 'btn primary block', id: 'abSave', 'data-added': just ? '1' : null, disabled: st.saving || just ? true : null, onclick: () => save(fields, conflicts, cat, made) }, just ? 'Added \u2713' : (dup ? `Add another ${e.name}` : `Add ${e.name} to my arsenal`)),
+      h('p', { class: 'muted small', text: 'Saved as Ready to bring with the values above and their sources. Change its Status on its page or in Bag if you want it At home.' })));
+    if (st.lookState === 'found' || st.lookState === 'skip' || st.lookState === 'miss') setTimeout(() => { const b = detail.querySelector('#abSave'); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 0);
   }
   function typeCard() {
     // Only the four the 2-D engine needs, and only where nothing is on file. Values come from the ball's box or the maker's card.
@@ -265,7 +275,12 @@ export async function render() {
     const id = 'own-' + uuid();
     await add('ownedBall.created', id, data, { prov: made ? { kind: 'manufacturer', ref: made.source.ref, url: made.source.url } : { kind: 'user' } });
     UX.count('ball.added'); UX.once('first.ball');
-    toast(`${e.name} added to your arsenal (At home).`); go('#/bag');
+    st.justAdded = id; st.justAddedCat = cat.id; st.saving = false; syncCount();
+    toast(`${e.name} added to your arsenal (Ready to bring).`, { actions: [
+      { label: 'Open', run: () => go('#/ball/' + id) },
+      { label: 'Undo', run: async () => { await add('ownedBall.edited', id, { fields: { deleted: true } }); st.justAdded = null; st.justAddedCat = null; toast(`${e.name} removed.`); drawResults(); draw(); syncCount(); } }
+    ] });
+    drawResults(); draw();
   }
   drawResults();
   const pre = new URLSearchParams((location.hash.split('?')[1] || '')).get('q');

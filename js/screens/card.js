@@ -48,7 +48,7 @@ export async function render() {
   el.append(backBar('My Bowler Card', '#/results'), body);
   async function useMeasured(k, m, P) {
     const label = k === 'style' ? `${STYLE[m]}` : `${m.v} ${m.unit}`;
-    if (!await confirmSheet({ title: `Use ${label}?`, text: k === 'style' ? 'From your measured rev rate (bowling.com ranges). Tonight and Bag Advisor will use it.' : `Measured by LaneTrax (${nd(m)}). Replaces what you typed; Tonight, Targeting and Bag Advisor will use it.`, confirm: 'Use measured', danger: false })) return;
+    if (!await confirmSheet({ title: `Use ${label}?`, text: k === 'style' ? 'From your measured rev rate (bowling.com ranges). Tonight and Bag Advisor will use it.' : `Measured by LaneTrax (${nd(m)}). Replaces what you typed; Tonight, Strike line and Bag Advisor will use it.`, confirm: 'Use measured', danger: false })) return;
     const pr = Object.assign({}, profile() || {}), evs = [];
     if (k === 'style') { pr.style = m; evs.push(mkEvent('bowler.edited', 'me', { fields: { style: m } }, { deviceId: deviceId(), prov: { kind: 'user', method: 'bowler-card' } })); }
     else {

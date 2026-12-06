@@ -13,7 +13,7 @@
 }
 /* ---- PinWraith (default). Field #0B0F0D, mint #3FE0B0 family, bone pin. */
 :root,[data-theme=dark],[data-brand=wraith][data-theme=dark]{
-  --bg:#0B0F0D; --surface:#141A18; --surface-2:#1B2320; --surface-3:#252E2B;
+  --bg:#0B0F0D; --surface:#1A221F; --surface-2:#222B28; --surface-3:#252E2B;
   --text:#F2F3F8; --text-2:#B7BCCE; --text-3:#9196AC;
   --accent:#3FE0B0; --accent-ink:#7EE0C8; --on-accent:#0B0F0D;
   --good:#5ED39A; --warn:#E8B85A; --bad:#F07A7A; --info:#A8B0FF;
@@ -92,7 +92,7 @@
 /* PinWraith design system — tokens documented in docs/DESIGN_SYSTEM.md; colors live in the THEME TOKENS block at the top of this file */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
-  --fs-xs:.75rem; --fs-sm:.8125rem; --fs-md:.9375rem; --fs-lg:1.0625rem; --fs-xl:1.375rem; --fs-2xl:1.75rem; --fs-num:1.625rem;
+  --fs-xs:.75rem; --fs-sm:.875rem; --fs-md:1rem; --fs-lg:1.0625rem; --fs-xl:clamp(1.2rem,1.1rem + 1.2vw,1.375rem); --fs-2xl:clamp(1.4rem,1.2rem + 1.8vw,1.75rem); --fs-num:1.625rem;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
   --r-sm:10px; --r-md:14px; --r-lg:20px; --r-pill:999px;
   --tap:44px; --tab-h:64px; --ease:cubic-bezier(.2,.8,.2,1); --t-fast:120ms; --t-med:220ms;
@@ -100,13 +100,15 @@
 /* Colors: the THEME TOKENS block at the top of this file (tokens only; v79). */
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;background:var(--bg)}
-body{margin:0;font:400 var(--fs-md)/1.45 var(--font);color:var(--text);background:var(--bg);min-height:100dvh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html{font-size:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;background:var(--bg)}
+body{margin:0;font:400 var(--fs-md)/1.45 var(--font);color:var(--text);background:var(--bg);min-height:100dvh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 h1,h2,h3,p,ul,ol{margin:0} ul,ol{padding-left:1.2em}
 a{color:var(--accent-ink)} a:hover{text-decoration-thickness:2px}
 button,input,select,textarea{font:inherit;color:inherit}
+/* v95: iOS double-tap zoom off; pinch-zoom stays. Lane canvas keeps touch-action:none for drag. */
+button,.btn,.chip,.seg-opt,.icon-btn,.pill,.tg-btn,.miss-btn,.ql-pad button,.ql-btns .btn,.qball,[role=button],.brow-main,.brow-way{touch-action:manipulation}
 button{cursor:pointer;border:0;background:none;padding:0}
-input,select,textarea{background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-sm);min-height:var(--tap);padding:0 var(--s3);width:100%}textarea{padding:var(--s2) var(--s3);resize:vertical}
+input,select,textarea{background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-sm);min-height:var(--tap);padding:0 var(--s3);width:100%;font-size:max(1rem,16px)}textarea{padding:var(--s2) var(--s3);resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
 [tabindex="-1"]:focus{outline:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
@@ -158,7 +160,7 @@ body[data-tab=bowl] #tnLog .help-dot,body[data-tab=bowl] #tnNow .help-dot{displa
 @media (min-width:900px){.screen:not(.lane-screen):not(.compare){max-width:880px;margin-inline:auto}.screen.compare{max-width:1100px;margin-inline:auto}}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .appbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:var(--s2);min-height:60px;padding:calc(var(--s2) + var(--sat)) var(--s4) var(--s2);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.appbar .title{font-size:var(--fs-xl);font-weight:800;letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.appbar .title{font-size:var(--fs-xl);font-weight:800;letter-spacing:-.01em;flex:1;min-width:0;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 /* Ball names identify a physical copy: never ellipsize the only full heading. Back stays a 44px target. */
 .screen.detail{overflow-wrap:break-word}
 .detail #ballCopies .btn{white-space:normal;overflow-wrap:anywhere}
@@ -169,7 +171,7 @@ body[data-tab=bowl] #tnLog .help-dot,body[data-tab=bowl] #tnNow .help-dot{displa
 .title.xl{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.015em;line-height:1.15}
 .ic{width:22px;height:22px;flex:none}
 /* ---- buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--tap);padding:0 var(--s4);border-radius:var(--r-pill);font-weight:700;font-size:var(--fs-md);text-decoration:none;transition:transform var(--t-fast) var(--ease),background var(--t-fast);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--tap);height:auto;padding:8px var(--s4);border-radius:var(--r-pill);font-weight:700;font-size:var(--fs-md);text-decoration:none;transition:transform var(--t-fast) var(--ease),background var(--t-fast);white-space:normal;text-align:center;flex-wrap:wrap;line-height:1.25}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--primary);color:var(--on-primary)}
 .btn.primary:hover{filter:brightness(1.06)}
@@ -198,7 +200,7 @@ body[data-tab=bowl] #tnLog .help-dot,body[data-tab=bowl] #tnNow .help-dot{displa
 .chips{display:flex;gap:var(--s2);flex-wrap:wrap}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--s4));padding:2px var(--s4)}
 .chips.scroll::-webkit-scrollbar{display:none}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 14px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line);font-size:var(--fs-sm);font-weight:600;white-space:nowrap;color:var(--text)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);height:auto;padding:8px 14px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line);font-size:var(--fs-sm);font-weight:600;white-space:normal;color:var(--text);text-align:center;flex-wrap:wrap;line-height:1.25}
 @media (pointer:coarse){.chip{min-height:var(--tap)}}
 .chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
 .chip .chip-k{color:var(--text-2);font-weight:500}
@@ -247,7 +249,7 @@ details.card summary{cursor:pointer;font-weight:800;min-height:var(--tap);displa
 .coach{font-size:var(--fs-md);line-height:1.4}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:10px;min-width:0}
-.tile-label{font-size:var(--fs-xs);font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile-label{font-size:var(--fs-xs);font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .tile-val{font-size:var(--fs-num);font-weight:800;line-height:1.15;letter-spacing:-.01em}
 .tile-sub{font-size:var(--fs-xs);color:var(--text-2)}
 .tile[data-tone=good] .tile-val{color:var(--good)} .tile[data-tone=warn] .tile-val{color:var(--warn)}
@@ -272,7 +274,7 @@ details.card summary{cursor:pointer;font-weight:800;min-height:var(--tap);displa
 @media (max-width:420px){
   .ball-btn-name{font-size:1.15rem}
   .lane-grid{grid-template-columns:118px 1fr;gap:10px;padding:0 12px}
-  .tile{padding:8px}.tile-val{font-size:1.3rem}.tile-label{font-size:.625rem}
+  .tile{padding:8px}.tile-val{font-size:1.3rem}
   .call-badge{font-size:1.45rem}.coach{font-size:var(--fs-sm)}
   .line-sum{gap:10px;padding:6px 12px}
   .miss-btn{min-height:56px}
@@ -343,6 +345,7 @@ details.card summary{cursor:pointer;font-weight:800;min-height:var(--tap);displa
 #toast{position:fixed;left:50%;bottom:calc(var(--tab-h) + var(--sab) + 12px);transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;width:min(520px,calc(100vw - 24px));pointer-events:none}
 body[data-tab=none] #toast{bottom:16px}
 @media (min-width:900px){#toast{bottom:24px;left:calc(50% + 44px)}}
+body:has(.bag-dock) #toast,body:has(.tg-dock) #toast,body:has(.tray) #toast,body:has(.wel-foot) #toast{bottom:calc(var(--tab-h) + var(--sab) + 108px)}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:6px 6px 6px 16px;border-radius:var(--r-md);background:var(--toast-bg);color:#F2F5F3;box-shadow:var(--shadow-2);font-weight:600;font-size:var(--fs-sm);animation:up var(--t-med) var(--ease)}
 .toast.bad{background:color-mix(in srgb,var(--bad) 35%,#000)}
 .toast-msg{flex:1}
@@ -582,7 +585,7 @@ noscript p{padding:24px}
 .grid5 .gtag.over{color:var(--warn)} .grid5 .gtag.new{color:var(--accent-ink);font-weight:800}
 .srclink{display:inline-flex;align-items:center;min-height:var(--tap)}
 /* ---- Targeting (#/target) */
-.target-screen{padding-bottom:calc(var(--tab-h) + var(--s4))}
+.target-screen{padding-bottom:calc(var(--tab-h) + var(--sab) + 220px)}
 .target-screen>*:not(.appbar){margin-inline:var(--s4)}
 .tg-top{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
 .tg-ball{min-height:var(--tap);flex:1 1 200px;max-width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--r-md);padding:0 var(--s3);font:inherit}
@@ -952,13 +955,35 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 #bagRows .bb-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 #bagRows .bb-row:last-child{border-bottom:0}
 .bb-main{min-width:0;display:flex;flex-direction:column}
-.bb-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-name{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
 .bb-role{color:var(--text-2)}
 #bagRows .bb-row .adv-warn{grid-column:1/-1;margin:0}
 #bagRows .bb-row > [data-swap],#bagRows .keep-btn{min-height:var(--tap);min-width:var(--tap);padding:0 14px}
 #bagRows .keep-btn{min-width:84px}
 #bagTonight .fld{margin:6px 0}
 #bagTonight .card-h{margin-bottom:4px}
+
+/* v95: Tonight's bag stands off the field; options A (default), B, C via html[data-bagcard] while comparing. */
+#bagTonight{background:color-mix(in srgb,var(--accent) 9%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-left:4px solid var(--accent);box-shadow:var(--shadow-2)}
+#bagTonight .muted,#bagTonight .small,#bagTonight .bb-role{color:var(--text-2)}
+#bagTonight .card-title,#bagTonight .bb-name{color:var(--text)}
+html[data-bagcard=b] #bagTonight{background:color-mix(in srgb,var(--accent) 7%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));border-left-width:1px;box-shadow:var(--shadow-2),inset 0 3px 0 var(--accent)}
+html[data-bagcard=c] #bagTonight{background:color-mix(in srgb,var(--accent) 14%,var(--surface-2));border:2px solid color-mix(in srgb,var(--accent) 65%,var(--line));border-left-width:2px;box-shadow:0 10px 28px color-mix(in srgb,var(--accent) 16%,transparent)}
+#bagRows .bb-row{grid-template-columns:auto minmax(0,1fr) auto auto}
+#bagRows .bb-main{flex-direction:row;align-items:center;gap:10px;min-width:0}
+#bagRows .bb-main .ball-orb{flex:none}
+#bagRows .bb-copy{min-width:0;display:flex;flex-direction:column}
+/* v95: owned-ball detail — headings and chips read clearly, hero is the identity card. */
+.detail .hero{background:color-mix(in srgb,var(--accent) 9%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-left:4px solid var(--accent);border-radius:var(--r-lg);padding:var(--s3) var(--s4);box-shadow:var(--shadow-1)}
+.detail .hero-role,.detail .card-title,.detail .card h2,.detail .card h3,.detail .spec-v{color:var(--text)}
+.detail .muted,.detail .small,.detail .spec-k,.detail .label,.detail .bb-role{color:var(--text-2)}
+.detail .pill{border:1px solid var(--line-2);color:var(--text)}
+.detail .pill.gold{color:var(--on-accent);border-color:transparent}
+.detail .card{border-color:var(--line-2)}
+#ballUse .oil-fit,#ballFacts .spec-v{font-weight:800}
+#abOwnedCount,[data-owned]{font-weight:700}
+.toast{flex-wrap:wrap}.toast-act{min-height:var(--tap)}
+
 #bagWhereLine{font-size:var(--fs-sm)}
 .bag-bring .seg{margin-top:2px}
 /* v73 Score page fits one screen (owner t127u): no tab bar here, so no tab-bar padding; tighter ball line and details row */

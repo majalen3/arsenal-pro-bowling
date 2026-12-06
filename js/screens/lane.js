@@ -36,7 +36,7 @@ export function render({ query } = {}) {
   const qb = query && query.get('ball') && ballFor(query.get('ball')); if (qb && modelOK(qb)) setBall(qb);
   const ballBtn = h('button', { class:'ball-btn', id:'ballBtn', 'aria-haspopup':'dialog', onclick:openBallSheet });
   const saveBtn = h('button', { class:'icon-btn', id:'saveBtn', 'aria-label':'Save this line', onclick:quickSave });
-  const tgBtn = h('button', { class:'icon-btn', id:'targetBtn', 'aria-label':'Targeting: feet, eyes, break box', html:icon('target'), onclick:() => go('#/target') });
+  const tgBtn = h('button', { class:'icon-btn', id:'targetBtn', 'aria-label':'Strike line: feet, eyes, break box', html:icon('target'), onclick:() => go('#/target') });
   const linesBtn = h('button', { class:'icon-btn', id:'linesBtn', 'aria-label':'Saved lines for this ball', html:icon('sessions'), onclick:openLines });
   const syncDot = h('span', { class:'sync-dot', id:'syncDot', role:'img' });
   const patChip = h('button', { class:'chip cond', id:'patChip', onclick:openConditions, 'aria-haspopup':'dialog' });

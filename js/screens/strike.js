@@ -1,4 +1,4 @@
-// #/strike — Find my strike line, the 30-second version (owner t124u/t125u/t127u). One job: show where to stand and aim.
+// #/strike — Strike line, the 30-second version (owner t124u/t125u/t127u). One job: show where to stand and aim.
 // A lane picture whose drawn line ends at the pocket, four big tiles (stand, target, breakpoint, ball) and an "estimate" tag;
 // one primary button (Use this line). Everything else (why, alternative line, inputs, model limits, hand edit) is behind Details.
 // Values come straight from cc/strikeline.js find() (the same search Targeting runs); nothing here changes simulatePath.

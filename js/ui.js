@@ -67,10 +67,11 @@ let toastT = null;
 export function toast(msg, opts={}) {
   const host = $('#toast'); host.innerHTML = '';
   const t = h('div', { class:'toast ' + (opts.kind || '') , role:'status' }, h('span', { class:'toast-msg', text:msg }));
-  if (opts.action) t.append(h('button', { class:'toast-act', onclick:() => { hide(); opts.action.run(); } }, opts.action.label));
+  const acts = opts.actions || (opts.action ? [opts.action] : []);
+  for (const a of acts) t.append(h('button', { class:'toast-act', type:'button', onclick:() => { hide(); a.run(); } }, a.label));
   host.append(t); requestAnimationFrame(() => t.classList.add('in'));
   clearTimeout(toastT); const hide = () => { t.classList.remove('in'); setTimeout(() => t.remove(), 220); };
-  toastT = setTimeout(hide, opts.ms || (opts.action ? 5000 : 2600));
+  toastT = setTimeout(hide, opts.ms || (acts.length ? 8000 : 2600));
 }
 
 // ---- bottom sheet (modal dialog, focus-trapped, Esc / scrim / back closes)

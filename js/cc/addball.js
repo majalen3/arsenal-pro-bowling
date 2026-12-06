@@ -320,6 +320,6 @@ export function placement(cat, items) {
     levelProv: levelOf(cat) == null ? null : (cat.oil && cat.oil.length ? 'oil tag' : null), angularity: angularity(cat) };
 }
 export function ownedEvent(cat, fields, { weight, src, entryId, conflicts = [] }) {
-  return { catalogId: cat.id, name: `${cat.brand} ${cat.name}`.trim(), status: 'benched', note: null, added: true, weight: weight ?? null,
+  return { catalogId: cat.id, name: `${cat.brand} ${cat.name}`.trim(), status: 'inBag', note: null, added: true, weight: weight ?? null,
     spec: { cat, fields, src: src || null, entryId: entryId || null, conflicts: conflicts.map(c => ({ field: c.field, maker: c.maker, other: c.other })) } };
 }

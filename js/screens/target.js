@@ -75,25 +75,29 @@ export async function render({ query } = {}) {
   const warnBox = h('div', { class: 'muted small', id: 'tgWarn' });
   const tourBox = h('div', { id: 'tgTourHost' });
   const ballSel = h('select', { id: 'tgBall', 'aria-label': 'Ball', class: 'tg-ball' }, ...list.map(c => h('option', { value: ballKey(c), text: c.name + (!c.ownedId ? ' · catalog reference' : '') + (specOK(c) ? '' : ' (specs not published)') })));
-  ballSel.value = ballKey(cat); ballSel.onchange = () => { cat = ballFor(ballSel.value) || cat; t = Object.assign({}, t, seed(t)); startSig = sigT(); box = null; findOut.replaceChildren(); update(true); };
-  // ---- Find my strike line: grid + Monte Carlo on the unchanged engine (js/cc/strikeline.js)
+  ballSel.value = ballKey(cat); ballSel.onchange = () => { cat = ballFor(ballSel.value) || cat; t = Object.assign({}, t, seed(t)); startSig = sigT(); box = null; findOut.replaceChildren(); update(true); runFind(); };
+  // ---- Strike line search: grid + Monte Carlo on the unchanged engine (js/cc/strikeline.js)
   const findOut = h('div', { id: 'tgFindOut', 'aria-live': 'polite' });
-  const findBtn = h('button', { class: 'btn primary block', id: 'tgFind', html: icon('target') + '<span>Find my strike line</span>', onclick: () => runFind() });
+  let foundAt = null;
+  const showRecheck = () => { findBtn.hidden = !(foundAt && (foundAt.ball !== ballKey(cat) || foundAt.ft !== ft || foundAt.feet !== t.feet || foundAt.eyes !== t.eyes)); };
+  const findBtn = h('button', { class: 'btn ghost sm', id: 'tgFind', type: 'button', html: icon('target') + '<span>Re-check</span>', hidden: true, onclick: () => runFind(true) });
   function runFind() {
-    if (!specOK(cat)) { findOut.replaceChildren(h('p', { class: 'coach', text: `${cat.name}: specs not published, so no model line to search.` })); return; }
+    if (!specOK(cat)) { const miss = []; if (cat.rg == null) miss.push('RG'); if (cat.diff == null) miss.push('differential');
+      const why = miss.length ? `${cat.name}: ${miss.join(' and ')} ${miss.length === 1 ? 'isn\u2019t' : 'aren\u2019t'} published, so there\u2019s no model line to search.` : `${cat.name}: a published spec is missing, so there\u2019s no model line to search.`;
+      findOut.replaceChildren(h('p', { class: 'coach', text: why }), cat.ownedId ? h('a', { class: 'btn primary', id: 'tgSpecFix', href: '#/ball/' + cat.ownedId }, 'Add the missing specs') : null); findBtn.hidden = true; return; }
     findBtn.disabled = true; findBtn.lastChild.textContent = 'Searching\u2026';
     setTimeout(() => {
       const t0 = performance.now(), sd = F.spreadFrom(P), st0 = startOf(), st = st0 && st0.kept ? st0.model : st0, res = F.find(cat, { speed, rev, ft, spread: sd, start: st ? { lay: st.feet, arr: st.target } : null }), ms = Math.round(performance.now() - t0);
-      findBtn.disabled = false; findBtn.lastChild.textContent = 'Find my strike line';
+      findBtn.disabled = false; findBtn.lastChild.textContent = 'Re-check';
       const w = F.say(res, Object.assign({}, t, { ball: cat.name, kept: !!(st0 && st0.kept) }))   /* F01: Find searches from the model line, never from the bowler's kept one */; findOut.dataset.ms = ms;
-      if (res.none) { findOut.replaceChildren(h('div', { class: 'card tg-find', id: 'tgFindCard' }, h('p', { class: 'coach', id: 'tgFindLine', text: `${w.line} Try another ball or move by hand below.` }))); return; }
+      if (res.none) { foundAt = null; findBtn.hidden = true; findOut.replaceChildren(h('div', { class: 'card tg-find', id: 'tgFindCard' }, h('p', { class: 'coach', id: 'tgFindLine', text: `${w.line} Try another ball or move by hand below.` }))); return; }
       const use = (c, feet, eye, label) => () => { t = Object.assign({}, t, { feet, eyes: eye, bpBoard: c.bp != null ? Math.round(c.bp) : null, bpFt: c.bpFt }); box = null; update(true); toast(`${label}: feet ${feet}, ${t.mode} ${eye}.`); canvas.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
       const sp = relSrc('speed'), rv = relSrc('rev'), S2 = res.spread;
       findOut.replaceChildren(h('div', { class: 'card tg-find', id: 'tgFindCard' },
-        h('p', { class: 'coach', id: 'tgFindLine', text: w.line }),
+        h('p', { class: 'coach', id: 'tgFindLine', text: `Your strike line: stand ${w.feet}, aim ${fmtHalf(w.eye)}` }),
         h('p', { class: 'small', id: 'tgFindWhy', text: w.why }),
         h('p', { class: 'muted small', id: 'tgFindLimit', text: T.bookLineFor((profile() || {}).style || b.style) }),
-        h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'tgFindApply', onclick: use(res.best, w.feet, w.eye, 'Strike line') }, `Use stand ${w.feet}, aim ${fmtHalf(w.eye)}`)),
+        h('div', { class: 'row', hidden: true }, h('button', { class: 'btn primary', id: 'tgFindApply', onclick: use(res.best, w.feet, w.eye, 'Strike line') }, `Use stand ${w.feet}, aim ${fmtHalf(w.eye)}`)),
         w.alt ? h('p', { class: 'small', id: 'tgFindAlt' }, w.alt, ' ', h('button', { class: 'btn ghost sm', id: 'tgFindAltApply', onclick: use(res.alt, w.altFeet, w.altEye, res.alt.kind === 'higher' ? 'Higher pocket %' : res.alt.kind === 'room' ? 'More room' : 'Next best') }, 'Use it')) : '',
         h('details', { class: 'small', id: 'tgFindInputs' }, h('summary', { text: 'Inputs and method' }),
           h('ul', {},
@@ -102,6 +106,8 @@ export async function render({ query } = {}) {
             h('li', { text: `Shot-to-shot spread (1 SD): arrows ${S2.arrows.v} bds (${S2.arrows.label}${S2.arrows.date ? ', ' + S2.arrows.date : ''}); laydown ${S2.laydown.label}; speed ${S2.speed.label}; rev ${S2.rev.label}.` }),
             h('li', { text: `Searched ${res.tried} lines in the window, scored the ${res.scored} with the most miss room by ${res.n} simulated shots each (seed ${res.seed}). ${res.best.kind === 'start' ? `The headline is your starting line, the same as Tonight (js/cc/line.js); the search\u2019s best line is shown only when its pocket % is more than 3 points higher.` : 'Highest pocket % wins; within 3 points the line with more room wins.'} Feet = laydown + ball offset ${t.offset} \u2212 drift ${t.drift}. ${ms} ms.` })),
           h('p', { class: 'muted', text: 'A model estimate from the ball motion engine, not a guarantee. Import a LaneTrax session to use your measured accuracy.' }))));
+      t = Object.assign({}, t, { feet: w.feet, eyes: w.eye, bpBoard: res.best.bp != null ? Math.round(res.best.bp) : null, bpFt: res.best.bpFt }); box = null;
+      foundAt = { feet: w.feet, eyes: w.eye, ball: ballKey(cat), ft }; findBtn.hidden = true; update(true);
     }, 30);
   }
 
@@ -156,15 +162,15 @@ export async function render({ query } = {}) {
     driftRow, offRow, bpbRow, bpfRow, resetBox, h('div', { class: 'muted small', id: 'tgAssume' }));
   const saveBtn = h('button', { class: 'btn primary', id: 'tgSave', onclick: saveMine }, 'Save as my line');
   const backBtn = h('button', { class: 'btn', id: 'tgBack', onclick: backToSaved }, 'Back to saved line');
-  const helpBtn = h('button', { class: 'icon-btn', id: 'tgHelp', 'aria-label': 'How targeting works', html: icon('info'), onclick: () => tour(0) });
+  const helpBtn = h('button', { class: 'icon-btn', id: 'tgHelp', 'aria-label': 'How Strike line works', html: icon('info'), onclick: () => tour(0) });
   const dock = h('div', { class: 'tg-dock', id: 'tgDock' }, modeSeg, feetRow, eyesRow);
 
   const aimPill = h('span', { class: 'pill', id: 'tgAimPill', hidden: true }), aimWhy = h('p', { class: 'muted small', id: 'tgAimWhy', hidden: true });
   const el = h('section', { class: 'screen target-screen', id: 'target' },
-    h('header', { class: 'appbar' }, h('button', { class: 'icon-btn', 'aria-label': 'Back to Lane', html: icon('back'), onclick: () => go('#/lane') }), h('h1', { class: 'title', text: 'Strike line' }), helpBtn),
+    h('header', { class: 'appbar' }, h('button', { class: 'icon-btn', 'aria-label': 'Back', html: icon('back'), onclick: () => go('#/lane') }), h('h1', { class: 'title', text: 'Strike line' }), helpBtn),
     tourBox,
     h('div', { class: 'tg-top' }, ballSel, h('span', { class: 'muted small', id: 'tgCond' })),
-    coach, handAsk(), limits, findBtn, findOut,
+    coach, handAsk(), limits, findOut, findBtn,
     h('div', { class: 'tg-grid' },
       h('div', { class: 'tg-lane-col' }, canvas),
       h('div', { class: 'tg-side' }, h('div', { class: 'row', role: 'group', 'aria-label': 'Result' }, callPill, boxPill, aimPill, helpDot('tg-arrows', 'Aim at the arrows')), overlaysBtn(() => ({ preset: r ? r.preset : 'house', ft: sess.ft != null ? +sess.ft : null }), 'tgOvBtn'), deckCv, h('p', { class: 'small', id: 'tgDeckRead' }))),
@@ -175,7 +181,7 @@ export async function render({ query } = {}) {
       h('ul', { class: 'small' }, ...Object.values(T.SRC).map(s => h('li', {}, h('a', { href: s.url, target: '_blank', rel: 'noopener', class: 'srclink' }, s.label), ' \u2014 ' + s.note))),
       h('p', { class: 'muted small', text: 'Laydown = feet \u2212 ball offset + drift (Breakdown Bowling). Eyes at the dots are extended in a straight line to the arrows. Arrows are read from the engine\u2019s own path at 15 ft (DECISIONS #26).' })));
 
-  function update(animate) {
+  function update(animate) { showRecheck();
     if (!box || (t.bpBoard != null && t.bpFt != null) !== (box.from === 'yours') || (box.from === 'yours' && (box.board !== t.bpBoard || box.ft !== t.bpFt))) box = T.boxFor(cat, ctx, t);
     const supported = specOK(cat);
     for (const n of [el.querySelector('.tg-grid'), sum, sugBox, warnBox]) n.hidden = !supported;
@@ -247,5 +253,5 @@ export async function render({ query } = {}) {
   let aimSig = JSON.stringify(prefs().aimBox || {});
   const offPrefs = on('prefs', () => { const sg = JSON.stringify(prefs().aimBox || {}); if (sg === aimSig || !r) return; aimSig = sg; update(false); });
   return { el, title: 'Strike line', mounted() { if (!prefs().tgTour && !(query && query.get('find')) && !(query && query.get('game') === '1') && sessionStorage.getItem('ap_game_ctx') !== '1') { tour(0); setPrefs({ tgTour: 1 }); }   // v70: no tour over an open game   // C10: first visit only; "?" replays it
-    update(true); if (query && query.get('find')) runFind(); }, destroy() { offPrefs(); lane.destroy(); deck.destroy(); } };
+    update(true); runFind(); }, destroy() { offPrefs(); lane.destroy(); deck.destroy(); } };
 }

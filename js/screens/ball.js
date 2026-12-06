@@ -45,12 +45,11 @@ export async function render({ params }) {
     h('div', { class:'hero' }, h('span', { class:'ball-orb xl', style:{ '--c':b.color }, 'aria-hidden':'true' }),
       h('div', {}, h('div', { class:'muted small', text:`${b.brand}${b.year ? ' · ' + b.year : ''}` }), h('p', { class:'hero-role', text:b.role }),
         h('div', { class:'row gap wrap' },
-          onLane ? h('span', { class:'pill gold', text:'On lane' }) : h('button', { class:'btn primary', id:'putOnLane', onclick:() => { setBall(b); go('#/lane'); } }, 'Put on lane'),
+          onLane ? h('span', { class:'pill gold', text:'Strike line' }) : h('button', { class:'btn primary', id:'putOnLane', onclick:() => { setBall(b); go('#/lane?ball=' + encodeURIComponent(b.ownedId || b.id)); } }, 'Strike line'),
           onLane ? null : h('a', { class:'btn ghost', id:'cmpOnLane', href:`#/compare?ids=${app.ball.id},${b.id}` }, h('span', { html:icon('compare') }), `Compare with ${app.ball.name}`), onLane ? null : helpDot('ap-compare', 'Compare')))),
     specNote(b) ? h('p', { class:'small muted spec-note', id:'ballSpecNote', text:specNote(b) }) : null,
     own ? keepToggle(P, own, b) : null,
     own ? recordCard(P, own) : null,
-    own ? predMeasPanel(comparePredMeas({ P, profile: profile(), ballId: own.id, cat: b }), { scope: 'this ball' }) : null,
     ownCard,
     copies.length > 1 ? h('div', { class:'card', id:'ballCopies' }, h('h2', { class:'card-title', text:'Your physical copies' }), ...copies.map(o => h('a', { class:'btn ghost block', href:'#/ball/' + o.id }, o.name || b.name))) : null,
     own && (linesForBall(b.id).length || lsGet(LS.surface).some(x => x.ballId === b.id)) ? h('a', { class:'btn ghost block', id:'ballOlderLines', href:'#/ball/' + b.id + '?catalog=1' }, 'Older catalog lines (physical copy not recorded)') : null,
@@ -67,10 +66,11 @@ export async function render({ params }) {
     h('div', { class:'card' }, withHelp(h('h2', { class:'card-title', text:'Catalog context · reference inputs, not your profile' }), 'bm-matchup', 'Speed and revs'), h('p', { text:b.rec })),
     h('div', { class:'card' }, h('div', { class:'card-h' }, withHelp(h('h2', { class:'card-title', text:'Saved lines' }), 'tg-arrows', 'Stand and aim')),
       lines.length ? h('div', { class:'stack' }, ...lines.map(l => h('button', { class:'line-row', onclick:() => { applyLine(l); go('#/lane'); toast(`Loaded \u201c${l.name}\u201d`); } }, h('span', { class:'line-name', text:l.name }), h('span', { class:'line-meta', text:`Laydown ${l.release} · Target ${fmtBoard(l.eyes != null ? +l.eyes : +arrowsBoard(+l.release, +l.aim).toFixed(1))} · ${l.speed} mph · ${PATTERN_LABEL[l.pattern] || l.pattern}` }))))
-        : h('p', { class:'muted', text:'No saved lines yet. Put it on the lane and tap the bookmark.' })),
+        : h('p', { class:'muted', text:'No saved lines yet. Open Strike line and tap the bookmark.' })),
     h('div', { class:'card' }, h('div', { class:'card-h' }, withHelp(h('h2', { class:'card-title', text:'Surface log' }), 'eq-surface', 'Surface'), h('button', { class:'btn sm ghost', id:'logSurf', onclick:() => { logFinish(key, S.finish); toast(`Logged ${FINISH_LABEL[S.finish]} for ${b.name}`); go(location.hash, { replace:true }); } }, `Log ${FINISH_LABEL[S.finish]} today`)),
       surf.length ? h('ul', { class:'plain' }, ...surf.map(x => h('li', { text:`${x.date} \u2014 ${FINISH_LABEL[x.finish] || x.finish}` }))) : h('p', { class:'muted', text:'No surface changes logged.' })),
-    h('p', { class:'small', id:'ballSource' }, /^https:\/\//.test(b.source || '') ? h('a', { href:b.source, target:'_blank', rel:'noopener', class:'ext' }, 'Maker source \u2197') : 'No manufacturer page found.', ` · checked ${b.checked || 'not checked'}${b.weight ? ` · ${b.weight} lb specs` : ''}${b.specStatus === 'unverified' ? ' · specs unverified' : ''}`));
+    h('p', { class:'small', id:'ballSource' }, /^https:\/\//.test(b.source || '') ? h('a', { href:b.source, target:'_blank', rel:'noopener', class:'ext' }, 'Maker source \u2197') : 'No manufacturer page found.', ` · checked ${b.checked || 'not checked'}${b.weight ? ` · ${b.weight} lb specs` : ''}${b.specStatus === 'unverified' ? ' · specs unverified' : ''}`),
+    own ? predMeasPanel(comparePredMeas({ P, profile: profile(), ballId: own.id, cat: b }), { scope: 'this ball' }) : null);
   if (!supported) el.querySelector('#ballRead').replaceChildren('Specs unverified or cover not supported: no model path.');
   return { el, title:b.name };
 }

@@ -1,4 +1,4 @@
-// "Find my strike line" (TEAM_PROMPT_TARGETING.md §6). Grid-searches laydown × arrows target with the UNCHANGED engine, then
+// Strike line search (TEAM_PROMPT_TARGETING.md §6). Grid-searches laydown × arrows target with the UNCHANGED engine, then
 // scores the best candidates by Monte Carlo with the bowler's variability (measured where we have it, labelled assumed otherwise).
 // Pocket window = entry board 17–18: USBC "I Left What Where?" (via National Bowling Academy): the entry board, regardless of
 // angle, decides strike vs. leave; 17–18 → strike or single pin 70–85%. No strike % is shown: no cited carry curve by board+angle.
