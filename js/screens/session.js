@@ -46,7 +46,7 @@ export function openAdjSheet(sid, { game = null, frame = null, onSaved = null } 
   const P = proj(), s = C.sessionsOf(P).find(x => x.id === sid);
   const games = s ? [...new Set([...s.games.map(g => g.game), ...s.scores.map(x => x.game)].filter(n => n != null))].sort((a, b) => a - b) : [];
   let gSel = game, fSel = frame;
-  const text = h('textarea', { id: 'adjText', maxlength: String(NS.TEXT_MAX), rows: '3', 'aria-label': 'Adjustment note', placeholder: 'e.g. 2 left with feet' });
+  const text = h('textarea', { id: 'adjText', maxlength: String(NS.TEXT_MAX), rows: '3', 'aria-label': 'Adjustment note', placeholder: 'e.g. 2 boards left' });
   const frameSel = () => {
     const sel = h('select', { id: 'adjFrame', 'aria-label': 'Frame (optional)', onchange: e => { fSel = e.target.value ? +e.target.value : null; } },
       h('option', { value: '', selected: fSel == null ? '' : null, text: 'Whole game' }),
