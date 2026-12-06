@@ -223,6 +223,7 @@ export function render({ query } = {}) {
         if (!r.same) adjust({ release:c.lay, target:c.arrows }, { animate:true });
         opt = { key:optKey(), rel:+S.release, tgt:target(), before, pocket:c.pocket, was, same:r.same, room:F.missRoom(c, lefty), angle:c.angle, wasAngle:r.standard.angle };
         foundAt = { key:opt.key, rel:opt.rel, tgt:opt.tgt };
+        if (opts.auto) autoMark();
         paintOpt(); showRecheck();
       } finally { if (gen === optGen) { optBtn.disabled = false; optBtn.removeAttribute('aria-busy'); optBtn.querySelector('#optLbl').textContent = 'Re-check'; } }
     });
@@ -257,7 +258,11 @@ export function render({ query } = {}) {
   const seedLine = () => { if (seedShared()) seeded = true; };
   const keepMoved = () => { if (seeded) keepShared(); };
   ready().then(seedLine).catch(() => {});
+  const AUTO_KEY = 'ap_strike_auto';
+  const autoMark = () => { try { sessionStorage.setItem(AUTO_KEY, optKey()); } catch (e) {} };
+  const alreadyAuto = () => { try { return sessionStorage.getItem(AUTO_KEY) === optKey(); } catch (e) { return false; } };
+  const hashWantsAuto = () => /(?:^|[?#&])ball=/.test(location.hash);
   const offs = [on('ball', () => { seedLine(); optimize({ auto:true }); }), on('state', d => { keepMoved(); queue(d); }), on('lines', () => update()), on('prefs', () => { qKey = ''; queue(); }), on('status', drawSync)];
-  return { el, title:'Strike line', mounted() { update({ animate:true }); drawSync(); setTimeout(() => loadF().then(() => { paintOpt(); optimize({ auto:true }); }), 0); }, destroy() { cancelAnimationFrame(rq); offs.forEach(f => f()); lane.destroy(); deck.destroy(); } };
+  return { el, title:'Strike line', mounted() { update({ animate:true }); drawSync(); setTimeout(() => loadF().then(() => { paintOpt(); if (hashWantsAuto() && !alreadyAuto()) optimize({ auto:true }); }), 0); }, destroy() { cancelAnimationFrame(rq); offs.forEach(f => f()); lane.destroy(); deck.destroy(); } };
 }
 
