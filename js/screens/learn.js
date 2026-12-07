@@ -14,7 +14,7 @@ export function render() {
         h('p', { class: 'small muted', text: 'Puts a \u201c?\u201d next to bowling words on every screen; tap it for a plain answer. Same switch as the \u201c?\u201d at the top. Never on the scoring pad.' }))),
     h('div', { class: 'card stack', id: 'lnMore' },
       link('lnPatterns', '#/learn/patterns', 'Oil patterns', 'the pattern library'),
-      link('lnLane', '#/lane', 'How the lane model works', 'Lane and Targeting'),
+      link('lnLane', '#/lane', 'How the lane model works', 'Strike line'),
       link('replayTour', '#/welcome', 'Replay the welcome tour')));
   const el = h('section', { class: 'screen list-screen', id: 'learn' }, h('header', { class: 'appbar' }, h('h1', { class: 'title', text: 'Learn' })), form, body);
   return { el, title: 'Learn' };

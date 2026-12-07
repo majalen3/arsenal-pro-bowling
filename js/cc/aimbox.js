@@ -67,4 +67,4 @@ export function reach(box, cat, { speed = 15, rev = 220, preset = 'house', finis
   } finally { Object.assign(S, keep); }
   reachMemo.set(k, out); return out;
 }
-export const beyondWhy = (box, rc) => `No modelled strike line reaches this box: the model\u2019s breakpoints sit nearer${rc && rc.bpFt ? ` (about ${rc.bpFt} ft)` : ''} than ${box.ft1}\u2013${box.ft2} ft. The box stays a visual guide; see Model limit in Targeting.`;
+export const beyondWhy = (box, rc) => `No modelled strike line reaches this box: the model\u2019s breakpoints sit nearer${rc && rc.bpFt ? ` (about ${rc.bpFt} ft)` : ''} than ${box.ft1}\u2013${box.ft2} ft. The box stays a visual guide; see Model limit on Strike line.`;

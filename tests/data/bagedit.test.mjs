@@ -7,7 +7,7 @@ import * as A from '../../js/cc/advisor.js';
 import * as BE from '../../js/cc/bagedit.js';
 import * as ST from '../../js/cc/status.js';
 const P0 = project(seedEvents({ now: 1000 }));
-const ROLE = ['Start ball', 'If it hooks early', 'If it stops hooking', 'For heavy oil', 'Spares', 'Specs to check'];
+const ROLE = ['Start ball', 'If it hooks early', 'If it stops hooking', 'For heavy oil', 'Spares', 'Specs to add'];
 test('Bring defaults count the spare; bringOf accepts any whole number incl. 7, rejects junk', () => {
   assert.deepEqual(Object.fromEntries(Object.entries(A.EVENTS).map(([k, e]) => [k, e.bring])), { league: 3, tournament: 6, practice: 3, newCenter: 3, sport: 6 });
   assert.equal(A.bringOf('7'), 7); assert.equal(A.bringOf(2.6), 3); assert.equal(A.bringOf(0), null); assert.equal(A.bringOf('x'), null); assert.equal(A.bringOf(99), 20);

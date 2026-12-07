@@ -209,14 +209,14 @@ export async function render(o = {}) {
     if (cur) {
       const lineBox = !ml || ml.none ? h('p', { class: 'muted small', id: 'tnModel', text: (ml && ml.reason) || 'Specs not published: no model line' })
         : h('dl', { class: 'kv', id: 'tnModel' }, h('dt', { text: 'Feet (stand)' }), h('dd', { id: 'tnFeet' }, String(stand.feet), provChip(stand.assumed ? 'assumed' : null, stand.assumed ? 'offset 7 assumed' : 'your offset')),
-          h('dt', { text: 'Laydown' }), h('dd', {}, String(ml.feet), ml.kept ? provChip('user', 'your line (set on Lane or Targeting)') : provChip('model', '2-D model')),
+          h('dt', { text: 'Laydown' }), h('dd', {}, String(ml.feet), ml.kept ? provChip('user', 'your line (set on Strike line)') : provChip('model', '2-D model')),
           h('dt', { text: 'Eyes (arrows)' }), h('dd', { text: String(ml.target) }),
           ...(ml.kept ? [] : [h('dt', { text: 'Breakpoint' }), h('dd', {}, `board ${ml.bp} at ${ml.bpFt} ft`, provChip('model','model')),
           h('dt', { text: 'Holds' }), h('dd', {}, `${ml.holds} of ${ml.of} small misses (\u00b10.5 mph, \u00b120 rpm, \u00b11 board)`, provChip('model','model'))]));
       pick = h('div', { class: 'card pick', id: 'tnPick' },
         h('div', { class: 'row between' }, h('span', { class: 'ball-name', id: 'tnPickName', text: cur.name })),
         stand ? h('p', { class: 'tn-line', id: 'tnStand', text: `Feet ${stand.feet} \u00b7 eyes ${fmtHalf(ml.target)} at the arrows` }) : null,
-        stand ? h('button', { class: 'btn primary block', id: 'tnFind', onclick: () => go('#/target?find=1&ball=' + encodeURIComponent(cur.id || cur.catalogId || '')) }, 'Find my strike line \u203a') : null,
+        stand ? h('button', { class: 'btn primary block', id: 'tnFind', onclick: () => go('#/target?find=1&ball=' + encodeURIComponent(cur.id || cur.catalogId || '')) }, 'Strike line \u203a') : null,
         gameOpen ? null : alts,
         h('details', { class: 'tn-more', id: 'tnPickMore' }, h('summary', { text: 'Why this ball, specs and model' }),
           h('span', { class: 'pill gold', id: 'tnLevel', text: cur.level != null ? `Level ${cur.level} \u00b7 demand ${d.demand}` : `specs not published \u00b7 demand ${d.demand}` }),
@@ -251,7 +251,7 @@ export async function render(o = {}) {
     if (night) body.append(buildingLine('Your night is open. Change the lanes or the line here, then go back to the game.'));
     if (night) body.append(h('button', { class: 'btn primary block tn-start', id: 'tnStartBowl', 'data-back': '', onclick: () => go('#/bowl') }, `Back to the game \u00b7 game ${s.game || 1}`));
     body.append(advCard);
-    // v72 (owner t119 "Merge and execute"): the strike finder comes before scoring. Find my strike line is the big button, right under
+    // v72 (owner t119 "Merge and execute"): the strike finder comes before scoring. Strike line is the way in, right under
     // the start line; Start bowling stays one tap away further down as a plain (not primary) button.
     body.append(strikeStrip(cur));
     const lastCard = lastTimeCard(P, s, center); if (lastCard) body.append(lastCard);
@@ -554,9 +554,9 @@ export async function render(o = {}) {
   function buildingLine(text) { return h('p', { class: 'small muted bld-line', id: 'tnBuildingLine', text }); }
   function strikeStrip(c) {
     const id = c && (c.id || c.catalogId);
-    // v76 (owner t140u): ONE button. "Find my strike line" and "Lane view" were two doors to the same answer; the answer screen (#/strike)
+    // v76 (owner t140u): ONE button. "Strike line" was two doors to the same answer; the answer screen (#/strike)
     // now has Standard | Forgiving line and an Adjust button to the Lane view. The id stays for deep links and tests.
-    return h('div', { class: 'tn-strike', id: 'tnStrike' }, h('a', { class: 'btn primary block', id: 'tnFindLine', href: '#/lane' + (id ? '?ball=' + encodeURIComponent(id) : '') }, 'Your strike line \u203a'));
+    return h('div', { class: 'tn-strike', id: 'tnStrike' }, h('a', { class: 'btn primary block', id: 'tnFindLine', href: '#/lane' + (id ? '?ball=' + encodeURIComponent(id) : '') }, 'Strike line \u203a'));
   }
   function arsenalStrip(P, packedN) {
     const owned = Object.values(P.owned || {}).filter(o => ST.statusOf(o) !== 'retired').length;
@@ -613,13 +613,13 @@ export async function render(o = {}) {
   function startLine(S) {
     if (!S || !S.name) return '';
     const ml = S.ml, st = ml && !ml.none ? standOf(ml.feet) : null;
-    return h('p', { class: 'coach', id: 'advStart', role: 'status', text: st ? `Start with: ${S.name}, from feet ${st.feet}, aim ${fmtHalf(ml.target)} at the arrows.` : `Start with: ${S.name}. ${(ml && ml.reason) || 'Specs not published: no model line'}, so set feet and eyes on Targeting.` },
-      st ? (ml && ml.kept ? provChip('user', 'your line (set on Lane or Targeting)') : provChip(st.assumed ? 'assumed' : 'model', '2-D model')) : null, ' ', aimChip(st, ml, S.catalogId || (S.cat && S.cat.id) || null));
+    return h('p', { class: 'coach', id: 'advStart', role: 'status', text: st ? `Start with: ${S.name}, from feet ${st.feet}, aim ${fmtHalf(ml.target)} at the arrows.` : `Start with: ${S.name}. ${(ml && ml.reason) || 'Specs not published: no model line'}, so set feet and eyes on Strike line.` },
+      st ? (ml && ml.kept ? provChip('user', 'your line (set on Strike line)') : provChip(st.assumed ? 'assumed' : 'model', '2-D model')) : null, ' ', aimChip(st, ml, S.catalogId || (S.cat && S.cat.id) || null));
   }
   // Now item 3 (PRODUCT_EVAL_1 #3, 2026-11-02): the Stand \u00b7 Aim chip opens Targeting in one tap (it used to open the Lane, then
   // Targeting was a second tap). Lane is one tap back from Targeting's header. Without a model line Targeting still sets feet and eyes.
   function aimChip(st, ml, cid) {
-    return h('a', { class: 'chip aim-chip', id: 'tnAimChip', href: '#/target' + (cid || BOWL ? '?' + [cid ? 'ball=' + encodeURIComponent(cid) : '', BOWL ? 'game=1' : ''].filter(Boolean).join('&') : ''), onclick: () => UX.count('aim.chip'), 'aria-label': st ? `Stand ${st.feet}, aim ${fmtHalf(ml.target)}: open Targeting` : 'Stand · Aim › — set on Targeting' },
+    return h('a', { class: 'chip aim-chip', id: 'tnAimChip', href: '#/target' + (cid || BOWL ? '?' + [cid ? 'ball=' + encodeURIComponent(cid) : '', BOWL ? 'game=1' : ''].filter(Boolean).join('&') : ''), onclick: () => UX.count('aim.chip'), 'aria-label': st ? `Stand ${st.feet}, aim ${fmtHalf(ml.target)}: open Strike line` : 'Stand · Aim › — set on Strike line' },
       st ? `Stand ${st.feet} \u00b7 Aim ${fmtHalf(ml.target)} \u203a` : 'Stand \u00b7 Aim \u203a');
   }
   function advisorCard(P, s, b, adv, start) {
@@ -670,7 +670,7 @@ export async function render(o = {}) {
     rowsBox.append(h('details', { class: 'tn-more', id: 'advDetails' }, h('summary', { text: 'More details' }),
       h('ul', { class: 'plain' }, ...a.rows.map(r => h('li', { class: 'small', 'data-ev-of': r.ownedId }, h('b', { text: r.name + ' ' }),
         provChip(r.confidence.key === 'measured' ? 'device' : r.confidence.key === 'spec' ? 'catalog' : 'assumed', r.confidence.label), r.evidence ? h('span', { 'data-evidence': '' }, ' ', r.evidence) : null))),
-      assumed ? h('p', { class: 'small muted', id: 'advOffset' }, 'Stand = laydown + 7 boards (offset 7 assumed). Set your own on Targeting.') : null));
+      assumed ? h('p', { class: 'small muted', id: 'advOffset' }, 'Stand = laydown + 7 boards (offset 7 assumed). Set your own on Strike line.') : null));
     const n = a.rows.length;
     bagCard.append(h('div', { class: 'btn-grid' }, h('button', { class: 'btn primary', id: 'advPack', onclick: async () => {
       const ids = a.slots.concat(a.spare ? [a.spare] : []), slots = ids.map(o => Object.assign({ owned: o, locked: !!(mine && (mine.slots.find(x => x.owned === o) || {}).locked) }, a.fromHome.includes(o) ? { fromHome: true } : {}));

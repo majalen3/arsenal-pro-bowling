@@ -72,7 +72,7 @@ export function bringIn(P, bag, id, bring) {
 }
 const modeled = (P, id) => lvl(P, id) != null;
 // Balls Bring N and Suggest again may add, not yet packed: Ready to bring first, then At home (packed as "grab from home"; new
-// balls start At home, so a fresh arsenal can still fill a bag); within each, the ones with specs first, then by name.
+// balls start Ready to bring; At home still fills a bag as grab-from-home); within each, the ones with specs first, then by name.
 export function readyIds(P, except = []) {
   const name = id => String((P.owned[id] || {}).name || id), home = id => ST.statusOf(P.owned[id]) === 'benched' ? 1 : 0;
   return Object.keys(P.owned || {}).filter(id => ST.offered(P.owned[id]) && !except.includes(id))

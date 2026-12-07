@@ -25,7 +25,7 @@ export function tile(b, { onCompareToggle, picked }) {
     // Clutter audit C10: the row shows name + a "fits" chip; RG, Diff, cover and read are one tap away (ball page Specs, or Compare).
     fits ? h('div', { class:'btile-fits' }, h('span', { class:'pill', 'data-fits':'', text:`Fits ${fits}` })) : null,
     h('div', { class:'btile-actions' },
-      b.id === app.ball.id ? h('span', { class:'pill gold', text:'On lane' }) : h('button', { class:'btn sm primary', 'aria-label':`Put on lane: ${b.name}`, onclick:() => { setBall(b); go('#/lane'); } }, 'Put on lane'),
+      b.id === app.ball.id ? h('span', { class:'pill gold', text:'Strike line' }) : h('button', { class:'btn sm primary', 'aria-label':`Strike line`, onclick:() => { setBall(b); go('#/lane?ball=' + encodeURIComponent(b.ownedId || b.id)); } }, 'Strike line'),
       h('button', { class:'btn sm ghost cmp-btn', 'aria-pressed':String(picked), 'aria-label':`${picked ? 'Picked' : 'Compare'} ${b.name}`, onclick:() => onCompareToggle(b) }, h('span', { html:icon(picked ? 'check' : 'compare') }), picked ? 'Picked' : 'Compare')));
   return t;
 }
@@ -39,7 +39,7 @@ function pedestal(it, why) {
       h('span', { class:'ped-lit', 'aria-hidden':'true' }, h('span', { class:'ball-orb', style:{ '--c':it.color || 'var(--text-3)' } })),
       h('span', { class:'plate' }, h('span', { class:'plate-name', text:(it.benchmark ? '\u2605 ' : '') + it.name }),
         it.status !== 'inBag' ? h('span', { class:'plate-role', 'data-status':it.status, text:ST.LABEL[it.status] || it.status }) : it.role ? h('span', { class:'plate-role', text:it.role }) : null, h('span', { class:'plate-spec num sr-only', text:specs }), why && it.status !== 'retired' ? h('span', { class:'plate-why', 'data-why-not':it.id, 'data-why':why.key, text:'Why not: ' + why.text }) : null, onLane ? h('span', { class:'sr-only', text:'on lane' }) : null)),
-    it.earned.length || onLane ? h('div', { class:'ped-marks' }, onLane ? h('span', { class:'pill gold', text:'On lane' }) : null, ...it.earned.map(m => h('span', { class:'pill', 'data-m':m.id, text:m.text }))) : null);
+    it.earned.length || onLane ? h('div', { class:'ped-marks' }, onLane ? h('span', { class:'pill gold', text:'Strike line' }) : null, ...it.earned.map(m => h('span', { class:'pill', 'data-m':m.id, text:m.text }))) : null);
 }
 // v74 (owner t129u): My balls is a grid of tiles, 3 across, each only the ball picture (our own orb) and its name. Tap a tile and the ball
 // page has all of it (specs, layout, surface, games, Keep in bag, edit, status/retire). One sort control, remembered. Keep is a
@@ -129,7 +129,7 @@ export async function render() {
     const oil = PAT_OIL[S.pattern], fit = balls.filter(b => b.oil.includes(oil) && b.id !== app.ball.id).sort((a, b) => a.cls - b.cls).slice(0, 4);
     sugg.innerHTML = '';
     sugg.append(h('div', { class:'sugg-h' }, h('span', { class:'label', text:`Fits ${PATTERN_LABEL[S.pattern]} · ${oil} oil` }), h('span', { class:'muted small', text:'from each ball\u2019s oil tags' })),
-      h('div', { class:'sugg-row' }, ...fit.map(b => h('button', { class:'sugg-ball', onclick:() => { setBall(b); go('#/lane'); toast(`${b.name} on the lane`); }}, h('span', { class:'sr-only', text:'Put on lane: ' }), h('span', { class:'swatch', style:{ background:b.color } }), h('span', {}, b.name, h('small', { text:b.role }))))));
+      h('div', { class:'sugg-row' }, ...fit.map(b => h('button', { class:'sugg-ball', onclick:() => { setBall(b); go('#/lane?ball=' + encodeURIComponent(b.ownedId || b.id)); toast(`${b.name} · Strike line`); }}, h('span', { class:'sr-only', text:'Strike line' }), h('span', { class:'swatch', style:{ background:b.color } }), h('span', {}, b.name, h('small', { text:b.role }))))));
   }
   search.oninput = () => { st.q = search.value; draw(); };
   drawChips(); draw();

@@ -7,17 +7,24 @@ import { h, icon, toast, segmented, sheet, APP_NAME, SLOGAN } from '../ui.js';
 import { adjust } from '../ctl.js';
 import { go } from '../router.js';
 import * as HAND from '../cc/hand.js';
-import { gameTotalButton } from './gametotal.js';
 import { applyTheme, BRANDS, DEFAULT_BRAND } from '../main.js';
 import { helpDot } from './help.js';
 import { START as S } from '../engine.js';
-import { summarizeRuby, profileFieldsFromRuby } from '../data/ruby.js';
 import { accountCard } from './account.js';
-import { communityCard } from './community.js';
 import { account } from '../account.js';
-import * as UX from '../cc/ux.js';   // v83: Share the app count (on-device; sent only as an opt-in total)
-import * as FB from '../feedback.js';   // owner t163u: Send feedback, and the opt-in usage counts / crash reports (both off by default)
 export const VERSION = '1.1.0';   // release version (CHANGELOG.md); the offline build id comes from the service worker cache name
+// v95 LH: first Me paint is Learn, the profile and #acctPitch (the LCP). Community, Ruby, Log a game
+// and feedback.js are imported after this module evaluates so card.js / ruby / gametotal do not hold LCP.
+let communityMod, rubyMod, gameTotalMod, FB;
+function fbMod() { return FB ? Promise.resolve(FB) : import('../feedback.js').then(m => (FB = m)); }
+function loadMeExtras() {
+  return Promise.all([
+    import('./community.js').then(m => { communityMod = m; }),
+    import('../data/ruby.js').then(m => { rubyMod = m; }),
+    import('./gametotal.js').then(m => { gameTotalMod = m; }),
+    fbMod()
+  ]);
+}
 // IA P2: the Me screen (header button on every tab): profile, data, appearance, sync, about. PRODUCT_SPINE: Learn, Glossary and patterns links live here (no Learn tab).
 export function render() {
   const p = Object.assign({ hand:null, style:null, speed:null, rev:null, entered:{}, pap:'', tilt:'', owned:[] }, profile() || {});
@@ -77,6 +84,8 @@ export function render() {
   ready().then(() => { paintData(); if (viewKey() !== paintedKey) draw(); }); paintProtect();
   function rubyProfileBlock() {
   const P = hub.db && hub.db.projection();
+  if (!rubyMod) return null;
+  const { summarizeRuby, profileFieldsFromRuby } = rubyMod;
   const sum = summarizeRuby(P);
   if (!sum) return null;
   const draft = profileFieldsFromRuby(sum);
@@ -123,12 +132,12 @@ export function render() {
       ...(hub.db?.meta.ownershipReview?.needed ? [h('div', { class:'card', id:'legacyReview' }, h('p', { class:'small', text:'Your older catalog view is preserved. It did not prove which physical balls you own. Review your selections; saved balls, games, layouts and aims are not removed.' }), h('a', { class:'btn ghost block', href:'#/welcome?review=1' }, 'Review older bag'))] : []),
       ...(hub.db?.meta.ownershipReview?.confirmed ? [h('button', { class:'btn ghost block', id:'undoOwnershipReview', onclick:async () => { await hub.undoOwnershipReview(); draw(); } }, 'Undo older-bag review (keep all history)')] : []),
       h('div', { class:'card', id:'meFeedback' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Feedback' }),
-          h('button', { class:'btn sm primary', id:'meFeedbackBtn', 'aria-haspopup':'dialog', onclick:() => FB.openFeedback() }, 'Send feedback')),
+          h('button', { class:'btn sm primary', id:'meFeedbackBtn', 'aria-haspopup':'dialog', onclick:() => fbMod().then(m => m.openFeedback()) }, 'Send feedback')),
         h('p', { class:'small muted', text: `A bug, an idea or praise. It goes only to the ${APP_NAME} server, never during a game.` }),
         // v83 (owner t177u): word of mouth is the only channel, so sharing the link is one tap. The bowler's own share sheet; we send nothing.
         h('div', { class:'row gap' }, h('button', { class:'btn sm ghost grow', id:'meShareApp', type:'button', onclick:shareApp }, 'Share the app'),
-          FB.settings().usage && FB.settings().crash ? null : h('button', { class:'btn sm ghost grow', id:'meHelpMore', type:'button', 'aria-haspopup':'dialog', onclick:() => FB.openOptIn() }, 'Help improve it'))),
-      accountCard(), communityCard(),
+          FB && FB.settings().usage && FB.settings().crash ? null : h('button', { class:'btn sm ghost grow', id:'meHelpMore', type:'button', 'aria-haspopup':'dialog', onclick:() => fbMod().then(m => m.openOptIn()) }, 'Help improve it'))),
+      accountCard(), communityMod ? communityMod.communityCard() : null,
       privacyCard(),
       h('div', { class:'card', id:'dataCard' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Your data' }), protChip), dataInfo, lastBk,
         h('p',{class:'small muted',id:'syncConflictLimit',text:'Same-account sync uses last-write-wins, not conflict review or server Undo. Export this phone before signing in or changing devices.'}),
@@ -136,7 +145,7 @@ export function render() {
         h('details', { class:'tn-more', id:'protMore' }, h('summary', { text:'Keep it safe' }), protBody),
         h('details', { class:'tn-more', id:'dataMore' }, h('summary', { text:'What\u2019s saved' }), dataCounts),
         h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/import', id:'goImport' }, 'Import a file'), h('a', { class:'btn ghost', href:'#/import?kind=ruby', id:'goRuby' }, 'Import Ruby CSV'), h('a', { class:'btn ghost', href:'#/import?kind=lanetrax', id:'goLaneTrax' }, 'LaneTrax report'), h('a', { class:'btn ghost', href:'#/card', id:'goCardMore' }, 'My Bowler Card'), h('a', { class:'btn ghost', href:'#/results', id:'goNights' }, 'Log book'), h('a', { class:'btn ghost', href:'#/prep', id:'goPrep' }, 'Tournament prep'), h('button', { class:'btn ghost', id:'moreExport', onclick:async () => (await import('./export.js')).openExport() }, 'Export my arsenal')),
-        gameTotalButton('moreAddTotal', { onDone: sid => go('#/session/' + encodeURIComponent(sid)) })),
+        gameTotalMod ? gameTotalMod.gameTotalButton('moreAddTotal', { onDone: sid => go('#/session/' + encodeURIComponent(sid)) }) : null),
       h('div', { class:'card' }, h('h2', { class:'card-title', text:'Appearance' }), segmented('Mode', [['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']], prefs().theme || 'dark', v => { setPrefs({ theme:v }); applyTheme(v); markLook(); }, 'wide'),
         lookPicker(),
         h('div', { class:'fld', id:'textSizeFld' }, h('span', { text:'Text size' }), segmented('Text size', [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']], prefs().textSize || 'normal', v => { setPrefs({ textSize:v }); WK.applyTextSize(v); }, 'wide')),
@@ -165,6 +174,9 @@ export function render() {
     paintStat();
   }
   draw();
+  // After the first paint (and #acctPitch LCP), fill community, Ruby, Log a game, and feedback.
+  const fillExtras = () => loadMeExtras().then(() => { if (body.isConnected) draw(); }).catch(() => {});
+  requestAnimationFrame(() => setTimeout(fillExtras, 0));
   const offA = on('account', () => draw());
   const off = on('status', paintStat), offD = on('data', paintData), offS = on('sync', paintData);
   const el = h('section', { class:'screen list-screen' }, h('header', { class:'appbar' }, h('h1', { class:'title' }, 'Me', helpDot('bm-matchup', 'Speed / rev match'))), body);
@@ -188,26 +200,26 @@ function markLook() {   // after a pick or a mode change: tick the chosen option
 // v83: share the app's public link through the phone's own share sheet (or copy it). Only the URL: no ids, no referral codes.
 const APP_URL = 'https://majalen3.github.io/arsenal-pro-bowling/';
 async function shareApp() {
-  try { if (navigator.share) { await navigator.share({ title: APP_NAME, text: (SLOGAN ? SLOGAN + ' ' : '') + 'Free bowling app: build tonight\u2019s bag, find your line, score your games. Works offline.', url: APP_URL }); UX.count('app.shared'); return; } }
+  try { if (navigator.share) { await navigator.share({ title: APP_NAME, text: (SLOGAN ? SLOGAN + ' ' : '') + 'Free bowling app: build tonight\u2019s bag, find your line, score your games. Works offline.', url: APP_URL }); import('../cc/ux.js').then(m => m.count('app.shared')).catch(() => {}); return; } }
   catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(APP_URL); UX.count('app.shared'); toast('Link copied. Paste it anywhere.'); } catch (e) { toast(APP_URL, { ms: 8000 }); }
+  try { await navigator.clipboard.writeText(APP_URL); import('../cc/ux.js').then(m => m.count('app.shared')).catch(() => {}); toast('Link copied. Paste it anywhere.'); } catch (e) { toast(APP_URL, { ms: 8000 }); }
 }
 
 // Me > Privacy (owner t163u): the two opt-ins for first-party feedback data, both OFF until the bowler turns them on.
 
 function privacyCard() {
-  const st = FB.settings();
+  const st = FB ? FB.settings() : { usage:false, crash:false, queued:0, receipts:false };
   const queued = h('p', { class:'small muted', id:'fbQueued', text: st.queued ? `${st.queued} waiting on this phone to send.` : '' });
   const del = h('button', { class:'btn ghost block', id:'fbDelete', hidden: !st.receipts, onclick:async () => {
-    del.disabled = true; const r = await FB.deleteMine(); del.disabled = false;
+    del.disabled = true; const r = await (await fbMod()).deleteMine(); del.disabled = false;
     if (r.ok) { del.hidden = true; toast(r.deleted ? `Deleted ${r.deleted} from the server.` : 'Nothing of yours was left on the server.'); } else toast('Could not reach the server. Try again when online.', { kind:'bad' });
   } }, 'Delete feedback I sent');
   return h('div', { class:'card', id:'mePrivacy' }, h('h2', { class:'card-title', text:'Privacy' }),
     h('div', { class:'fld', id:'usageFld' }, h('span', { text:'Share anonymous usage counts' }),
-      segmented('Share anonymous usage counts', [['off', 'Off'], ['on', 'On']], st.usage ? 'on' : 'off', v => { FB.setUsage(v === 'on'); toast(v === 'on' ? 'Usage counts on. Only counts are sent, from now on.' : 'Usage counts off.'); }, 'wide'),
+      segmented('Share anonymous usage counts', [['off', 'Off'], ['on', 'On']], st.usage ? 'on' : 'off', v => { fbMod().then(m => { m.setUsage(v === 'on'); toast(v === 'on' ? 'Usage counts on. Only counts are sent, from now on.' : 'Usage counts off.'); }); }, 'wide'),
       h('p', { class:'small muted', text:'Totals only, like how many bags were built, Optimize taps and games logged. No ids, names, balls or scores. Counting starts when you turn it on.' })),
     h('div', { class:'fld', id:'crashFld' }, h('span', { text:'Send crash reports' }),
-      segmented('Send crash reports', [['off', 'Off'], ['on', 'On']], st.crash ? 'on' : 'off', v => { FB.setCrash(v === 'on'); toast(v === 'on' ? 'Crash reports on.' : 'Crash reports off.'); }, 'wide'),
+      segmented('Send crash reports', [['off', 'Off'], ['on', 'On']], st.crash ? 'on' : 'off', v => { fbMod().then(m => { m.setCrash(v === 'on'); toast(v === 'on' ? 'Crash reports on.' : 'Crash reports off.'); }); }, 'wide'),
       h('p', { class:'small muted', text:'When the app hits an error: the error text and where in the code, with links and anything in quotes removed. App version, screen and device kind. At most 5 per visit.' })),
     queued, del, h('a', { class:'small fb-link', href:'privacy.html#feedback', id:'mePrivacyLink' }, 'What is collected'));
 }

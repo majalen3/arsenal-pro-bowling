@@ -35,7 +35,7 @@ export function render({ query }) {
     return h('div', { class:'cmp-col' },
       h('div', { class:'cmp-head' }, h('span', { class:'ball-orb', style:{ '--c':b.color }, 'aria-hidden':'true' }), h('div', {}, h('div', { class:'cmp-name', text:b.name }), h('div', { class:'muted small', text:b.brand })), h('button', { class:'icon-btn', 'aria-label':`Swap ${b.name}`, html:icon('sync'), onclick:() => swap(i) })),
       cv, fit[i] ? h('p', { class:'small cmp-fit', 'data-fit':b.id }, h('span', { class:'prov', 'data-prov':'model', text:'estimate' }), fit[i].ok ? ` To the pocket: laydown ${fit[i].ov.release}, aim ${fit[i].ov.aim}${fit[i].fitted ? ' (fitted)' : ''}` : ' No line reaches the pocket here') : null, h('div', { class:'mini-read', 'data-tone':CALL_TONE[res[i].call] }, h('b', { text:CALL_LABEL[res[i].call] || 'Specs unverified / cover not supported' })),
-      h('button', { class:'btn sm primary', onclick:() => { setBall(b); go('#/lane'); } }, 'Put on lane'));
+      h('button', { class:'btn sm primary', onclick:() => { setBall(b); go('#/lane?ball=' + encodeURIComponent(b.ownedId || b.id)); } }, 'Strike line'));
   });
   const best = (vals, fn) => { const nums = vals.map(fn); return nums; };
   const rows = [

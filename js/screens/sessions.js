@@ -31,7 +31,7 @@ export async function render({ query } = {}) {
     const list = h('div', { class:'stack', id:'lineList' });
     const fill = () => { const all = allLines(), qq = st.q.trim().toLowerCase(); list.innerHTML = '';
       const res = all.filter(l => { const b = balls.find(x => x.id === l.ballId); return !qq || (l.name + ' ' + (b ? b.name : '') + ' ' + (PATTERN_LABEL[l.pattern] || l.pattern) + ' ' + (l.note || '')).toLowerCase().includes(qq); });
-      if (!all.length) { list.append(emptyState('No saved lines yet', 'On the Lane, tap the bookmark to save the line you are throwing. It shows up here and syncs to your other devices.', { label:'Go to Lane', run:() => go('#/lane') })); return; }
+      if (!all.length) { list.append(emptyState('No saved lines yet', 'On Strike line, tap the bookmark to save the line you are throwing. It shows up here and syncs to your other devices.', { label:'Go to Strike line', run:() => go('#/lane') })); return; }
       if (!res.length) { list.append(h('p', { class:'muted', text:'No lines match.' })); return; }
       res.forEach(l => { const b = balls.find(x => x.id === l.ballId);
         list.append(h('div', { class:'line-card' },
@@ -48,7 +48,7 @@ export async function render({ query } = {}) {
   }
   function shots() {
     const a = lsGet(LS.shots).slice().reverse();
-    if (!a.length) return [emptyState('No shots logged yet', 'On the Lane, tap where your ball went (Left, Right, High, Light). Each tap moves you and is logged here, on this device only.', { label:'Go to Lane', run:() => go('#/lane') })];
+    if (!a.length) return [emptyState('No shots logged yet', 'On Strike line, tap where your ball went (Left, Right, High, Light). Each tap moves you and is logged here, on this device only.', { label:'Go to Strike line', run:() => go('#/lane') })];
     const counts = {}; a.forEach(s => counts[s.miss] = (counts[s.miss] || 0) + 1);
     return [h('div', { class:'chips' }, ...Object.entries(counts).map(([k, n]) => h('span', { class:'pill', text:`${MISS_LABEL[k] || k} \u00d7${n}` }))),
       h('ol', { class:'shot-list' }, ...a.slice(0, 80).map(s => { const b = balls.find(x => x.id === s.ballId);
