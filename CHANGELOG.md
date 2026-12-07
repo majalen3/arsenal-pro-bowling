@@ -1,5 +1,11 @@
 # Changelog
 
+## Ball page order — 2026-12-07 America/Chicago; offline build v96
+- **Ball page.** Compact hero (orb, name, brand). Use when, Leave in the bag, and the oil-fit line share one card, with a full-width **Strike line** button and Compare under it. Reaction specs, the bowler's own data, then Predicted vs measured. **Where is it?** is a single 44 px button at the bottom (for example "Where is it: Ready to bring ›") that opens a sheet: Ready to bring, At home, At the pro shop, Retired. The segmented status control is no longer at the top. The "Physical owned ball · catalog model" line sits with that button.
+- This build is v96 on top of live v95 (PR #37, `66770f3`). Cache `arsenal-pro-v96` / BUILD `v96`. CSS budget 95,200 -> 95,800 (measured 95,565). Journey ball baselines were refreshed from the 8e8a0d2 CI artifact after the 360×780 and 414×896 diffs were confirmed as the intended order, with nothing clipped or overlapping. Do not merge without owner OK.
+
+
+
 ## Phone text, add-ball, Strike line, contrast — 2026-12-06 America/Chicago; offline build v95
 - **Phone text.** Body is 16px and secondary 14px (were 15 and 13). `text-size-adjust` is set with both prefixes, `html` is `font-size: 100%` so OS scaling still applies, labels no longer shrink to 10px under 420px, and buttons, chips, and titles wrap instead of clipping at Large / 1.3×. Inputs are at least 16px. `touch-action: manipulation` on html, body, and controls stops iOS double-tap zoom; pinch-zoom stays (`user-scalable` is not locked).
 - **Add-ball.** Tapping a result and Add stays on the page with **Added ✓**, an Open / Undo toast above the docks, and an arsenal count. New balls default to **Ready to bring** (`inBag`; was At home / `benched`). Missing RG, differential, layout, weight, or surface is named with a one-tap fix — never a bare "not ready."

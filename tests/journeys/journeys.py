@@ -738,6 +738,12 @@ async def click_text(j, s, pattern, scope='body'):
     if not await loc.count(): return False
     await loc.first.click(); s.taps += 1; await j.settle(400); return True   # click scrolls and re-resolves itself (a screen that re-renders mid-scroll detached the element in CI)
 
+async def set_where(j, s, pattern):
+    """Ball page: open Where is it? then pick a status. Two taps."""
+    if not await click_text(j, s, r'Where is it:'): return False
+    return await click_text(j, s, pattern, '#statusSheet, .sheet, [role=dialog]')
+
+
 
 async def j13_status(j):
     await boot(j, 'righty')
@@ -754,12 +760,14 @@ async def j13_status(j):
             m = sorted({x.group(0) for x in OLD_WORDS.finditer(t)})
             if m: bad[r] = m
         if tgt:
-            await j.goto('/ball/' + tgt['id'].replace('own-', '')); await j.settle(500); t = await visible_text(j)
+            await j.goto('/ball/' + tgt['id'].replace('own-', '')); await j.settle(500)
+            await click_text(j, s, r'Where is it:'); t = await visible_text(j)
             m = sorted({x.group(0) for x in OLD_WORDS.finditer(t)}); s.check(all(w in t for w in STATUS_WORDS), 'ball page offers Ready to bring / At home / At the pro shop / Retired')
             if m: bad['/ball'] = m
+            await j.page.keyboard.press('Escape'); await j.settle(200)
         s.check(not bad, f'no old Status words on screen ({bad})')
     async with j.step('Set a ball to "At the pro shop" on its page in <= 2 taps', task='status', target_taps=2) as s:
-        ok = tgt and await click_text(j, s, r'^\s*At the pro shop\s*$')
+        ok = tgt and await set_where(j, s, r'^\s*At the pro shop\s*$')
         st = next((b['status'] for b in await owned(j) if tgt and b['id'] == tgt['id']), None)
         s.check(ok and st == 'proShop', f'{j.state["psName"]} stored as proShop ({st})')
     async with j.step('Without a reload, the builder leaves it out and says why ("At the pro shop")', carry='status=proShop') as s:
@@ -789,7 +797,7 @@ async def j13_status(j):
         b2 = next((b for b in await owned(j) if b['status'] == 'inBag'), None); n2 = b2 and names.get(b2['id'], '')
         ok = False
         if b2:
-            await j.goto('/ball/' + b2['id'].replace('own-', '')); await j.settle(400); ok = await click_text(j, s, r'^\s*At home\s*$')
+            await j.goto('/ball/' + b2['id'].replace('own-', '')); await j.settle(400); ok = await set_where(j, s, r'^\s*At home\s*$')
         st = next((b['status'] for b in await owned(j) if b2 and b['id'] == b2['id']), None)
         s.check(ok and st == 'benched', f'{n2} stored as At home (benched) ({st})')
         await j.nav('/bag'); await j.settle(400); await unfold(j, '#bagLeft', '#bagLeftAll'); t = await visible_text(j)   # C9: Left out is folded
@@ -797,7 +805,7 @@ async def j13_status(j):
     async with j.step('Retired: never offered, history kept') as s:
         b3 = next((b for b in await owned(j) if b['status'] == 'inBag'), None); n3 = b3 and names.get(b3['id'], '')
         if b3:
-            await j.goto('/ball/' + b3['id'].replace('own-', '')); await j.settle(400); await click_text(j, s, r'^\s*Retired\s*$')
+            await j.goto('/ball/' + b3['id'].replace('own-', '')); await j.settle(400); await set_where(j, s, r'^\s*Retired\s*$')
         st = next((b['status'] for b in await owned(j) if b3 and b['id'] == b3['id']), None)
         s.check(st == 'retired', f'{n3} stored as retired ({st})')
         await j.nav('/tonight'); await j.settle(400); s.check(not same_ball((await tonight_line(j)).get('ball', ''), n3), 'Tonight does not pick it')
