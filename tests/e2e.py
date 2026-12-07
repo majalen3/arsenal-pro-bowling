@@ -823,6 +823,9 @@ async def targeting_cycle(b):
     # Lane entry point
     await p.goto(BASE + '?tg#/lane'); await p.wait_for_selector('#targetBtn'); await p.click('#targetBtn'); await p.wait_for_selector('#tgCoach')
     check('#/target' in p.url, '[target] reachable from the Lane screen')
+    await p.wait_for_selector('#tgFindLine', timeout=15000)
+    fl_auto = (await p.text_content('#tgFindLine')).strip()
+    check('find=1' not in p.url and re.match(r'^Your strike line: stand \d+, aim [\d.\u00bd]+$', fl_auto) is not None, f'[target] search result appears without find=1 [{fl_auto}]')
     # lefty: lane mirrors, screen-left lowers the board, words flip
     await p.evaluate("localStorage.setItem('ap_profile', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('ap_profile')||'{}'), {hand:'left'})))")
     await p.reload(); await p.wait_for_selector('#tgCoach'); await p.click('#tgBack'); await p.wait_for_timeout(200)

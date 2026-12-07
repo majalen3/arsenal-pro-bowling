@@ -75,13 +75,13 @@ export async function render({ query } = {}) {
   const warnBox = h('div', { class: 'muted small', id: 'tgWarn' });
   const tourBox = h('div', { id: 'tgTourHost' });
   const ballSel = h('select', { id: 'tgBall', 'aria-label': 'Ball', class: 'tg-ball' }, ...list.map(c => h('option', { value: ballKey(c), text: c.name + (!c.ownedId ? ' · catalog reference' : '') + (specOK(c) ? '' : ' (specs not published)') })));
-  ballSel.value = ballKey(cat); ballSel.onchange = () => { cat = ballFor(ballSel.value) || cat; t = Object.assign({}, t, seed(t)); startSig = sigT(); box = null; findOut.replaceChildren(); update(true); runFind(); };
+  ballSel.value = ballKey(cat); ballSel.onchange = () => { cat = ballFor(ballSel.value) || cat; t = Object.assign({}, t, seed(t)); startSig = sigT(); box = null; findOut.replaceChildren(); update(true); runFind(true); };
   // ---- Strike line search: grid + Monte Carlo on the unchanged engine (js/cc/strikeline.js)
   const findOut = h('div', { id: 'tgFindOut', 'aria-live': 'polite' });
   let foundAt = null;
   const showRecheck = () => { findBtn.hidden = !(foundAt && (foundAt.ball !== ballKey(cat) || foundAt.ft !== ft || foundAt.feet !== t.feet || foundAt.eyes !== t.eyes)); };
   const findBtn = h('button', { class: 'btn ghost sm', id: 'tgFind', type: 'button', html: icon('target') + '<span>Re-check</span>', hidden: true, onclick: () => runFind(true) });
-  function runFind() {
+  function runFind(apply) {
     if (!specOK(cat)) { const miss = []; if (cat.rg == null) miss.push('RG'); if (cat.diff == null) miss.push('differential');
       const why = miss.length ? `${cat.name}: ${miss.join(' and ')} ${miss.length === 1 ? 'isn\u2019t' : 'aren\u2019t'} published, so there\u2019s no model line to search.` : `${cat.name}: a published spec is missing, so there\u2019s no model line to search.`;
       findOut.replaceChildren(h('p', { class: 'coach', text: why }), cat.ownedId ? h('a', { class: 'btn primary', id: 'tgSpecFix', href: '#/ball/' + cat.ownedId }, 'Add the missing specs') : null); findBtn.hidden = true; return; }
@@ -106,8 +106,9 @@ export async function render({ query } = {}) {
             h('li', { text: `Shot-to-shot spread (1 SD): arrows ${S2.arrows.v} bds (${S2.arrows.label}${S2.arrows.date ? ', ' + S2.arrows.date : ''}); laydown ${S2.laydown.label}; speed ${S2.speed.label}; rev ${S2.rev.label}.` }),
             h('li', { text: `Searched ${res.tried} lines in the window, scored the ${res.scored} with the most miss room by ${res.n} simulated shots each (seed ${res.seed}). ${res.best.kind === 'start' ? `The headline is your starting line, the same as Tonight (js/cc/line.js); the search\u2019s best line is shown only when its pocket % is more than 3 points higher.` : 'Highest pocket % wins; within 3 points the line with more room wins.'} Feet = laydown + ball offset ${t.offset} \u2212 drift ${t.drift}. ${ms} ms.` })),
           h('p', { class: 'muted', text: 'A model estimate from the ball motion engine, not a guarantee. Import a LaneTrax session to use your measured accuracy.' }))));
-      t = Object.assign({}, t, { feet: w.feet, eyes: w.eye, bpBoard: res.best.bp != null ? Math.round(res.best.bp) : null, bpFt: res.best.bpFt }); box = null;
-      foundAt = { feet: w.feet, eyes: w.eye, ball: ballKey(cat), ft }; findBtn.hidden = true; update(true);
+      foundAt = { feet: w.feet, eyes: w.eye, ball: ballKey(cat), ft };
+      if (apply) { t = Object.assign({}, t, { feet: w.feet, eyes: w.eye, bpBoard: res.best.bp != null ? Math.round(res.best.bp) : null, bpFt: res.best.bpFt }); box = null; findBtn.hidden = true; }
+      update(true);
     }, 30);
   }
 
@@ -253,5 +254,5 @@ export async function render({ query } = {}) {
   let aimSig = JSON.stringify(prefs().aimBox || {});
   const offPrefs = on('prefs', () => { const sg = JSON.stringify(prefs().aimBox || {}); if (sg === aimSig || !r) return; aimSig = sg; update(false); });
   return { el, title: 'Strike line', mounted() { if (!prefs().tgTour && !(query && query.get('find')) && !(query && query.get('game') === '1') && sessionStorage.getItem('ap_game_ctx') !== '1') { tour(0); setPrefs({ tgTour: 1 }); }   // v70: no tour over an open game   // C10: first visit only; "?" replays it
-    update(true); if (query && query.get('find') === '1') runFind(); }, destroy() { offPrefs(); lane.destroy(); deck.destroy(); } };
+    update(true); runFind(query && query.get('find') === '1'); }, destroy() { offPrefs(); lane.destroy(); deck.destroy(); } };
 }
