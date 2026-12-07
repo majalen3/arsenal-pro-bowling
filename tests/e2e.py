@@ -1732,6 +1732,8 @@ async def status_cycle(b):
     rows = await p.eval_on_selector_all('.adv-row', 'e => e.map(x => x.dataset.owned)'); check('own-ordnance-c4' not in rows, f'[status] advisor never packs a pro-shop ball {rows}')
     await p.wait_for_selector('#tnBagRows', state='attached')
     if not await p.evaluate("() => document.querySelector('#tnBagRows').open"): await p.click('#tnBagRows summary')
+    await p.evaluate("() => document.querySelectorAll('.toast').forEach(t => t.remove())")
+    await p.locator('.adv-row [data-swap]').first.scroll_into_view_if_needed()
     await p.click('.adv-row [data-swap]'); await p.wait_for_selector('[data-swap-to]')
     sw = await p.eval_on_selector_all('[data-swap-to]', 'e => e.map(x => [x.dataset.swapTo, x.textContent])')
     check(sw and all(x[0] != 'own-ordnance-c4' for x in sw), f'[status] absent from Tonight Swap {[x[0] for x in sw]}')
