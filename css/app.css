@@ -510,7 +510,7 @@ noscript p{padding:24px}
 .qball-name{white-space:nowrap}   /* F12: the strip scrolls sideways, so names show in full */
 .qball.all{padding:0 12px;color:var(--text-2)} .qball.all .ic{width:20px;height:20px}
 .ball-orb.xs{width:28px;height:28px;flex:0 0 28px;box-shadow:none}.ball-orb.xs::after{width:3px;height:3px;box-shadow:4px 2px 0 rgba(0,0,0,.55),2px 5px 0 rgba(0,0,0,.55)}
-.cond-grp{display:flex;gap:var(--s2)}
+.cond-grp{display:flex;gap:var(--s2)}.cond-grp .chip{white-space:nowrap;flex-wrap:nowrap}
 .back-chip{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent-ink);font-weight:700}
 .back-chip[hidden]{display:none}
 @media (max-width:420px){.qball-row{padding:0 12px 6px}}
