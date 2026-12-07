@@ -978,7 +978,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .detail .muted,.detail .small,.detail .spec-k,.detail .label,.detail .bb-role,.detail .ball-facts dt{color:var(--text-2)}
 .detail{--text-3:var(--text-2)}
 .detail .pill{border:1px solid var(--line-2);color:var(--text)}
-.detail .pill.gold{color:var(--on-accent);border-color:transparent}
+.detail .pill.gold{background:var(--accent);color:var(--on-accent);border-color:transparent}
 .detail .card{border-color:var(--line-2)}
 #ballUse .oil-fit,#ballFacts .spec-v{font-weight:800}
 #abOwnedCount,[data-owned]{font-weight:700}
