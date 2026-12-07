@@ -123,6 +123,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 /* ---- shell: content + bottom tab bar (phone) / side rail (desktop) */
 #app{min-height:100dvh}
 #view{padding-bottom:calc(var(--tab-h) + var(--sab) + var(--s4));max-width:1180px;margin:0 auto}
+#view:has(.lane-screen){padding-bottom:calc(var(--tab-h) + var(--sab))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);height:calc(var(--tab-h) + var(--sab));padding-bottom:var(--sab);background:var(--surface);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line)}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text-3);text-decoration:none;font-size:var(--fs-xs);font-weight:600;letter-spacing:.01em;min-height:var(--tap);position:relative}
 .tab .ic{width:24px;height:24px}

@@ -81,8 +81,10 @@ export function render({ query } = {}) {
   const optBtn = h('button', { class:'btn ghost sm', id:'optimize', type:'button', hidden:true, onclick:() => optimize() }, h('span', { id:'optLbl', text:'Re-check' }));
   const optRow = h('div', { class:'opt-row', id:'optRow' }, optBtn);
   const optOut = h('div', { class:'opt-out', id:'optOut', 'aria-live':'polite', hidden:true });
-  let foundAt = null, optGen = 0;
-  const showRecheck = () => { const dirty = foundAt && (foundAt.key !== optKey() || foundAt.rel !== +S.release || foundAt.tgt !== target()); optBtn.hidden = !dirty; };
+  let foundAt = null, optGen = 0, atOpen = null;
+  const snapSig = () => ({ key:optKey(), rel:+S.release, tgt:target() });
+  const isDirty = ref => ref && (ref.key !== optKey() || ref.rel !== +S.release || ref.tgt !== target());
+  const showRecheck = () => { optBtn.hidden = !(isDirty(foundAt) || (!foundAt && isDirty(atOpen))); };
   const MISS_AUTO = 'auto', fmtMiss = v => v === 1.5 ? '1\u00bd' : String(v);
   const optMiss = h('select', { id:'optMissSel', onchange:e => { setPrefs({ slMiss:e.target.value === MISS_AUTO ? null : +e.target.value }); opt = null; paintOpt(); showRecheck(); } });
   const el = h('section', { class:'screen lane-screen' },
@@ -255,7 +257,7 @@ export function render({ query } = {}) {
   // for this ball if any (F01), else the model start. Whatever the bowler moves here becomes the kept line for the ball.
   // Lane opens on this ball's line (js/laneseed.js, shared with Ball). Whatever the bowler moves here becomes the kept line.
   let seeded = false;
-  const seedLine = () => { if (seedShared()) seeded = true; };
+  const seedLine = () => { if (seedShared()) seeded = true; atOpen = snapSig(); showRecheck(); };
   const keepMoved = () => { if (seeded) keepShared(); };
   ready().then(seedLine).catch(() => {});
   const AUTO_KEY = 'ap_strike_auto';
