@@ -1,5 +1,11 @@
 # Changelog
 
+## Look and feel — 2026-12-07 America/Chicago; offline build v97
+- **Lit night.** Cards sit on a clearer surface ladder with a top-edge highlight and a soft mint light at the top of the dark field. Mint stays the action and active-tab color. Each packed ball and the ball-page hero pick up that ball’s own color. Stand and aim, and the packed count, use heavier tabular numerals. Rows, tiles and chips press slightly. Empty states get a quiet mint halo. Scoring gains no new motion. `prefers-reduced-motion` still turns travel off.
+- This build is v97 on top of live v96 (PR #38, `68f9e20`). Cache `arsenal-pro-v97` / BUILD `v97`. Do not merge without owner OK.
+
+
+
 ## Ball page order — 2026-12-07 America/Chicago; offline build v96
 - **Ball page.** Compact hero (orb, name, brand). Use when, Leave in the bag, and the oil-fit line share one card, with a full-width **Strike line** button and Compare under it. Reaction specs, the bowler's own data, then Predicted vs measured. **Where is it?** is a single 44 px button at the bottom (for example "Where is it: Ready to bring ›") that opens a sheet: Ready to bring, At home, At the pro shop, Retired. The segmented status control is no longer at the top. The "Physical owned ball · catalog model" line sits with that button.
 - This build is v96 on top of live v95 (PR #37, `66770f3`). Cache `arsenal-pro-v96` / BUILD `v96`. CSS budget 95,200 -> 95,800 (measured 95,565). Journey ball baselines were refreshed from the 8e8a0d2 CI artifact after the 360×780 and 414×896 diffs were confirmed as the intended order, with nothing clipped or overlapping. Do not merge without owner OK.

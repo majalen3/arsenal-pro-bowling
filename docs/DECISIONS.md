@@ -1,5 +1,14 @@
 # PinWraith (formerly Arsenal Pro) — Decisions record
 
+## Look and feel — 7 December 2026 (America/Chicago), v97
+
+- Owner (7 December 2026, [pt252u]): “Make it all feel better. It feels blah. Go ahead and look into it.” Branched from main after PR #38 (v96, `68f9e20`). Cache `arsenal-pro-v97` / BUILD `v97`.
+- **Why it felt flat.** (1) Canvas and cards were nearly the same value, so depth disappeared on black. (2) Titles, rows and buttons shared one bold weight, so nothing led. (3) Ball colors lived on the Arsenal orbs and barely touched Bag rows or the ball hero; empty states were plain text.
+- **Directions.** A Layered night, B Scoreboard, C Ball light. A simulated ten-person panel (labelled simulated, `/workspace/v97-feel/PANEL.md`) scored C 40, A 37, B 34.
+- **Chosen: Lit night**, the blend led by C. Ball-color wash on Bag rows and the ball hero; A’s surface ladder and top-edge highlight on cards; B’s bigger tabular numerals only on stand/aim tiles and the packed count. Mint remains action/active. No third-party code. Scoring pad gets visual consistency only (shared surfaces), no new motion. `simulatePath` and locked zones untouched.
+- CSS budget raised only for this visual pass. Journey baselines will be refreshed from the CI artifact after the diffs are confirmed as intended. Do not merge without owner OK.
+
+
 Short ADR-style notes. Each: decision · why · consequence.
 
 1. **Leave the single file; ES modules, no build step.** v1 was one ~3k-line `index.html`. 2.0 is `index.html` + `css/app.css` + `js/*.js` native ES modules with a hash router and lazy-loaded screens (`import()` per route), plus `<link rel=modulepreload>` for the lane path. *Why:* GitHub Pages hosting, CSP `script-src 'self'` kept unchanged (no inline script, no eval), nothing to install to contribute. *Consequence:* no minifier — budget met anyway (see cycle log), files are served as-is.

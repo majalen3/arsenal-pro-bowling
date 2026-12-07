@@ -43,7 +43,7 @@ export async function render({ params }) {
   const heroColor = (own && own.color) || b.color;
   // v96: compact hero, use-when + Strike line, reaction, own data, predicted vs measured, Where is it? at the bottom.
   const el = h('section', { class:'screen detail' }, backBar(b.name, '#/arsenal'),
-    h('div', { class:'hero', id:'ballHero' }, h('span', { class:'ball-orb xl', style:{ '--c':heroColor }, 'aria-hidden':'true' }),
+    h('div', { class:'hero', id:'ballHero', style:{ '--ball': heroColor } }, h('span', { class:'ball-orb xl', style:{ '--c':heroColor }, 'aria-hidden':'true' }),
       h('div', {}, h('h2', { class:'hero-name', id:'ballHeroName', text:b.name }),
         h('p', { class:'muted small', id:'ballHeroBrand', text:`${b.brand}${b.year ? ' · ' + b.year : ''}` }),
         own ? null : (b.role ? h('p', { class:'hero-role', text:b.role }) : null))),
