@@ -6,7 +6,7 @@
 - **Strike line.** One name everywhere (the old "Find my strike line," "Put on lane," and "Targeting" labels are gone). Arriving on or picking a ball on Strike line auto-runs the existing search (`simulatePath` unchanged) and shows **Your strike line: stand X, aim Y**. **Re-check** appears only after a manual move or a ball or condition change (including miss size). The 360 "Use stand…" row no longer overlaps the sticky dock.
 - **Ball page.** Order is identity and status, when to use, the Strike line button, reaction facts, the bowler's own data, then predicted vs measured last.
 - **Tonight's bag.** A simulated panel kept option A: mint-tinted surface and a 4px mint left accent, packed-ball orbs visible, WCAG AA. Options B and C were removed.
-- This build is v95 on top of live v94 (PR #36, `5074669`). Cache `arsenal-pro-v95` / BUILD `v95`. Journey visual baselines will be refreshed from the CI artifact only after the diffs are confirmed as intended. Do not merge without owner OK.
+- This build is v95 on top of live v94 (PR #36, `5074669`). Cache `arsenal-pro-v95` / BUILD `v95`. Journey visual baselines were refreshed from the 975c2e5 CI artifact after the 28 diffs were confirmed as the intended type, bag, ball-page, and Strike line lift, with nothing clipped or overlapping. Do not merge without owner OK.
 
 
 
