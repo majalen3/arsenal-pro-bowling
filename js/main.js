@@ -164,7 +164,7 @@ const routePreloads = { __proto__:null,
   // browser fetches the whole graph in one flat round instead of one level per round trip, and nothing the route does not use.
   // tests/data/preload_routes.test.mjs recomputes the closures and fails when a list drifts. Exception, measured: Lane and Target
   // keep their short v80 lists (the full Lane closure made Lighthouse's Lane LCP ~0.26 s worse in 6 of 6 runs); the test allows them a subset.
-  '/me':['screens/more','feedback','cc/feedback','account','data/team','data/account','data/ruby','data/csv','data/validate','screens/community','cc/community','cc/card','cc/quicklog','cc/rank','screens/account','screens/gametotal','cc/night','cc/status','cc/bag','cc/gametotal','cc/hand','ctl'],
+  '/me':['screens/more','account','data/team','data/account','screens/account','cc/hand','ctl'],
   '/welcome':['screens/welcome','cc/ownership','cc/addball','cc/bag','cc/rank','cc/model','data/match','data/spec_catalog','ctl','cc/hand'],
   '/tonight':['screens/tonight','cc/scoreui','cc/nightdone','screens/hand','cc/hand','screens/gametotal','cc/night','cc/quicklog','cc/rank','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/line','cc/model','cc/target','cc/advisor','patdata','cc/fix','labels'],
   '/arsenal':['screens/arsenal','cc/keep','cc/status','cc/bag','cc/rank','cc/bagedit','cc/armory','labels','screens/pickers','cc/provenance','ctl','cc/hand'],
@@ -178,15 +178,21 @@ const routePreloads = { __proto__:null,
 // The event log and what it needs: not part of the first paint, needed by every screen right after it.
 const BOOT_REST = ['hub', 'data/db', 'data/idb', 'data/seed', 'data/migrate', 'data/schema', 'data/scoring', 'data/project', 'data/foundation', 'data/events', 'data/privacy'];
 const initialPath = location.hash.replace(/^#/, '').split('?')[0] || '/bag';
+function hintRoute() {
+  for (const name of [...BOOT_REST, ...(routePreloads[initialPath === '/bowl' ? '/tonight' : initialPath] || [])]) {
+    const link = document.createElement('link'); link.rel = 'modulepreload'; link.href = 'js/' + name + '.js'; document.head.append(link);
+  }
+}
+// v95 LH: Me's LCP is #acctPitch, two seconds after the shell. Hint its short graph now so that card
+// is already in flight during the first paint; other routes keep the v80 delay.
+if (initialPath === '/me') hintRoute();
 // v80 (owner t150u, speed): the shell (tab bar) paints first; the route's preloads and the router start one frame later, so the
 // first paint competes with nothing but the shell's own files. The timer is the fallback for a page opened in a background tab.
 const firstScreen = new Promise(resolve => {
   let started = false;
   const go1 = () => {
     if (started) return; started = true;
-    for (const name of [...BOOT_REST, ...(routePreloads[initialPath === '/bowl' ? '/tonight' : initialPath] || [])]) {
-      const link = document.createElement('link'); link.rel = 'modulepreload'; link.href = 'js/' + name + '.js'; document.head.append(link);
-    }
+    if (initialPath !== '/me') hintRoute();
     PERF.mark('main.evaluated');
     resolve(start($('#view'), setTab));
   };
