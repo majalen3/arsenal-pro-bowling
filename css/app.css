@@ -1107,59 +1107,31 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 #optRow:has(#optimize[hidden]){margin:0;min-height:0}
 @media (max-height:840px){.read-col{gap:4px}.opt-out{font-size:.75rem}}
 
-/* v97 look and feel — Lit night: layered surfaces, ball-color identity, bigger numerals. CSS only; reduced-motion already zeroes travel. */
-:root,[data-theme=dark],[data-brand=wraith][data-theme=dark]{
-  --surface:#1C2622;
-  --surface-2:#24302B;
-  --surface-3:#2C3934;
+/* v97 Lit night (Wraith dark only; Pine, Maple, Night unchanged). */
+html[data-brand=wraith][data-theme=dark]{
+  --surface:#1C2622;--surface-2:#24302B;--surface-3:#2C3934;
   --edge-hi:inset 0 1px 0 rgba(255,255,255,.10);
   --lift:0 12px 28px rgba(0,0,0,.38);
-}
-html[data-theme=dark] body{background-image:radial-gradient(120% 42% at 50% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 64%)}
-.card,.detail .hero{
-  background-image:linear-gradient(180deg, color-mix(in srgb, #fff 5%, var(--surface)), var(--surface) 52%);
-  box-shadow:var(--edge-hi), var(--lift);
-}
-#bagTonight{
-  background-image:linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, var(--surface-2)), color-mix(in srgb, var(--accent) 7%, var(--surface)));
-  box-shadow:var(--edge-hi), 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), var(--lift);
-}
-.btn.primary{box-shadow:0 0 18px color-mix(in srgb, var(--accent) 32%, transparent)}
-.tab[aria-current=page] .ic, .tab[aria-current=page]{filter:drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent))}
-.tabbar{box-shadow:0 -1px 0 rgba(255,255,255,.06)}
-
-#bagRows .bb-row{
-  border-radius:14px;
-  padding:8px 6px;
-  margin:3px 0;
-  border-bottom-color:transparent;
-  background:linear-gradient(90deg, color-mix(in srgb, var(--c, transparent) 24%, transparent), transparent 74%);
-  box-shadow:inset 3px 0 0 var(--c, transparent);
-}
-#bagRows .bb-main .ball-orb{box-shadow:0 0 12px color-mix(in srgb, var(--c, #888) 42%, transparent)}
-.detail .hero{
-  background-image:
-    radial-gradient(120% 160% at 0% 40%, color-mix(in srgb, var(--ball, var(--accent)) 32%, transparent), transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, #fff 4%, var(--surface)), var(--surface));
-}
-.detail .hero .ball-orb{box-shadow:0 0 16px color-mix(in srgb, var(--c, var(--accent)) 46%, transparent)}
-
-.tile-val,.num{font-variant-numeric:tabular-nums}
-.tile-val{font-size:1.85rem;font-weight:900;letter-spacing:-.03em;line-height:1.05}
-#bagCount{font-variant-numeric:tabular-nums;font-weight:900}
-.call-badge{letter-spacing:-.02em}
-
-.bb-row,.arm-tile-link,.chip,.seg-opt,.line-row{transition:transform var(--t-fast) var(--ease), background var(--t-fast) var(--ease), border-color var(--t-fast)}
-.bb-row:active,.arm-tile-link:active,.chip:active,.seg-opt:active,.line-row:active{transform:scale(.985)}
-
-.empty-state{position:relative;overflow:hidden}
-.empty-state::before{
-  content:"";position:absolute;right:-18px;top:-22px;width:120px;height:120px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 68%);
-  pointer-events:none;
-}
-.empty-art{box-shadow:0 0 18px color-mix(in srgb, var(--accent) 28%, transparent)}
-
-@media (prefers-reduced-motion:reduce){
-  .bb-row:active,.arm-tile-link:active,.chip:active,.seg-opt:active,.line-row:active,.btn:active{transform:none}
+  body{background-image:radial-gradient(120% 42% at 50% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 64%)}
+  .card,.detail .hero{background-image:linear-gradient(180deg,color-mix(in srgb,#fff 5%,var(--surface)),var(--surface) 52%);box-shadow:var(--edge-hi),var(--lift)}
+  #bagTonight{background-image:linear-gradient(180deg,color-mix(in srgb,var(--accent) 16%,var(--surface-2)),color-mix(in srgb,var(--accent) 7%,var(--surface)));box-shadow:var(--edge-hi),0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent),var(--lift)}
+  .btn.primary{box-shadow:0 0 18px color-mix(in srgb,var(--accent) 32%,transparent)}
+  .tab[aria-current=page] .ic,.tab[aria-current=page]{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 45%,transparent))}
+  .tabbar{box-shadow:0 -1px 0 rgba(255,255,255,.06)}
+  #bagRows .bb-row{border-radius:14px;padding:8px 6px;margin:3px 0;border-bottom-color:transparent;background:linear-gradient(90deg,color-mix(in srgb,var(--c,transparent) 24%,transparent),transparent 74%);box-shadow:inset 3px 0 0 var(--c,transparent)}
+  #bagRows .bb-main .ball-orb{box-shadow:0 0 12px color-mix(in srgb,var(--c,#888) 42%,transparent)}
+  .detail .hero{background-image:radial-gradient(120% 160% at 0% 40%,color-mix(in srgb,var(--ball,var(--accent)) 32%,transparent),transparent 58%),linear-gradient(180deg,color-mix(in srgb,#fff 4%,var(--surface)),var(--surface))}
+  .detail .hero .ball-orb{box-shadow:0 0 16px color-mix(in srgb,var(--c,var(--accent)) 46%,transparent)}
+  .tile-val,.num{font-variant-numeric:tabular-nums}
+  .tile-val{font-size:1.85rem;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+  #bagCount{font-variant-numeric:tabular-nums;font-weight:900}
+  .call-badge{letter-spacing:-.02em}
+  .bb-row,.arm-tile-link,.chip,.seg-opt,.line-row{transition:transform var(--t-fast) var(--ease),background var(--t-fast) var(--ease),border-color var(--t-fast)}
+  .bb-row:active,.arm-tile-link:active,.chip:active,.seg-opt:active,.line-row:active{transform:scale(.985)}
+  .empty-state{position:relative;overflow:hidden}
+  .empty-state::before{content:"";position:absolute;right:-18px;top:-22px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 28%,transparent),transparent 68%);pointer-events:none}
+  .empty-art{box-shadow:0 0 18px color-mix(in srgb,var(--accent) 28%,transparent)}
+  @media (prefers-reduced-motion:reduce){
+    .bb-row:active,.arm-tile-link:active,.chip:active,.seg-opt:active,.line-row:active,.btn:active{transform:none}
+  }
 }
