@@ -37,31 +37,25 @@ export async function render({ params }) {
   // P1.3: an owned ball shows where it is (one Status) and, when it isn't in tonight's bag, the shared "why not".
   const key = own ? own.id : b.id;
   const lines = linesForBall(key), surf = lsGet(LS.surface).filter(x => x.ballId === key).slice(-5).reverse();
-  let bagRole = b.role || '';
-  if (own) {
-    const bag = ST.currentBag(P);
-    if (bag && ST.packedIds(P, bag).includes(own.id)) bagRole = (ST.label(own) || 'Ready') + (b.role ? ' · ' + b.role : '') + " · In tonight's bag";
-    else bagRole = (ST.label(own) || '') + (b.role ? ' · ' + b.role : '');
-  }
   const sessIds = own ? Object.values(P.sessions || {}).filter(s => s.ballId === own.id).map(s => s.id) : [];
   const adjNotes = own ? loadNotes().filter(n => sessIds.includes(n.sessionId)) : [];
   const oilFit = (b.oil && b.oil.length) ? b.oil.map(o => o[0].toUpperCase() + o.slice(1) + ' oil').join(', ') : null;
   const heroColor = (own && own.color) || b.color;
-  // 1 identity, 2 when to use, 3 Strike line, 4 reaction facts, 5 own data, 6 predicted vs measured last
+  // v96: compact hero, use-when + Strike line, reaction, own data, predicted vs measured, Where is it? at the bottom.
   const el = h('section', { class:'screen detail' }, backBar(b.name, '#/arsenal'),
     h('div', { class:'hero', id:'ballHero' }, h('span', { class:'ball-orb xl', style:{ '--c':heroColor }, 'aria-hidden':'true' }),
-      h('div', {}, h('div', { class:'muted small', text:`${b.brand}${b.year ? ' · ' + b.year : ''}` }),
-        own ? h('p', { class:'hero-status', id:'ballStatusLine', text:bagRole }) : h('p', { class:'hero-role', text:b.role }))),
+      h('div', {}, h('h2', { class:'hero-name', id:'ballHeroName', text:b.name }),
+        h('p', { class:'muted small', id:'ballHeroBrand', text:`${b.brand}${b.year ? ' · ' + b.year : ''}` }),
+        own ? null : (b.role ? h('p', { class:'hero-role', text:b.role }) : null))),
+    h('div', { class:'card', id:'ballUse' },
+      oilFit ? h('p', { class:'oil-fit', text:'Fits ' + oilFit }) : null,
+      h('div', { class:'use-when tone-good' }, withHelp(h('h3', { text:'Use when' }), 'ap-use-when', 'Use when'), h('p', { text:b.when })),
+      h('div', { class:'leave-bag tone-warn' }, withHelp(h('h3', { text:'Leave in the bag' }), 'ap-use-when', 'Leave in the bag'), h('p', { text:b.whenNot })),
+      h('div', { class:'stack', id:'ballGoLine' },
+        onLane ? h('span', { class:'pill gold', text:'Strike line' }) : h('button', { class:'btn primary block', id:'putOnLane', onclick:() => { setBall(b); go('#/lane?ball=' + encodeURIComponent(b.ownedId || b.id)); } }, 'Strike line'),
+        onLane ? null : h('a', { class:'btn ghost block', id:'cmpOnLane', href:`#/compare?ids=${app.ball.id},${b.id}` }, h('span', { html:icon('compare') }), `Compare with ${app.ball.name}`),
+        onLane ? null : helpDot('ap-compare', 'Compare'))),
     specNote(b) ? h('p', { class:'small muted spec-note', id:'ballSpecNote', text:specNote(b) }) : null,
-    own ? h('div', { class:'card', id:'ballOwned' }, h('p', { class:'small', text:'Physical owned ball · catalog model: ' + (own.spec?.cat?.name || b.name) }), withHelp(h('h2', { class:'card-title', text:'Status' }), 'ap-status', 'Ball status'),
-      statusField(P, own.id), whyNotLine(P, own.id, { demand: demandOf({ pattern: null }).demand, idAttr: 'ballWhyNot' })) : null,
-    h('div', { class:'two', id:'ballUse' },
-      oilFit ? h('p', { class:'oil-fit', style:{ gridColumn:'1 / -1' }, text:'Fits ' + oilFit }) : null,
-      h('div', { class:'card tone-good' }, withHelp(h('h3', { text:'Use when' }), 'ap-use-when', 'Use when'), h('p', { text:b.when })),
-      h('div', { class:'card tone-warn' }, withHelp(h('h3', { text:'Leave in the bag' }), 'ap-use-when', 'Leave in the bag'), h('p', { text:b.whenNot }))),
-    h('div', { class:'row gap wrap', id:'ballGoLine' },
-      onLane ? h('span', { class:'pill gold', text:'Strike line' }) : h('button', { class:'btn primary', id:'putOnLane', onclick:() => { setBall(b); go('#/lane?ball=' + encodeURIComponent(b.ownedId || b.id)); } }, 'Strike line'),
-      onLane ? null : h('a', { class:'btn ghost', id:'cmpOnLane', href:`#/compare?ids=${app.ball.id},${b.id}` }, h('span', { html:icon('compare') }), `Compare with ${app.ball.name}`), onLane ? null : helpDot('ap-compare', 'Compare')),
     recordCard(P, own, b),
     h('details', { class:'card tn-more', id:'ballSpecs', open:!!own }, h('summary', { text:'More specs: RG, differential, core, cover' }),
       h('div', { class:'spec-grid' }, spec('RG', String(rgTxt(b)) + '<small class="prov">' + specSource(b, 'rg')[1] + '</small>', 'eq-rg'), spec('Differential', String(diffTxt(b)) + '<small class="prov">' + specSource(b, 'diff')[1] + '</small>', 'eq-diff'), spec('Core', esc(b.core) + (b.coreName ? '<small>' + esc(b.coreName) + '</small>' : '') + (b.est ? ' <i class="est">est.</i>' : ''), 'eq-core'),
@@ -77,6 +71,7 @@ export async function render({ params }) {
       copies.length > 1 ? h('div', { class:'copies', id:'ballCopies' }, h('h2', { class:'card-title', text:'Your physical copies' }), ...copies.map(o => h('a', { class:'btn ghost block', href:'#/ball/' + o.id }, o.name || b.name))) : null,
       own && (linesForBall(b.id).length || lsGet(LS.surface).some(x => x.ballId === b.id)) ? h('a', { class:'btn ghost block', id:'ballOlderLines', href:'#/ball/' + b.id + '?catalog=1' }, 'Older catalog lines (physical copy not recorded)') : null
     ) : null,
+    own ? predMeasPanel(comparePredMeas({ P, profile: profile(), ballId: own.id, cat: b }), { scope: 'this ball' }) : null,
     h('div', { class:'card' }, h('div', { class:'card-h' }, withHelp(h('h2', { class:'card-title', text:'Saved lines' }), 'tg-arrows', 'Stand and aim')),
       lines.length ? h('div', { class:'stack' }, ...lines.map(l => h('button', { class:'line-row', onclick:() => { applyLine(l); go('#/lane'); toast(`Loaded \u201c${l.name}\u201d`); } }, h('span', { class:'line-name', text:l.name }), h('span', { class:'line-meta', text:`Laydown ${l.release} · Target ${fmtBoard(l.eyes != null ? +l.eyes : +arrowsBoard(+l.release, +l.aim).toFixed(1))} · ${l.speed} mph · ${PATTERN_LABEL[l.pattern] || l.pattern}` }))))
         : h('p', { class:'muted', text:'No saved lines yet. Open Strike line and tap the bookmark.' })),
@@ -89,7 +84,12 @@ export async function render({ params }) {
       h('div', { class:'mini-read', id:'ballRead', 'data-tone':CALL_TONE[a.call] }, h('b', { text:CALL_LABEL[a.call] }), helpDot('tg-hit', 'High, light and solid hits'),
         h('span', { class:'num', text:` entry ${f1(a.entryBoard)}` }), h('span', { class:'prov', 'data-prov':'model', text:'model' }), helpDot('bm-entry-angle', 'Entry'), h('span', { class:'num', text: ' · ' + aboutAngle(a.angle) }), h('span', { class:'prov', 'data-prov':'model', text:'model' }), helpDot('ap-model', 'Model estimate'),
         h('span', { class:'num', text:` · breakpoint ${f1(a.bpBoard)}${a.bpFeet != null ? ' @ ' + Math.round(a.bpFeet) + ' ft' : ''}` }), h('span', { class:'prov', 'data-prov':'model', text:'model' }), helpDot('bm-breakpoint', 'Breakpoint'))),
-    own ? predMeasPanel(comparePredMeas({ P, profile: profile(), ballId: own.id, cat: b }), { scope: 'this ball' }) : null);
+    own ? h('div', { class:'card', id:'ballOwned' },
+      h('div', { class:'card-h' }, withHelp(h('h2', { class:'card-title', text:'Where is it?' }), 'ap-status', 'Ball status')),
+      statusField(P, own.id),
+      whyNotLine(P, own.id, { demand: demandOf({ pattern: null }).demand, idAttr: 'ballWhyNot' }),
+      h('p', { class:'small muted', id:'ballCatalogModel', text:'Physical owned ball · catalog model: ' + (own.spec?.cat?.name || b.name) })) : null);
+
   if (!supported) el.querySelector('#ballRead').replaceChildren('Specs unverified or cover not supported: no model path.');
   return { el, title:b.name };
 }

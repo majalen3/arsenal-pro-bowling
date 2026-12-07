@@ -398,6 +398,14 @@ body:has(.bag-dock) #toast,body:has(.tg-dock) #toast,body:has(.tray) #toast,body
 .hero>div{min-width:0}
 .hero .btn{white-space:normal;text-align:left;min-width:0;max-width:100%}
 .hero-role{font-size:var(--fs-lg);font-weight:700;margin:2px 0 var(--s3)}
+.hero-name{margin:0;font-size:var(--fs-lg);font-weight:800;line-height:1.2;color:var(--text)}
+#ballUse .oil-fit{margin:0 0 var(--s3)}
+#ballUse .use-when,#ballUse .leave-bag{padding:0 0 0 var(--s3);margin:0 0 var(--s3);border-left:3px solid var(--good)}
+#ballUse .leave-bag{border-left-color:var(--warn)}
+#ballUse .use-when h3,#ballUse .leave-bag h3{margin:0 0 4px}
+#ballUse #ballGoLine{margin-top:var(--s2)}
+#ballStatus{justify-content:space-between;text-align:left}
+
 .spec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2)}
 @media (min-width:640px){.spec-grid{grid-template-columns:repeat(3,1fr)}.spec-grid.four{grid-template-columns:repeat(4,1fr)}}
 .spec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;min-width:0}
