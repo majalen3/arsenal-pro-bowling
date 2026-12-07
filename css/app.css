@@ -540,10 +540,10 @@ noscript p{padding:24px}
 .warn-box{background:var(--warn-soft);border:1px solid var(--warn);border-radius:var(--r-md);padding:var(--s3);font-size:var(--fs-sm);display:flex;flex-direction:column;gap:6px}
 .section-title{font-size:var(--fs-md);font-weight:800;margin-top:var(--s2)}
 .card.tight{padding:var(--s2) var(--s3);flex-direction:row}
-.prov{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:700;background:var(--surface-3);color:var(--text-2);vertical-align:middle;white-space:nowrap}
-.prov[data-prov=device]{background:var(--info-soft);color:var(--info)} .prov[data-prov=assumed],.prov[data-prov=model]{background:var(--warn-soft);color:var(--warn)}
-.prov[data-prov=manufacturer],.prov[data-prov=usbc],.prov[data-prov=catalog]{background:var(--good-soft);color:var(--good)}
-.prov[data-prov=archived],.prov[data-prov=secondary]{background:var(--warn-soft);color:var(--warn)}   /* t139u: not the maker's current page */
+.prov{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:700;background:color-mix(in srgb,var(--text) 14%,var(--surface));color:var(--text);vertical-align:middle;white-space:nowrap}
+.prov[data-prov=device]{background:color-mix(in srgb,var(--info) 16%,var(--surface));color:var(--info)} .prov[data-prov=assumed],.prov[data-prov=model]{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:var(--warn)}
+.prov[data-prov=manufacturer],.prov[data-prov=usbc],.prov[data-prov=catalog]{background:color-mix(in srgb,var(--good) 16%,var(--surface));color:var(--good)}
+.prov[data-prov=archived],.prov[data-prov=secondary]{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:var(--warn)}   /* t139u: not the maker's current page */
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px var(--s3);font-size:var(--fs-sm);align-items:baseline}
 .kv dt{color:var(--text-2)} .kv dd{margin:0;font-weight:700}
 .btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
@@ -975,7 +975,8 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .detail .hero{background:color-mix(in srgb,var(--accent) 9%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-left:4px solid var(--accent);border-radius:var(--r-lg);padding:var(--s3) var(--s4);box-shadow:var(--shadow-1)}
 .detail .hero-role,.detail .hero-status,#ballStatusLine,.detail .card-title,.detail .card h2,.detail .card h3,.detail .spec-v{color:var(--text)}
 .detail .hero .muted,.detail .hero .small{color:var(--text-2)}
-.detail .muted,.detail .small,.detail .spec-k,.detail .label,.detail .bb-role{color:var(--text-2)}
+.detail .muted,.detail .small,.detail .spec-k,.detail .label,.detail .bb-role,.detail .ball-facts dt{color:var(--text-2)}
+.detail{--text-3:var(--text-2)}
 .detail .pill{border:1px solid var(--line-2);color:var(--text)}
 .detail .pill.gold{color:var(--on-accent);border-color:transparent}
 .detail .card{border-color:var(--line-2)}
