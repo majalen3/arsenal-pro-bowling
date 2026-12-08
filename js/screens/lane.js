@@ -185,7 +185,7 @@ export function render({ query } = {}) {
     const c = r.cat, nm = c.name; sugRow.dataset.id = r.id;
     sugRow.replaceChildren(h('span', { class:'ball-orb sm', style:{ '--c':c.color || '#777' }, 'aria-hidden':'true' }),
       h('span', { class:'sug-txt' }, h('b', { text:`Try ${nm}` }), ': likely a better pocket hit ', h('span', { class:'prov', 'data-prov':'model', text:'model estimate' })),
-      h('button', { class:'btn sm', id:'suggestUse', type:'button', 'aria-label':`Use ${nm}. Model estimate of a better pocket hit`, onclick:() => { const nb = ballFor(r.id); if (nb) setBall(nb); } }, 'Use it'));
+      h('button', { class:'btn sm', id:'suggestUse', type:'button', 'aria-label':`Use it: ${nm}. Model estimate of a better pocket hit`, onclick:() => { const nb = ballFor(r.id); if (nb) setBall(nb); } }, 'Use it'));
     sugRow.hidden = false;
   }
   function paintSuggest() {
