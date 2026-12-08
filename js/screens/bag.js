@@ -116,7 +116,7 @@ export async function render() {
       return h('button', { class: 'btn sm ghost keep-btn', 'data-pin': r.ownedId, 'data-keep': on ? 'on' : 'off', 'aria-pressed': String(on), 'aria-label': `Keep ${r.name} in bag: ${on ? 'on' : 'off'}`,
         onclick: () => saveBag(bag, BE.pin(bag, r.ownedId, !on), ev, bring) }, h('span', { html: icon('pin', on ? 'pin-on' : 'pin-off') }), on ? 'Kept' : 'Keep'); };
     top.append(h('ul', { class: 'plain stack', id: 'bagRows' }, ...rows.map(r => { const it = itemOf(P, r.ownedId), color = (it && it.cat && it.cat.color) || '#888';
-      return h('li', { class: 'bb-row', 'data-own': r.ownedId, 'data-ball': r.ownedId, 'data-role': r.role },
+      return h('li', { class: 'bb-row', 'data-own': r.ownedId, 'data-ball': r.ownedId, 'data-role': r.role, style: { '--c': color } },
       h('div', { class: 'bb-main' }, h('span', { class: 'ball-orb xs', style: `--c:${color}`, 'aria-hidden': 'true' }), h('span', { class: 'bb-copy' }, h('b', { class: 'bb-name', text: r.name, title: r.line }), h('span', { class: 'bb-role small' }, h('span', { 'data-role-label': '', text: r.label }), r.home ? ` \u00b7 ${ST.HOME_TAG}` : ''))),
       h('button', { class: 'btn ghost', 'data-swap': r.ownedId, 'aria-haspopup': 'dialog', 'aria-label': `Swap ${r.name}`, type: 'button', onclick: () => swapSheet(proj(), ST.currentBag(proj()), ev, bring, r.ownedId) }, 'Swap'), keepBtn(r),
       r.warning ? h('p', { class: 'small adv-warn', 'data-warn': '' }, '\u26a0 ' + r.warning) : null);})));
