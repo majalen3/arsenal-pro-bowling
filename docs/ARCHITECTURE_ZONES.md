@@ -93,11 +93,11 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 
 #### LANE: Lane view, Optimize / strike line, targeting, pin deck
 
-- **Owns:** `js/lane.js`, `js/deck.js`, `js/pinsim.js`, `js/ctl.js`, `js/laneseed.js`, `js/labels.js`, `js/cc/geom.js`, `js/cc/model.js`, `js/cc/target.js`, `js/cc/line.js`, `js/cc/strikeline.js`, `js/cc/aimbox.js`, `js/cc/pocketfit.js`, `js/cc/provenance.js`, `js/cc/ownpat.js`, `js/screens/lane.js`, `js/screens/target.js`, `js/screens/strike.js`, `js/screens/overlays.js`, `js/screens/pattern.js`, `js/screens/pickers.js`
-- **Public interface:** `js/ctl.js`, `js/laneseed.js`, `js/labels.js`, `js/lane.js`, `js/cc/geom.js`, `js/cc/model.js`, `js/cc/target.js`, `js/cc/line.js`, `js/cc/strikeline.js`, `js/cc/aimbox.js`, `js/cc/pocketfit.js`, `js/cc/provenance.js`, `js/cc/ownpat.js`, `js/screens/pickers.js`, `js/screens/overlays.js`
+- **Owns:** `js/lane.js`, `js/deck.js`, `js/pinsim.js`, `js/ctl.js`, `js/laneseed.js`, `js/labels.js`, `js/cc/geom.js`, `js/cc/model.js`, `js/cc/target.js`, `js/cc/line.js`, `js/cc/strikeline.js`, `js/cc/suggest.js`, `js/cc/aimbox.js`, `js/cc/pocketfit.js`, `js/cc/provenance.js`, `js/cc/ownpat.js`, `js/screens/lane.js`, `js/screens/target.js`, `js/screens/strike.js`, `js/screens/overlays.js`, `js/screens/pattern.js`, `js/screens/pickers.js`
+- **Public interface:** `js/ctl.js`, `js/laneseed.js`, `js/labels.js`, `js/lane.js`, `js/cc/geom.js`, `js/cc/model.js`, `js/cc/target.js`, `js/cc/line.js`, `js/cc/strikeline.js`, `js/cc/suggest.js`, `js/cc/aimbox.js`, `js/cc/pocketfit.js`, `js/cc/provenance.js`, `js/cc/ownpat.js`, `js/screens/pickers.js`, `js/screens/overlays.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/lane.js`, `js/screens/target.js`, `js/screens/pattern.js`
 - **May import:** ENGINE, CATALOG, PERSISTENCE, BAG, GAME, SHELL
-- **Tests that cover it:** `aimbox.test.mjs`, `aimdrag.test.mjs`, `cc0.test.mjs`, `forgiving.test.mjs`, `oneline.test.mjs`, `pocketfit.test.mjs`, `targeting.test.mjs`, `strike_line_copy.test.mjs`, `ownpat.test.mjs`, Journey J03 arrival (lane), Journey J12 coach
+- **Tests that cover it:** `aimbox.test.mjs`, `aimdrag.test.mjs`, `cc0.test.mjs`, `forgiving.test.mjs`, `suggest.test.mjs`, `oneline.test.mjs`, `pocketfit.test.mjs`, `targeting.test.mjs`, `strike_line_copy.test.mjs`, `ownpat.test.mjs`, Journey J03 arrival (lane), Journey J12 coach
 
 #### BAG: Bag builder: ranking, tonight's bag, status, Keep in bag
 

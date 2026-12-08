@@ -1,5 +1,10 @@
 # Changelog
 
+## Suggest a better ball — 2026-12-08 America/Chicago; offline build v98
+- **Strike line: "Try <Ball>".** After the Strike line result paints, the app checks the owner's other Ready-to-bring balls with the existing engine, read-only (simulatePath, the locked engine, scoring and event-log zones untouched). Only when one is clearly better does one compact row appear below the result: the ball's orb in its own color, "Try <Ball>: likely a better pocket hit", a "model estimate" label and a 44 px **Use it** button that switches the ball and re-runs. Otherwise nothing is shown. It never ranks styles and adds nothing during active scoring.
+- **Margin rule.** Metric: the Strike line's own strike call (entry within 0.7 of board 17.5 and entry angle 4–6°) plus how many of the six small misses still strike (speed ±0.5, revs ±20, laydown ±1; the same six as the engine's sensitivity). A ball is suggested only if it strikes and holds at least 4 of 6, and the ball on the lane either does not strike or holds at least 2 fewer.
+- This build is v98 on top of live v97 (PR #39, `1eedb35`). Cache `arsenal-pro-v98` / BUILD `v98`. JS budget 1,231,000 -> 1,237,000 (measured 1,236,392); modules 129 -> 130 and SW precache 137 -> 138 for the new `js/cc/suggest.js`. Do not merge without owner OK.
+
 ## Look and feel — 2026-12-07 America/Chicago; offline build v97
 - **Lit night.** Cards sit on a clearer surface ladder with a top-edge highlight and a soft mint light at the top of the dark field. Mint stays the action and active-tab color. Each packed ball and the ball-page hero pick up that ball’s own color. Stand and aim, and the packed count, use heavier tabular numerals. Rows, tiles and chips press slightly. Empty states get a quiet mint halo. Scoring gains no new motion. `prefers-reduced-motion` still turns travel off.
 - This build is v97 on top of live v96 (PR #38, `68f9e20`). Cache `arsenal-pro-v97` / BUILD `v97`. Do not merge without owner OK.

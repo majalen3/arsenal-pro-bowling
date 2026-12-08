@@ -5,7 +5,8 @@
 // (the same six nudges as engine.sensitivity: speed +-0.5, revs +-20, laydown +-1).
 // A candidate ball is judged on its own kept line when the bowler has one (that is where "Use it" puts them); otherwise on its best
 // line within NEAR boards of the stand on the lane (laydown +-4, aim +-1.5 in half steps): a different ball needs a different
-// line, and the lane re-seeds one when the ball is switched. The ball on the lane gets the same search, so the comparison is fair.
+// line, and the lane re-seeds one when the ball is switched. The ball on the lane is judged on the line the screen shows: that is the result the
+// bowler sees, and Optimize (not a ball change) is the tool for moving its line.
 // Margin rule (documented in docs/DECISIONS.md, v98): a ball is suggested only when, on its line, it strikes and holds at least
 // MIN_HOLD of 6 small misses, AND the ball on the lane either does not strike or holds at least MIN_GAIN fewer. Ties and small
 // gains stay silent. Nothing here ranks ball styles or types; it is one ball against the ball on the lane.
@@ -40,12 +41,12 @@ export function rateNear(cat, line, base, eng = analyze) {
 // current: { cat, line:{release, aim} }; candidates: [{ id, cat, line? }] (line defaults to the current line); base: { speed, rev }
 // Returns { id, cat, hold, now } for the best clearly-better ball, else null.
 export function betterBall({ current, candidates, base, eng = analyze }) {
-  // the ball on the lane gets the same chance: its shown line, or its best line nearby, whichever holds more
-  const shown = rate(current.cat, current.line, base, eng), near = rateNear(current.cat, current.line, base, eng);
-  const now = near.strike && (!shown.strike || near.hold > shown.hold) ? near : shown; let best = null;
+  // The ball on the lane is judged on the line the screen shows (the result the bowler sees), with the lane's own speed and revs.
+  const eng2 = (cat, ov) => eng(cat, Object.assign({ speed: +base.speed, rev: +base.rev }, ov));   // read-only: overrides only
+  const now = rate(current.cat, current.line, base, eng2); let best = null;
   for (const c of candidates) {
     if (!c || !c.cat || c.cat === current.cat) continue;
-    const r = c.line ? rate(c.cat, c.line, base, eng) : rateNear(c.cat, current.line, base, eng);
+    const r = c.line ? rate(c.cat, c.line, base, eng2) : rateNear(c.cat, current.line, base, eng2);
     if (!r.strike || r.hold < MIN_HOLD) continue;
     if (now.strike && r.hold < now.hold + MIN_GAIN) continue;
     if (!best || r.hold > best.hold || (r.hold === best.hold && r.off < best.off)) best = { id: c.id, cat: c.cat, hold: r.hold, off: r.off, now: now.hold, nowStrike: now.strike };

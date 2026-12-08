@@ -1112,7 +1112,6 @@ async def j21_suggest(j):
         # Rattler Big Bite on a stand far off its pocket (a bowler dragged it there); a Ready-to-bring peer strikes and holds more nearby.
         await j.goto('/lane?ball=own-rattler-big-bite'); await j.page.reload(); await j.wait('#lane'); await j.settle(900)
         await j.ev("async () => { const c = await import('./js/ctl.js'); c.adjust({ release: 14, target: 12 }); }"); await j.settle(900)
-        print('DBG', await j.data("async () => { const Z = await import('./js/cc/suggest.js'); const e = await import('./js/engine.js'); const c = await import('./js/ctl.js'); const ca = await import('./js/cc/cats.js'); const d = await import('./js/data.js'); const st = await import('./js/store.js'); const mi = c.modelIn(); const line = { release: mi.release, aim: mi.aim }; const base = { speed: +e.S.speed, rev: +e.S.rev }; const out = []; for (const id of ['own-super-nova','own-ordnance-c4','own-deadly-rattler']) { const cat = ca.ballFor(id); out.push([id, d.modelOK(cat), JSON.stringify(Z.rateNear(cat, line, base)).slice(0, 80)]); } return JSON.stringify([line, base, d.modelOK(st.app.ball), Z.rate(st.app.ball, line, base), out]); }"))
         s.check(await j.visible('#suggestRow'), 'a suggestion row shows when another ball is clearly better')
         t = await j.text('#suggestRow') if await j.visible('#suggestRow') else ''
         s.check('Try ' in t and 'likely a better pocket hit' in t and 'model estimate' in t, f'row text and model-estimate label ("{t[:90]}")')

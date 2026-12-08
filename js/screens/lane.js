@@ -200,7 +200,7 @@ export function render({ query } = {}) {
         cands.push(k ? { id, cat:c, line:(({ release, aim }) => ({ release, aim }))(modelOf(+k.lay, +k.eyes)) } : { id, cat:c });   // no kept line: cc/suggest.js searches near the lane's line
       }
       if (!cands.length) { showSuggest(null); return; }
-      const key = [me, S.pattern, S.finish, +S.oil, +S.speed, +S.rev, line.release, line.aim, ...cands.map(c => `${c.id}:${c.line.release}:${c.line.aim}`)].join('|');
+      const key = [me, S.pattern, S.finish, +S.oil, +S.speed, +S.rev, line.release, line.aim, ...cands.map(c => `${c.id}:${c.line ? c.line.release : ''}:${c.line ? c.line.aim : ''}`)].join('|');
       showSuggest(Z.cached(key, () => Z.betterBall({ current:{ cat:b, line }, candidates:cands, base:{ speed:+S.speed, rev:+S.rev } })));
     }).catch(() => showSuggest(null));
   }
