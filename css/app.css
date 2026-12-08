@@ -1135,3 +1135,5 @@ html[data-brand=wraith][data-theme=dark]{
     .bb-row:active,.arm-tile-link:active,.chip:active,.seg-opt:active,.line-row:active,.btn:active{transform:none}
   }
 }
+
+.sug-row{display:flex;align-items:center;gap:8px;font-size:.78rem;line-height:1.3;color:var(--text-2)}.sug-row[hidden]{display:none}.sug-txt{flex:1;min-width:0}.sug-txt b{color:var(--text)}.sug-row .btn{min-height:44px;min-width:64px;flex:none}

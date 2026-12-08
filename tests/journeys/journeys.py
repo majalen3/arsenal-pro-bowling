@@ -1103,3 +1103,27 @@ async def j20_drillcard(j):
         await j.tap('#dcSave'); await j.wait('#editProfile')
         s.check(await j.data("() => JSON.parse(localStorage.getItem('ap_profile')).pap") == '5 1/8 x 3/8 up', 'profile PAP saved in the usual form')
         s.check(not j.console, f'no console errors {j.console[:2]}')
+
+
+# ---------- J21 v98: Strike line suggests a better ball ----------
+async def j21_suggest(j):
+    await boot(j, 'righty')
+    async with j.step('v98: Strike line suggests a clearly better Ready-to-bring ball, one tap, labelled a model estimate') as s:
+        # Rattler Big Bite on a stand far off its pocket (a bowler dragged it there); a Ready-to-bring peer strikes and holds more nearby.
+        await j.goto('/lane?ball=own-rattler-big-bite'); await j.page.reload(); await j.wait('#lane'); await j.settle(900)
+        await j.ev("async () => { const c = await import('./js/ctl.js'); c.adjust({ release: 14, target: 12 }); }"); await j.settle(900)
+        print('DBG', await j.data("async () => { const Z = await import('./js/cc/suggest.js'); const e = await import('./js/engine.js'); const c = await import('./js/ctl.js'); const ca = await import('./js/cc/cats.js'); const d = await import('./js/data.js'); const st = await import('./js/store.js'); const mi = c.modelIn(); const line = { release: mi.release, aim: mi.aim }; const base = { speed: +e.S.speed, rev: +e.S.rev }; const out = []; for (const id of ['own-super-nova','own-ordnance-c4','own-deadly-rattler']) { const cat = ca.ballFor(id); out.push([id, d.modelOK(cat), JSON.stringify(Z.rateNear(cat, line, base)).slice(0, 80)]); } return JSON.stringify([line, base, d.modelOK(st.app.ball), Z.rate(st.app.ball, line, base), out]); }"))
+        s.check(await j.visible('#suggestRow'), 'a suggestion row shows when another ball is clearly better')
+        t = await j.text('#suggestRow') if await j.visible('#suggestRow') else ''
+        s.check('Try ' in t and 'likely a better pocket hit' in t and 'model estimate' in t, f'row text and model-estimate label ("{t[:90]}")')
+        hgt = await j.data("() => { const b = document.querySelector('#suggestUse'); return b ? Math.round(b.getBoundingClientRect().height) : 0; }")
+        s.check(hgt >= 44, f'Use it is {hgt} px tall')
+        orb = await j.data("() => { const o = document.querySelector('#suggestRow .ball-orb'); return o ? o.style.getPropertyValue('--c') : ''; }")
+        s.check(bool(orb), f'the orb carries the ball colour ({orb})')
+        home = await j.data("() => Object.values(window.__apData.projection().owned || {}).filter(o => !o.removed && o.status && o.status !== 'inBag').map(o => o.name || o.catalogId)")
+        s.check(not any(h and h.lower() in t.lower() for h in home), f'never suggests an At home ball ({home})')
+        want = re.search(r'Try (.+?):', t).group(1) if t else ''
+        await j.tap('#suggestUse'); await j.settle(1200)
+        now = await j.text('#ballBtn')
+        s.check(name_in(want, now), f'Use it switched the lane to "{want}" (ball button says "{now[:50]}")')
+        s.check(not await j.visible('#suggestRow'), 'and nothing is suggested while the best ball is on the lane')

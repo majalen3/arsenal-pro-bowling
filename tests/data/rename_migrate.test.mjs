@@ -10,8 +10,8 @@ const backupSrc = read('js/data/backup.js');
 const boot = read('js/theme-boot.js');
 const rec = read('js/data/local_recovery.js');
 
-test('SW cache is arsenal-pro-v97 and activate still cleans the arsenal-pro- prefix', () => {
-  assert.match(sw, /const CACHE = 'arsenal-pro-v97'/);
+test('SW cache is arsenal-pro-v98 and activate still cleans the arsenal-pro- prefix', () => {
+  assert.match(sw, /const CACHE = 'arsenal-pro-v98'/);
   assert.match(sw, /k\.startsWith\('arsenal-pro-'\) && k !== CACHE/);
   assert.doesNotMatch(sw, /pinwraith-v\d+/);
 });
