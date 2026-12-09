@@ -21,7 +21,8 @@ import { profile } from '../store.js';
 import { houseRule } from '../cc/target.js';
 import { prefs, setPrefs } from '../store.js';
 import { ready, proj } from '../hub.js';
-import { lineFor, standOf, keepLine } from '../cc/line.js';
+import { lineFor, standOf, keepLine, keptLine } from '../cc/line.js';
+import { modelOf } from '../cc/geom.js';
 import { releaseSource, specSource, pathSummary, aboutAngle } from '../cc/provenance.js';
 import * as UX from '../cc/ux.js';   // Now items 4/5: S1 Lane variant flag + on-device counts
 import { openNight } from '../cc/night.js';
@@ -81,6 +82,7 @@ export function render({ query } = {}) {
   const optBtn = h('button', { class:'btn ghost sm', id:'optimize', type:'button', hidden:true, onclick:() => optimize() }, h('span', { id:'optLbl', text:'Re-check' }));
   const optRow = h('div', { class:'opt-row', id:'optRow' }, optBtn);
   const optOut = h('div', { class:'opt-out', id:'optOut', 'aria-live':'polite', hidden:true });
+  const sugRow = h('div', { class:'sug-row', id:'suggestRow', hidden:true });   // v98: one compact row, only when another ball is clearly better
   let foundAt = null, optGen = 0, atOpen = null;
   const snapSig = () => ({ key:optKey(), rel:+S.release, tgt:target() });
   const isDirty = ref => ref && (ref.key !== optKey() || ref.rel !== +S.release || ref.tgt !== target());
@@ -95,7 +97,7 @@ export function render({ query } = {}) {
       h('div', { class:'lane-col' }, canvas),
       h('section', { class:'deck-card', id:'deckCard', 'aria-labelledby':'deckH' }, h('div', { class:'deck-side' }, h('h2', { class:'deck-h', id:'deckH', text:'Pin deck' }), h('div', { class:'row call-row' }, callBadge, helpDot('bm-shr', 'Skid, hook, roll')), deckRead,
         h('p', { class:'deck-cap', id:'deckMirror', hidden:true, text:'Mirrored for left hand.' }))),
-      handAsk({ compact:true }), h('div', { class:'read-col' }, strikeLine, lineSum, optRow, optOut, missRow),
+      handAsk({ compact:true }), h('div', { class:'read-col' }, strikeLine, lineSum, optRow, optOut, sugRow, missRow),
       h('details', { class:'card more-fold lane-more', id:'laneDetails' }, h('summary', { text:'Details' }),
         qRow, modelNote, pathSum, h('div', { class:'tiles' }, tEntry, tAngle, tBp), coach, hold,
         h('div', { class:'legend', 'aria-hidden':'true' }, h('span', { html:`<i style="background:${C_SKID}"></i>Skid` }), h('span', { html:`<i style="background:${C_HOOK}"></i>Hook` }), h('span', { html:`<i style="background:${C_ROLL}"></i>Roll` }), h('span', { html:'<i class="bp"></i>Breakpoint' })),
@@ -171,7 +173,38 @@ export function render({ query } = {}) {
     el.querySelector('#deckCard').dataset.tone = tone;
     el.querySelector('#deckCap').innerHTML = `Pin action: approximate 2-D model, assumed 15 lb ball, no spin. <a href="${DEFL_DOC}" target="_blank" rel="noopener">Full write-up</a>`;
     lastKey = key; paintOpt(); showRecheck(); optBtn.disabled = optBtn.hasAttribute('aria-busy');
+    if (sugRow.dataset.id === ballKey(b)) showSuggest(null);
+    queueSuggest();
   }
+  // ---- v98 suggest a better ball. Runs after the main result has painted (timer, not in update), reads the engine only, and is cached
+  // per conditions (cc/suggest.js). Never ranks styles; silent unless another Ready-to-bring ball is clearly better (margin in suggest.js).
+  let sugT = 0;
+  const queueSuggest = () => { clearTimeout(sugT); sugT = setTimeout(paintSuggest, 150); };
+  function showSuggest(r) {
+    if (!r) { sugRow.hidden = true; sugRow.replaceChildren(); delete sugRow.dataset.id; return; }
+    const c = r.cat, nm = c.name; sugRow.dataset.id = r.id;
+    sugRow.replaceChildren(h('span', { class:'ball-orb sm', style:{ '--c':c.color || '#777' }, 'aria-hidden':'true' }),
+      h('span', { class:'sug-txt' }, h('b', { text:`Try ${nm}` }), ': likely a better pocket hit ', h('span', { class:'prov', 'data-prov':'model', text:'model estimate' })),
+      h('button', { class:'btn sm', id:'suggestUse', type:'button', 'aria-label':`Use it: ${nm}. Model estimate of a better pocket hit`, onclick:() => { const nb = ballFor(r.id); if (nb) setBall(nb); } }, 'Use it'));
+    sugRow.hidden = false;
+  }
+  function paintSuggest() {
+    if (!el.isConnected) return;
+    const b = app.ball, me = ballKey(b); if (!modelOK(b)) { showSuggest(null); return; }
+    import('../cc/suggest.js').then(Z => {   // loaded after the first paint, so the Strike line's cold start gains no module
+      if (!el.isConnected || ballKey(app.ball) !== me) return;
+      const P = proj(), mi = modelIn(), line = { release:mi.release, aim:mi.aim }, cands = [];
+      for (const id of Z.readyIds((P && P.owned) || {}, me)) {   // only balls marked Ready to bring
+        const c = ballFor(id); if (!c || !modelOK(c)) continue;
+        const k = keptLine(id) || (c.legacyLineKey && keptLine(c.legacyLineKey));   // the ball's own kept line when it has one
+        cands.push(k ? { id, cat:c, line:(({ release, aim }) => ({ release, aim }))(modelOf(+k.lay, +k.eyes)) } : { id, cat:c });   // no kept line: cc/suggest.js searches near the lane's line
+      }
+      if (!cands.length) { showSuggest(null); return; }
+      const key = [me, S.pattern, S.finish, +S.oil, +S.speed, +S.rev, line.release, line.aim, ...cands.map(c => `${c.id}:${c.line ? c.line.release : ''}:${c.line ? c.line.aim : ''}`)].join('|');
+      showSuggest(Z.cached(key, () => Z.betterBall({ current:{ cat:b, line }, candidates:cands, base:{ speed:+S.speed, rev:+S.rev } })));
+    }).catch(() => showSuggest(null));
+  }
+
   // ---- Optimize state. `opt` = what the last tap did on THIS ball + conditions + line; it is dropped the moment any of those change.
   let opt = null, F = null;   // F = cc/strikeline.js, loaded after the first paint (the Lane view does not need it until Optimize or Details)
   const loadF = () => F ? Promise.resolve(F) : import('../cc/strikeline.js').then(m => (F = m));
@@ -265,6 +298,6 @@ export function render({ query } = {}) {
   const alreadyAuto = () => { try { return sessionStorage.getItem(AUTO_KEY) === optKey(); } catch (e) { return false; } };
   const hashWantsAuto = () => /(?:^|[?#&])ball=/.test(location.hash);
   const offs = [on('ball', () => { seedLine(); optimize({ auto:true }); }), on('state', d => { keepMoved(); queue(d); }), on('lines', () => update()), on('prefs', () => { qKey = ''; queue(); }), on('status', drawSync)];
-  return { el, title:'Strike line', mounted() { update({ animate:true }); drawSync(); setTimeout(() => loadF().then(() => { paintOpt(); if (hashWantsAuto() && !alreadyAuto()) optimize({ auto:true }); }), 0); }, destroy() { cancelAnimationFrame(rq); offs.forEach(f => f()); lane.destroy(); deck.destroy(); } };
+  return { el, title:'Strike line', mounted() { update({ animate:true }); drawSync(); setTimeout(() => loadF().then(() => { paintOpt(); if (hashWantsAuto() && !alreadyAuto()) optimize({ auto:true }); }), 0); }, destroy() { clearTimeout(sugT); cancelAnimationFrame(rq); offs.forEach(f => f()); lane.destroy(); deck.destroy(); } };
 }
 

@@ -31,6 +31,7 @@ JOURNEYS = [
     ('J18', 'Pro shop kit: QR per ball, scan opens Add a ball prefilled', 'righty', J.j18_kit),
     ('J19', 'Identity tags and the Regular badge', 'righty', J.j19_tags_regular),
     ('J20', 'Drill card photo import', 'righty', J.j20_drillcard),
+    ('J21', 'Strike line suggests a better ball (v98)', 'righty', J.j21_suggest),
 ]
 
 
