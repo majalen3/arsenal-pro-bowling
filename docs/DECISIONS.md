@@ -612,3 +612,13 @@ Welcome emblem (compared to v85, which had no in-app mark):
 - **Speed.** `js/cc/suggest.js` is imported lazily 150 ms after the result paints, cached per conditions (ball, pattern, surface, oil, speed, revs, line, candidate lines), and precached by the SW for offline use.
 - **Zones.** `js/cc/suggest.js` is owned by the Lane view zone. Locked engine, scoring and event-log zones are untouched; engine equivalence 7500/0.
 - **Budget.** JS 1,231,000 -> 1,237,000 bytes (measured 1,236,392); modules 129 -> 130; SW precache 137 -> 138.
+
+## v99 Swap shows every ball — 9 December 2026 (America/Chicago)
+
+- **Owner report (9 December 2026):** "I go to hit swap from my bag and then it doesn't show all my balls or anything let's explore that feature."
+- **Reproduced (390x844, 13 owned balls: the starter 10 plus Storm Hy-Road, a legacy ball saved with no status, and one at the pro shop; League 3 bag packed).** Swap on Rattler Big Bite or Hy-Road Pearl listed 9 balls (5 Ready, 4 At home). **Swap on the spare (Ice Storm) listed 0**: "No other spare ball Ready to bring or At home." The pro shop ball was missing from every sheet.
+- **Root cause.** `BE.swapPlan` in `js/cc/bagedit.js` filtered candidates with `ST.offered` (Ready to bring + At home only, so At the pro shop dropped) and, for a spare row, kept only other spare balls (`isSpareBall`, v94 rule). Legacy balls with no status were fine (`statusOf` treats a missing status as Ready); there was no limit or slice.
+- **Fix (owner spec).** Swap lists every owned ball not in tonight's bag except retired ones. `BE.swap` accepts the same set, including a non-spare ball in the spare slot (the spare role moves to it). Groups in order: Ready to bring, At home, At the pro shop. Rows: colour orb, name, one short fit line, plus "Picking it marks it Ready to bring." for At home / pro shop balls. Picking one of those writes `ownedBall.edited` status `inBag`.
+- **One sheet.** The sheet moved to `js/screens/status.js` (the Bag zone's public status UI) so Bag and Tonight use the same one; Tonight adds `screens/status` to its preload list. The sheet's own head (title + close) is pinned; `.sheet-body` scrolls.
+- **Changed earlier rule.** v94 "swap of the spare only accepts another spare ball" is replaced by the owner's v99 spec. Journey J13's step "Swap does not offer it" (pro shop ball) now checks that Swap offers it under "At the pro shop".
+- **Zones.** Engine, scoring and event-log locked zones untouched; equivalence 7500/0.

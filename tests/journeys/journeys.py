@@ -780,7 +780,9 @@ async def j13_status(j):
         swap = await click_text(j, s, r'^\s*Swap\b')
         s.check(swap, 'a Swap button opens the eligible balls')
         offer = await j.ev("() => { const d = document.querySelector('.sheet, [role=dialog]'); return d ? d.innerText : ''; }") if swap else ''
-        s.check(swap and not name_in(j.state['psName'], offer), 'Swap does not offer it')
+        # v99 (owner, 9 December 2026): Swap lists every owned ball not in tonight's bag except retired ones, so the pro shop ball is offered
+        # under "At the pro shop"; picking it marks it Ready to bring.
+        s.check(swap and name_in(j.state['psName'], offer) and 'At the pro shop' in offer, f'v99: Swap offers it under At the pro shop ("{offer[:80]}")')
         if swap:   # close the sheet the way a bowler would (Cancel), so the next step starts from the tab bar
             if not await click_text(j, s, r'^\s*Cancel\s*$', '.sheet, [role=dialog]'): await j.page.keyboard.press('Escape')
     async with j.step('Tonight and the score pad ball chip never offer it', carry='status=proShop') as s:

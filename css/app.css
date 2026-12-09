@@ -1137,3 +1137,6 @@ html[data-brand=wraith][data-theme=dark]{
 }
 
 .sug-row{display:flex;align-items:center;gap:8px;font-size:.78rem;line-height:1.3;color:var(--text-2)}.sug-row[hidden]{display:none}.sug-txt{flex:1;min-width:0}.sug-txt b{color:var(--text)}.sug-row .btn{min-height:44px;min-width:64px;flex:none}
+
+/* v99 swap sheet: orb + name + one fit line per row; groups Ready to bring / At home / At the pro shop; the sheet head stays pinned while the list scrolls. */
+.swap-cand{grid-template-columns:auto 1fr;align-items:center;column-gap:10px}.swap-cand .swap-txt{display:grid;gap:2px;min-width:0}

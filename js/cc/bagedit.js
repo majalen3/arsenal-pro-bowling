@@ -24,24 +24,26 @@ export function swapEffect(from, to) {
   return 'Same strength and shape: little changes.';
 }
 
-// Candidates to swap in for fromId. A spare row only offers other spare balls (isSpareBall); never a hook ball.
+// v99 (owner, 9 December 2026): Swap lists every owned ball that is not in tonight's bag, except retired ones (deleted balls are already
+// out of P.owned). Before, At the pro shop balls were dropped (ST.offered) and a spare row listed only other spare balls, so the spare's
+// Swap sheet could be empty. Groups, in order: Ready to bring (a ball saved with no status counts as Ready, ST.statusOf), At home, At the
+// pro shop. Picking a ball that is not Ready marks it Ready to bring (the screens do that), so it stays packed.
+export const swapOffered = o => !!o && ST.statusOf(o) !== 'retired';
 export function swapPlan(P, bag, fromId) {
   const from = ST.itemOfOwned(P, fromId); if (!from) return null;
   const packed = new Set(ST.packedIds(P, bag));
   const spareSwap = !!(bag && bag.spare === fromId);
-  let list = Object.keys(P.owned || {}).map(id => ST.itemOfOwned(P, id)).filter(x => x && x.ownedId !== fromId && !packed.has(x.ownedId) && ST.offered(x));
-  if (spareSwap) list = list.filter(x => isSpareBall(x, x.cat));
+  const list = Object.keys(P.owned || {}).map(id => ST.itemOfOwned(P, id)).filter(x => x && x.ownedId !== fromId && !packed.has(x.ownedId) && swapOffered(P.owned[x.ownedId]));
   const row = x => Object.assign({}, x, { effect: swapEffect(from, x) });
   const mine = list.filter(x => x.status === 'inBag').map(row);
   const home = list.filter(x => x.status === 'benched').map(row);
+  const shop = list.filter(x => x.status === 'proShop').map(row);
   const nameSort = (a, b) => (a.name || '').localeCompare(b.name || '');
   mine.sort(nameSort); home.sort(nameSort);
   return {
     from, spareSwap, title: spareSwap ? `Swap spare · ${from.name}` : `Swap ${from.name}`,
-    mine, home, empty: !list.length,
-    emptyText: spareSwap
-      ? 'No other spare ball Ready to bring or At home. Change a ball’s Status on its page, or add a spare ball.'
-      : 'No other ball Ready to bring or At home. Change a ball’s Status on its page.'
+    mine, home, shop, empty: !list.length,
+    emptyText: 'Every other ball you own is already in tonight’s bag, or retired.'
   };
 }
 
@@ -49,12 +51,8 @@ export function swapPlan(P, bag, fromId) {
 // Swapping the spare only accepts another spare ball and keeps the spare role; a hook ball is a no-op.
 export function swap(P, bag, fromId, toId) {
   const nb = base(bag);
-  if (!toId || toId === fromId || !P.owned[toId] || !ST.offered(P.owned[toId])) return nb;
+  if (!toId || toId === fromId || !P.owned[toId] || !swapOffered(P.owned[toId])) return nb;   // v99: any owned ball but a retired one
   const spareSwap = nb.spare === fromId;
-  if (spareSwap) {
-    const to = ST.itemOfOwned(P, toId);
-    if (!to || !isSpareBall(to, to.cat)) return nb;
-  }
   nb.slots = nb.slots.filter(s => s.owned !== toId);
   const sl = slotFor(P, toId), j = nb.slots.findIndex(s => s.owned === fromId);
   if (j >= 0) nb.slots[j] = sl; else nb.slots.push(sl);
