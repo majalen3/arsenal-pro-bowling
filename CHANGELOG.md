@@ -1,5 +1,10 @@
 # Changelog
 
+## Running total in Game and in-progress games in the Log Book — 2026-12-10 America/Chicago; offline build v112
+- **Game (Sprint 3).** The frame strip already showed each scored frame's cumulative score from `scoreGame` (via `quicklog.stateOf`); strike/spare bonuses stay blank until their next balls are thrown. New: a short line under the frame strip shows the current running total, e.g. "Total 46", once at least one frame is scored (hidden when the game is done or while fixing a frame). No animation added.
+- **Log Book (Sprint 3).** A night with an unfinished game read "In progress · 1 strikes on 3 first balls". It now reads "In progress · 1 strike on 3 first balls · 46 so far" (running total = last scored frame). The games count and average still use finished games only.
+- New unit test `tests/data/running_total.test.mjs`. Cache `arsenal-pro-v112` / BUILD `v112`.
+
 ## One version string and honest README wording — 2026-12-10 America/Chicago; offline build v111
 - **One version (Sprint 2, A-6).** `BUILD` in `js/cc/feedback.js` is the one app version. Me > About showed "Version 1.1.0" while the Changelog said offline build v110; About now shows "Version v111" from BUILD. `js/screens/more.js` re-exports BUILD as `VERSION`, so the export sheet footer and Me > Tests and usage use it too. The feedback and survey consent lines already used BUILD. `sw.js` CACHE stays a separate bump (it can't import); the two test pins (`now_v87`, `rename_migrate`) now assert CACHE === 'arsenal-pro-' + BUILD instead of a hardcoded version, and the e2e About check reads BUILD.
 - **README (Sprint 2, A-6).** The Arsenal row said "a grid of your balls (picture and name, …)". The app ships no ball photos; tiles draw a coloured ball icon (`.ball-orb`). Now: "a grid of your balls (a drawn coloured ball icon and name, sortable; …)".

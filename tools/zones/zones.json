@@ -148,6 +148,7 @@
       "allow": [],
       "unit": [
         "tests/data/scoring_fix.test.mjs",
+        "tests/data/running_total.test.mjs",
         "tests/data/cc1.test.mjs"
       ],
       "browser": [

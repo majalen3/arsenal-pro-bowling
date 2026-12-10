@@ -91,7 +91,10 @@ export async function render({ query } = {}) {
     const line = x => { const s = x.stats; if (s.avg != null) return `${s.games} game${s.games === 1 ? '' : 's'} \u00b7 ${s.avg} avg${s.games > 1 ? ' \u00b7 ' + s.series + ' series' : ''}`;
       if (s.ltx) return `${s.ltx.shots} shots \u00b7 ${s.ltx.strikes} strikes \u00b7 ${s.ltx.spareMade}/${s.ltx.spare} spares`;
       if (x.ruby) return `${x.ruby} Ruby shot${x.ruby === 1 ? '' : 's'} \u00b7 predicted vs measured`;
-      const t = s.throws; return t ? `In progress \u00b7 ${t.strikes} strikes on ${t.first} first balls` : 'Saved'; };
+      const t = s.throws; if (!t) return 'Saved';
+      // v112: an in-progress game shows its current running total (last scored frame from scoreGame); pending strike/spare frames stay blank.
+      const open = (x.games || []).filter(g => !g.complete && g.throws && g.throws.length), rt = open.map(g => { const c = (g.frames || []).map(f => f.cum).filter(v => v != null); return c.length ? c[c.length - 1] : null; }).filter(v => v != null).pop();
+      return `In progress \u00b7 ${t.strikes} strike${t.strikes === 1 ? '' : 's'} on ${t.first} first ball${t.first === 1 ? '' : 's'}${rt != null ? ` \u00b7 ${rt}\u00a0so\u00a0far` : ''}`; };
     // IA P2: Results opens on the last night's recap (same headline as the night view), with Fix a frame one tap away.
     const last = list[0], ls = last.stats || {}, tn = today(), yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, isTonight = last.date === tn;
     const stat = h('div', { class:'lb-stat', id:'lbStat' }, statTile('games', String(ls.games || (ls.ltx ? 1 : 0)), isTonight ? 'games tonight' : last.date === yday() ? 'games last night' : last.date ? `games on ${fmt(last.date)}` : 'games last time'),

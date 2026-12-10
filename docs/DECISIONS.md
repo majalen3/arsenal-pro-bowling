@@ -693,3 +693,8 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 ## v111: one version string (A-6) and honest README photo wording — 10 December 2026 (America/Chicago)
 - **Single source:** `BUILD` in `js/cc/feedback.js`. In-app displays import it (Me > About via `VERSION` re-exported from `js/screens/more.js`; export sheet footer; Me > Tests and usage; feedback/survey consent). `sw.js` CACHE cannot import modules, so it is still bumped by hand, and tests assert `CACHE === 'arsenal-pro-' + BUILD`. Future bumps: BUILD, sw.js CACHE, CHANGELOG.
 - **README:** "picture and name" → "a drawn coloured ball icon and name". No ball photos ship; none added (owner OK needed for photos).
+
+## v112: running total in Game, in-progress games in the Log Book (Sprint 3) — 10 December 2026 (America/Chicago)
+- **Scorer:** the existing `scoreGame` (`js/data/scoring.js`) already returns `cum`, one running total per frame, null while a strike/spare bonus is pending. `quicklog.stateOf` copies it to `frames[i].cum`. No second scorer.
+- **Game:** per-frame cumulative numbers already rendered under each frame. Added the current running total (last non-null cum) as a short right-aligned line `#qlRun` under the frame strip, "Total N" (owner: keep it as short as possible; the header pill wrapped at 360px). Hidden when the game is done or while fixing a frame.
+- **Log Book:** the night line for an in-progress game appends "· N so far" from the unfinished game's frames, with non-breaking spaces so "N so far" stays on one line. `stats.games` / `stats.avg` unchanged (finished games only).

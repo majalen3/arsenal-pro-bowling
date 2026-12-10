@@ -446,6 +446,8 @@ export async function render(o = {}) {
     const log = kind => push([Q.throwOf(kind, st.standing, { leave: [...ql.leave], foul: ql.foul })]);
     // Two-tap spare (scoring fix 1): pins left on ball 1, then one tap writes the leave and the spare.
     const spareNow = () => { const t1 = Q.throwOf('leave', st.standing, { leave: [...ql.leave] }); return push([t1, { down: t1.leave.length, leave: [], foul: false }]); };
+    // v112: current running total = last scored frame from scoreGame, on its own line under the frame strip so the header pill never wraps.
+    const runCums = (live.frames || []).map(f => f.cum).filter(v => v != null), runNow = runCums.length ? runCums[runCums.length - 1] : null;
     const frames = h('div', { class: 'frames', id: 'qlFrames', role: 'list', 'aria-label': `Game ${game} frames` }, ...Array.from({ length: 10 }, (_, i) => {
       const fr = live.frames[i], fixable = fr && fr.marks.length && (live.done || i < live.frame - 1);
       const cls = 'fr' + ((edit ? i === edit.f - 1 : !live.done && i === live.frame - 1) ? ' cur' : '') + (fixable ? ' fixable' : '');
@@ -457,6 +459,7 @@ export async function render(o = {}) {
       h('span', { class: 'pill', id: 'qlWhere', text: edit ? `Fixing ${league ? (who === 'me' ? 'your ' : nameOf(who) + '\u2019s ') : ''}frame ${edit.f} \u00b7 ball ${st.roll}` : st.done ? `Final ${st.total}` : team && team.up ? `Up: ${team.up.name} \u00b7 frame ${st.frame}` : `Frame ${st.frame} \u00b7 ball ${st.roll}` }));
     // C3: "Saved ✓" flashes once per new write, then fades; the text stays for screen readers and the frame strip shows the result.
     const fresh = savedMsg && savedMsg !== shownMsg; shownMsg = savedMsg;
+    const runLine = runNow != null && !st.done && !edit ? h('p', { class: 'small muted ql-run', id: 'qlRun', text: `Total ${runNow}` }) : null;
     const saved = h('p', { class: `ql-saved small ${fresh ? 'ql-flash' : 'ql-quiet'}`, id: 'qlSaved', role: 'status', text: savedMsg });
     const chip = credit && meUp && !(live.done && !edit) ? h('button', { class: 'chip ql-ball', id: 'qlBall', 'aria-expanded': String(ballOpen), 'aria-controls': 'qlBallPick', onclick: () => { ballOpen = !ballOpen; draw(); } },
       h('span', { class: 'chip-k', text: credit === spareBall && facingLeave ? 'Spare ball ' : 'Ball ' }), credit.name, h('span', { class: 'sr-only', text: ', change' })) : null;
@@ -465,7 +468,7 @@ export async function render(o = {}) {
       bg.spare ? h('button', { class: 'btn ghost ql-rule', id: 'qlSpareRule', 'aria-pressed': String(!!prefs().spareRule), onclick: () => { setPrefs({ spareRule: !prefs().spareRule }); draw(); } },
         `Spares with ${balls[balls.length - 1].name}: ${prefs().spareRule ? 'on' : 'off'}`) : null,
       h('button', { class: 'btn ghost ql-rule', id: 'qlBallDone', onclick: () => { ballOpen = false; draw(); } }, 'Back to scoring')) : null;
-    const card = h('div', { class: 'card', id: 'tnLog' }, head, frames, h('div', { class: 'row between ql-sub' }, saved, chip || ''));
+    const card = h('div', { class: 'card', id: 'tnLog' }, head, frames, runLine, h('div', { class: 'row between ql-sub' }, saved, chip || ''));
     if (live.done && !edit) {
       card.append(h('p', { class: 'coach', text: `${team && team.mode === 'baker' ? 'Team ' : ''}${st.total} in game ${game}.` }));
       if (Number(st.total) === 300) {

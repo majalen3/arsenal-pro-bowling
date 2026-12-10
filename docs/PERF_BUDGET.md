@@ -56,6 +56,7 @@ Measured and **not** adopted: a static tab bar in `index.html` (FCP -75 ms only;
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v112 | JS limit 1,256,000 -> 1,257,000 (measured 1,256,479) | Sprint 3: running total in the Game header and in-progress running total in the Log Book. No new module. |
 | v110 | JS limit 1,255,000 -> 1,256,000 (measured 1,255,621) | Sprint 2 A-4/A-5: pwText/pwPct guard and logged-games Bowler Card headline. No new module. |
 | v109 | JS limit 1,253,000 -> 1,255,000 (measured 1,254,520) | Sprint 2 A-2: left-hand single source of truth and legacy-key migration in cc/hand.js. No new module. |
 | v108 | JS limit 1,252,000 -> 1,253,000 (measured 1,252,715) | Sprint 2 P1-3: brand-aware Arsenal search helper and plastic-last Strongest sort in cc/armory.js. No new module. |

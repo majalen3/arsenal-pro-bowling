@@ -74,7 +74,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Locked (SHA-256 pinned):** `js/data/scoring.js`
 - **Public interface:** `js/data/scoring.js`
 - **May import:** nothing outside the zone
-- **Tests that cover it:** `scoring_fix.test.mjs`, `cc1.test.mjs`, Journey J04 solo game
+- **Tests that cover it:** `scoring_fix.test.mjs`, `running_total.test.mjs`, `cc1.test.mjs`, Journey J04 solo game
 
 #### EVENT_LOG (locked): Event log schema, events, migrations, projection
 
