@@ -713,3 +713,8 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Pocket %:** persisted in existing `ap_prefs` (`slOpt`), no new storage key. Restored only when the saved key, laydown and target match the lane.
 - Engine untouched.
 - **Core map decision (owner, 10 December 2026):** keep dots at their true positions; the app never misplaces data. Removed the display-only separation push and the identical-spec ring offset. Dots within 14 px merge into one marker labelled with the cluster numbers if they fit, else "N +k". Legend line: "…: same spot on this chart". Numbers are used at every width.
+
+## v115: real 404 view and nav active state (Sprint 3, last item) — 10 December 2026 (America/Chicago)
+- **404:** router fallback to Bag replaced by `NOT_FOUND` in `js/router.js` (no new module; module budget is at 130/130). Empty-state pattern, primary Go to Bag, secondary Help (`#/guide`). Tab key `notfound`, so no tab gets `aria-current`. The roadmap's acceptance also names links to Bag builder and Patterns; the owner asked for Bag + Help, which is what shipped.
+- **Pages 404.html:** meta refresh + static link, absolute `/arsenal-pro-bowling/` paths (GitHub serves 404.html for any missing path, so relative URLs would resolve against the bad path). No script.
+- **Nav:** route walk found unknown routes as the only mismatches (Bag highlighted). Known redirects (`#/strike`, `#/building`, `#/game`, `#/sessions`, `#/more`, `#/patterns`) land on their new home with the right tab.

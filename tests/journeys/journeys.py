@@ -1157,3 +1157,42 @@ async def j22_model_truth(j):
         await p.reload(); await j.settle(2500)
         again = await j.data("() => { const o = document.getElementById('optOut'); return o && !o.hidden ? o.innerText.replace(/\\s+/g, ' ') : ''; }")
         s.check(again == first and again != '', f'after reload: "{again[:80]}"')
+
+# ---------- J23 v115: real 404 view + bottom-tab active state on every route ----------
+J23_EXPECT = [  # (route, expected hash after redirects, expected aria-current tab or None, tab bar visible)
+    ('/bag', '#/bag', 'bag', True), ('/bag?view=all', '#/bag?view=all', 'arsenal', True), ('/arsenal', '#/arsenal', 'arsenal', True),
+    ('/arsenal/insights', '#/arsenal/insights', 'arsenal', True), ('/arsenal/sheet', '#/arsenal/sheet', 'arsenal', True),
+    ('/ball/rattler-big-bite', '#/ball/rattler-big-bite', 'arsenal', True), ('/compare?ids=rattler-big-bite,super-nova', '#/compare?ids=rattler-big-bite,super-nova', 'arsenal', True),
+    ('/add-ball', '#/add-ball', 'arsenal', True), ('/team', '#/team', 'bag', True), ('/conduct', '#/conduct', 'bag', True),
+    ('/drill-card', '#/drill-card', 'bag', True), ('/prep', '#/prep', 'bag', True),
+    ('/tonight', '#/tonight', 'tonight', True), ('/lane', '#/lane', 'tonight', True), ('/target', '#/target', 'tonight', True), ('/strike', '#/lane', 'tonight', True),
+    ('/results', '#/results', 'results', True), ('/session/x', '#/session/x', 'results', True), ('/card', '#/card', 'results', True), ('/wrapped', '#/wrapped', 'results', True),
+    ('/me', '#/me', None, True), ('/me/usage', '#/me/usage', None, True), ('/me/drill-card', '#/me/drill-card', None, True), ('/kit', '#/kit', None, True), ('/import', '#/import', None, True),
+    ('/learn', '#/learn', None, True), ('/learn/patterns', '#/learn/patterns', None, True), ('/pattern/2024-pba-shark', '#/pattern/2024-pba-shark', None, True),
+    ('/glossary', '#/glossary', None, True), ('/guide', '#/guide', None, True),
+    ('/bowl', '#/bowl', None, False), ('/welcome', '#/welcome', None, False),
+    ('/nope', '#/nope', None, True), ('/ball/', '#/ball/', None, True), ('/xyz/abc', '#/xyz/abc', None, True)]
+J23_STATE = """() => { const tb = document.getElementById('tabs'); return { hash: location.hash, title: document.title,
+  cur: [...document.querySelectorAll('#tabs .tab[aria-current="page"]')].map(a => a.dataset.tab), hidden: tb.hidden || getComputedStyle(tb).display === 'none',
+  nf: !!document.getElementById('notFound') }; }"""
+async def j23_nav(j):
+    await boot(j, 'righty')
+    async with j.step('v115 P1-9: bottom-tab highlight and aria-current match the open page on every route') as s:
+        bad = []
+        for i, (r, want_hash, want_tab, want_bar) in enumerate(J23_EXPECT):
+            await j.page.goto(j.run.base + f'?j23={i}#' + r); await j.settle(700)
+            st = await j.data(J23_STATE)
+            got = st['cur'][0] if len(st['cur']) == 1 else (None if not st['cur'] else st['cur'])
+            bar = not st['hidden']
+            if st['hash'] != want_hash or got != want_tab or len(st['cur']) > 1 or bar != want_bar:
+                bad.append(f"{r}: hash {st['hash']} tab {got} bar {'shown' if bar else 'hidden'} (want {want_hash}, {want_tab}, {'shown' if want_bar else 'hidden'})")
+        s.check(not bad, f'{len(J23_EXPECT)} routes checked; mismatches: {bad or "none"}')
+    async with j.step('v115 P1-8: #/nope shows the Page not found view with Go to Bag and Help, no silent redirect') as s:
+        await j.page.goto(j.run.base + '?j23nf#/nope'); await j.settle(700)
+        st = await j.data(J23_STATE)
+        s.check(st['nf'] and st['hash'] == '#/nope' and st['title'].startswith('Page not found'), f"not-found view shown, hash kept ({st['hash']}, {st['title']})")
+        links = await j.data("() => [...document.querySelectorAll('#notFound .btn')].map(b => b.textContent.trim() + '->' + (b.getAttribute('href') || 'button'))")
+        s.check(links == ['Go to Bag->button', 'Help->#/guide'], f'actions: {links}')
+        await j.tap('#notFound .btn.primary'); await j.settle(700)
+        st2 = await j.data(J23_STATE)
+        s.check(st2['hash'] == '#/bag' and st2['cur'] == ['bag'], f"Go to Bag opens Bag ({st2['hash']}, {st2['cur']})")
