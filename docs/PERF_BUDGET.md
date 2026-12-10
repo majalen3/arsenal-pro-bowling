@@ -56,6 +56,7 @@ Measured and **not** adopted: a static tab bar in `index.html` (FCP -75 ms only;
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v119 | JS limit 1,266,500 -> 1,271,000 (measured 1,270,545) | Sprint 4 P2-4: "How the lane model works" explainer page (text in the existing Learn module, no new module). Smallest round amount that fits. |
 | v118 | CSS 101,700 -> 101,900 (measured 101,818) | Sprint 4 A-3: Patterns contrast scrim |
 | v117 | CSS 101,200 -> 101,700 (measured 101,624) | Sprint 4 P2-2: wider desktop layout at 1024px+ (screens up to 1200px, Arsenal 5-across ball grid, Log Book / Insights / Me 2-column cards) |
 | v114 | JS limit 1,261,000 -> 1,266,500 (measured 1,266,390); CSS 100,800 -> 101,100 (measured 101,024) | Sprint 3: numbered core map + legend, pocket % persistence, league Insights tests. No new module. Smallest amounts that fit. |
