@@ -748,3 +748,9 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Decision (owner, 10 Dec 2026):** fix the live probe failures from the v119 post-deploy run. Don't mask them in `known_issues.json`.
 - **Requests:** the network-idle wait (5 s cap) moved from J23 into the shared runner, so every journey's `goto`/`reload` waits for in-flight requests first.
 - **Contrast:** the /results hit was a timing artifact. Axe sampled the 220 ms screen fade-in, not a real low-contrast state (resting contrast of the unselected segment text is ≥ 6.5:1 in all looks). Fixed in the test runner by waiting for the mounted screen to settle before axe. No app CSS change.
+
+## Best line button on Strike line (BA-25) — 10 December 2026 (America/Chicago), v121
+- **Owner ask:** a visible way to get the highest pocket %. Added an always-visible ghost "Best line" button (44 px). It is not gold, because gold is reserved for the screen's one primary action.
+- **Tie:** `find()` defaults to tie 3, but `forgive()` (Optimize and Best line) already calls it with tie 0 and a wider pool (top 40, 8 variants), so Best line takes the highest pocket %. If no line beats the current line, it says "Already your best line" and doesn't move it. The tie rule is extracted as `pickByTie()` for testing.
+- **Auto-optimize unchanged:** opening a ball with `?ball=` and switching balls still auto-runs the same sweep. Best line is an extra manual way in, not a replacement.
+- **Fix:** a `null` child was printed as the text "null" under "Already your best line"; nulls are now filtered out.

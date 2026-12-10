@@ -66,3 +66,17 @@ test('Optimize from any line on the lane (v77): the "before" is that exact line,
     assert.equal(again.forgiving.lay, bad.forgiving.lay); assert.equal(again.forgiving.arrows, bad.forgiving.arrows);
   }
 });
+
+// v121 BA-25: tie 0 = highest pocket % only; tie 3 may hand the win to a roomier line within 3 points.
+test('pickByTie: tie 0 picks the top pocket %, tie 3 can pick a roomier line within 3 points', () => {
+  const pick = [{ lay: 10, pocket: 80, room: 1 }, { lay: 14, pocket: 78, room: 2.5 }, { lay: 18, pocket: 77, room: 3 }];
+  assert.equal(F.pickByTie(pick, 0).lay, 10);
+  assert.equal(F.pickByTie(pick, 3).lay, 18);
+  const tieTop = [{ lay: 10, pocket: 80, room: 1 }, { lay: 12, pocket: 80, room: 2 }];
+  assert.equal(F.pickByTie(tieTop, 0).lay, 12, 'equal pocket %: more room wins even at tie 0');
+});
+test('forgive() searches with tie 0: its Forgiving line has the top pocket % of the scored pool', () => {
+  const r = run(1.5), w = F.find(ball, { ...profile, top: 40, tie: 0, variants: 8 });
+  assert.equal(r.forgiving.pocket, w.search.pocket);
+  assert.ok(r.forgiving.pocket >= w.best.pocket);
+});

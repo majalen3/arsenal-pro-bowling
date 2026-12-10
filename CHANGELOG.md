@@ -1,5 +1,11 @@
 # Changelog
 
+## Best line button on Strike line (BA-25) — 2026-12-10 America/Chicago; offline build v121
+- **Always-visible "Best line" button** (`#bestLine`, ghost style, 44 px tall) in the Strike line action row, next to the "Re-check" button (which still appears only when the line is dirty). Hidden for balls the model can't use, along with the rest of the lane grid.
+- It runs the same Forgiving sweep as Optimize. That sweep searches with tie 0 (highest pocket % only). The result carries the "estimate" label and shows "N% pocket (was M%)" when it moved the line. Undo stays.
+- Fixed a stray "null" printed under "Already your best line" (a `null` child passed to `replaceChildren`).
+- The tie rule is now one pure function, `pickByTie()`, in `cc/strikeline.js`, with unit tests in `tests/data/forgiving.test.mjs`. `simulatePath` untouched.
+
 ## Journey probes: network-idle before navigation, axe after the screen settles — 2026-12-10 America/Chicago; offline build v120
 - **Network-idle wait (shared).** The journey runner now waits for network idle (capped at 5 s) before every full navigation or reload, by wrapping `page.goto`/`page.reload` in `lib.Journey`. This is the v118 J23 approach, now shared by every journey; the J23-only copy was removed. It stops journeys from aborting in-flight fetches such as `data/patterns-index.json` (`probe/J09/requests`).
 - **Axe contrast on /results.** `probe/results/axe` (color-contrast ×8 on `button[data-v="lines"]`) came from axe running while the `.screen` fade-in (`in`, 220 ms) was still going: paused mid-fade at opacity ~0.36–0.64, axe reports the segmented buttons and muted text below AA; at rest every look is ≥ 6.5:1. The screen audit now waits until the route screen is mounted and stable for 3 frames (capped at 3 s) before waiting for animations. No CSS change; nothing visible changes.

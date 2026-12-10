@@ -90,7 +90,8 @@ export function render({ query } = {}) {
   // on the lane, puts the best stand and target on the lane and shows pocket % (estimate) vs the line it replaced, the miss room, and Undo.
   const strikeLine = h('p', { class:'coach', id:'laneStrike', role:'status' });
   const optBtn = h('button', { class:'btn ghost sm', id:'optimize', type:'button', hidden:true, onclick:() => optimize() }, h('span', { id:'optLbl', text:'Re-check' }));
-  const optRow = h('div', { class:'opt-row', id:'optRow' }, optBtn);
+  const bestBtn = h('button', { class:'btn ghost', id:'bestLine', text:'Best line', onclick:() => optimize({ best:true }) });
+  const optRow = h('div', { class:'opt-row', id:'optRow' }, bestBtn, optBtn);
   const optOut = h('div', { class:'opt-out', id:'optOut', 'aria-live':'polite', hidden:true });
   const sugRow = h('div', { class:'sug-row', id:'suggestRow', hidden:true });   // v98: one compact row, only when another ball is clearly better
   let foundAt = null, optGen = 0, atOpen = null;
@@ -183,7 +184,7 @@ export function render({ query } = {}) {
     el.querySelector('#deckMirror').hidden = !lefty;
     el.querySelector('#deckCard').dataset.tone = tone;
     el.querySelector('#deckCap').innerHTML = `Pin action: approximate 2-D model, assumed 15 lb ball, no spin. <a href="${DEFL_DOC}" target="_blank" rel="noopener">Full write-up</a>`;
-    lastKey = key; paintOpt(); showRecheck(); optBtn.disabled = optBtn.hasAttribute('aria-busy');
+    lastKey = key; paintOpt(); showRecheck(); for (const b of [optBtn, bestBtn]) b.disabled = b.hasAttribute('aria-busy'); 
     if (sugRow.dataset.id === ballKey(b)) showSuggest(null);
     queueSuggest();
   }
@@ -237,10 +238,10 @@ export function render({ query } = {}) {
     if (!opt) { optOut.replaceChildren(); return; }
     optOut.dataset.pocket = String(opt.pocket); optOut.dataset.was = String(opt.was); optOut.dataset.room = `${opt.room.left}/${opt.room.right}`;
     const room = h('span', { class:'opt-room', text:`Room ${half(pwText(opt.room && opt.room.left))} left \u00b7 ${half(pwText(opt.room && opt.room.right))} right` });
-    optOut.replaceChildren(
+    optOut.replaceChildren(...[
       h('div', { class:'opt-line' }, h('span', { class:'prov', 'data-prov':'model', text:'estimate' }), ' ', opt.same ? h('b', { text:'Already your best line' }) : h('b', { text:`${pwPct(opt.pocket)} pocket` }), opt.same ? null : ` (was ${pwPct(opt.was)})`),
       h('div', { class:'opt-line' }, opt.same ? `${pwPct(opt.pocket)} pocket \u00b7 ` : null, room),
-      opt.same ? null : h('details', { class:'small opt-why', id:'optWhy' }, h('summary', { text:'Why is this different from the Strike line?' }), h('p', { class:'muted', text:optWhy(opt) })));
+      opt.same ? null : h('details', { class:'small opt-why', id:'optWhy' }, h('summary', { text:'Why is this different from the Strike line?' }), h('p', { class:'muted', text:optWhy(opt) }))].filter(Boolean));
     optRow.querySelector('#optUndo')?.remove();
     if (!opt.same) optRow.append(h('button', { class:'btn ghost', id:'optUndo', type:'button', 'aria-label':'Undo: back to the line before Optimize', onclick:undoOpt }, h('span', { html:icon('undo') }), h('span', { text:'Undo' })));
     optOut.setAttribute('aria-label', `Estimate from the model, not a measurement. ${opt.same ? 'Already your best line. ' : ''}Pocket ${pwText(opt.pocket)} percent, ${pwText(opt.was)} before. You can miss ${half(pwText(opt.room && opt.room.left))} board left or ${half(pwText(opt.room && opt.room.right))} right at the arrows and still enter the pocket window.`);
@@ -265,7 +266,8 @@ export function render({ query } = {}) {
     const cat = app.ball; if (!modelOK(cat) || optBtn.disabled) return;
     if (!opts.auto) { UX.count('optimize.used'); UX.once('first.optimize'); }   // on-device counts; sent only as opt-in totals
     const gen = ++optGen;
-    optBtn.disabled = true; optBtn.setAttribute('aria-busy', 'true'); optBtn.querySelector('#optLbl').textContent = 'Checking\u2026';
+    for (const b of [optBtn, bestBtn]) { b.disabled = true; b.setAttribute('aria-busy', 'true'); }
+    optBtn.querySelector('#optLbl').textContent = bestBtn.textContent = 'Checking\u2026';
     loadF().then(() => new Promise(r => setTimeout(r, 20))).then(() => {
       if (gen !== optGen) return;
       try {
@@ -282,7 +284,7 @@ export function render({ query } = {}) {
         saveOpt(opt);   // v114 P1-7: keep the Optimize pocket % across navigation and reload (existing ap_prefs key)
         if (opts.auto) autoMark();
         paintOpt(); showRecheck();
-      } finally { if (gen === optGen) { optBtn.disabled = false; optBtn.removeAttribute('aria-busy'); optBtn.querySelector('#optLbl').textContent = 'Re-check'; } }
+      } finally { if (gen === optGen) { for (const b of [optBtn, bestBtn]) { b.disabled = false; b.removeAttribute('aria-busy'); } optBtn.querySelector('#optLbl').textContent = 'Re-check'; bestBtn.textContent = 'Best line'; } }
     });
   }
   let qKey = '';

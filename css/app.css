@@ -1176,3 +1176,4 @@ html[data-brand=wraith][data-theme=dark]{
 }
 /* v118 A-3 */
 .screen:has(#patList) .list-tools,.screen:has(#patList) .plist,.screen.detail:has(.heat)>.stack{background:color-mix(in srgb,var(--bg) 78%,transparent);border-radius:var(--r-lg)}
+#bestLine{min-height:var(--tap);min-width:var(--tap)}
