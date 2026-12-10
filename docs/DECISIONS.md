@@ -676,3 +676,7 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Helpers.** `exampleSets()` and `fitBalls()` in `js/data.js` hold the filter so the screens cannot drift. Test: `tests/data/recs_verified.test.mjs`; browser acceptance: `recs` cycle in `tests/e2e.py` (fresh profile, Insights, follow each suggestion, lane renders a line).
 - **Left alone.** The bowler's own balls (Bag, Tonight) are not catalogue suggestions; an owned ball with no lane line still says so, and the lane now offers a picker. Engine and `simulatePath` untouched.
 
+
+## v108: Brand-aware Arsenal search and Strongest sort (P1-3) — 10 December 2026 (America/Chicago)
+- **Search.** `matchesQuery(item, q)` in `js/cc/armory.js`: haystack = catalogue brand + owned name + shown name + core name/core, lower-cased with punctuation turned into spaces. Every query word must be a substring, so brand, model and brand + model queries all match, partial and case-insensitive.
+- **Strongest metric.** The app's oil-tag strength level 1-5 (`levelOf`, `js/cc/rank.js`: heavy 5, heavy/medium 4, medium 3, medium/light 2, light 1), descending. It is the same level Bag and the advisor use. Order: known levels high to low, then balls with no level (or a non-numeric level), then plastic / polyester balls (`isPlasticBall`, cover text only) last, because a plastic spare goes straight. Ties by name.

@@ -1554,7 +1554,7 @@ async def armgrid_cycle(b):
     await p.goto(BASE + '?ag1#/arsenal'); await p.wait_for_selector('#armList [data-own]')
     INFO = """async () => { const [h, c, r] = await Promise.all([import('./js/hub.js'), import('./js/cc/cats.js'), import('./js/cc/rank.js')]); const P = h.proj();
       return [...document.querySelectorAll('#armList [data-own]')].map(li => { const o = P.owned[li.dataset.own], cat = c.catOf(o.catalogId);
-        return { id: li.dataset.own, name: li.querySelector('.arm-tile-name').textContent.replace('\\u2605 ', ''), brand: cat && cat.brand || '', level: cat ? r.levelOf(cat) : null, created: o.createdTs || 0 }; }); }"""
+        return { id: li.dataset.own, name: li.querySelector('.arm-tile-name').textContent.replace('\\u2605 ', ''), brand: cat && cat.brand || '', level: cat ? r.levelOf(cat) : null, plastic: !!(cat && /polyester|plastic/i.test(`${cat.cover || ''} ${cat.role || ''}`)), created: o.createdTs || 0 }; }); }"""
     tiles = await p.evaluate("() => [...document.querySelectorAll('#armList .arm-tile')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; })")
     cols = sorted({t[0] for t in tiles}); check(len(tiles) == 10 and len(cols) == 3, f'[armgrid] 360: 10 tiles, 3 columns {cols}')
     check(all(t[1] >= 44 and t[2] >= 44 for t in tiles), f'[armgrid] every tile is at least 44 px {[t[1:] for t in tiles][:3]}')
@@ -1574,7 +1574,9 @@ async def armgrid_cycle(b):
     r = await sort_by('brand'); bs = [x['brand'] for x in r]; known = [x for x in bs if x]
     check(known == sorted(known) and bs[:len(known)] == known and len(set(known)) > 1, f'[armgrid] sort Brand: A-Z, unknown last {sorted(set(bs))}')
     r = await sort_by('strength'); lv = [x['level'] for x in r]; lk = [x for x in lv if x is not None]
-    check(lk == sorted(lk, reverse=True) and lv[:len(lk)] == lk and len(set(lk)) > 1, f'[armgrid] sort Strongest to weakest {lv}')
+    # v108 P1-3: plastic spares go last, after balls with no strength data; the hook balls keep level 5 -> 1, unknown after known.
+    hp = [x['level'] for x in r if not x['plastic']]; hk = [x for x in hp if x is not None]; pl = [x['plastic'] for x in r]
+    check(hk == sorted(hk, reverse=True) and hp[:len(hk)] == hk and pl == sorted(pl) and len(set(hk)) > 1, f'[armgrid] sort Strongest to weakest {lv} plastic {pl}')
     await shot(p, 'armgrid-sorted-strength')
     r = await sort_by('newest'); cr = [x['created'] for x in r]; check(cr == sorted(cr, reverse=True), f'[armgrid] sort Newest first {cr[:3]}')
     r = await sort_by('used'); check(len(r) == 10, '[armgrid] sort Most used keeps every ball')
