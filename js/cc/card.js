@@ -275,7 +275,7 @@ export function recapOf(list, id, { myAvg = null } = {}) {
   if (!head) for (const k of ['sparePct', 'strikePct', 'openPct']) { const x = by(k); if (x && !x.small && x.dPrev != null && Math.abs(x.dPrev) >= 5) { head = `${word[k]}: ${Math.round(x.v)}%, ${x.dPrev > 0 ? 'up' : 'down'} ${Math.abs(Math.round(x.dPrev))} points from last session.`; break; } }   // C2: only on enough chances
   if (!head && a && a.dPrev != null) head = `${a.v} average, about the same as last session (${a.prev}).`;
   if (!head) head = s.avg != null ? `${s.avg} average over ${PLURAL(s.games, 'game')}${s.high != null && s.games > 1 ? `, high ${s.high}` : ''}.`
-    : s.ltx ? `${s.ltx.strikes} strikes on ${s.ltx.first} first balls; ${s.ltx.spareMade} of ${s.ltx.spare} spares made.` : t ? `${t.strikes} strikes on ${t.first} first balls.` : me.ruby ? `${me.ruby} Ruby sensor shot${me.ruby === 1 ? '' : 's'} imported.` : 'Session saved.';
+    : s.ltx ? `${PLURAL(s.ltx.strikes, 'strike')} on ${PLURAL(s.ltx.first, 'first ball')}; ${s.ltx.spareMade} of ${s.ltx.spare} spares made.` : t ? `${PLURAL(t.strikes, 'strike')} on ${PLURAL(t.first, 'first ball')}.` : me.ruby ? `${me.ruby} Ruby sensor shot${me.ruby === 1 ? '' : 's'} imported.` : 'Session saved.';
   const sup = [];
   // Sim2 #10: the pocket part shows only once a non-strike first ball is tagged (strikes alone are not tags).
   // Sim bug 7: first-ball strikes (pocket when tagged) and spares made with the pins they left, each with its sample size.

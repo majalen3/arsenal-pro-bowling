@@ -1,5 +1,15 @@
 # Changelog
 
+## Compare shows what differs, or says why it can't — 2026-12-10 America/Chicago; offline build v113
+- **Cause (Sprint 3).** Compare's pictures are each fitted to the pocket (v73 decision), so two balls' drawn lines both end at 17.5 and look alike. The same-line numbers in the table did differ (Rattler Big Bite entry 17.5 Strike, Super Nova 19.1 High), but they sat below the pictures under the tab bar, and nothing summarised them. Hy-Road Pearl has no verified specs, so its column was blank dashes under the jargon "Specs unverified / cover not supported".
+- **Fix.** A "What's different" card now comes first. It lists only the rows that differ: RG, differential, cover, breakpoint, same-line entry (with the model call) and "Use when", taken from the catalog specs and the existing `analyze` output. One line says the numbers use the same line for all balls and that the pictures are each fitted to the pocket.
+- **Plain reasons.** A ball without verified specs gets "Hy-Road Pearl has no verified specs, so its line can't be drawn." Its cells show "—". Two balls that model the same get e.g. "AstroPhysiX and Innovator model the same on this line (entry 17.9, breakpoint 13.4 @ 38 ft), even though their specs differ." No specs are guessed.
+- The pocket-fitted pictures and the full table moved into a "Pictures and full table" fold. `simulatePath` and the engine are unchanged.
+- **Log Book.** The "Latest night" card now says "1 strike on 3 first balls" instead of "1 strikes".
+- Styling uses CSS classes with brand tokens, no inline styles (CSP `style-src 'self' 'unsafe-inline'`).
+- Budget: JS 1,257,000 -> 1,261,000; CSS 100,400 -> 100,800 (smallest that fit, owner approved).
+- New unit test `tests/data/compare_diff.test.mjs`. Cache `arsenal-pro-v113` / BUILD `v113`.
+
 ## Running total in Game and in-progress games in the Log Book — 2026-12-10 America/Chicago; offline build v112
 - **Game (Sprint 3).** The frame strip already showed each scored frame's cumulative score from `scoreGame` (via `quicklog.stateOf`); strike/spare bonuses stay blank until their next balls are thrown. New: a short line under the frame strip shows the current running total, e.g. "Total 46", once at least one frame is scored (hidden when the game is done or while fixing a frame). No animation added.
 - **Log Book (Sprint 3).** A night with an unfinished game read "In progress · 1 strikes on 3 first balls". It now reads "In progress · 1 strike on 3 first balls · 46 so far" (running total = last scored frame). The games count and average still use finished games only.

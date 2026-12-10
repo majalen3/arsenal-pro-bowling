@@ -1,4 +1,4 @@
-import { balls, rgTxt, diffTxt, coverKind, modelOK } from '../data.js';
+import { balls, rgTxt, diffTxt, coverKind, modelOK, specOK } from '../data.js';
 import { analyze, readInfo, S, sensitivity } from '../engine.js';
 import { h, icon, sheet, emptyState } from '../ui.js';
 import { createLane } from '../lane.js';
@@ -15,7 +15,7 @@ import { PATTERN_LABEL, FINISH_LABEL, CALL_LABEL, CALL_TONE, f1 } from '../label
 import { helpDot, withHelp } from './help.js';
 import { aboutAngle, releaseSource } from '../cc/provenance.js';
 import * as HAND from '../cc/hand.js';
-import { fitToPocket } from '../cc/pocketfit.js';
+import { fitToPocket, compareDiff } from '../cc/pocketfit.js';
 // sim2 #2: the Aim Box uses tonight's picked length when this preset is tonight's (same as Lane and Targeting)
 const patNow = () => { const P = proj(), sess = P ? ((P.sessions || {})[openNight(P) || ''] || {}) : {}, ft = sess.ft != null ? +sess.ft : null;
   return { preset: S.pattern, ft: ft != null && presetFor(ft) === S.pattern ? ft : null }; };
@@ -51,9 +51,15 @@ export function render({ query }) {
     h('thead', {}, h('tr', {}, h('th', { scope:'col' }, h('span', { class:'sr-only', text:'Spec' })), ...ps.map(b => h('th', { scope:'col', text:b.name })))),
     h('tbody', {}, ...rows.map(([k, fn, score]) => { const vals = ps.map((b, i) => fn(b, i)); const sc = score ? ps.map((b, i) => score(b, i)) : null; const min = sc ? Math.min(...sc) : null; const diff = new Set(vals).size > 1;
       return h('tr', { class:diff ? 'differs' : 'same' }, h('th', { scope:'row' }, k.replace(' · model',''), k.endsWith(' · model') ? h('span', { class:'prov', 'data-prov':'model', text:'model' }) : ['RG','Differential'].includes(k) ? h('span', { class:'prov', 'data-prov':'manufacturer', text:'maker / see ball' }) : null), ...vals.map((v, i) => h('td', { class:sc && sc[i] === min && diff ? 'best' : '' , text:v }))); })));
-  const el = h('section', { class:'screen compare' }, backBar('Compare', '#/arsenal'),
-    h('p', { class:'muted small pad-x' }, helpDot('ap-compare', 'Compare'), ` Same line for both: laydown ${S.release} · input; `, `${S.speed} mph`, h('span', { class:'prov', 'data-prov':releaseSource(proj().bowler?.speed, S.speed)[0], text:releaseSource(proj().bowler?.speed, S.speed)[1] }), ` ${S.rev} rpm`, h('span', { class:'prov', 'data-prov':releaseSource(proj().bowler?.rev, S.rev)[0], text:releaseSource(proj().bowler?.rev, S.rev)[1] }), ` on ${PATTERN_LABEL[S.pattern]}, ${FINISH_LABEL[S.finish]}. Highlighted rows differ; gold = closer to a model strike.`),
-    h('div', { class:'cmp-body n' + ps.length }, h('div', { class:'cmp-cols n' + ps.length }, ...cols), h('div', { class:'table-wrap' }, table)));
+  // v113: what actually differs, first. Pictures stay pocket-fitted (v73 decision), so the lane-line difference is the same-line numbers.
+  const diff = compareDiff(ps, res, { specOK, modelOK, coverKind, callLabel: c => CALL_LABEL[c] });
+  const diffCard = h('div', { class:'card cmp-diff', id:'cmpDiff' }, h('h2', { class:'card-title', text:"What's different" }), h('p', { class:'muted small', text:`Numbers use the same line for all: laydown ${S.release}, aim ${S.aim}. Pictures are each fitted to the pocket.` }),
+    h('div', { class:'cmp-diff-grid cmp-diff-head' }, h('span', {}), ...ps.map(b => h('b', { class:'small', text:b.name }))),
+    ...diff.items.map(it => h('div', { class:`cmp-diff-grid n${ps.length}` }, h('span', { class:'muted small', text:it.label }), ...it.vals.map(v => h('span', { class:v == null ? 'muted' : '', text:v == null ? '\u2014' : v })))),
+    diff.sameModel ? h('p', { class:'small', text:diff.sameModel }) : null,
+    ...diff.notes.map(t => h('p', { class:'small', text:t })));
+  const details = h('details', { class:'cmp-more' }, h('summary', { text:'Pictures and full table' }), h('div', { class:'cmp-body n' + ps.length }, h('div', { class:'cmp-cols n' + ps.length }, ...cols), h('div', { class:'table-wrap' }, table)));
+  const el = h('section', { class:'screen compare' }, backBar('Compare', '#/arsenal'), diffCard, details);
   let ls = [];
   return { el, title:'Compare', mounted() { ls = lanes.map(([cv, b, r]) => { const l = createLane(cv, { lefty:HAND.isLefty, aimBox:aimLayer(patNow) }); l.draw({ ball:b, result:r }, { animate:true }); return l; }); }, destroy() { ls.forEach(l => l.destroy()); } };
 }

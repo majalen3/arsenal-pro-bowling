@@ -56,6 +56,7 @@ Measured and **not** adopted: a static tab bar in `index.html` (FCP -75 ms only;
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v113 | JS limit 1,257,000 -> 1,261,000 (measured 1,260,704); CSS 100,400 -> 100,800 (measured 100,792) | Sprint 3: Compare "What's different" summary (code in existing pocketfit.js, no new module) and CSS classes for it (no inline styles). Owner approved smallest logged bump. |
 | v112 | JS limit 1,256,000 -> 1,257,000 (measured 1,256,479) | Sprint 3: running total in the Game header and in-progress running total in the Log Book. No new module. |
 | v110 | JS limit 1,255,000 -> 1,256,000 (measured 1,255,621) | Sprint 2 A-4/A-5: pwText/pwPct guard and logged-games Bowler Card headline. No new module. |
 | v109 | JS limit 1,253,000 -> 1,255,000 (measured 1,254,520) | Sprint 2 A-2: left-hand single source of truth and legacy-key migration in cc/hand.js. No new module. |
