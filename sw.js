@@ -4,7 +4,7 @@
 // Updates: a new worker waits and the page shows "A new version is ready · Refresh" (message 'skip').
 // Exception: upgrading from the v1 single-file app (cache 'arsenal-pro-v2'), which has no update prompt, activates immediately.
 // Offline cache v91 (brand and UI/UX polish). PR #31 (v89 predicted vs measured) and PR #32 (v90 prep card) are on main; PR #26 (v86 Ruby CSV) and PR #27 (v87 Now-phase UX) remain in this tree.
-const CACHE = 'arsenal-pro-v103';
+const CACHE = 'arsenal-pro-v104';
 const SHELL = ['./', 'index.html', 'privacy.html', 'terms.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg', 'icons/echo-stitch.svg', 'icons/icon-192.png',
   'js/main.js', 'js/store.js', 'js/ui.js', 'js/router.js', 'js/engine.js', 'js/data.js', 'js/lane.js', 'js/deck.js', 'js/pinsim.js', 'js/ctl.js', 'js/laneseed.js', 'js/labels.js', 'js/patdata.js',
   'js/screens/lane.js', 'js/screens/pickers.js', 'js/screens/arsenal.js', 'js/screens/insights.js', 'js/screens/ball.js', 'js/screens/compare.js',

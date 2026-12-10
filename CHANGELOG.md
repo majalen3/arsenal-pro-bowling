@@ -1,5 +1,10 @@
 # Changelog
 
+## Add-ball lookup times out with Cancel and catalogue fallback — 2026-12-09 America/Chicago; offline build v104
+- **Add Ball (handoff Sprint 1, P0-1).** A hung maker lookup now stops after 8 s. While it runs, a shimmer and a **Cancel lookup** button show. On timeout, Cancel, or a failed request, a catalogue ball falls back to its own catalogue specs with the note "Live lookup did not finish, so the verified catalogue specs were used." A ball with no catalogue specs goes to the manual "Add by name" form, prefilled.
+- **Welcome.** Fixed `openFam` being used without being declared (it broke `tests/foundation_smoke.py`).
+- Cache `arsenal-pro-v104` / BUILD `v104`, on top of v103 (PR #44). Do not merge without owner OK.
+
 ## Add a ball by name on Add Ball — 2026-12-09 America/Chicago; offline build v103
 - **Add Ball (roadmap P0-2).** A "Not listed? Add by name" fold under the search, opened for you when the search finds no catalogue match. It is the Welcome tour's manual Add by name form, now shared (`js/cc/ownership.js`). Only the name is required; brand and weight are optional. The ball saves as Ready to bring, blank specs stay blank, and it is marked Unverified. Works offline.
 - **Unverified tag.** Small neutral tag on the Arsenal tile and the ball page for balls added by name, including earlier ones from the Welcome tour.

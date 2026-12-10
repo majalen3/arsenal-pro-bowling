@@ -26,6 +26,8 @@ const LABEL = { rg: 'RG', diff: 'Differential', intDiff: 'Int. diff / mass bias'
   core: 'Core', symmetry: 'Core symmetry', releaseDate: 'Release date', year: 'Year', usbc: 'USBC approval', condition: 'Condition' };
 const ORDER = ['rg', 'diff', 'intDiff', 'coverstock', 'coverType', 'finish', 'core', 'symmetry', 'releaseDate', 'usbc', 'condition'];
 const LEVEL_OIL = { 5: ['heavy'], 4: ['heavy', 'medium'], 3: ['medium'], 2: ['medium', 'light'], 1: ['light'] };
+const LOOKUP_TIMEOUT_MS = 8000;
+const FALLBACK_NOTE = 'Live lookup did not finish, so the verified catalogue specs were used.';
 const OFFLINE_MSG = 'Can\u2019t reach the maker list offline. Type the name and specs.';
 // "Found on the maker page" / "Found in a saved copy of the maker page" / "Found from USBC and a public reference (not the maker)".
 const TYPE_WORDS = { maker: 'the maker page', 'archived-maker': 'a saved copy of the maker page', usbc: 'the USBC list', secondary: 'a public reference (not the maker)' };
@@ -114,6 +116,26 @@ export async function render() {
     name = name.replace(/\b(i{2,3}|iv|vi{0,3})\b/gi, m => m.toUpperCase());
     pick({ id: null, brand, name, src: 'maker', fields: {} });
   }
+  // v104 P0-1 (handoff pack upgrades.js §1 pwLookupWithFallback): a lookup that times out (8 s), is cancelled, or fails never traps the
+  // bowler. A catalogue ball falls back to its own catalogue specs, with a note saying so. A ball with no catalogue specs on file goes to the
+  // manual "Add by name" form (#44), prefilled with its name. Nothing is invented.
+  function fallbackFromLookup(why) {
+    const e = st.pick; st.look = null;
+    const hasSpecs = e && e.id && Object.keys(e.fields || {}).some(k => k !== 'usbc');
+    if (hasSpecs) {
+      st.lookState = 'fallback';
+      st.lookMsg = why === 'error' ? OFFLINE_MSG + ' ' + FALLBACK_NOTE : FALLBACK_NOTE;
+      return;
+    }
+    st.pick = null; st.lookState = 'idle'; detail.innerHTML = '';
+    manualFold.open = true;
+    const n = manualFold.querySelector('#abManualName'), b = manualFold.querySelector('#abManualBrand');
+    if (n) n.value = e ? e.name : st.q.trim();
+    if (b && e && e.brand && !b.value) b.value = e.brand;
+    manualFold.scrollIntoView({ block: 'nearest' });
+    toast((why === 'cancel' ? 'Lookup cancelled. ' : 'Live lookup did not finish. ') + 'No catalogue specs are on file for this ball, so add it by name; blank specs stay blank.');
+  }
+  function cancelLookup() { if (st.ctl) st.ctl.abort('user'); }
   // Open the manual form when a search returns no catalogue match. It stays open after that (the bowler closes it), so a fold never snaps shut.
   function syncManual() {
     const typed = st.q.trim(), none = !!typed && !A.browse(typed).length;
@@ -144,7 +166,7 @@ export async function render() {
     // t139u: the server runs the whole legal source chain (maker page, archived maker page, USBC list, public reference), so a brand
     // without a maker route (e.g. KR Strikeforce, Epic) is still looked up; the server says 'unsupported' when nothing at all was found.
     if (!supported && !e.brand) { st.lookState = 'skip'; st.lookMsg = A.UNSUPPORTED[e.brand] || `No maker lookup for ${e.brand} yet; showing catalogue values.`; draw(); return; }
-    const ctl = st.ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 35000), t0 = performance.now();
+    const ctl = st.ctl = new AbortController(), timer = setTimeout(() => ctl.abort('timeout'), LOOKUP_TIMEOUT_MS), t0 = performance.now();   // v104 P0-1: 8 s hard stop (handoff pack upgrades.js §1)
     st.missSource = null; st.missSearch = null; st.chainText = null;
     st.lookState = 'busy'; st.lookMsg = `Looking up ${e.brand} ${e.name}: maker page, archived copy, USBC list\u2026`; draw();
     try {
@@ -159,7 +181,9 @@ export async function render() {
       else { st.lookState = 'miss'; st.missSource = res.source && res.source.url || null; st.missSearch = res.searchUrl || null;
         st.lookMsg = (res.noSpecs || (res.source && res.source.url) ? 'Found the maker page, but it lists no RG or differential for this ball.' : res.why || 'No maker page found.') + (e.src === 'maker' ? '' : ' Showing catalogue values.'); }
     } catch (err) {
-      if (ctl !== st.ctl) return; st.lookState = 'miss'; st.lookMsg = err && err.name === 'AbortError' ? 'The lookup server is waking up or offline. Try again in a minute.' : OFFLINE_MSG;
+      if (ctl !== st.ctl) return;
+      const why = ctl.signal.reason === 'user' ? 'cancel' : ctl.signal.reason === 'timeout' || (err && err.name === 'AbortError') ? 'timeout' : 'error';
+      fallbackFromLookup(why);
     } finally { clearTimeout(timer); if (ctl === st.ctl) { st.ctl = null; draw(); } }
   }
   function current() {
@@ -187,7 +211,16 @@ export async function render() {
     if (st.lookState === 'cands') detail.append(h('div', { class: 'card', id: 'abMakerCands' }, h('h2', { class: 'card-title', text: 'Which page?' }),
       h('div', { class: 'blist' }, ...st.makerCands.map(c => h('div', { class: 'brow' }, h('button', { class: 'brow-main', 'data-url': c.url, onclick: () => runLookup({ url: c.url }) },
         h('span', { class: 'brow-text' }, h('span', { class: 'brow-name', text: c.label }), h('span', { class: 'brow-meta', text: new URL(c.url).host }))))))));
-    if (st.lookState === 'busy') return;
+    if (st.lookState === 'fallback') {
+      detail.append(h('button', { class: 'btn ghost', id: 'abRetry', type: 'button', onclick: () => runLookup({ brand: e.brand, name: e.name }) }, 'Retry lookup'));
+    }
+    if (st.lookState === 'busy') {
+      // v104 P0-1: while the lookup runs, a shimmer (pack upgrades.css §5) and a Cancel that falls back to the catalogue at once.
+      const busy = detail.querySelector('#abStatus');
+      busy.replaceChildren(h('span', { class: 'pw-skeleton ab-skel', 'aria-hidden': 'true' }), h('span', { text: st.lookMsg }));
+      detail.append(h('button', { class: 'btn ghost block', id: 'abCancelLookup', type: 'button', onclick: cancelLookup }, 'Cancel lookup'));
+      return;
+    }
     if (st.lookState === 'miss' || st.lookState === 'skip') detail.append(typeCard());
     // ---- 2. confirm
     const wts = [...new Set([...WEIGHTS, ...(made ? made.weights : [])])].sort((a, b) => a - b); // always offer 12-16; printed weights add to it
