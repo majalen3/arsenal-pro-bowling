@@ -20,6 +20,7 @@ import { PATTERN_LABEL, FINISH_LABEL, CALL_LABEL, CALL_TONE, f1, fmtBoard, fmtHa
 import { profile } from '../store.js';
 import { houseRule } from '../cc/target.js';
 import { prefs, setPrefs } from '../store.js';
+import { SYNC_LOCAL } from '../cc/protect.js';   // v107 P1-1
 import { ready, proj } from '../hub.js';
 import { lineFor, standOf, keepLine, keptLine } from '../cc/line.js';
 import { modelOf } from '../cc/geom.js';
@@ -277,12 +278,12 @@ export function render({ query } = {}) {
     const list = quickBalls(5);
     qRow.replaceChildren(...list.map(x => h('button', { class:'qball', 'data-ball':x.id, title:`${x.brand} ${x.name}`, onclick:() => setBall(x) },
       h('span', { class:'ball-orb xs', style:`--c:${x.color}`, 'aria-hidden':'true' }), h('span', { class:'qball-name', text:x.name }))),
-      h('button', { class:'qball all', id:'qballAll', 'aria-haspopup':'dialog', onclick:openBallSheet }, h('span', { html:icon('arsenal') }), h('span', { class:'qball-name', text:`All ${balls.length}` })));
+      h('button', { class:'qball all', id:'qballAll', 'aria-haspopup':'dialog', onclick:openBallSheet }, h('span', { html:icon('arsenal') }), h('span', { class:'qball-name', text:'All' })));
   }
   // 'Back to saved line': the line most recently saved or loaded for this ball, else this ball's newest saved line
   function backLine(mine) { const ll = app.lastLine; return (ll && ll.ballId === ballKey(app.ball) && mine.find(l => l.name === ll.name)) || mine[0] || null; }
   function backToSaved() { const l = backLine(linesForBall()); if (!l) return; applyLine(l); toast(`Back on \u201c${l.name}\u201d`); }
-  function drawSync() { syncDot.dataset.state = status.cls || 'idle'; syncDot.setAttribute('aria-label', status.text || 'Not synced yet'); syncDot.title = status.text || ''; }
+  function drawSync() { syncDot.dataset.state = status.cls || 'idle'; syncDot.setAttribute('aria-label', status.text || SYNC_LOCAL); syncDot.title = status.text || ''; }
   function quickSave() {
     const name = `${PATTERN_LABEL[S.pattern]} ${S.release}\u2192${fmtHalf(target())}`;
     saveLine(name).then(l => { update(); toast(`Saved \u201c${name}\u201d`, { action:{ label:'Rename', run:() => renameSheet(l) } }); });

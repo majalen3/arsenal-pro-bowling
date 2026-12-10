@@ -56,6 +56,7 @@ Measured and **not** adopted: a static tab bar in `index.html` (FCP -75 ms only;
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v107 | JS limit 1,250,000 -> 1,252,000 (measured 1,251,244) | Sprint 2 Trust and coherence: shared sync statement and shared catalogue/brand count helper, plus their use on Log Book, Me, Strike line, Add Ball, Welcome, Arsenal and Insights. No new module. |
 | v106 | JS limit 1,248,000 -> 1,250,000 (measured 1,249,530); CSS 99,600 -> 100,400 (measured 100,292) | Add-ball lookup 8 s timeout, Cancel and catalogue fallback with note; shimmer; Welcome `openFam` fix. |
 | v105 | JS limit 1,246,000 -> 1,248,000 (measured 1,246,959) | Every suggested ball has a lane line: `exampleSets()` / `fitBalls()` in `data.js`, the lane picker. |
 | v103 | JS limit 1,240,000 -> 1,246,000 (measured 1,245,038); CSS 99,000 -> 99,600 (measured 99,477) | Add a ball by name on Add Ball (shared manual form in `cc/ownership.js`, Unverified tag, scroll margin). |

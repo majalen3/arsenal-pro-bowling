@@ -11,6 +11,7 @@ import { toCSV } from '../data/csv.js';
 import { ballName } from './session.js';
 import { helpDot, withHelp } from './help.js';
 import { nightDoneCard } from '../cc/nightdone.js';
+import { SYNC_LOCAL } from '../cc/protect.js';   // v107 P1-1: one sync statement
 import * as NS from '../cc/nightsheet.js';
 const st = { tab:null, q:'' };
 const seen = { here:new Set(), done:new Set() };   // PRODUCT_SPINE: one share offer per night (cc/nightdone.js)   // first open: Nights if any session exists, else Lines if you saved one
@@ -31,14 +32,14 @@ export async function render({ query } = {}) {
     const list = h('div', { class:'stack', id:'lineList' });
     const fill = () => { const all = allLines(), qq = st.q.trim().toLowerCase(); list.innerHTML = '';
       const res = all.filter(l => { const b = balls.find(x => x.id === l.ballId); return !qq || (l.name + ' ' + (b ? b.name : '') + ' ' + (PATTERN_LABEL[l.pattern] || l.pattern) + ' ' + (l.note || '')).toLowerCase().includes(qq); });
-      if (!all.length) { list.append(emptyState('No saved lines yet', 'On Strike line, tap the bookmark to save the line you are throwing. It shows up here and syncs to your other devices.', { label:'Go to Strike line', run:() => go('#/lane') })); return; }
+      if (!all.length) { list.append(emptyState('No saved lines yet', `On Strike line, tap the bookmark to save the line you are throwing. It shows up here. ${SYNC_LOCAL}`, { label:'Go to Strike line', run:() => go('#/lane') })); return; }
       if (!res.length) { list.append(h('p', { class:'muted', text:'No lines match.' })); return; }
       res.forEach(l => { const b = balls.find(x => x.id === l.ballId);
         list.append(h('div', { class:'line-card' },
           h('button', { class:'line-row', onclick:() => { applyLine(l); go('#/lane'); toast(`Loaded \u201c${l.name}\u201d`); } }, h('span', { class:'sr-only', text:'Load on lane: ' }),
             h('span', { class:'swatch', style:{ background:b ? b.color : '#888' } }),
             h('span', { class:'line-text' }, h('span', { class:'line-name', text:l.name }), h('span', { class:'line-meta', text:`${b ? b.name : l.ballId} \u00b7 Laydown ${l.release} \u2192 ${fmtBoard(+arrowsBoard(+l.release, +l.aim).toFixed(1))} \u00b7 ${l.speed} mph \u00b7 ${PATTERN_LABEL[l.pattern] || l.pattern}` }), l.note ? h('span', { class:'line-note', text:l.note }) : null),
-            h('span', { class:'sync-ic', title:l.synced ? 'Synced' : 'Not synced yet', html:icon(l.synced ? 'check' : 'cloudOff') })),
+            h('span', { class:'sync-ic', title:l.synced ? 'Synced' : SYNC_LOCAL, html:icon(l.synced ? 'check' : 'cloudOff') })),
           h('button', { class:'icon-btn', 'aria-label':`Delete ${l.name}`, html:icon('trash'), onclick:async () => {
             if (!await confirmSheet({ title:'Delete this line?', text:`\u201c${l.name}\u201d will be removed from this device and the server.` })) return;
             await deleteLine(l); toast('Line deleted', { action:{ label:'Undo', run:() => { restoreLine(l); toast('Restored'); } } }); } })));
@@ -53,7 +54,7 @@ export async function render({ query } = {}) {
     return [h('div', { class:'chips' }, ...Object.entries(counts).map(([k, n]) => h('span', { class:'pill', text:`${MISS_LABEL[k] || k} \u00d7${n}` }))),
       h('ol', { class:'shot-list' }, ...a.slice(0, 80).map(s => { const b = balls.find(x => x.id === s.ballId);
         return h('li', {}, h('b', { text:MISS_LABEL[s.miss] || s.miss }), h('span', { text:` \u2192 laydown ${s.before.release}\u2192${s.after.release}, speed ${s.before.speed}\u2192${s.after.speed}` }), h('small', { class:'muted', text:` ${b ? b.name : ''} \u00b7 ${PATTERN_LABEL[s.pattern] || ''} \u00b7 ${ago(s.t)}` })); })),
-      h('p', { class:'muted small', text:'Shots stay on this device (not synced).' })];
+      h('p', { class:'muted small', text:'Shots stay on this phone only.' })];
   }
   function notes() {
     const surf = lsGet(LS.surface).slice().reverse(), ns = lsGet(LS.notes).slice().reverse();

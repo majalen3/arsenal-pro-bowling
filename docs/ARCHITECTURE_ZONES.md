@@ -121,7 +121,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Public interface:** `js/cc/addball.js`, `js/cc/ownership.js`, `js/cc/kit.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/addball.js`, `js/screens/kit.js`
 - **May import:** CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, BAG, GAME
-- **Tests that cover it:** `addball.test.mjs`, `kit.test.mjs`, `manual_add.test.mjs`, Add a ball spec chain (addball_chain_smoke.py), Journey J18 kit
+- **Tests that cover it:** `addball.test.mjs`, `kit.test.mjs`, `manual_add.test.mjs`, `trust_coherence.test.mjs`, Add a ball spec chain (addball_chain_smoke.py), Journey J18 kit
 
 #### GAME: Game page / night flow: Tonight scoring screen, fix a frame, league, wake lock
 
@@ -218,6 +218,7 @@ Every cross-zone import that breaks a rule today. The boundary check fails on an
 | `js/screens/pattern.js` | `js/screens/ball.js` | layer | Only backBar() (shared back-bar header) is imported; see the insights.js entry. |
 | `js/screens/pattern.js` | `js/screens/ball.js` | internal | Only backBar() (shared back-bar header) is imported; see the insights.js entry. |
 | `js/store.js` | `js/cc/geom.js` | layer | store.js reads AIM_MAX from the lane geometry module to clamp saved aim values. A constant shared via ENGINE/CATALOG would remove this; the clamp must not change. |
+| `js/screens/arsenal.js` | `js/cc/addball.js` | layer | v107 P1-2: the folded Arsenal reference section lazy-loads catalogueCounts() from cc/addball.js only when 'More: export, catalog reference' opens, so it shows the same 186 models / 15 brands as Add Ball and Welcome without adding spec_catalog.js to the cold Arsenal load. Only this one pure count helper is used. |
 <!-- zones:end -->
 
 ## 4. Locks

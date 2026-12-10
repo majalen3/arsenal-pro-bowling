@@ -1,5 +1,10 @@
 # Changelog
 
+## Trust and coherence — 2026-12-10 America/Chicago; offline build v107
+- **Sync wording (Sprint 2, P1-1).** One sync statement, `SYNC_LOCAL` in `js/cc/protect.js`: "Saved on this phone only. Server sync is paused." By default nothing leaves this phone; sync runs only with a signed-in account or backup-code sync turned on in Me. The Log Book Lines empty state no longer promises "syncs to your other devices". The same statement is used for the Log Book line icon tooltip, the Me status default and the Strike line sync dot label. Shots note: "Shots stay on this phone only." `privacy.html` is left for the legal sprint.
+- **One catalogue count and one brand count (Sprint 2, P1-2).** `catalogueCounts()` in `js/cc/addball.js` computes models (186), brands (15) and the reference set (22) from the catalogue data. Add Ball and Welcome show "186 catalogue/catalog models · 15 brands". Arsenal's reference section keeps its 22 models and labels them as a reference set ("22 of 22 reference models · 186 catalogue models · 15 brands") once "More: export, catalog reference" opens; the helper loads only then, so the cold Arsenal load is unchanged. The Strike line quick-ball "All 22" became "All"; Insights says "All 22 reference models have specs." New unit test `tests/data/trust_coherence.test.mjs`.
+- Cache `arsenal-pro-v107` / BUILD `v107`, on top of live v106 (PR #45).
+
 ## Add-ball lookup times out with Cancel and catalogue fallback — 2026-12-09 America/Chicago; offline build v106
 - **Add Ball (handoff Sprint 1, P0-1).** A hung maker lookup now stops after 8 s. While it runs, a shimmer and a **Cancel lookup** button show. On timeout, Cancel, or a failed request, a catalogue ball falls back to its own catalogue specs with the note "Live lookup did not finish, so the verified catalogue specs were used." A ball with no catalogue specs goes to the manual "Add by name" form, prefilled.
 - **Welcome.** Fixed `openFam` being used without being declared (it broke `tests/foundation_smoke.py`).
