@@ -89,7 +89,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Owns:** `js/data.js`, `js/cc/cats.js`, `js/data/spec_catalog.js`, `js/data/match.js`, `js/patdata.js`, `data/**`, `spec_fill.json`, `still_missing.csv`, `research_cache/**`, `tools/catalog/**`, `tools/build_spec_catalog.mjs`, `tools/lookup_spotcheck.mjs`, `tests/data/fixtures/**`
 - **Public interface:** `js/data.js`, `js/cc/cats.js`, `js/data/spec_catalog.js`, `js/data/match.js`, `js/patdata.js`
 - **May import:** nothing outside the zone
-- **Tests that cover it:** `now64.test.mjs`, `search_browse.test.mjs`, `perfcache.test.mjs`
+- **Tests that cover it:** `now64.test.mjs`, `search_browse.test.mjs`, `perfcache.test.mjs`, `recs_verified.test.mjs`
 
 #### LANE: Lane view, Optimize / strike line, targeting, pin deck
 

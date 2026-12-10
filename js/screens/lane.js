@@ -34,6 +34,7 @@ import { handAsk } from './hand.js';
 import { seedLine as seedShared, keepMoved as keepShared } from '../laneseed.js';
 export function render({ query } = {}) {
   // v78 (owner t143u): the strike line tab opens THIS screen. #/strike redirects here with ?ball=<id>, so honour it.
+  if (!app.ball) app.ball = balls.find(modelOK) || balls[0];   // v105: never render the lane without a ball
   const qb = query && query.get('ball') && ballFor(query.get('ball')); if (qb && modelOK(qb)) setBall(qb);
   const ballBtn = h('button', { class:'ball-btn', id:'ballBtn', 'aria-haspopup':'dialog', onclick:openBallSheet });
   const saveBtn = h('button', { class:'icon-btn', id:'saveBtn', 'aria-label':'Save this line', onclick:quickSave });
@@ -75,7 +76,15 @@ export function render({ query } = {}) {
   const patNow = () => { const P = proj(), sess = P ? ((P.sessions || {})[openNight(P) || ''] || {}) : {}, ft = sess.ft != null ? +sess.ft : null;
     return { preset: S.pattern, ft: ft != null && presetFor(ft) === S.pattern ? ft : null }; };
   const aimCtx = () => ({ cat: app.ball, speed: +S.speed, rev: +S.rev, finish: S.finish, oil: +S.oil });
-  const missing = h('p', { class:'card', id:'laneMissing', hidden:true, text:'Specs unverified or cover not supported. No model path: choose another ball, or check your specs in Bag.' });
+  // v105 P0-3: a ball with no lane model gets a picker of balls that have one (never guessed specs).
+  const missingPick = h('div', { class:'qball-row', id:'laneMissingPick', style:'flex-wrap:wrap;overflow:visible', role:'group', 'aria-label':'Balls with a lane line' });
+  const missing = h('div', { class:'card', id:'laneMissing', hidden:true },
+    h('p', { id:'laneMissingText', text:'Specs unverified or cover not supported. No model path for this ball: pick one that has a lane line, or check your specs in Bag.' }), missingPick);
+  function drawMissingPick() {
+    const list = quickBalls(60).filter(modelOK).slice(0, 6), fallback = list.length ? list : balls.filter(modelOK).slice(0, 6);
+    missingPick.replaceChildren(...fallback.map(x => h('button', { class:'qball', 'data-pick':x.id, title:`${x.brand} ${x.name}`, onclick:() => setBall(x) },
+      h('span', { class:'ball-orb xs', style:`--c:${x.color}`, 'aria-hidden':'true' }), h('span', { class:'qball-name', text:x.name }))));
+  }
   // ---- v78 Optimize (owner t143u): one tap runs the existing Forgiving sweep (cc/strikeline.js forgive(), simulatePath unchanged) from the line
   // on the lane, puts the best stand and target on the lane and shows pocket % (estimate) vs the line it replaced, the miss room, and Undo.
   const strikeLine = h('p', { class:'coach', id:'laneStrike', role:'status' });
@@ -124,7 +133,7 @@ export function render({ query } = {}) {
     oilChip.innerHTML = `<span class="chip-k">Oil</span> ×${(+S.oil).toFixed(1)}`; oilChip.setAttribute('aria-label', `Oil ×${(+S.oil).toFixed(1)}. Change oil volume`);
     const bw = (proj() || {}).bowler || {}, sp = releaseSource(bw.speed, S.speed), rv = releaseSource(bw.rev, S.rev);
     tuneChip.replaceChildren(h('span', { html:icon('tune') }), `${S.speed} mph `, chip(...sp), ` · ${S.rev} rpm `, chip(...rv)); tuneChip.setAttribute('aria-label', `${S.speed} mph ${sp[1]} · ${S.rev} rpm ${rv[1]}. Tune shot`);
-    const supported = modelOK(b); missing.hidden = supported; if (!supported) opt = null; el.querySelector('.lane-grid').hidden = !supported;
+    const supported = modelOK(b); missing.hidden = supported; if (!supported) { opt = null; drawMissingPick(); } el.querySelector('.lane-grid').hidden = !supported;
     if (!supported) { if (qKey !== b.id) { qKey = b.id; drawQuick(); } return; }
     const a = analyze(b, { release:mi.release, aim:mi.aim });
     const tone = CALL_TONE[a.call]; callBadge.textContent = CALL_LABEL[a.call]; 
