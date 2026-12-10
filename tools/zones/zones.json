@@ -466,7 +466,8 @@
         "tests/data/fix.test.mjs",
         "tests/data/gametotal.test.mjs",
         "tests/data/league.test.mjs",
-        "tests/data/night.test.mjs"
+        "tests/data/night.test.mjs",
+        "tests/data/tonight_lazy.test.mjs"
       ],
       "browser": [
         "flow",

@@ -1,5 +1,10 @@
 # Changelog
 
+## Faster first paint — 2026-12-09 America/Chicago; offline build v101
+- **No visual change.** Lighthouse mobile (CI serving, medians of 3): Tonight 0.79 -> 0.87, Bowl 0.81 -> 0.87, Me 0.79 -> 0.90, Bag 0.86 -> 0.88, Learn 0.89 -> 0.94, Lane 0.83 -> 0.84, Results 0.82 -> 0.83, Welcome 0.85. Gate stays 0.80.
+- **How.** The favicon is the Echo Stitch file instead of a 47 KB inline copy (the page is 3 KB, not 51 KB); route modules are hinted at once; Tonight loads the bag, advice, recap, drill and swap code only when there is an arsenal to show (returning visits still preload it); the web manifest is linked after the first paint; Me fills its extra cards after the first paint settles (about a second, below the fold). JS budget 1,238,000 -> 1,240,000.
+- Cache `arsenal-pro-v101` / BUILD `v101`. Do not merge without owner OK.
+
 ## Swap shows every ball — 2026-12-09 America/Chicago; offline build v99
 - **Swap sheet (Bag and Tonight).** Swap now lists every owned ball that is not in tonight's bag, except retired ones (deleted balls are already gone). Before, At the pro shop balls were dropped, and the spare row's Swap offered only other spare balls, so "Swap spare" could open an empty sheet. Groups: **Ready to bring** (a ball saved with no status counts as Ready), then **At home**, then **At the pro shop**. Each row has the ball's colour orb, its name and one short fit line. Picking an At home or pro shop ball swaps it in and marks it **Ready to bring**. The sheet's title and close button stay pinned while a long list scrolls. One shared sheet in `js/screens/status.js`.
 - **Swap fit line.** On the spare's Swap, reactive balls now read "Hooks more than <spare> (<role>); better as a strike ball" instead of "Goes straighter: aim at the pins left.", and different balls get different lines from their catalog role. Balls with no published cover say the app can't tell.
