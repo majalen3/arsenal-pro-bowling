@@ -16,7 +16,9 @@ test('handOfProfile: only an explicit left/right answer counts', () => {
   assert.equal(H.handOfProfile({ hand: 'Right' }), null, 'no fuzzy matching');
   assert.equal(H.handOfProfile({ hand: 'left' }), 'left');
   assert.equal(H.handOfProfile({ hand: 'right' }), 'right');
-  assert.equal(H.handOfProfile({ hand: 'right', entered: { speed: true } }), null, 'an untouched welcome default is not an answer');
+  // v109 A-2: the entered flag guarded speed/revs defaults only; a saved left/right hand is an answer even if entered.hand is missing.
+  assert.equal(H.handOfProfile({ hand: 'right', entered: { speed: true } }), 'right', 'a saved hand counts even without entered.hand');
+  assert.equal(H.handOfProfile({ hand: 'right', handSource: 'default' }), null, 'a hand marked default is not an answer');
   assert.equal(H.handOfProfile({ hand: 'left', entered: { hand: true } }), 'left');
 });
 test('unset: reads boards right-handed but asks once; setHand stores it as user-reported', () => {

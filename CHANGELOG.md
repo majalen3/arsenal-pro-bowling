@@ -1,5 +1,11 @@
 # Changelog
 
+## Left-hand single source of truth — 2026-12-10 America/Chicago; offline build v109
+- **Left hand (Sprint 2, A-2).** `ap_profile.hand` is the one stored handedness, read through `cc/hand.js`. Cause: the Me profile editor and the Ruby fill created an `entered` object without `entered.hand`, and the hand check treated that as "not set". So a Left saved in Me still showed in the editor, but the Me summary, the Lefty identity tag and the Strike line hand line said "Hand not set". Any explicit left/right now counts unless marked `handSource: 'default'`. Saving the Me editor confirms the hand it shows.
+- **Migration.** Legacy copies (`pinwraith.profile.v1` from the code pack, `ap_prefs.hand`) fold into `ap_profile.hand` once and are removed; old profiles with `entered` missing `hand` are repaired. No second key.
+- **One change event.** The existing store `profile` event (`setProfile`) is re-exported as `onProfileChange`.
+- New unit test `tests/data/lefty_source.test.mjs`. Cache `arsenal-pro-v109` / BUILD `v109`.
+
 ## Brand-aware Arsenal search and Strongest sort fix — 2026-12-10 America/Chicago; offline build v108
 - **Search (Sprint 2, P1-3).** Both Arsenal search boxes (My balls and the folded reference catalogue) now match brand + model name + core. Every query word must appear, ignoring case and punctuation, so "Storm" finds every Storm ball (the tile name drops the brand, which is why it used to find only Ice Storm), and "storm nova", "radical rattler" and "hy road" match. Model-only queries still work. Helper: `matchesQuery` in `js/cc/armory.js`.
 - **Strongest sort (Sprint 2, P1-3).** Sorts by the app's oil-tag strength level 1-5 (`levelOf`, cc/rank.js), highest first. Balls with no data (or a non-numeric level) go after known levels; plastic / polyester spares go last.

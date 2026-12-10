@@ -27,7 +27,7 @@ export function ballRow(P, id, o, catOf, rec) {
 export function sheetModel(P, prof, { catOf, now = Date.now(), version = '' } = {}) {
   const p = prof || {}, ent = p.entered || null, has = k => !ent || ent[k];
   const b = (P && P.bowler) || {}, nm = b.name && typeof b.name === 'object' ? b.name.v : b.name;
-  const hand = (p.hand === 'left' || p.hand === 'right') && has('hand') ? (p.hand === 'left' ? 'Left-handed' : 'Right-handed') : null;
+  const hand = (p.hand === 'left' || p.hand === 'right') && p.handSource !== 'default' ? (p.hand === 'left' ? 'Left-handed' : 'Right-handed') : null;
   const facts = [];
   if (hand) facts.push(['Hand', hand]);
   if (has('speed') && Number.isFinite(+p.speed) && p.speed !== '' && p.speed != null) facts.push(['Speed', `${(+p.speed).toFixed(1)} mph`]);
