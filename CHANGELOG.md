@@ -1,5 +1,10 @@
 # Changelog
 
+## Null guard and stale Bowler Card banner — 2026-12-10 America/Chicago; offline build v110
+- **Null guard (Sprint 2, A-4).** `pwText` / `pwPct` in `js/labels.js` (pack `code/upgrades.js` §2): null, undefined, NaN, Infinity, "" and the strings "null"/"undefined"/"NaN" render as an em dash. Applied to the Lane estimate line (pocket %, "was %", room left/right, and its aria-label) and the Bowler Card figure values.
+- **Stale Bowler Card banner (Sprint 2, A-5).** `headline()` in `js/cc/card.js` fell back to "Score a game from Strike line to see your strikes and spares here." whenever there were no coach takeaways (takeaways need spare attempts or LaneTrax levels). A logged score without frames, or a practice-only night (practice is left out of the average), therefore kept the prompt. Now, when games are logged, the headline says the games are logged and when strikes and spares appear. No MutationObserver.
+- New unit test `tests/data/guards_v110.test.mjs`. Cache `arsenal-pro-v110` / BUILD `v110`.
+
 ## Left-hand single source of truth — 2026-12-10 America/Chicago; offline build v109
 - **Left hand (Sprint 2, A-2).** `ap_profile.hand` is the one stored handedness, read through `cc/hand.js`. Cause: the Me profile editor and the Ruby fill created an `entered` object without `entered.hand`, and the hand check treated that as "not set". So a Left saved in Me still showed in the editor, but the Me summary, the Lefty identity tag and the Strike line hand line said "Hand not set". Any explicit left/right now counts unless marked `handSource: 'default'`. Saving the Me editor confirms the hand it shows.
 - **Migration.** Legacy copies (`pinwraith.profile.v1` from the code pack, `ap_prefs.hand`) fold into `ap_profile.hand` once and are removed; old profiles with `entered` missing `hand` are repaired. No second key.

@@ -137,7 +137,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Public interface:** `js/cc/card.js`, `js/cc/predmeas.js`, `js/cc/center.js`, `js/cc/community.js`, `js/cc/corner.js`, `js/cc/drill.js`, `js/screens/cards.js`, `js/screens/session.js`, `js/screens/corner.js`, `js/screens/export.js`, `js/screens/community.js`, `js/cc/nightsheet.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/sessions.js`, `js/screens/card.js`, `js/screens/wrapped.js`, `js/screens/insights.js`, `js/screens/export.js`
 - **May import:** SCORING, CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, IMPORT, GAME, LANE, ARSENAL
-- **Tests that cover it:** `card.test.mjs`, `predmeas.test.mjs`, `center.test.mjs`, `community.test.mjs`, `corner.test.mjs`, `drill.test.mjs`, `nightsheet.test.mjs`, Journey J07 recap, Journey J08 insights, Journey J17 cards
+- **Tests that cover it:** `card.test.mjs`, `guards_v110.test.mjs`, `predmeas.test.mjs`, `center.test.mjs`, `community.test.mjs`, `corner.test.mjs`, `drill.test.mjs`, `nightsheet.test.mjs`, Journey J07 recap, Journey J08 insights, Journey J17 cards
 
 #### PREP: Tournament or travel prep card: dated event, suggested bag, checklist, recent form
 

@@ -16,7 +16,7 @@ import { ballFor } from '../cc/cats.js';
 import { OIL_LEN } from '../engine.js';
 import { balls } from '../data.js';
 import { openBallSheet, openConditions, openTune, openLines, tunePanel } from './pickers.js';
-import { PATTERN_LABEL, FINISH_LABEL, CALL_LABEL, CALL_TONE, f1, fmtBoard, fmtHalf } from '../labels.js';
+import { PATTERN_LABEL, FINISH_LABEL, CALL_LABEL, CALL_TONE, f1, fmtBoard, fmtHalf, pwText, pwPct } from '../labels.js';
 import { profile } from '../store.js';
 import { houseRule } from '../cc/target.js';
 import { prefs, setPrefs } from '../store.js';
@@ -234,14 +234,14 @@ export function render({ query } = {}) {
     optOut.hidden = !opt; optOut.dataset.state = opt ? (opt.same ? 'same' : 'applied') : '';
     if (!opt) { optOut.replaceChildren(); return; }
     optOut.dataset.pocket = String(opt.pocket); optOut.dataset.was = String(opt.was); optOut.dataset.room = `${opt.room.left}/${opt.room.right}`;
-    const room = h('span', { class:'opt-room', text:`Room ${half(opt.room.left)} left \u00b7 ${half(opt.room.right)} right` });
+    const room = h('span', { class:'opt-room', text:`Room ${half(pwText(opt.room && opt.room.left))} left \u00b7 ${half(pwText(opt.room && opt.room.right))} right` });
     optOut.replaceChildren(
-      h('div', { class:'opt-line' }, h('span', { class:'prov', 'data-prov':'model', text:'estimate' }), ' ', opt.same ? h('b', { text:'Already your best line' }) : h('b', { text:`${opt.pocket}% pocket` }), opt.same ? null : ` (was ${opt.was}%)`),
-      h('div', { class:'opt-line' }, opt.same ? `${opt.pocket}% pocket \u00b7 ` : null, room),
+      h('div', { class:'opt-line' }, h('span', { class:'prov', 'data-prov':'model', text:'estimate' }), ' ', opt.same ? h('b', { text:'Already your best line' }) : h('b', { text:`${pwPct(opt.pocket)} pocket` }), opt.same ? null : ` (was ${pwPct(opt.was)})`),
+      h('div', { class:'opt-line' }, opt.same ? `${pwPct(opt.pocket)} pocket \u00b7 ` : null, room),
       opt.same ? null : h('details', { class:'small opt-why', id:'optWhy' }, h('summary', { text:'Why is this different from the Strike line?' }), h('p', { class:'muted', text:optWhy(opt) })));
     optRow.querySelector('#optUndo')?.remove();
     if (!opt.same) optRow.append(h('button', { class:'btn ghost', id:'optUndo', type:'button', 'aria-label':'Undo: back to the line before Optimize', onclick:undoOpt }, h('span', { html:icon('undo') }), h('span', { text:'Undo' })));
-    optOut.setAttribute('aria-label', `Estimate from the model, not a measurement. ${opt.same ? 'Already your best line. ' : ''}Pocket ${opt.pocket} percent, ${opt.was} before. You can miss ${half(opt.room.left)} board left or ${half(opt.room.right)} right at the arrows and still enter the pocket window.`);
+    optOut.setAttribute('aria-label', `Estimate from the model, not a measurement. ${opt.same ? 'Already your best line. ' : ''}Pocket ${pwText(opt.pocket)} percent, ${pwText(opt.was)} before. You can miss ${half(pwText(opt.room && opt.room.left))} board left or ${half(pwText(opt.room && opt.room.right))} right at the arrows and still enter the pocket window.`);
   }
   // Alpha fix 6 (v85): say why Optimize can move far from the Strike line's start. The start is the Rule of 31 line (built for
   // entry angle); Optimize keeps the line with the most room for a miss, which is often flatter. Numbers are the model's own.

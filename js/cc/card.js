@@ -216,6 +216,10 @@ export function headline(c) {
   if (c.takeaways && c.takeaways.leak) return { text: c.takeaways.leak.text.replace(/\.$/, '') + '. ' + c.takeaways.drill.text.split('.')[0] + '.', k: c.takeaways.drill.k };
   if (c.takeaways) return { text: c.takeaways.strength.text, k: c.takeaways.strength.k };
   if (c.empty) return { text: 'Score a game from Strike line or import a LaneTrax report to fill your card.', k: 'empty' };
+  // v110 A-5: a scored game (even a practice night or a score without frames) is data, so never ask to score a game again.
+  if (c.games > 0) return c.practiceGames > 0 && c.practiceGames === c.games
+    ? { text: 'Practice games are logged. Strikes and spares appear here when you score frames; the average counts league and tournament games only.', k: 'logged' }
+    : { text: 'Games are logged. Strikes and spares appear here when you score frames.', k: 'logged' };
   return { text: 'Score a game from Strike line to see your strikes and spares here.', k: 'thin' };
 }
 // F08: the one leave to work on, from every scored throw on the card (same rule as the recap's next focus): the leave seen
