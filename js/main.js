@@ -166,7 +166,7 @@ const routePreloads = { __proto__:null,
   // keep their short v80 lists (the full Lane closure made Lighthouse's Lane LCP ~0.26 s worse in 6 of 6 runs); the test allows them a subset.
   '/me':['screens/more','account','data/team','data/account','screens/account','cc/hand','ctl'],
   '/welcome':['screens/welcome','cc/ownership','cc/addball','cc/bag','cc/rank','cc/model','data/match','data/spec_catalog','ctl','cc/hand'],
-  '/tonight':['screens/tonight','cc/scoreui','cc/nightdone','screens/hand', 'screens/status','cc/hand','screens/gametotal','cc/night','cc/quicklog','cc/rank','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/line','cc/model','cc/target','cc/advisor','patdata','cc/fix','labels'],
+  '/tonight':['screens/tonight','cc/hand','cc/line','cc/model','cc/night','cc/quicklog','cc/rank','cc/scoreui','cc/target','labels','patdata'],
   '/arsenal':['screens/arsenal','cc/keep','cc/status','cc/bag','cc/rank','cc/bagedit','cc/armory','labels','screens/pickers','cc/provenance','ctl','cc/hand'],
   '/bag':['screens/bag','screens/status','cc/status','cc/bag','cc/rank','patdata','cc/night','cc/quicklog','cc/bagedit','cc/advisor'],
   '/lane':['screens/lane','lane','deck','ctl','labels','screens/pickers'],
@@ -175,24 +175,27 @@ const routePreloads = { __proto__:null,
   '/learn':['screens/learn'],
   '/team':['screens/team','data/team','cc/community','cc/card','cc/quicklog','cc/rank','cc/export','cc/status','cc/bag','cc/armory','screens/account','data/account','account']
 };
+// v101: what Tonight loads only once an arsenal exists (screens/tonight.js heavy()). A first visit (nothing saved, no onboarding) skips them,
+// a returning visit warms them together with the route, as before. Not part of routePreloads: the test checks that list against static imports.
+const lazyPreloads = Object.assign(Object.create(null), { '/tonight': ['cc/nightdone','screens/hand','screens/status','screens/gametotal','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/advisor','cc/fix'] });
 // The event log and what it needs: not part of the first paint, needed by every screen right after it.
 const BOOT_REST = ['hub', 'data/db', 'data/idb', 'data/seed', 'data/migrate', 'data/schema', 'data/scoring', 'data/project', 'data/foundation', 'data/events', 'data/privacy'];
 const initialPath = location.hash.replace(/^#/, '').split('?')[0] || '/bag';
 function hintRoute() {
-  for (const name of [...BOOT_REST, ...(routePreloads[initialPath === '/bowl' ? '/tonight' : initialPath] || [])]) {
+  const key = initialPath === '/bowl' ? '/tonight' : initialPath, returning = !!(profile() || prefs().onboarded || rawGet('ap_state'));
+  for (const name of [...BOOT_REST, ...(routePreloads[key] || []), ...(returning ? lazyPreloads[key] || [] : [])]) {
     const link = document.createElement('link'); link.rel = 'modulepreload'; link.href = 'js/' + name + '.js'; document.head.append(link);
   }
 }
 // v95 LH: Me's LCP is #acctPitch, two seconds after the shell. Hint its short graph now so that card
 // is already in flight during the first paint; other routes keep the v80 delay.
-if (initialPath === '/me') hintRoute();
+hintRoute();
 // v80 (owner t150u, speed): the shell (tab bar) paints first; the route's preloads and the router start one frame later, so the
 // first paint competes with nothing but the shell's own files. The timer is the fallback for a page opened in a background tab.
 const firstScreen = new Promise(resolve => {
   let started = false;
   const go1 = () => {
     if (started) return; started = true;
-    if (initialPath !== '/me') hintRoute();
     PERF.mark('main.evaluated');
     resolve(start($('#view'), setTab));
   };
@@ -215,4 +218,5 @@ if ('serviceWorker' in navigator && /^https:|^http:\/\/localhost/.test(location.
   }).catch(() => {});
   const hadCtl = !!navigator.serviceWorker.controller; let reloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || !hadCtl) return; reloaded = true; location.reload(); });
 }
+PERF.painted.then(() => { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l); });
 window.addEventListener('offline', () => toast('Offline. Saved data and cached tools work; optional sync waits for a connection.'));

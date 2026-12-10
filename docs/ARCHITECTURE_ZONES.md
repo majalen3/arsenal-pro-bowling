@@ -129,7 +129,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Public interface:** `js/cc/night.js`, `js/cc/quicklog.js`, `js/cc/gametotal.js`, `js/cc/fix.js`, `js/cc/league.js`, `js/cc/nightdone.js`, `js/screens/gametotal.js`, `js/screens/fixgame.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/tonight.js`
 - **May import:** SCORING, CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, BAG, LANE, LOGBOOK
-- **Tests that cover it:** `cc1.test.mjs`, `fix.test.mjs`, `gametotal.test.mjs`, `league.test.mjs`, `night.test.mjs`, Bag -> game -> log book flow (home_game_flow.py), Journey J04 solo game, Journey J05 league
+- **Tests that cover it:** `cc1.test.mjs`, `fix.test.mjs`, `gametotal.test.mjs`, `league.test.mjs`, `night.test.mjs`, `tonight_lazy.test.mjs`, Bag -> game -> log book flow (home_game_flow.py), Journey J04 solo game, Journey J05 league
 
 #### LOGBOOK: Log book: nights, sessions, bowler card, insights, wrapped, exports
 

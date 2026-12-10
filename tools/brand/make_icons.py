@@ -4,7 +4,7 @@
 This is the one command after an emblem swap. It writes icon.svg (the hero mark), icons/icon-192.png,
 icon-512.png, icon-maskable-512.png (same art: the mint disc is already inside the 80% safe zone),
 icons/apple-touch-icon.png (180), icons/splash-1170x2532.png (launch image for an iPhone 390x844 @3x;
-linked, not precached), and refreshes the inline favicon data URI in index.html from mark-small.svg.
+linked, not precached), and keeps the favicon link in index.html pointing at icons/echo-stitch.svg.
 The splash name and tagline come from APP_NAME and SLOGAN in js/ui.js (SLOGAN falls back to
 "Free. Works offline." when blank)."""
 import asyncio, os, shutil, base64, re, html
@@ -28,14 +28,14 @@ async def shot(b, html_doc, w, h, out):
     path = os.path.join(ROOT, out); await pg.screenshot(path=path); await pg.close()
     Image.open(path).convert('RGB').quantize(128, dither=Image.FLOYDSTEINBERG).save(path, optimize=True)
 def write_favicon():
-    # Favicon is shown at 16–32px: use the Echo Stitch cut so the echo stays visible.
-    compact = ' '.join(line.strip() for line in SVG_SMALL.splitlines())
-    uri = 'data:image/svg+xml,' + quote(compact, safe='')
+    # Favicon is shown at 16–32px: the Echo Stitch cut (committed as icons/echo-stitch.svg) so the echo stays visible.
+    # v101: index.html links the file instead of inlining a 47 KB data URI (it made the HTML 51 KB and slowed first paint);
+    # the page's own header mark requests the same URL, so it is one fetch, not two.
     path = os.path.join(ROOT, 'index.html')
     html_doc = open(path, encoding='utf-8').read()
     new = re.sub(r'<link rel="icon" href="[^"]+" type="image/svg\+xml">',
-                 f'<link rel="icon" href="{uri}" type="image/svg+xml">', html_doc, count=1)
-    if new == html_doc:
+                 '<link rel="icon" href="icons/echo-stitch.svg" type="image/svg+xml">', html_doc, count=1)
+    if 'rel="icon" href="icons/echo-stitch.svg"' not in new:
         raise SystemExit('index.html favicon link not found; leave the emblem in tools/brand/mark-small.svg and fix the icon link')
     open(path, 'w', encoding='utf-8').write(new)
 async def main():
