@@ -39,13 +39,14 @@ export function openSwapSheet(P, bag, fromId, { onPick } = {}) {
   const plan = BE.swapPlan(P, bag, fromId); if (!plan) return null;
   const btn = x => {
     const tag = x.status === 'benched' ? ST.HOME_TAG : x.status === 'proShop' ? 'at the pro shop' : '';
+    const e = x.effect.replace(/[^.]$/, '$&.');
     const marks = swapNeedsReady(x) ? ' Picking it marks it Ready to bring.' : '';
     const visName = x.name + (tag ? ` \u00b7 ${tag}` : '');
     return h('button', { class: 'btn ghost block swap-cand', 'data-cand': x.ownedId, 'data-swap-to': x.ownedId, 'data-status': x.status, type: 'button',
-      'aria-label': `${visName} ${x.effect}${marks} Swap in.`,   // the visible text in its own order, then "Swap in.": starts with the visible name (axe label-content-name-mismatch)
+      'aria-label': `${visName} ${e}${marks} Swap in.`,   // the visible text in its own order, then "Swap in.": starts with the visible name (axe label-content-name-mismatch)
       onclick: async () => { s.close(); if (onPick) await onPick(plan.from, x); } },
       h('span', { class: 'ball-orb xs', style: { '--c': (x.cat && x.cat.color) || '#888' }, 'aria-hidden': 'true' }),
-      h('span', { class: 'swap-txt' }, h('b', { text: visName + ' ' }), h('span', { class: 'small muted', text: x.effect + marks })));
+      h('span', { class: 'swap-txt' }, h('b', { text: visName + ' ' }), h('span', { class: 'small muted', text: e + marks })));
   };
   const groups = SWAP_GROUPS.filter(([k]) => (plan[k] || []).length);
   const s = sheet({ title: plan.title, id: 'bagSwap', body: h('div', { class: 'stack', id: 'bagSwapList' },
