@@ -13,32 +13,26 @@ import { balls, specOK } from '../data.js';
 import { mkEvent, voidEvent } from '../data/events.js';
 import { playOrder } from '../data/scoring.js';
 import * as Q from '../cc/quicklog.js';
-import * as FX from '../cc/fix.js';
 import * as R from '../cc/rank.js';
 import { loadIndex } from '../patdata.js';
 import { catOf, ballFor, ballKey } from '../cc/cats.js';
-import * as A from '../cc/advisor.js';
-import { packList, isSpareBall } from '../cc/bag.js';
 import { standOf, lineFor } from '../cc/line.js';
 import { openNight, newNightId, dayKey } from '../cc/night.js';
-import { sessionsOf, recapOf } from '../cc/card.js';
-import * as LG from '../cc/league.js';
 import * as PR from '../cc/protect.js';
 import * as WK from '../cc/wake.js';
-import * as CM from '../cc/center.js';
-import * as OP from '../cc/ownpat.js';
-import * as DR from '../cc/drill.js';
 import * as hub from '../hub.js';
-import * as ST from '../cc/status.js';
-import { openSwapSheet, swapNeedsReady } from './status.js';   // v99: one swap sheet for Bag and Tonight
-import * as BE from '../cc/bagedit.js';
 import { helpDot, withHelp } from './help.js';
-import { gameTotalButton } from './gametotal.js';
 import * as HAND from '../cc/hand.js';
-import { handAsk, handLine } from './hand.js';
-import * as ND from '../cc/nightdone.js';
 import * as UX from '../cc/ux.js';   // Now item 5: on-device counts + local flags
 import { TAP_GUARD_MS, tapIgnoredMessage } from '../cc/scoreui.js';
+// v101 (speed): what only the full page needs (the bag, advice, the swap sheet, recap, drills, league) loads after the empty-state
+// check, so a first visit ("Your arsenal is empty") does not fetch ~20 modules it never runs. render() awaits heavy() before the first
+// full draw; draw() re-checks, so loading an example arsenal from the empty page works too. main.js warms these for returning users.
+let FX, A, packList, isSpareBall, sessionsOf, recapOf, LG, CM, OP, DR, ST, openSwapSheet, swapNeedsReady, BE, gameTotalButton, handAsk, handLine, ND, HEAVY = null, heavyDone = false;
+const heavy = () => HEAVY || (HEAVY = Promise.all([import('../cc/fix.js'), import('../cc/advisor.js'), import('../cc/bag.js'), import('../cc/card.js'), import('../cc/league.js'), import('../cc/center.js'), import('../cc/ownpat.js'),
+  import('../cc/drill.js'), import('../cc/status.js'), import('./status.js'), import('../cc/bagedit.js'), import('./gametotal.js'), import('./hand.js'), import('../cc/nightdone.js')])
+  .then(([fx, a, bag, card, lg, cm, op, dr, st, sw, be, gt, hd, nd]) => { FX = fx; A = a; ({ packList, isSpareBall } = bag); ({ sessionsOf, recapOf } = card); LG = lg; CM = cm; OP = op; DR = dr; ST = st;
+    ({ openSwapSheet, swapNeedsReady } = sw); BE = be; ({ gameTotalButton } = gt); ({ handAsk, handLine } = hd); ND = nd; heavyDone = true; }));
 export { TAP_GUARD_MS, tapIgnoredMessage };
 export { standOf };
 const short = n => String(n || '').replace(/^(Radical|Storm|Hammer|900 Global|Columbia 300|Roto Grip|Motiv)\s+/, '');
@@ -68,6 +62,7 @@ export async function render(o = {}) {
   let BOWL = !!o.bowl, drawn = false, extraOpen = lanesAsk;
   const shareHere = new Set(), shareDone = new Set();   // nights whose one share offer this screen is showing / has closed
   await ready();
+  if (Object.keys(proj().owned).length) await heavy();
   let sid = openNight(proj()) || newNightId(proj());
   // The current night: stays put across midnight; a new one only after "End night" (or 4 h idle on the next open).
   const curSid = () => { const s = proj().sessions[sid]; if (s && s.ended) sid = openNight(proj()) || newNightId(proj()); return sid; };
@@ -132,6 +127,7 @@ export async function render(o = {}) {
         h('button', { class: 'btn ghost block', id: 'loadStarter', onclick: async () => { await loadStarter(); toast('Example arsenal loaded. Remove it any time on Me \u2192 Imports.'); } }, 'Look around with an example arsenal')));
       return;
     }
+    if (!heavyDone) { heavy().then(draw); return; }   // an arsenal appeared on this screen (example loaded, import): fetch the rest, then draw
     const pat = s.ft != null ? { slug: s.patternSlug, name: s.patternName || s.patternSlug, ft: s.ft, ml: s.ml, ratio: s.ratio } : null;
     const center = s.centerId ? P.centers[s.centerId] : null;
     const prevCenters = new Set(Object.values(P.sessions).filter(x => x.id !== curSid() && x.centerId).map(x => x.centerId));
