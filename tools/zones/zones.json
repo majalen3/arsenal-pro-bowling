@@ -378,7 +378,8 @@
         "tests/data/armsort.test.mjs",
         "tests/data/arsenal_search_sort.test.mjs",
         "tests/data/export.test.mjs",
-        "tests/data/drillcard.test.mjs"
+        "tests/data/drillcard.test.mjs",
+        "tests/data/compare_diff.test.mjs"
       ],
       "browser": [
         "spine",

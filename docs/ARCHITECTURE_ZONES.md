@@ -113,7 +113,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Public interface:** `js/cc/armory.js`, `js/cc/export.js`, `js/cc/drillcard.js`, `js/cc/drillocr.js`, `js/screens/drillscan.js`, `js/vendor/tesseract/tesseract.esm.min.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/arsenal.js`, `js/screens/ball.js`, `js/screens/compare.js`
 - **May import:** SCORING, CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, BAG, LANE, GAME, LOGBOOK
-- **Tests that cover it:** `armory.test.mjs`, `armsort.test.mjs`, `arsenal_search_sort.test.mjs`, `export.test.mjs`, `drillcard.test.mjs`, Spine tabs + click depth (product_spine.py), Journey J13 status, Journey J20 drill card
+- **Tests that cover it:** `armory.test.mjs`, `armsort.test.mjs`, `arsenal_search_sort.test.mjs`, `export.test.mjs`, `drillcard.test.mjs`, `compare_diff.test.mjs`, Spine tabs + click depth (product_spine.py), Journey J13 status, Journey J20 drill card
 
 #### ADD_BALL: Add a ball: search, spec-chain client, ownership, pro-shop kit
 
