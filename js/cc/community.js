@@ -3,7 +3,7 @@
 import { sessionsOf, MIN_SHOTS } from './card.js';
 // Same rule as hand.js handOfProfile (kept pure here: hand.js imports the browser store). Only what the bowler told us counts.
 const told = (p, k) => !(p.entered && !p.entered[k]);
-const handOfProfile = p => p && (p.hand === 'left' || p.hand === 'right') && told(p, 'hand') ? p.hand : null;
+const handOfProfile = p => p && (p.hand === 'left' || p.hand === 'right') && p.handSource !== 'default' ? p.hand : null;   // v109 A-2: same rule as cc/hand.js
 
 // Identity tags (tactic 4). Same list as the API whitelist (arsenal-pro-api lib/teams.js TAGS). Shown side by side, never ranked.
 export const TAGS = ['two-hander', 'one-hander', 'lefty', 'righty', 'youth', 'senior', 'adaptive', 'collector', 'coach', 'league bowler'];

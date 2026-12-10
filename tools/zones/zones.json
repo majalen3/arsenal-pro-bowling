@@ -669,6 +669,7 @@
         "tests/data/restore_safety.test.mjs",
         "tests/data/protect.test.mjs",
         "tests/data/hand.test.mjs",
+        "tests/data/lefty_source.test.mjs",
         "tests/data/wake.test.mjs",
         "tests/data/team_moderation.test.mjs",
         "tests/data/rename_migrate.test.mjs"

@@ -56,6 +56,7 @@ Measured and **not** adopted: a static tab bar in `index.html` (FCP -75 ms only;
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v109 | JS limit 1,253,000 -> 1,255,000 (measured 1,254,520) | Sprint 2 A-2: left-hand single source of truth and legacy-key migration in cc/hand.js. No new module. |
 | v108 | JS limit 1,252,000 -> 1,253,000 (measured 1,252,715) | Sprint 2 P1-3: brand-aware Arsenal search helper and plastic-last Strongest sort in cc/armory.js. No new module. |
 | v107 | JS limit 1,250,000 -> 1,252,000 (measured 1,251,244) | Sprint 2 Trust and coherence: shared sync statement and shared catalogue/brand count helper, plus their use on Log Book, Me, Strike line, Add Ball, Welcome, Arsenal and Insights. No new module. |
 | v106 | JS limit 1,248,000 -> 1,250,000 (measured 1,249,530); CSS 99,600 -> 100,400 (measured 100,292) | Add-ball lookup 8 s timeout, Cancel and catalogue fallback with note; shimmer; Welcome `openFam` fix. |
