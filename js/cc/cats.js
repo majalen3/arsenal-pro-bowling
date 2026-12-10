@@ -1,6 +1,8 @@
 // One catalog resolver for the whole app. Catalogue balls come from data.js. A ball the user added via #/add-ball
 // carries its own confirmed spec (owned.spec.cat), and is registered here so rank / bag / tonight see it the same way.
 import { balls } from '../data.js';
+// v102 P0-2: a ball added by name (Add Ball or the Welcome tour's "Add by name") has catalogue id custom-<uuid>; no specs are on file, so it reads Unverified.
+export const isManualOwned = o => !!(o && (o.manual || String(o.catalogId || '').startsWith('custom-')));
 const extra = new Map(), owned = new Map(), copies = new Map();   // copies: how many owned balls share a catalogId (for legacyLineKey)
 export function registerCat(cat) { if (cat && typeof cat.id === 'string' && !balls.some(b => b.id === cat.id)) extra.set(cat.id, cat); }
 export function registerOwned(P) {

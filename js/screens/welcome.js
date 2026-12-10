@@ -6,7 +6,7 @@ import { adjust } from '../ctl.js';
 import { go } from '../router.js';
 import { ready, proj, addMany } from '../hub.js';
 import * as A from '../cc/addball.js';
-import { selectionEvents } from '../cc/ownership.js';
+import { selectionEvents, manualEntry, manualNameForm } from '../cc/ownership.js';
 import { uuid } from '../data/schema.js';
 export const STYLES = [['stroker', 'Stroker'], ['tweener', 'Tweener'], ['cranker', 'Cranker'], ['two', 'Two-handed']];
 export function profileForm(p, onChange) {
@@ -128,8 +128,8 @@ export async function render({ query } = {}) {
     paintChosen();
   }
   function manualForm() {
-    const name = h('input', { id:'welManualName', maxlength:100, required:'', autocomplete:'off' });
-    return h('form', { class:'stack', onsubmit:e => { e.preventDefault(); const v = name.value.trim(); if (!v) return; addDraft({ id:'custom-' + uuid(), brand:'', name:v, fields:{}, src:'manual' }); name.value = ''; paintChosen(); toast('Name selected. Review before saving; specs are unknown.'); } }, h('label', { class:'fld' }, h('span', { text:'Ball name (specs optional)' }), name), h('button', { class:'btn ghost block', id:'welManualAdd', type:'submit' }, 'Select this name'));
+    return manualNameForm({ ids:{ name:'welManualName', submit:'welManualAdd' }, onSubmit:({ name:v }) => {
+      const en = manualEntry(v); en.markUnverified = true; addDraft(en); paintChosen(); toast('Name selected. Review before saving; specs are unknown.'); } });
   }
   async function save() {
     if (saving || !draft.length) return; saving = true; paintChosen();

@@ -1,5 +1,10 @@
 # Changelog
 
+## Add a ball by name on Add Ball — 2026-12-09 America/Chicago; offline build v102
+- **Add Ball (roadmap P0-2).** A "Not listed? Add by name" fold under the search, opened for you when the search finds no catalogue match. It is the Welcome tour's manual Add by name form, now shared (`js/cc/ownership.js`). Only the name is required; brand and weight are optional. The ball saves as Ready to bring, blank specs stay blank, and it is marked Unverified. Works offline.
+- **Unverified tag.** Small neutral tag on the Arsenal tile and the ball page for balls added by name, including earlier ones from the Welcome tour.
+- This build is v102 on top of live v99 (PR #41). v100 is PR #42 and v101 is reserved for the speed fix. Cache `arsenal-pro-v102` / BUILD `v102`. Do not merge without owner OK.
+
 ## Swap shows every ball — 2026-12-09 America/Chicago; offline build v99
 - **Swap sheet (Bag and Tonight).** Swap now lists every owned ball that is not in tonight's bag, except retired ones (deleted balls are already gone). Before, At the pro shop balls were dropped, and the spare row's Swap offered only other spare balls, so "Swap spare" could open an empty sheet. Groups: **Ready to bring** (a ball saved with no status counts as Ready), then **At home**, then **At the pro shop**. Each row has the ball's colour orb, its name and one short fit line. Picking an At home or pro shop ball swaps it in and marks it **Ready to bring**. The sheet's title and close button stay pinned while a long list scrolls. One shared sheet in `js/screens/status.js`.
 - **Swap fit line.** On the spare's Swap, reactive balls now read "Hooks more than <spare> (<role>); better as a strike ball" instead of "Goes straighter: aim at the pins left.", and different balls get different lines from their catalog role. Balls with no published cover say the app can't tell.

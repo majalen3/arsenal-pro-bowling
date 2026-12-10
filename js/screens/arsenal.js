@@ -8,7 +8,7 @@ import { owned } from './pickers.js';
 import { PATTERN_LABEL } from '../labels.js';
 import { ready, proj, add } from '../hub.js';
 import * as BE from '../cc/bagedit.js';
-import { catOf } from '../cc/cats.js';
+import { catOf, isManualOwned } from '../cc/cats.js';
 import * as A from '../cc/armory.js';
 import * as UX from '../cc/ux.js';
 import { helpDot, withHelp } from './help.js';
@@ -65,6 +65,7 @@ function mine(P, rerender) {
         h('a', { class:'arm-tile-link', href:`#/ball/${it.id}`, 'aria-label':on ? `${nm}, kept in bag` : nm },
           h('span', { class:'ball-orb arm-orb', style:{ '--c':it.color || 'var(--text-3)' }, 'aria-hidden':'true' }),
           h('span', { class:'arm-tile-name', text:nm }),
+          isManualOwned(P.owned[it.id]) ? h('span', { class:'arm-tile-unv', 'data-unverified':'', text:'Unverified' }) : null,
           on ? h('span', { class:'arm-tile-keep', 'data-kept':'', 'aria-hidden':'true', html:icon('pin', 'pin-on') }) : null));
     }));
     if (q && !rows.length) grid.append(h('li', { class:'muted small arm-none', text:'No ball by that name.' }));

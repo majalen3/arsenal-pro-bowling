@@ -9,7 +9,7 @@ import { readMed } from './pickers.js';
 import { PATTERN_LABEL, FINISH_LABEL, CALL_LABEL, CALL_TONE, f1, fmtBoard } from '../labels.js';
 import { arrowsBoard } from '../cc/geom.js';
 import { helpDot, withHelp } from './help.js';
-import { ballFor, ballKey } from '../cc/cats.js';
+import { ballFor, ballKey, isManualOwned } from '../cc/cats.js';
 import { uuid } from '../data/schema.js';
 import { ready, proj, add } from '../hub.js';
 import { statusField, whyNotLine } from './status.js';
@@ -46,6 +46,7 @@ export async function render({ params }) {
     h('div', { class:'hero', id:'ballHero', style:{ '--ball': heroColor } }, h('span', { class:'ball-orb xl', style:{ '--c':heroColor }, 'aria-hidden':'true' }),
       h('div', {}, h('h2', { class:'hero-name', id:'ballHeroName', text:b.name }),
         h('p', { class:'muted small', id:'ballHeroBrand', text:`${b.brand}${b.year ? ' · ' + b.year : ''}` }),
+        isManualOwned(own) ? h('p', { class:'small', id:'ballUnverified' }, h('span', { class:'pill', 'data-unverified':'', text:'Unverified' }), h('span', { class:'muted', text:' Added by name; specs not on file.' })) : null,
         own ? null : (b.role ? h('p', { class:'hero-role', text:b.role }) : null))),
     h('div', { class:'card', id:'ballUse' },
       oilFit ? h('p', { class:'oil-fit', text:'Fits ' + oilFit }) : null,
@@ -79,7 +80,7 @@ export async function render({ params }) {
       surf.length ? h('ul', { class:'plain' }, ...surf.map(x => h('li', { text:`${x.date} \u2014 ${FINISH_LABEL[x.finish] || x.finish}` }))) : h('p', { class:'muted', text:'No surface changes logged.' })),
     h('div', { class:'card' }, withHelp(h('h2', { class:'card-title', text:'How it rolls' }), 'eq-cover-types', 'How it rolls'), h('p', { text:b.motion }), b.note ? h('p', { class:'muted small', text:b.note }) : null),
     h('div', { class:'card' }, withHelp(h('h2', { class:'card-title', text:'Catalog context · reference inputs, not your profile' }), 'bm-matchup', 'Speed and revs'), h('p', { text:b.rec })),
-    h('p', { class:'small', id:'ballSource' }, /^https:\/\//.test(b.source || '') ? h('a', { href:b.source, target:'_blank', rel:'noopener', class:'ext' }, 'Maker source \u2197') : 'No manufacturer page found.', ` · checked ${b.checked || 'not checked'}${b.weight ? ` · ${b.weight} lb specs` : ''}${b.specStatus === 'unverified' ? ' · specs unverified' : ''}`),
+    h('p', { class:'small', id:'ballSource' }, /^https:\/\//.test(b.source || '') ? h('a', { href:b.source, target:'_blank', rel:'noopener', class:'ext' }, 'Maker source \u2197') : 'No manufacturer page found.', ` · checked ${b.checked || 'not checked'}${b.weight ? ` · ${b.weight} lb specs` : ''}${b.specStatus === 'unverified' || isManualOwned(own) ? ' · specs unverified' : ''}`),
     h('div', { class:'card' }, h('div', { class:'card-h' }, h('h2', { text:`On ${PATTERN_LABEL[S.pattern]}, your line` }), h('span', { class:'muted small', id:'ballLineFrom', text:' (the stand and aim on Lane)' })),
       h('div', { class:'mini-read', id:'ballRead', 'data-tone':CALL_TONE[a.call] }, h('b', { text:CALL_LABEL[a.call] }), helpDot('tg-hit', 'High, light and solid hits'),
         h('span', { class:'num', text:` entry ${f1(a.entryBoard)}` }), h('span', { class:'prov', 'data-prov':'model', text:'model' }), helpDot('bm-entry-angle', 'Entry'), h('span', { class:'num', text: ' · ' + aboutAngle(a.angle) }), h('span', { class:'prov', 'data-prov':'model', text:'model' }), helpDot('ap-model', 'Model estimate'),
