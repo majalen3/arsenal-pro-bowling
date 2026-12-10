@@ -1165,3 +1165,4 @@ html[data-brand=wraith][data-theme=dark]{
 .cm-legend .cm-key b{display:inline-block;min-width:1.4em;color:var(--text);font-variant-numeric:tabular-nums}
 .cm-legend .cm-key.owned{color:var(--accent-ink);font-weight:700}
 .cm-legend .cm-group{grid-column:1 / -1}
+#siteFoot{padding:0 var(--s4)}#welTagRow{margin-bottom:var(--s4)}

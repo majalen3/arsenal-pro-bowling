@@ -5,7 +5,7 @@
 // Rules stay in js/cc (bag.js checks/fill, advisor.js roles, bagedit.js edits); health = fold(events).
 import * as PERF from '../perf.js';
 import * as UX from '../cc/ux.js';
-import { h, toast, segmented, sheet, icon } from '../ui.js';
+import { h, toast, segmented, sheet, icon, VALUE_LINE } from '../ui.js';
 import { go } from '../router.js';
 import { ready, proj, add, addMany } from '../hub.js';
 import { prefs, setPrefs, deviceId } from '../store.js';
@@ -82,7 +82,7 @@ export async function render() {
     const endDraw = PERF.span('bag.draw');
     const P = proj(), bag = ST.currentBag(P);
     body.innerHTML = '';
-    if (!bag) { const have = Object.keys(P.owned || {}).length; body.append(h('div', { class:'card', id:'bagNone' }, h('h2', { class:'card-title', text:have ? 'Your arsenal is saved' : 'No balls owned yet' }), h('p', { class:'muted', text:have ? 'Start an empty bag, then choose Bring for each physical ball you want tonight. Owning a ball does not pack it automatically.' : 'Search the shared catalog and save only the physical balls you own. You can skip and keep using the app.' }), have ? h('button', { class:'btn primary block', id:'bagStartEmpty', onclick:async () => { await add('bag.saved', ST.TONIGHT_BAG, { name:'Tonight', slots:[], spare:null, format:'league3', event:'league', bring:3 }); draw(); } }, 'Start an empty bag') : h('a', { class:'btn primary block', id:'bagFindBalls', href:'#/welcome' }, 'Find my balls'), have ? null : h('a', { class:'btn ghost block', id:'bagAddOwn', href:'#/add-ball' }, 'Add a ball with its specs'), h('a', { class:'btn ghost block', id:'goPrep', href:'#/prep' }, 'Tournament prep'))); return; }
+    if (!bag) { const have = Object.keys(P.owned || {}).length; body.append(h('div', { class:'card', id:'bagNone' }, have ? null : h('p', { id:'bagValue', text: VALUE_LINE }), h('h2', { class:'card-title', text:have ? 'Your arsenal is saved' : 'No balls owned yet' }), h('p', { class:'muted', text:have ? 'Start an empty bag, then choose Bring for each physical ball you want tonight. Owning a ball does not pack it automatically.' : 'Search the shared catalog and save only the physical balls you own. You can skip and keep using the app.' }), have ? h('button', { class:'btn primary block', id:'bagStartEmpty', onclick:async () => { await add('bag.saved', ST.TONIGHT_BAG, { name:'Tonight', slots:[], spare:null, format:'league3', event:'league', bring:3 }); draw(); } }, 'Start an empty bag') : h('a', { class:'btn primary block', id:'bagFindBalls', href:'#/welcome' }, 'Find my balls'), have ? null : h('a', { class:'btn ghost block', id:'bagAddOwn', href:'#/add-ball' }, 'Add a ball with its specs'), h('a', { class:'btn ghost block', id:'goPrep', href:'#/prep' }, 'Tournament prep'))); return; }
     const ev = evOf(bag), E = A.EVENTS[ev], bring = bringOfBag(P, bag, ev), n0 = night(P);
     // PRODUCT_SPINE: the Bag is the front door, so an open night is one tap from here too (the game is kept until End night).
     const openSid = openNight(P);

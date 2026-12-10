@@ -4,7 +4,7 @@ import * as hub from '../hub.js';
 const { ready } = hub;
 import * as PR from '../cc/protect.js';
 import * as WK from '../cc/wake.js';
-import { h, icon, toast, segmented, sheet, APP_NAME, SLOGAN } from '../ui.js';
+import { h, icon, toast, segmented, sheet, APP_NAME, SLOGAN, SHORT_LINE, VALUE_LINE } from '../ui.js';
 import { adjust } from '../ctl.js';
 import { go } from '../router.js';
 import * as HAND from '../cc/hand.js';
@@ -163,13 +163,16 @@ export function render() {
           h('button', { class:'btn ghost block', id:'enableCodeSync', onclick:() => { if (useCode(deviceId())) { draw(); paintData(); toast('Backup-code sync enabled. Check server acknowledgement.'); } } }, 'Enable backup-code sync'),
           h('form', { class:'stack', onsubmit:e => { e.preventDefault(); if (useCode(codeIn.value)) { code.textContent = deviceId(); codeIn.value = ''; draw(); paintData(); toast('Chosen code set. Waiting for server acknowledgement.'); } else toast('Code not accepted. Account history cannot move to a backup code.', { kind:'bad' }); } },
             h('label', { class:'fld' }, h('span', { text:'Merge / restore with an authorized backup code' }), codeIn), h('button', { class:'btn primary', type:'submit' }, 'Use code and sync'))) : null),
-      h('div', { class:'card' }, h('h2', { class:'card-title', text:'About' }),
+      h('div', { class:'card', id:'meAbout' }, h('h2', { class:'card-title', text:'About' }),
+        h('p', { class:'small muted', id:'aboutSubtitle', text: `${APP_NAME}: ${SHORT_LINE}` }),
         SLOGAN ? h('p', { class:'small muted', id:'aboutSlogan', text: SLOGAN }) : null,
+        h('p', { id:'aboutValue', text: VALUE_LINE }),
         h('p', { class:'small', text: `${APP_NAME} models how each ball in your arsenal reads the lane, and coaches your next move. Ball specs come from manufacturer data (marked est. where estimated). Pattern library: Kegel Pattern Library via CarryDown.` }),
-        h('p', { class:'small', id:'aboutPrivacy', text:'Privacy: your games, balls and notes are saved on this phone first and work offline. No server copy is made by default. Choose optional backup-code sync or an account; account signout pauses sync, without copying to a code. A server copy is not a permanent retention guarantee. An account is optional and only needs an email and password; you can export or delete it on this screen. My Team is opt-in: teammates see only the items you choose to share (never your email), and leaving a team removes them. Share cards are made on this phone and are never posted for you. No ads, no tracking, and it is free.' }),
+        h('p', { class:'small', id:'aboutPrivacy', text:`Free. No ads, no tracking, no third-party scripts. ${SYNC_LOCAL} A server copy is made only if you turn on backup-code sync, an account or My Team. An account is optional, and you can export or delete it here.` }),
         h('div', { class:'row gap wrap' }, h('a', { class:'btn ghost', href:'https://github.com/majalen3/arsenal-pro-bowling/blob/main/CHANGELOG.md', target:'_blank', rel:'noopener', id:'aboutChanges' }, 'What\u2019s new'),
           h('a', { class:'btn ghost', href:'https://github.com/majalen3/arsenal-pro-bowling', target:'_blank', rel:'noopener', id:'aboutSource' }, 'Source code'),
           h('a', { class:'btn ghost', href:'#/me/usage', id:'aboutUsage' }, 'Tests and usage'),
+          h('button', { class:'btn ghost', type:'button', id:'aboutFeedback', 'aria-haspopup':'dialog', onclick:() => fbMod().then(m => m.openFeedback()) }, 'Send feedback'),
           h('a', { class:'btn ghost', href:'privacy.html', id:'aboutPrivacyPage' }, 'Privacy'),
           h('a', { class:'btn ghost', href:'terms.html', id:'aboutTermsPage' }, 'Terms')),   // Now item 5: counts on this phone only
         build));
