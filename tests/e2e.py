@@ -745,7 +745,7 @@ async def corner_cycle(b):
 FX = os.path.join(os.path.dirname(__file__), 'data', 'fixtures')
 def fx(n): return open(os.path.join(FX, n)).read()
 async def targeting_cycle(b):
-    # Targeting: feet/eyes -> unchanged engine path -> break box + pocket call; missed high -> one cited move, engine-verified, 1 tap;
+    # Targeting: feet/aim -> unchanged engine path -> break box + pocket call; missed high -> one cited move, engine-verified, 1 tap;
     # save as my line -> back to saved; walkthrough dismiss/replay; lefty mirror; axe, 44 px, 360 px.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
     await seed(p); await p.goto(BASE + '?tg#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnFind')
@@ -777,7 +777,7 @@ async def targeting_cycle(b):
     await axe_ok(p, '[target] pocket'); await p.wait_for_timeout(200)
     small = await p.evaluate(SMALL); check(not small, f'[target] targets >= 44px {small[:6]}')
     w = await p.evaluate('[innerWidth, document.documentElement.scrollWidth]'); check(w[1] <= 360 and w[0] == 360, f'[target] no horizontal overflow at 360 {w}')
-    db = await (await p.query_selector('#tgDock')).bounding_box(); check(db['y'] + db['height'] <= 780, f'[target] feet/eyes controls in the thumb zone (dock bottom {round(db["y"] + db["height"])})')
+    db = await (await p.query_selector('#tgDock')).bounding_box(); check(db['y'] + db['height'] <= 780, f'[target] feet/aim controls in the thumb zone (dock bottom {round(db["y"] + db["height"])})')
     await shot(p, 'phone-target-pocket')
     # save as my line, then move away
     await p.click('#tgSave'); await p.wait_for_timeout(300)
@@ -786,17 +786,17 @@ async def targeting_cycle(b):
     lim = await p.text_content('#tgLimits'); check('Model limit' in lim and 'No model line does that' in lim and 'bowlingball.com' in lim and 'laydown 14.5' in lim, '[target] engine limitation labelled + cited book lines')
     # missed high: feet 6 left, eyes 12 half-boards left (RH screen-left = higher boards) -> laydown 16, arrows 16.7
     for _ in range(6): await p.click('#tgFeet button[aria-label="Feet 1 board left"]')
-    for _ in range(12): await p.click('#tgEyes button[aria-label="Eyes 0.5 board left"]')
+    for _ in range(12): await p.click('#tgEyes button[aria-label="Aim 0.5 board left"]')
     await p.wait_for_timeout(200)
     coach = (await p.text_content('#tgCoach')).strip()
-    check(await p.text_content('#tgFeetVal') == '23' and coach.startswith('High by') and 'Move feet 2 left, eyes 1 left' in coach, f'[target] missed high: cited move toward the miss in coach voice [{coach}]')
+    check(await p.text_content('#tgFeetVal') == '23' and coach.startswith('High by') and 'Move feet 2 left, aim 1 left' in coach, f'[target] missed high: cited move toward the miss in coach voice [{coach}]')
     sg = await p.text_content('#tgSug'); check('2-and-1' in sg and 'Model after the move:' in sg and 'bowl.com' in sg, f'[target] cited 2-and-1 + the model\'s own read after it [{sg[:160]}]')
     check('House-shot rule: move toward the miss' in sg, f'[target] direction = cited rule (model read shown, disagreement disclosed when it worsens) [{sg[:120]}]')
     await shot(p, 'phone-target-high-move')
     await p.click('#tgApply'); await p.wait_for_timeout(250)
     check(await p.text_content('#tgFeetVal') == '25' and await p.text_content('#tgEyesVal') == '17\u00bd', '[target] one tap applies the move (feet 25, eyes 17.7 shown as 17\u00bd) and re-runs')
     await p.click('#tgBack'); await p.wait_for_timeout(250)
-    check(await p.text_content('#tgFeetVal') == '17' and await p.text_content('#tgEyesVal') == '10\u00bd', '[target] back to saved line restores feet/eyes')
+    check(await p.text_content('#tgFeetVal') == '17' and await p.text_content('#tgEyesVal') == '10\u00bd', '[target] back to saved line restores feet/aim')
     # dots mode keeps the same line
     await p.click('.tg-mode [data-v=dots]'); await p.wait_for_timeout(200)
     check(await p.text_content('#tgEyesVal') == '10\u00bd' and (await p.text_content('#tgCall')).startswith('Pocket'), f'[target] dots (7.5 ft) aim converts on the same straight line [{await p.text_content("#tgEyesVal")}]')
@@ -832,10 +832,10 @@ async def targeting_cycle(b):
     await p.click('#tgFeet button[aria-label="Feet 1 board right"]'); await p.wait_for_timeout(100)
     check(await p.text_content('#tgFeetVal') == '18', '[target] lefty: screen-right = higher board (own numbering)')
     for _ in range(5): await p.click('#tgFeet button[aria-label="Feet 1 board right"]')
-    for _ in range(12): await p.click('#tgEyes button[aria-label="Eyes 0.5 board right"]')
+    for _ in range(12): await p.click('#tgEyes button[aria-label="Aim 0.5 board right"]')
     await p.wait_for_timeout(200)
     coach = (await p.text_content('#tgCoach')).strip()
-    check(coach.startswith('High by') and 'feet 2 right, eyes 1 right' in coach, f'[target] lefty: same shot, mirrored move words [{coach}]')
+    check(coach.startswith('High by') and 'feet 2 right, aim 1 right' in coach, f'[target] lefty: same shot, mirrored move words [{coach}]')
     await p.wait_for_selector('#tgFind:not([hidden])'); await p.click('#tgFind'); await p.wait_for_selector('#tgFindLine'); await p.wait_for_timeout(250)
     check((await p.text_content('#tgCall')).startswith('Pocket') and (await p.text_content('#tgBox')) == 'In the box', '[find] lefty: found line applies, pocket in the box (own board numbering)')
     check(not errs, f'[target] no page errors {errs[:2]}')
@@ -1939,7 +1939,7 @@ async def aimbox_cycle(b):
 
 async def oneline_cycle(b):
     # sim2 #1: ONE answer to "where do I stand / aim". For the bowler's pick and the Bag Advisor's start ball, on the house shot
-    # and on 2026 PBA Shark, righty and lefty: Tonight's line == Targeting's first feet/eyes == Find's headline (js/cc/line.js).
+    # and on 2026 PBA Shark, righty and lefty: Tonight's line == Targeting's first feet/aim == Find's headline (js/cc/line.js).
     # The Aim Box never calls that line "Outside zone": Baker's 45 ft box is past the model's reach -> "Beyond model", explained.
     import re
     for hand in ('right', 'left'):
@@ -1951,7 +1951,7 @@ async def oneline_cycle(b):
             await p.click('[data-event=sport]'); await p.wait_for_timeout(400)
             if patn: await open_folds(p); await p.wait_for_selector('#tnPattern'); await p.fill('#tnPattern', patn); await p.press('#tnPattern', 'Enter'); await p.wait_for_timeout(600)
             await p.click('#tnStartBowl'); await bowl_more(p); await p.wait_for_selector('#tnStand')
-            m = re.search(r'Feet (\d+) \u00b7 eyes ([\d.\u00bd]+)', await p.text_content('#tnStand')); tn = (int(m[1]), hb(m[2]))
+            m = re.search(r'Feet (\d+) \u00b7 aim ([\d.\u00bd]+)', await p.text_content('#tnStand')); tn = (int(m[1]), hb(m[2]))
             pick = await p.text_content('#tnPickName'); ma = re.search(r'Start with: (.+?), from feet (\d+), aim ([\d.\u00bd]+)', await p.text_content('#advStart'))
             await p.click('#tnFind'); await p.wait_for_selector('#tgFindLine', timeout=20000)
             pick_id = await p.input_value('#tgBall'); tg = (int(await p.text_content('#tgFeetVal')), hb(await p.text_content('#tgEyesVal'))); fl = await p.text_content('#tgFindLine')

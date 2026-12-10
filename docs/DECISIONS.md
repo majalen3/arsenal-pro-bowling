@@ -626,3 +626,6 @@ Welcome emblem (compared to v85, which had no in-app mark):
 
 ## v100: Bag Swap button fits (2026-12-09)
 Owner screenshot showed Swap clipped/overlapped by Keep on long ball names. Cause: a later #bagRows rule used a 4-column grid (auto 1fr auto auto) for 3 children, so the name sat in an auto column sized to its full text and squeezed Swap. Fix: minmax(0,1fr) auto auto; long names now wrap. Checked at 390px with five balls including 900 Global Ordnance C4.
+
+## v100: "aim" not "eyes" (2026-12-09, owner t260u)
+All bowler-facing text says aim (e.g. "Feet 2 left, aim 1 left"); the Target control is labelled Aim. Fixed the light-miss house rule that said "eyes 2 right" (should be 1, the 2-and-1 move). Internal field names (eyes) unchanged so saved lines and backups still read.
