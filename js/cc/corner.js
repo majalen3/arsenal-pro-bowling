@@ -39,7 +39,7 @@ export function cornerInsight(c, { scope = 'night', hand = null } = {}) {
   const why = `A ${pin} left alone after a hit in the pocket usually means the ball reached the pins too straight: the ${pin === 10 ? 6 : 4} pin slides in front of the ${pin} (flat) or wraps around it (ringing). The app counts the leave; it can't see which one, and a flat one can come from two different hits, so try one change at a time.`;
   const options = [
     `Ball still skidding at the pins? Match speed and revs so it is rolling as it gets there: change your tempo or your hand position.`,
-    `More angle into the pocket: play the ball farther ${side} and add revs, or move feet and eyes ${side} and play more direct through the front.`,
+    `More angle into the pocket: play the ball farther ${side} and add revs, or move feet and aim ${side} and play more direct through the front.`,
     `A ball with a stronger back end.`
   ];
   return { lead, tags, why, options, label: 'From your frames', coachLabel: 'Coaching options (USBC), not a measurement', handNote: hand ? null : 'Read right-handed; set your hand on the Bowler profile.', sources: SOURCES };

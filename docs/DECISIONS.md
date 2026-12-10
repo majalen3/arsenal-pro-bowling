@@ -635,6 +635,14 @@ Welcome emblem (compared to v85, which had no in-app mark):
 - **Zones.** Engine, scoring and event-log locked zones untouched; equivalence 7500/0.
 - **Known, not ours.** `tests/foundation_smoke.py` fails on main too: `js/screens/welcome.js` reads `openFam`, which is never declared ("openFam is not defined").
 
+## v100: Bag Swap button fits (2026-12-09)
+Owner screenshot showed Swap clipped/overlapped by Keep on long ball names. Cause: a later #bagRows rule used a 4-column grid (auto 1fr auto auto) for 3 children, so the name sat in an auto column sized to its full text and squeezed Swap. Fix: minmax(0,1fr) auto auto; long names now wrap. Checked at 390px with five balls including 900 Global Ordnance C4.
+
+## v100: "aim" not "eyes" (2026-12-09, owner t260u)
+All bowler-facing text says aim (e.g. "Feet 2 left, aim 1 left"); the Target control is labelled Aim. Fixed the light-miss house rule that said "eyes 2 right" (should be 1, the 2-and-1 move). Internal field names (eyes) unchanged so saved lines and backups still read.
+
+## v100: Bag row is pin, Swap, ball (owner t262u)
+Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 px). Pin and Swap sit left of the ball so long names never squeeze them.
 ## v101 Faster first paint — 9 December 2026 (America/Chicago)
 
 - **Owner ask (9 December 2026):** Lighthouse performance on every route clears the 0.80 CI gate with real margin, 0.85 or better on Tonight and Me (both scored 0.79 twice on PR #41), no visual change, no build step, no third-party code, CSP `script-src 'self'`, `simulatePath` and the locked zones untouched.
@@ -650,5 +658,8 @@ Welcome emblem (compared to v85, which had no in-app mark):
   - **Catalogue ball with specs on file:** the confirm card shows the ball's own catalogue specs, with the note "Live lookup did not finish, so the verified catalogue specs were used." (prefixed "Lookup cancelled." after Cancel), plus Retry lookup. When the request failed (server unreachable), the older offline line stays in front of the note.
   - **No catalogue specs on file** (catalogue id missing, or only a USBC entry): the manual "Add by name" fold from v103 opens, prefilled with the ball's name and brand. Nothing is invented.
 - **Welcome `openFam`.** `js/screens/welcome.js` read `openFam` without declaring it, which broke `tests/foundation_smoke.py`. It is now declared next to the other Welcome state.
-- **Version.** v104 on top of v103 (PR #44, not merged yet). Cache `arsenal-pro-v104` / BUILD `v104`.
+- **Version.** v104 on top of v103 (PR #44, merged). Cache `arsenal-pro-v104` / BUILD `v104`.
 - **Zones.** Engine, scoring and event-log locked zones untouched; equivalence 7500/0.
+
+## v102: PR #42 landed after v101 — 9 December 2026 (America/Chicago)
+- Merged main (v101, PR #43) into `v100-swap-btn` instead of rebasing, so nothing was force-pushed. Version conflicts only: SW cache, BUILD and the two test pins are set to v102. The `#bagRows` grid rules from #42 (pin, Swap, then ball; Keep is a 44 px pin) are kept.

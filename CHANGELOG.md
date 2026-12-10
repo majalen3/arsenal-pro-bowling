@@ -10,6 +10,11 @@
 - **Unverified tag.** Small neutral tag on the Arsenal tile and the ball page for balls added by name, including earlier ones from the Welcome tour.
 - This build is v103 on top of live v101 (PR #43). PR #42 (Swap) is being rebased as v102. Cache `arsenal-pro-v103` / BUILD `v103`. Do not merge without owner OK.
 
+## Bag row: pin, Swap, then ball; "aim" not "eyes" — 2026-12-09 America/Chicago; offline build v102
+- **Bag row.** Keep is an icon-only pin (44 px; aria-label still says Keep <ball> in bag). Pin and Swap sit left of the ball, so long ball names no longer squeeze or overlap the Swap button.
+- **Wording.** All text the bowler reads says "aim" instead of "eyes"; the Target control is labelled Aim. The light-miss house rule now says aim 1 board, the 2-and-1 move.
+- Lands PR #42 (v100) on top of v101 (faster first paint, PR #43), merged from main without a rebase. Cache `arsenal-pro-v102` / BUILD `v102`.
+
 ## Faster first paint — 2026-12-09 America/Chicago; offline build v101
 - **No visual change.** Lighthouse mobile (CI serving, medians of 3): Tonight 0.79 -> 0.87, Bowl 0.81 -> 0.87, Me 0.79 -> 0.90, Bag 0.86 -> 0.88, Learn 0.89 -> 0.94, Lane 0.83 -> 0.84, Results 0.82 -> 0.83, Welcome 0.85. Gate stays 0.80.
 - **How.** The favicon is the Echo Stitch file instead of a 47 KB inline copy (the page is 3 KB, not 51 KB); route modules are hinted at once; Tonight loads the bag, advice, recap, drill and swap code only when there is an arsenal to show (returning visits still preload it); the web manifest is linked after the first paint; Me fills its extra cards after the first paint settles (about a second, below the fold). JS budget 1,238,000 -> 1,240,000.

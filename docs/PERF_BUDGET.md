@@ -56,6 +56,7 @@ Measured and **not** adopted: a static tab bar in `index.html` (FCP -75 ms only;
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v103 | JS limit 1,240,000 -> 1,246,000 (measured 1,245,038); CSS 99,000 -> 99,600 (measured 99,477) | Add a ball by name on Add Ball (shared manual form in `cc/ownership.js`, Unverified tag, scroll margin). |
 | v101 | JS limit 1,238,000 -> 1,240,000 (measured 1,239,599) | First-paint work: Tonight's lazy `heavy()` loader and `lazyPreloads` list, the deferred manifest link, Me's deferred extras. No module added (130), precache unchanged (138), CSS unchanged. |
 | v97 | CSS 95,800 -> 99,000 (measured 98,581) | Lit night: surface ladder, top-edge highlight, ball-color row and hero wash, tabular numerals, press states, empty-state halo. |
 | v96 | CSS 95,200 -> 95,800 (measured 95,565) | Compact ball-page hero, one use-when card, bottom Where is it? button. |

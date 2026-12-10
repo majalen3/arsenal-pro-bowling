@@ -42,12 +42,12 @@ test('high/light: the move is always toward the miss (bowl.com, NBA); the engine
     assert.ok(T.SRC[s.move.src] && /^https:/.test(T.SRC[s.move.src].url)); assert.equal(typeof s.modelAgrees, 'boolean');
     const rh = T.moveWords(s, false), lh = T.moveWords(s, true);
     assert.equal(rh.replace(/left/g, 'X').replace(/right/g, 'left').replace(/X/g, 'right'), lh);
-    if (r.call === 'high') assert.match(rh, /feet 2 left, eyes 1 left/);
+    if (r.call === 'high') assert.match(rh, /feet 2 left, aim 1 left/);
   }
 });
 test('Lane coach: the engine high/light sentence is replaced by the cited direction', () => {
-  assert.equal(T.houseRule('High. 18.3, 0.8 boards past 17.5. Move feet right 1 board or go weaker.'), 'High. 18.3, 0.8 boards past 17.5. Move toward the miss: feet 2 left, eyes 1 left or go weaker.');
-  assert.match(T.houseRule('Light. 15.0, 2.5 boards short of 17.5. Move feet left 3 boards or go stronger. Way off. Reset the line.'), /feet 2 right, eyes 2 right or go stronger\. Way off/);
+  assert.equal(T.houseRule('High. 18.3, 0.8 boards past 17.5. Move feet right 1 board or go weaker.'), 'High. 18.3, 0.8 boards past 17.5. Move toward the miss: feet 2 left, aim 1 left or go weaker.');
+  assert.match(T.houseRule('Light. 15.0, 2.5 boards short of 17.5. Move feet left 3 boards or go stronger. Way off. Reset the line.'), /feet 2 right, aim 1 right or go stronger\. Way off/);
   assert.equal(T.houseRule('Strike. 17.5, sweeping the 5.'), 'Strike. 17.5, sweeping the 5.');
 });
 test('geometry: arrowsBoard equals the engine path at 15 ft for every ball, laydown and aim (investigation, DECISIONS #26)', () => {

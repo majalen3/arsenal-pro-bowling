@@ -55,8 +55,8 @@ test('G17 Rule of 31: 41 ft → board 10; 47 ft → 16 inside long band; 50 ft �
   const a = R.rule31(47); assert.equal(a.target, 16); assert.equal(a.conflict, false);
   const b = R.rule31(50); assert.equal(b.target, 19); assert.equal(b.conflict, true); assert.match(b.text, /Both shown/);
 });
-test('G18 triggers: 2 of 3 high → feet 2 left eyes 1 left (RH); light → right; LH mirrored', () => {
-  assert.match(R.trigger([{ miss: 'high' }, { miss: 'good' }, { miss: 'high' }]).text, /feet 2 left, eyes 1 left/);
+test('G18 triggers: 2 of 3 high → feet 2 left aim 1 left (RH); light → right; LH mirrored', () => {
+  assert.match(R.trigger([{ miss: 'high' }, { miss: 'good' }, { miss: 'high' }]).text, /feet 2 left, aim 1 left/);
   assert.match(R.trigger([{ miss: 'light' }, { miss: 'light' }]).text, /feet 2 right/);
   assert.match(R.trigger([{ miss: 'high' }, { miss: 'high' }], { hand: 'left' }).text, /feet 2 right/);
   assert.equal(R.trigger([{ miss: 'high' }, { miss: 'good' }, { miss: 'light' }]), null);
