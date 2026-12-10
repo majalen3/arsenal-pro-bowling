@@ -743,3 +743,8 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Roadmap P2-4:** the Learn link "How the lane model works" pointed at Strike line itself. It now opens `#/learn/lane-model`, built in the existing Learn module (no new module, 130/130). Strike line > Details also links to it.
 - **Honesty:** the engine (`simulatePath`) does not read axis tilt, axis rotation or PAP; they are saved profile notes only. The page says this under "What it can’t know". The six presets, nearest-by-length mapping (Badger -> Shark), strike window and pocket % spreads on the page match the code. `simulatePath` untouched.
 - **Budget:** JS limit 1,266,500 -> 1,271,000 (measured 1,270,545) for the page text.
+
+## Journey probes: network-idle and axe timing — 10 December 2026 (America/Chicago), v120
+- **Decision (owner, 10 Dec 2026):** fix the live probe failures from the v119 post-deploy run. Don't mask them in `known_issues.json`.
+- **Requests:** the network-idle wait (5 s cap) moved from J23 into the shared runner, so every journey's `goto`/`reload` waits for in-flight requests first.
+- **Contrast:** the /results hit was a timing artifact. Axe sampled the 220 ms screen fade-in, not a real low-contrast state (resting contrast of the unselected segment text is ≥ 6.5:1 in all looks). Fixed in the test runner by waiting for the mounted screen to settle before axe. No app CSS change.
