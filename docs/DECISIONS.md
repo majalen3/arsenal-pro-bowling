@@ -1,3 +1,10 @@
+## Wider desktop layout — 10 December 2026 (America/Chicago), v117
+- **Breakpoint 1024px** for the new layout (laptop and up); the existing 900px left rail stays. Content max 1200px (asked: about 1100–1200px).
+- **Strike line lane not widened:** the lane canvas maps boards across its width and feet down its height independently (`X`/`Y` in `js/lane.js`), so a wider lane column would stretch the drawing sideways. It already sits beside the controls.
+- **CSS only, no new module.** Grid via media queries; containers targeted by existing ids (`#sessBody`, `#meLearn`, `#insLast`).
+- **J23:** event-based wait (`wait_for_function`) for render + active tab, replacing the fixed 700 ms settle.
+- **Budget:** CSS +500 (101,200 -> 101,700; measured 101,624), logged in `docs/PERF_BUDGET.md`.
+
 # PinWraith (formerly Arsenal Pro) — Decisions record
 
 ## Trust and coherence — 10 December 2026 (America/Chicago), v107
