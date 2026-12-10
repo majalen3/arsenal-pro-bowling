@@ -225,7 +225,8 @@ export function render({ query } = {}) {
   function paintOpt() {
     if (modelOK(app.ball)) { const sd = standOf(S.release); strikeLine.textContent = `Your strike line: stand ${sd.feet}, aim ${fmtHalf(target())}`; strikeLine.hidden = false; }
     else strikeLine.hidden = true;
-    if (opt && (opt.key !== optKey() || opt.rel !== +S.release || opt.tgt !== target())) opt = null;   // anything moved: the stat no longer describes the lane
+    restoreOpt();
+    if (opt && (opt.key !== optKey() || opt.rel !== +S.release || opt.tgt !== target())) { opt = null; if (prefs().slOpt) saveOpt(null); }   // anything moved: the stat no longer describes the lane
     if (F) { const a = F.spreadFrom(proj()).arrows, have = prefs().slMiss ? String(prefs().slMiss) : MISS_AUTO;
       optMiss.replaceChildren(h('option', { value:MISS_AUTO, text:`Auto (${a.src === 'device' ? 'your LaneTrax' : 'assumed'} \u00b1${fmtMiss(a.v)})` }), ...F.MISS_CHOICES.map(v => h('option', { value:String(v), text:`\u00b1${fmtMiss(v)} boards` })));
       optMiss.value = have; }
@@ -249,7 +250,16 @@ export function render({ query } = {}) {
     const r1 = v => Math.round(v * 10) / 10, flatter = Number.isFinite(o.angle) && Number.isFinite(o.wasAngle) && o.angle < o.wasAngle - 0.4;
     return `The Strike line starts on the Rule of 31 line, built for entry angle. Optimize keeps the line with the most room for a miss${flatter ? `, here a flatter entry (${r1(o.angle)}\u00b0 vs ${r1(o.wasAngle)}\u00b0), so the read can say Low angle` : ''}. This line is now kept for this ball on Tonight and the Strike line; Undo goes back.`;
   }
-  function undoOpt() { if (!opt || !opt.before) return; restore(opt.before); opt = null; paintOpt(); toast('Back on your previous line'); }
+  // v114 P1-7: the Optimize result lived only in this screen's memory, and the auto-run marker (sessionStorage ap_strike_auto) stopped it
+  // re-running on return, so the pocket % vanished after navigating away or reloading. It is now saved under ap_prefs.slOpt and restored
+  // only while it still describes the lane (same key, laydown and target).
+  const saveOpt = o => { const { before, ...rest } = o || {}; setPrefs({ slOpt: o ? Object.assign(rest, { before: before || null }) : null }); };
+  function restoreOpt() {
+    if (opt) return; const sv = prefs().slOpt; if (!sv || typeof sv !== 'object') return;
+    if (sv.key !== optKey() || sv.rel !== +S.release || sv.tgt !== target()) return;
+    opt = Object.assign({}, sv); if (opt.before) foundAt = { key:opt.key, rel:opt.rel, tgt:opt.tgt };
+  }
+  function undoOpt() { if (!opt || !opt.before) return; restore(opt.before); opt = null; saveOpt(null); paintOpt(); toast('Back on your previous line'); }
   function optimize(opts = {}) {
     const cat = app.ball; if (!modelOK(cat) || optBtn.disabled) return;
     if (!opts.auto) { UX.count('optimize.used'); UX.once('first.optimize'); }   // on-device counts; sent only as opt-in totals
@@ -268,6 +278,7 @@ export function render({ query } = {}) {
         if (!r.same) adjust({ release:c.lay, target:c.arrows }, { animate:true });
         opt = { key:optKey(), rel:+S.release, tgt:target(), before, pocket:c.pocket, was, same:r.same, room:F.missRoom(c, lefty), angle:c.angle, wasAngle:r.standard.angle };
         foundAt = { key:opt.key, rel:opt.rel, tgt:opt.tgt };
+        saveOpt(opt);   // v114 P1-7: keep the Optimize pocket % across navigation and reload (existing ap_prefs key)
         if (opts.auto) autoMark();
         paintOpt(); showRecheck();
       } finally { if (gen === optGen) { optBtn.disabled = false; optBtn.removeAttribute('aria-busy'); optBtn.querySelector('#optLbl').textContent = 'Re-check'; } }

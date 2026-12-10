@@ -706,3 +706,10 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Log Book:** the Latest night headline uses `PLURAL` for strikes and first balls.
 - **Styling (owner, 10 December 2026):** no inline styles. The summary grid and the fold summary use CSS classes `.cmp-diff-grid` (`.n3` for three balls), `.cmp-diff-head` and `.cmp-more>summary`, with brand tokens (`--line-2`). CSP `style-src` is `'self' 'unsafe-inline'`, but CSS classes are the house pattern.
 - **Budget:** JS 1,257,000 -> 1,261,000 (measured 1,260,704); CSS 100,400 -> 100,800 (measured 100,792). Smallest amounts that fit; owner approved.
+
+## v114: league Insights verification, core-map numbers, pocket % persistence (Sprint 3) — 10 December 2026 (America/Chicago)
+- **League Insights:** verified, not broken. A complete league game moves Insights (192 average, 1 game, strikes 7 of 12, spares 3 of 5). Practice is excluded by design.
+- **Core map:** owner chose a simpler pattern over more placer tuning. Numbers + legend below 520 px; names above 520 px only if clean. Legend highlights owned balls from `proj().owned`. Scout Reactive (RG 2.65) was off the 2.45–2.62 axis; the axis now extends to the catalog maximum.
+- **Pocket %:** persisted in existing `ap_prefs` (`slOpt`), no new storage key. Restored only when the saved key, laydown and target match the lane.
+- Engine untouched.
+- **Core map decision (owner, 10 December 2026):** keep dots at their true positions; the app never misplaces data. Removed the display-only separation push and the identical-spec ring offset. Dots within 14 px merge into one marker labelled with the cluster numbers if they fit, else "N +k". Legend line: "…: same spot on this chart". Numbers are used at every width.
