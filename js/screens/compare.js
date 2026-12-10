@@ -53,7 +53,7 @@ export function render({ query }) {
       return h('tr', { class:diff ? 'differs' : 'same' }, h('th', { scope:'row' }, k.replace(' · model',''), k.endsWith(' · model') ? h('span', { class:'prov', 'data-prov':'model', text:'model' }) : ['RG','Differential'].includes(k) ? h('span', { class:'prov', 'data-prov':'manufacturer', text:'maker / see ball' }) : null), ...vals.map((v, i) => h('td', { class:sc && sc[i] === min && diff ? 'best' : '' , text:v }))); })));
   // v113: what actually differs, first. Pictures stay pocket-fitted (v73 decision), so the lane-line difference is the same-line numbers.
   const diff = compareDiff(ps, res, { specOK, modelOK, coverKind, callLabel: c => CALL_LABEL[c] });
-  const diffCard = h('div', { class:'card cmp-diff', id:'cmpDiff' }, h('h2', { class:'card-title', text:"What's different" }), h('p', { class:'muted small', text:`Numbers use the same line for all: laydown ${S.release}, aim ${S.aim}. Pictures are each fitted to the pocket.` }),
+  const diffCard = h('div', { class:'card cmp-diff', id:'cmpDiff' }, h('h2', { class:'card-title' }, "What's different", helpDot('ap-compare', 'Compare')), h('p', { class:'muted small', text:`Numbers use the same line for all: laydown ${S.release}, aim ${S.aim}. Pictures are each fitted to the pocket.` }),
     h('div', { class:'cmp-diff-grid cmp-diff-head' }, h('span', {}), ...ps.map(b => h('b', { class:'small', text:b.name }))),
     ...diff.items.map(it => h('div', { class:`cmp-diff-grid n${ps.length}` }, h('span', { class:'muted small', text:it.label }), ...it.vals.map(v => h('span', { class:v == null ? 'muted' : '', text:v == null ? '\u2014' : v })))),
     diff.sameModel ? h('p', { class:'small', text:diff.sameModel }) : null,
