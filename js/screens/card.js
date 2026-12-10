@@ -8,6 +8,7 @@ import { mkEvent } from '../data/events.js';
 import { adjust } from '../ctl.js';
 import * as C from '../cc/card.js';
 import { backBar } from './session.js';
+import { pwText } from '../labels.js';
 import { helpDot, withHelp } from './help.js';
 const FIGHELP = { avg: 'sc-average', single: 'sc-spare', spare: 'sc-spare', carry: 'sc-pocket', strike: 'sc-strike', release: 'bm-revs' };
 const STYLE = { stroker: 'Stroker', tweener: 'Tweener', cranker: 'Cranker' };
@@ -68,7 +69,7 @@ export async function render() {
       c.takeaways && c.takeaways.leak ? null : c.takeaways ? h('p', { class: 'bc-focus', text: c.takeaways.drill.text }) : null,
       (lf => lf && !head.text.includes(C.leaveName(lf.leave)) ? h('p', { class: 'bc-focus', id: 'bcLeave', text: lf.text }) : null)(C.leaveFocus(c))));   // F08
     if (figs.length) body.append(h('dl', { class: 'bc-figs bc-grid', id: 'bcFigs' }, ...figs.map(f => h('div', { class: 'bc-fig', 'data-k': f.k },
-      h('dt', {}, f.label, FIGHELP[f.k] ? helpDot(FIGHELP[f.k], f.label) : null), h('dd', {}, h('span', { class: 'bc-v', text: String(f.v) }), f.unit ? h('span', { class: 'bc-u', text: f.unit === '%' ? '%' : ' ' + f.unit }) : null),
+      h('dt', {}, f.label, FIGHELP[f.k] ? helpDot(FIGHELP[f.k], f.label) : null), h('dd', {}, h('span', { class: 'bc-v', text: pwText(f.v) }), f.unit ? h('span', { class: 'bc-u', text: f.unit === '%' ? '%' : ' ' + f.unit }) : null),
       h('dd', { class: 'bc-n', text: f.n ? `${f.n} ${f.nUnit || ''}`.trim() : f.src })))));
     const sp = spark(c.avgTrend.length >= 2 ? c.avgTrend : c.trend, c.avgTrend.length >= 2 ? 'Average by session' : 'Strike % by session');
     if (sp) body.append(h('div', { class: 'card bc-trend', id: 'bcTrend' }, h('p', { class: 'small muted', text: c.avgTrend.length >= 2 ? `Average by session, last ${c.avgTrend.length}` : `Strike % by session, last ${c.trend.length}` }), sp));
