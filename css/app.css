@@ -976,7 +976,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 #bagTonight{background:color-mix(in srgb,var(--accent) 9%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-left:4px solid var(--accent);box-shadow:var(--shadow-2)}
 #bagTonight .muted,#bagTonight .small,#bagTonight .bb-role{color:var(--text-2)}
 #bagTonight .card-title,#bagTonight .bb-name{color:var(--text)}
-#bagRows .bb-row{grid-template-columns:auto minmax(0,1fr) auto auto}
+#bagRows .bb-row{grid-template-columns:minmax(0,1fr) auto auto}
 #bagRows .bb-main{flex-direction:row;align-items:center;gap:10px;min-width:0}
 #bagRows .bb-main .ball-orb{flex:none}
 #bagRows .bb-copy{min-width:0;display:flex;flex-direction:column}
