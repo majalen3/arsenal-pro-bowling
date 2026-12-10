@@ -78,8 +78,7 @@ export function find(cat, { speed = 15, rev = 220, ft = 38, spread, n = 200, see
     for (const c of pick) mc(c);
     // best = max pocket %; within 3 points prefer more room (margin)
     pick.sort((a, b) => b.pocket - a.pocket || b.room - a.room);
-    const top1 = pick[0], close = pick.filter(c => top1.pocket - c.pocket <= tie).sort((a, b) => b.room - a.room || b.pocket - a.pocket);
-    const best = close[0];
+    const best = pickByTie(pick, tie);
     const others = pick.filter(c => c !== best && Math.abs(c.lay - best.lay) >= 2);
     const roomier = others.filter(c => c.room > best.room).sort((a, b) => b.pocket - a.pocket)[0];
     const alt = roomier ? Object.assign(roomier, { kind: 'room' }) : others[0] ? Object.assign(others[0], { kind: 'next' }) : null;
@@ -96,6 +95,10 @@ export function find(cat, { speed = 15, rev = 220, ft = 38, spread, n = 200, see
     const angleWin = ANG; ANG = true;
     return { none: false, angleWin, best: fmt(best), alt: alt ? fmt(alt) : null, preset, n, seed, spread: sd, sens, ms: Date.now() - t0, tried: cands.length, scored: pick.length };
   } finally { ANG = true; Object.assign(S, keep); }
+}
+export function pickByTie(pick, tie = 3) {
+  const top1 = pick.reduce((a, c) => (c.pocket > a.pocket ? c : a), pick[0]);
+  return pick.filter(c => top1.pocket - c.pocket <= tie).sort((a, b) => b.room - a.room || b.pocket - a.pocket)[0];
 }
 // miss room: how many boards at the arrows (0.5 steps, up to 4) the shot can miss on each side and still enter 17–18. `Hi` = toward higher
 // board numbers (the bowler's left for a right-hander, right for a left-hander: boards count from the bowler's own gutter); `room` = the smaller side.
