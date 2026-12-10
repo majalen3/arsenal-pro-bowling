@@ -58,8 +58,8 @@ export function render({ query }) {
     ...diff.items.map(it => h('div', { class:`cmp-diff-grid n${ps.length}` }, h('span', { class:'muted small', text:it.label }), ...it.vals.map(v => h('span', { class:v == null ? 'muted' : '', text:v == null ? '\u2014' : v })))),
     diff.sameModel ? h('p', { class:'small', text:diff.sameModel }) : null,
     ...diff.notes.map(t => h('p', { class:'small', text:t })));
-  const details = h('details', { class:'cmp-more' }, h('summary', { text:'Pictures and full table' }), h('div', { class:'cmp-body n' + ps.length }, h('div', { class:'cmp-cols n' + ps.length }, ...cols), h('div', { class:'table-wrap' }, table)));
-  const el = h('section', { class:'screen compare' }, backBar('Compare', '#/arsenal'), diffCard, details);
+  const el = h('section', { class:'screen compare' }, backBar('Compare', '#/arsenal'), diffCard,
+    h('div', { class:'cmp-body n' + ps.length }, h('div', { class:'cmp-cols n' + ps.length }, ...cols), h('div', { class:'table-wrap' }, table)));
   let ls = [];
   return { el, title:'Compare', mounted() { ls = lanes.map(([cv, b, r]) => { const l = createLane(cv, { lefty:HAND.isLefty, aimBox:aimLayer(patNow) }); l.draw({ ball:b, result:r }, { animate:true }); return l; }); }, destroy() { ls.forEach(l => l.destroy()); } };
 }

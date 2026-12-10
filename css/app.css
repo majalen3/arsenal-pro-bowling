@@ -1161,4 +1161,3 @@ html[data-brand=wraith][data-theme=dark]{
 .cmp-diff-grid{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(2,minmax(0,1fr));gap:4px 8px;padding:4px 0;border-top:1px solid var(--line-2);align-items:start;font-variant-numeric:tabular-nums}
 .cmp-diff-grid.n3{grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr))}
 .cmp-diff-head{border-top:0}
-.cmp-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;padding:0 16px;font-weight:700}

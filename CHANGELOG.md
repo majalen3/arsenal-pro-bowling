@@ -4,7 +4,7 @@
 - **Cause (Sprint 3).** Compare's pictures are each fitted to the pocket (v73 decision), so two balls' drawn lines both end at 17.5 and look alike. The same-line numbers in the table did differ (Rattler Big Bite entry 17.5 Strike, Super Nova 19.1 High), but they sat below the pictures under the tab bar, and nothing summarised them. Hy-Road Pearl has no verified specs, so its column was blank dashes under the jargon "Specs unverified / cover not supported".
 - **Fix.** A "What's different" card now comes first. It lists only the rows that differ: RG, differential, cover, breakpoint, same-line entry (with the model call) and "Use when", taken from the catalog specs and the existing `analyze` output. One line says the numbers use the same line for all balls and that the pictures are each fitted to the pocket.
 - **Plain reasons.** A ball without verified specs gets "Hy-Road Pearl has no verified specs, so its line can't be drawn." Its cells show "—". Two balls that model the same get e.g. "AstroPhysiX and Innovator model the same on this line (entry 17.9, breakpoint 13.4 @ 38 ft), even though their specs differ." No specs are guessed.
-- The pocket-fitted pictures and the full table moved into a "Pictures and full table" fold. `simulatePath` and the engine are unchanged.
+- The pocket-fitted pictures and the full table stay below the new card, unchanged (existing tests wait for the visible table). `simulatePath` and the engine are unchanged.
 - **Log Book.** The "Latest night" card now says "1 strike on 3 first balls" instead of "1 strikes".
 - Styling uses CSS classes with brand tokens, no inline styles (CSP `style-src 'self' 'unsafe-inline'`).
 - Budget: JS 1,257,000 -> 1,261,000; CSS 100,400 -> 100,800 (smallest that fit, owner approved).
