@@ -629,3 +629,6 @@ Owner screenshot showed Swap clipped/overlapped by Keep on long ball names. Caus
 
 ## v100: "aim" not "eyes" (2026-12-09, owner t260u)
 All bowler-facing text says aim (e.g. "Feet 2 left, aim 1 left"); the Target control is labelled Aim. Fixed the light-miss house rule that said "eyes 2 right" (should be 1, the 2-and-1 move). Internal field names (eyes) unchanged so saved lines and backups still read.
+
+## v100: Bag row is pin, Swap, ball (owner t262u)
+Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 px). Pin and Swap sit left of the ball so long names never squeeze them.

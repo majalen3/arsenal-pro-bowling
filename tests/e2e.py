@@ -488,10 +488,10 @@ async def bag_cycle(b):
     check(taps <= 2, f'[bag] swap HRP -> C4 in {taps} taps')
     pin = '#bagRows [data-pin="own-ordnance-c4"]'
     off = await p.evaluate(f"() => {{ const b = document.querySelector('{pin}'); return [b.getAttribute('aria-pressed'), b.getAttribute('aria-label'), b.textContent.trim(), !!b.querySelector('.pin-off'), !!document.querySelector('[data-keep-hint=\"own-ordnance-c4\"]')]; }}")
-    check(off[0] == 'false' and off[1].endswith('in bag: off') and off[2] == 'Keep' and off[3], f'[bag] Keep in bag OFF: outlined pin, aria-pressed=false, no hint {off}')
+    check(off[0] == 'false' and off[1].endswith('in bag: off') and off[2] == '' and off[3], f'[bag] Keep in bag OFF: pin only, outlined, aria-pressed=false, no hint {off}')
     await p.click(pin); await p.wait_for_function(f"() => document.querySelector('{pin}').getAttribute('aria-pressed') === 'true'")
     on = await p.evaluate(f"() => {{ const b = document.querySelector('{pin}'); return [b.getAttribute('aria-label'), b.textContent.trim(), !!b.querySelector('.pin-on'), (document.querySelector('#bagKeepHint') || {{}}).textContent || '']; }}")
-    check(on[0].endswith('in bag: on') and on[1] == 'Kept' and on[2] and 'stays when you repack' in on[3], f'[bag] one tap: Keep in bag ON, filled pin + "Kept" + hint {on}')
+    check(on[0].endswith('in bag: on') and on[1] == '' and on[2] and 'stays when you repack' in on[3], f'[bag] one tap: Keep in bag ON, filled pin (icon only) + hint {on}')
     bb = await p.eval_on_selector(pin, 'e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }'); check(bb[0] >= 44 and bb[1] >= 44, f'[bag] Keep toggle >= 44px {bb}')
     await p.evaluate("() => document.querySelectorAll('.toast').forEach(t => t.remove())"); await p.eval_on_selector('#bagRows', 'e => e.scrollIntoView({block: "center"})'); await shot(p, 'phone-bag-keep-on-off')
     await p.click(pin); await p.wait_for_function(f"() => document.querySelector('{pin}').getAttribute('aria-pressed') === 'false' && document.querySelector('{pin} .pin-off')")
