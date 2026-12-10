@@ -1146,3 +1146,14 @@ html[data-brand=wraith][data-theme=dark]{
 .arm-tile-unv{font-size:var(--fs-xs);font-weight:600;color:var(--text-2);border:1px solid var(--line-2);border-radius:var(--r-pill);padding:0 6px;line-height:1.5}
 #ballUnverified{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 0}
 #abManual{scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 16px)} #abManual input,#abManual button{scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 16px)}
+
+/* v104 P0-1: loading shimmer while the add-ball lookup runs (handoff pack upgrades.css §5 .pw-skeleton), on brand tokens #3FE0B0 / #0B0F0D. */
+.pw-skeleton{display:block;border-radius:12px;min-height:1rem;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--accent, #3FE0B0) 8%, transparent) 25%, color-mix(in srgb, var(--accent, #3FE0B0) 24%, transparent) 50%, color-mix(in srgb, var(--accent, #3FE0B0) 8%, transparent) 75%);
+  background-size:200% 100%;animation:pw-shimmer 1.2s infinite}
+@keyframes pw-shimmer{to{background-position:-200% 0}}
+#abStatus[data-state=busy]{display:grid;gap:6px}
+#abStatus .ab-skel{height:10px;width:100%}
+#abCancelLookup{margin-top:8px;min-height:44px}
+#abStatus[data-state=fallback]{font-weight:600}
+@media (prefers-reduced-motion:reduce){.pw-skeleton{animation:none}}

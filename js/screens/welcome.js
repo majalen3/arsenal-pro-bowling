@@ -64,7 +64,7 @@ function unknownStepper(k, p, set, opts) {
 // Kept for older importers: empty always means empty, including a deliberate all-selected array.
 export async function render({ query } = {}) {
   const db = await ready(), reviewLegacy = !!query?.has('review') && db.meta.ownershipReview?.needed;
-  const draft = [], batchId = 'onboard-' + uuid(); let limit = 6, saving = false, reviewing = false;
+  const draft = [], batchId = 'onboard-' + uuid(); let limit = 6, saving = false, reviewing = false, openFam = null;   // v104: was never declared (broke tests/foundation_smoke.py)
   const result = h('div', { class:'blist', id:'welResults', 'aria-live':'polite' }), chosen = h('div', { class:'stack', id:'welChosen' });
   const q = h('input', { type:'search', class:'search', id:'welSearch', placeholder:'Brand or ball name', 'aria-label':'Brand or ball name', autocomplete:'off' });
   const brand = h('select', { id:'welBrand', 'aria-label':'Filter catalog by brand' }, h('option', { value:'', text:'All brands' }), ...[...new Set(A.catalog().map(e => e.brand))].sort().map(b => h('option', { value:b, text:b })));

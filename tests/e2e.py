@@ -3,7 +3,7 @@ usage: python tests/e2e.py [BASE_URL] [--shots DIR]
 Runs every core job at phone (390x844) and desktop (1280x800), plus routing/back, v1 localStorage
 migration, offline (service worker), axe (0 serious/critical) and 44px target checks.
 The live API is blocked so tests never write to the server (saves stay queued locally)."""
-import asyncio, json, os, re, sys
+import asyncio, json, os, re, sys, time
 from playwright.async_api import async_playwright
 BASE = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://127.0.0.1:8300/')
 SHOTS = sys.argv[sys.argv.index('--shots') + 1] if '--shots' in sys.argv else None
@@ -2363,11 +2363,62 @@ async def manualadd_cycle(b):
     check(not errs, '[manualadd] no page errors ' + ' | '.join(errs[:2]))
     await c.close()
 
+async def lookuptimeout_cycle(b):
+    # v104 (handoff Sprint 1, P0-1): a hung maker lookup on #/add-ball stops after 8 s (or on Cancel) and falls back to the catalogue ball's
+    # own specs with a note; a ball with no catalogue specs goes to the manual Add by name form. Acceptance: fresh profile, verified ball, lookup blocked.
+    NOTE = 'Live lookup did not finish, so the verified catalogue specs were used.'
+    errs = []; c = await ctx_for(b, 'phone')
+    async def hang(route):
+        try: await asyncio.sleep(60)
+        except Exception: pass
+    await c.route('**/arsenal-pro-api.onrender.com/api/spec-lookup**', hang)
+    p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
+    await seed(p); await p.goto(BASE + '?lt#/add-ball'); await p.wait_for_selector('#abQ')
+    # 1. Handoff acceptance: fresh profile, verified catalogue ball, lookup hangs -> add completes within ~10 s with the note
+    t0 = time.monotonic()
+    await p.fill('#abQ', 'Radical Rattler Big Bite'); await p.wait_for_selector('#abList [data-pick]')
+    await p.click('#abList [data-pick]')
+    await p.wait_for_selector('#abDetail #abCancelLookup')
+    check(await p.query_selector('#abStatus .pw-skeleton') is not None, '[lookuptimeout] shimmer shows while the lookup runs')
+    ch = await p.evaluate("() => Math.round(document.querySelector('#abCancelLookup').getBoundingClientRect().height)")
+    check(ch >= 44, f'[lookuptimeout] Cancel target >= 44px ({ch})')
+    await p.wait_for_selector('#abStatus[data-state=fallback]', timeout=12000)
+    t_fb = time.monotonic() - t0
+    msg = await p.text_content('#abStatus')
+    check(NOTE in msg and 7.5 <= t_fb <= 10.5, f'[lookuptimeout] hung lookup -> catalogue fallback after ~8 s ({t_fb:.1f} s) [{msg}]')
+    await p.wait_for_selector('#abSave')
+    await p.click('#abSave'); await p.wait_for_selector('#abSave[data-added="1"]')
+    t_add = time.monotonic() - t0
+    o = await p.evaluate("() => Object.values(window.__apData.projection().owned).find(x => /Rattler Big Bite/.test(x.name || ''))")
+    check(o is not None and t_add <= 12, f'[lookuptimeout] acceptance: add completes with the lookup blocked ({t_add:.1f} s)')
+    rg = (o or {}).get('spec', {}).get('cat', {}).get('rg')
+    check(rg is not None, f'[lookuptimeout] saved ball keeps its catalogue RG ({rg})')
+    if SHOTS: os.makedirs(SHOTS, exist_ok=True); await p.evaluate("() => document.querySelectorAll('.toast').forEach(t => t.remove())"); await p.evaluate("() => document.querySelector('#abStatus').scrollIntoView({block:'center'})"); await p.screenshot(path=os.path.join(SHOTS, 'addball-fallback-360x780.png'))
+    # 2. Cancel while the lookup runs
+    await p.goto(BASE + '?lt2#/add-ball'); await p.wait_for_selector('#abQ')
+    t0 = time.monotonic()
+    await p.fill('#abQ', 'Storm Super Nova'); await p.wait_for_selector('#abList [data-pick]'); await p.click('#abList [data-pick]')
+    await p.wait_for_selector('#abCancelLookup'); await p.click('#abCancelLookup')
+    await p.wait_for_selector('#abStatus[data-state=fallback]', timeout=3000)
+    t_c = time.monotonic() - t0; msg = await p.text_content('#abStatus')
+    check(NOTE in msg and t_c < 7, f'[lookuptimeout] Cancel falls back at once ({t_c:.1f} s) [{msg}]')
+    await p.click('#abSave'); await p.wait_for_selector('#abSave[data-added="1"]')
+    check(await p.evaluate("() => Object.values(window.__apData.projection().owned).some(x => /Super Nova/.test(x.name || ''))"), '[lookuptimeout] Cancel: the ball can still be added')
+    # 3. Catalogue ball with no specs on file -> manual Add by name, prefilled
+    await p.goto(BASE + '?lt3#/add-ball'); await p.wait_for_selector('#abQ')
+    await p.fill('#abQ', 'Storm Hy-Road Pearl'); await p.wait_for_selector('#abList [data-pick="hy-road-pearl"]'); await p.click('#abList [data-pick="hy-road-pearl"]')
+    await p.wait_for_selector('#abCancelLookup'); await p.click('#abCancelLookup')
+    await p.wait_for_function("() => document.querySelector('#abManual').open", timeout=3000)
+    nm = await p.input_value('#abManualName')
+    check('Hy-Road Pearl' in nm and await p.query_selector('#abConfirm') is None, f'[lookuptimeout] no catalogue specs -> manual Add by name prefilled [{nm}]')
+    check(not errs, '[lookuptimeout] no page errors ' + ' | '.join(errs[:2]))
+    await c.close()
+
 async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch()
         only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
-        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('ruby', lambda: ruby_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('manualadd', lambda: manualadd_cycle(b)), ('recs', lambda: recs_cycle(b)), ('offline', lambda: offline(b))]
+        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('ruby', lambda: ruby_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('manualadd', lambda: manualadd_cycle(b)), ('lookuptimeout', lambda: lookuptimeout_cycle(b)), ('recs', lambda: recs_cycle(b)), ('offline', lambda: offline(b))]
         for name, fn in steps:
             if only and name not in only: continue
             try: await asyncio.wait_for(fn(), 240)
