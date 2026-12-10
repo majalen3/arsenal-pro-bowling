@@ -1,4 +1,4 @@
-// Targeting (TEAM_PROMPT_TARGETING.md): move feet / drift / eyes, see the unchanged engine's path, whether it goes through
+// Targeting (TEAM_PROMPT_TARGETING.md): move feet / drift / aim, see the unchanged engine's path, whether it goes through
 // the break box, and the pocket call; one cited move, checked on the engine, is one tap away. Boards are the bowler's own
 // numbering; the lane and the words left/right mirror for left-handers.
 import { h, icon, toast } from '../ui.js';
@@ -26,7 +26,7 @@ const num = f => f == null ? null : typeof f === 'object' ? (Number.isFinite(+f.
 const prov = (p, label) => h('span', { class: 'prov', 'data-prov': p || null, text: label });
 const CALL = { pocket: ['Pocket', 'good'], high: ['High', 'warn'], light: ['Light', 'warn'], gutter: ['Gutter', 'bad'] };
 const TOUR = [
-  ['Set your feet and eyes', 'Tap \u25C0 \u25B6 under Feet and Eyes (or drag on the lane: near the foul line moves your laydown, higher up moves your eyes).'],
+  ['Set your feet and aim', 'Tap \u25C0 \u25B6 under Feet and Aim (or drag on the lane: near the foul line moves your laydown, higher up moves your aim).'],
   ['Watch the box', 'The gold box is where tonight\u2019s strike line breaks. It turns green when your breakpoint goes through it.'],
   ['Read the call, take the move', 'Pocket, high or light, with the numbers. If it misses, one tap applies the suggested move and re-runs the shot.'],
 ];
@@ -46,14 +46,14 @@ export async function render({ query } = {}) {
   const pt0 = prefs().target || {}, saved = pt0.tv === 2 ? pt0 : {};
   const ctx = { speed, rev, ft };
   // Same stand/aim as Tonight and Lane (js/cc/line.js, sim bug 5).
-  // sim2 #1: feet/eyes start on tonight's line for THIS ball and length; a saved line is kept only for the same ball + length.
+  // sim2 #1: feet/aim start on tonight's line for THIS ball and length; a saved line is kept only for the same ball + length.
   const startOf = () => { const L = specOK(cat) ? lineFor(cat, { speed, rev, ft: sess.ft != null ? +sess.ft : null }) : null; return L && L.ml && !L.ml.none ? L.ml : null; };
   const seed = base => { const ml = startOf(); if (!ml) return {};
     const off = +base.offset || T.DEFAULTS.offset, dr = +base.drift || 0, lay = ml.feet, arr = ml.target;
     return { feet: Math.round(lay + off - dr), eyes: base.mode === 'dots' ? Math.round((lay + (arr - lay) * T.DOTS_FT / T.ARROWS_FT) * 10) / 10 : arr, bpBoard: null, bpFt: null }; };
   const same = saved.t && saved.ball === ballKey(cat) && saved.ft === ft;
   let t = Object.assign({}, T.DEFAULTS, saved.t || {}); if (!same || keptLine(ballKey(cat))) Object.assign(t, seed(t));   // F01: a kept line wins
-  // F01: a feet/eyes move made here becomes the kept line for this ball (js/cc/line.js), so Lane and Tonight show it too.
+  // F01: a feet/aim move made here becomes the kept line for this ball (js/cc/line.js), so Lane and Tonight show it too.
   const sigT = () => `${ballKey(cat)}|${t.feet}|${t.eyes}|${t.mode}`; let startSig = sigT();
   let box = null, r = null, sug = null;
 
@@ -145,8 +145,8 @@ export async function render({ query } = {}) {
       h('button', { class: 'tg-btn', 'aria-label': `${label} ${step === 1 ? '1 board' : step + ' board'} right`, html: icon('right'), onclick: () => mv('right') }));
     row.paint = txt => { val.textContent = txt; }; return row;
   };
-  const feetRow = ctlRow('tgFeet', 'Feet', () => t.feet, v => { t.feet = Math.max(1, Math.min(45, v)); });   // feet and eyes are independent (owner bug 2026-10-24)
-  const eyesRow = ctlRow('tgEyes', 'Eyes', () => t.eyes, v => { t.eyes = Math.max(1, Math.min(39, Math.round(v * 2) / 2)); }, 0.5);   // ½-board steps: the model's whole launch range is ±0.8 board
+  const feetRow = ctlRow('tgFeet', 'Feet', () => t.feet, v => { t.feet = Math.max(1, Math.min(45, v)); });   // feet and aim are independent (owner bug 2026-10-24)
+  const eyesRow = ctlRow('tgEyes', 'Aim', () => t.eyes, v => { t.eyes = Math.max(1, Math.min(39, Math.round(v * 2) / 2)); }, 0.5);   // ½-board steps: the model's whole launch range is ±0.8 board
   const driftRow = ctlRow('tgDrift', 'Drift', () => t.drift, v => { t.drift = Math.max(-8, Math.min(8, v)); });
   const offRow = ctlRow('tgOffset', 'Ball from foot', () => t.offset, v => { t.offset = Math.max(0, Math.min(12, v)); });
   const bpbRow = ctlRow('tgBpB', 'Box board', () => t.bpBoard ?? (box ? Math.round(box.board) : 10), v => { t.bpBoard = Math.max(1, Math.min(30, v)); t.bpFt = t.bpFt ?? (box ? box.ft : ft); });
@@ -180,7 +180,7 @@ export async function render({ query } = {}) {
     setup,
     h('details', { class: 'card', id: 'tgSources' }, h('summary', { class: 'card-title', text: 'Rules and sources' }),
       h('ul', { class: 'small' }, ...Object.values(T.SRC).map(s => h('li', {}, h('a', { href: s.url, target: '_blank', rel: 'noopener', class: 'srclink' }, s.label), ' \u2014 ' + s.note))),
-      h('p', { class: 'muted small', text: 'Laydown = feet \u2212 ball offset + drift (Breakdown Bowling). Eyes at the dots are extended in a straight line to the arrows. Arrows are read from the engine\u2019s own path at 15 ft (DECISIONS #26).' })));
+      h('p', { class: 'muted small', text: 'Laydown = feet \u2212 ball offset + drift (Breakdown Bowling). Aim at the dots are extended in a straight line to the arrows. Arrows are read from the engine\u2019s own path at 15 ft (DECISIONS #26).' })));
 
   function update(animate) { showRecheck();
     if (!box || (t.bpBoard != null && t.bpFt != null) !== (box.from === 'yours') || (box.from === 'yours' && (box.board !== t.bpBoard || box.ft !== t.bpFt))) box = T.boxFor(cat, ctx, t);
@@ -219,7 +219,7 @@ export async function render({ query } = {}) {
     aimWhy.hidden = aimPill.dataset.state !== 'beyond'; aimWhy.textContent = aimPill.dataset.why || '';
     lane.draw({ ball: cat, result: r.a }, { animate });
     deck.draw({ res: r.a, lefty: L, tone: CALL[r.call][1], color: cat.color }, { animate });
-    canvas.setAttribute('aria-label', `Lane: feet ${t.feet}, laydown ${r.lay}, eyes ${fmtHalf(t.eyes)} at the ${t.mode}. ${coach.textContent}`);
+    canvas.setAttribute('aria-label', `Lane: feet ${t.feet}, laydown ${r.lay}, aim ${fmtHalf(t.eyes)} at the ${t.mode}. ${coach.textContent}`);
     deckCv.setAttribute('aria-label', d.text);
     setPrefs({ target: Object.assign({}, prefs().target, { t, ball: ballKey(cat), ft, tv: 2 }) });
     if (sigT() !== startSig && r.lay != null && r.arrows != null) { startSig = sigT(); keepLine(ballKey(cat), { lay: r.lay, eyes: r.arrows }); }

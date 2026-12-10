@@ -33,8 +33,8 @@ export function setBall(b) { if (!b || ballKey(b) === ballKey(app.ball)) return;
 // through the engine geometry (the model clamps at ±0.8 board off the laydown, so the target part is often at its limit).
 // High/Light: +-0.5 mph (app choice, see docs/DECISIONS.md). Returns {before, label} for the undo toast.
 export const MISSES = {
-  left:  { label:'Left',  move:'Feet 2 left, eyes 1 left',  apply:() => ({ release:S.release + 2, target:target() + 1 }) },
-  right: { label:'Right', move:'Feet 2 right, eyes 1 right', apply:() => ({ release:S.release - 2, target:target() - 1 }) },
+  left:  { label:'Left',  move:'Feet 2 left, aim 1 left',  apply:() => ({ release:S.release + 2, target:target() + 1 }) },
+  right: { label:'Right', move:'Feet 2 right, aim 1 right', apply:() => ({ release:S.release - 2, target:target() - 1 }) },
   high:  { label:'High',  move:'Speed up 0.5 mph',           apply:() => ({ speed:S.speed + 0.5 }) },
   light: { label:'Light', move:'Slow down 0.5 mph',          apply:() => ({ speed:S.speed - 0.5 }) },
 };

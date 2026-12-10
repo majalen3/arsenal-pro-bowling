@@ -103,8 +103,8 @@ export function trigger(shots, { hand = 'right', cfg = TRIGGERS } = {}) {
   const last = shots.slice(-cfg.window), n = k => last.filter(s => s.miss === k).length, rd = shots.slice(-cfg.window).filter(s => s.read === 'early').length;
   const L = hand === 'left';
   if (rd >= cfg.readNeed) return { kind: 'planB', text: `${rd} of ${last.length} read too early: go to Plan B (weaker ball).` };
-  if (n('high') >= cfg.need) return { kind: 'move', dir: L ? 'right' : 'left', text: `${n('high')} of ${last.length} high: feet 2 ${L ? 'right' : 'left'}, eyes 1 ${L ? 'right' : 'left'}.` };
-  if (n('light') >= cfg.need) return { kind: 'move', dir: L ? 'left' : 'right', text: `${n('light')} of ${last.length} light: feet 2 ${L ? 'left' : 'right'}, eyes 1 ${L ? 'left' : 'right'}, or go stronger.` };
+  if (n('high') >= cfg.need) return { kind: 'move', dir: L ? 'right' : 'left', text: `${n('high')} of ${last.length} high: feet 2 ${L ? 'right' : 'left'}, aim 1 ${L ? 'right' : 'left'}.` };
+  if (n('light') >= cfg.need) return { kind: 'move', dir: L ? 'left' : 'right', text: `${n('light')} of ${last.length} light: feet 2 ${L ? 'left' : 'right'}, aim 1 ${L ? 'left' : 'right'}, or go stronger.` };
   return null;
 }
 export function plan(r, line) {
