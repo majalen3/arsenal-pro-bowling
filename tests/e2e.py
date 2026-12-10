@@ -1756,7 +1756,8 @@ async def status_cycle(b):
     w = await p.get_attribute('#bagLeft [data-why-not="own-ordnance-c4"]', 'data-why'); check(w == 'proShop', f'[status] builder Why not: pro shop ({w})')
     check(await p.query_selector('#bagLeft [data-help="ap-why-not"], #bagLeft .help-dot') is not None, '[status] builder has a "?"')
     await p.click('#bagRows [data-swap]'); await p.wait_for_selector('#bagSwap')
-    cands = await p.eval_on_selector_all('#bagSwap [data-cand]', 'e => e.map(x => x.dataset.cand)'); check('own-ordnance-c4' not in cands, f'[status] absent from the builder Swap {cands}')
+    cands = await p.eval_on_selector_all('#bagSwap [data-cand]', 'e => e.map(x => x.dataset.cand)'); groups = await p.eval_on_selector_all('#bagSwap .swap-h', 'e => e.map(x => x.dataset.group)'); pro = await p.eval_on_selector('#bagSwap [data-cand="own-ordnance-c4"]', 'e => e.dataset.status') if 'own-ordnance-c4' in cands else None
+    check('own-ordnance-c4' in cands and pro == 'proShop' and groups and groups[-1] == 'shop', f'[status] v99: the pro-shop ball is listed in the builder Swap, in the last group At the pro shop {cands} {groups}')
     await p.click('#bagSwapCancel')
     # change it back on the builder (2 taps): the builder and Swap update at once
     await p.evaluate("() => { document.querySelectorAll('#bagCare, #bagLeft, #bagLeftAll').forEach(d => { d.open = true; }) }")
