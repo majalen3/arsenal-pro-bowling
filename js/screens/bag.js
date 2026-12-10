@@ -19,7 +19,7 @@ import { loadIndex } from '../patdata.js';
 import { catOf } from '../cc/cats.js';
 import { helpDot } from './help.js';
 import * as ST from '../cc/status.js';
-import { statusButton } from './status.js';
+import { statusButton, openSwapSheet, swapNeedsReady } from './status.js';
 const short = ST.shortName;
 const prov = (p, t) => h('span', { class: 'prov', 'data-prov': p || null, text: t });
 const SRC_PROV = { [R.SRC.assumed]: 'assumed', [R.SRC.usbc]: 'usbc', [R.SRC.tag]: 'catalog', [R.SRC.you]: null };
@@ -29,18 +29,6 @@ const LEFT_SHOWN = 4;
 let TERT = null;
 // IA P2 / PRODUCT_SPINE: tonight's bag (this builder, Bag tab) and All my balls (the Armory, Arsenal tab #/arsenal); this switch links the two.
 // (v73) the Tonight's bag | All my balls switch is gone: Arsenal is its own tab; #/bag?view=all still opens it.
-
-export function openSwapSheet(P, bag, fromId, { onPick } = {}) {
-  const plan = BE.swapPlan(P, bag, fromId); if (!plan) return null;
-  const btn = x => h('button', { class: 'btn ghost block swap-cand', 'data-cand': x.ownedId, 'data-swap-to': x.ownedId, type: 'button', onclick: async () => { s.close(); if (onPick) await onPick(plan.from, x); } },
-    h('b', { text: x.name + (x.status === 'benched' ? ` \u00b7 ${ST.HOME_TAG}` : '') }), h('span', { class: 'small muted', text: x.effect }));
-  const s = sheet({ title: plan.title, id: 'bagSwap', body: h('div', { class: 'stack' },
-    plan.empty ? h('p', { class: 'muted', id: 'bagSwapEmpty', text: plan.emptyText }) : null,
-    plan.mine.length ? h('h3', { class: 'small', text: 'In my bag' }) : null, ...plan.mine.map(btn),
-    plan.home.length ? h('h3', { class: 'small', text: 'At home' }) : null, ...plan.home.map(btn),
-    h('button', { class: 'btn ghost block', id: 'bagSwapCancel', type: 'button', onclick: () => s.close() }, 'Cancel')) });
-  return s;
-}
 
 export async function render() {
   OPEN.care = false; OPEN.left = false;
@@ -86,7 +74,8 @@ export async function render() {
   function swapSheet(P, bag, ev, bring, fromId) {
     openSwapSheet(P, bag, fromId, { onPick: async (from, x) => {
       await saveBag(bag, BE.swap(P, bag, fromId, x.ownedId), ev, bring);
-      toast(`${x.name} in, ${from.name} out.`);
+      if (swapNeedsReady(x)) await add('ownedBall.edited', x.ownedId, { fields: { status: 'inBag' } });   // v99: an At home / pro shop ball swapped in is marked Ready
+      toast(`${x.name} in, ${from.name} out.` + (swapNeedsReady(x) ? ` ${x.name} is now Ready to bring.` : ''));
     } });
   }
   function draw() {

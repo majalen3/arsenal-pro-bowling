@@ -130,41 +130,66 @@ test('Keep in bag survives Bring-size changes and Suggest again (resize + fromAn
   assert.ok(fa.slots.some(s => s.owned === keepId && s.locked), 'Suggest again keeps it');
 });
 
-test('swap of the spare only accepts another spare ball and keeps the spare role (v94)', () => {
+// v99 (owner, 9 December 2026): Swap lists every owned ball not in tonight's bag, except retired ones.
+test('v99 swapPlan: all owned balls not in tonight\'s bag are listed, grouped Ready to bring, At home, At the pro shop', () => {
   const P = structuredClone(P0);
-  P.owned['own-ice-backup'] = { id: 'own-ice-backup', name: 'Storm Ice Storm Pearl', catalogId: 'ice-storm', status: 'inBag', note: 'Spare' };
+  P.owned['own-shop'] = { id: 'own-shop', name: 'Shop ball', catalogId: 'guru-supreme', status: 'proShop' };
+  P.owned['own-legacy'] = { id: 'own-legacy', name: 'Older ball (no status)', catalogId: 'hy-road' };
+  P.owned['own-retired'] = { id: 'own-retired', name: 'Old retired ball', catalogId: 'hy-road', status: 'retired' };
+  const bag = P.bags['bag-league'], packed = new Set(ST.packedIds(P, bag));
+  const plan = BE.swapPlan(P, bag, 'own-hy-road-pearl');
+  const listed = plan.mine.concat(plan.home, plan.shop).map(x => x.ownedId);
+  const want = Object.keys(P.owned).filter(id => id !== 'own-hy-road-pearl' && !packed.has(id) && P.owned[id].status !== 'retired');
+  assert.deepEqual([...listed].sort(), want.sort(), 'every owned ball not in tonight\'s bag, retired excluded');
+  assert.ok(plan.mine.includes(plan.mine.find(x => x.ownedId === 'own-legacy')), 'a legacy ball with no status is Ready to bring');
+  assert.ok(plan.shop.some(x => x.ownedId === 'own-shop'), 'At the pro shop is listed, last');
+  assert.ok(!listed.includes('own-retired'));
+  assert.ok(plan.mine.every(x => x.status === 'inBag') && plan.home.every(x => x.status === 'benched'));
+  assert.equal(plan.empty, false);
+});
+
+test('v99 swapPlan: the spare row lists every other ball too (no spare-only filter)', () => {
+  const plan = BE.swapPlan(P0, P0.bags['bag-league'], 'own-ice-storm');
+  assert.equal(plan.spareSwap, true);
+  assert.equal(plan.empty, false);
+  assert.ok(plan.mine.concat(plan.home).some(x => x.ownedId === 'own-super-nova'), 'a hook ball is offered for the spare');
+});
+
+test('v99 swap: a hook ball, an At home ball or a pro shop ball can take the spare slot; a retired ball cannot', () => {
+  const P = structuredClone(P0);
+  P.owned['own-shop'] = { id: 'own-shop', name: 'Shop ball', catalogId: 'guru-supreme', status: 'proShop' };
+  P.owned['own-retired'] = { id: 'own-retired', name: 'Old retired ball', catalogId: 'hy-road', status: 'retired' };
   const bag = P.bags['bag-league'];
   const hook = BE.swap(P, bag, 'own-ice-storm', 'own-super-nova');
-  assert.equal(hook.spare, 'own-ice-storm', 'a hook ball must not take the spare slot');
-  assert.ok(hook.slots.some(s => s.owned === 'own-ice-storm'));
-  assert.ok(!hook.slots.some(s => s.owned === 'own-super-nova'));
-  const ok = BE.swap(P, bag, 'own-ice-storm', 'own-ice-backup');
-  assert.equal(ok.spare, 'own-ice-backup');
-  assert.ok(!ok.slots.some(s => s.owned === 'own-ice-storm'));
-  assert.ok(ok.slots.some(s => s.owned === 'own-ice-backup'));
-  assert.equal(ok.slots.length, bag.slots.length);
-  assert.ok(ok.slots.some(s => s.owned === 'own-rattler-big-bite'));
-  assert.ok(ok.slots.some(s => s.owned === 'own-hy-road-pearl'));
+  assert.equal(hook.spare, 'own-super-nova');
+  const shop = BE.swap(P, bag, 'own-hy-road-pearl', 'own-shop');
+  assert.ok(shop.slots.some(s => s.owned === 'own-shop'));
+  const ret = BE.swap(P, bag, 'own-hy-road-pearl', 'own-retired');
+  assert.ok(!ret.slots.some(s => s.owned === 'own-retired'));
 });
 
-test('swapPlan: a spare row lists only other spare balls, grouped, or a clear empty state', () => {
-  const empty = BE.swapPlan(P0, P0.bags['bag-league'], 'own-ice-storm');
-  assert.equal(empty.spareSwap, true);
-  assert.equal(empty.empty, true);
-  assert.match(empty.emptyText, /spare ball/);
-  assert.ok(empty.title.startsWith('Swap spare'));
+
+
+// v99 follow-up (owner check, 9 December 2026): the spare's Swap said "Goes straighter" on every row, reactive balls included.
+test('v99 swapEffect: a reactive ball offered for a plastic spare hooks more (never "straighter"), and different balls get different lines', () => {
   const P = structuredClone(P0);
-  P.owned['own-ice-home'] = { id: 'own-ice-home', name: 'Backup Ice Storm', catalogId: 'ice-storm', status: 'benched', note: 'Spare' };
-  P.owned['own-ice-bag'] = { id: 'own-ice-bag', name: 'House Spare', catalogId: 'ice-storm', status: 'inBag', note: 'Spare' };
+  P.owned['own-hy-road'] = { id: 'own-hy-road', name: 'Storm Hy-Road', catalogId: 'hy-road', status: 'inBag' };
   const plan = BE.swapPlan(P, P.bags['bag-league'], 'own-ice-storm');
-  assert.equal(plan.empty, false);
-  assert.deepEqual(plan.mine.map(x => x.ownedId), ['own-ice-bag']);
-  assert.deepEqual(plan.home.map(x => x.ownedId), ['own-ice-home']);
-  assert.ok(plan.mine[0].effect);
-  assert.ok(!plan.mine.concat(plan.home).some(x => x.ownedId === 'own-super-nova'));
-  const strike = BE.swapPlan(P0, P0.bags['bag-league'], 'own-hy-road-pearl');
-  assert.equal(strike.spareSwap, false);
-  assert.ok(strike.mine.concat(strike.home).some(x => x.ownedId === 'own-super-nova'));
-  assert.ok(!strike.mine.concat(strike.home).some(x => x.ownedId === 'own-ice-storm'));
+  const rows = plan.mine.concat(plan.home, plan.shop);
+  const by = id => rows.find(x => x.ownedId === id);
+  for (const id of ['own-deadly-rattler', 'own-hy-road', 'own-super-nova', 'own-ordnance-c4', 'own-guru-supreme', 'own-raw-hammer']) {
+    assert.ok(by(id), `${id} listed`);
+    assert.match(by(id).effect, /^Hooks more than Ice Storm/, `${id}: ${by(id).effect}`);
+    assert.doesNotMatch(by(id).effect, /straighter/i, `${id} is reactive: not straighter than plastic`);
+  }
+  const distinct = ['own-deadly-rattler', 'own-hy-road', 'own-super-nova', 'own-ordnance-c4', 'own-guru-supreme'].map(id => by(id).effect);
+  assert.equal(new Set(distinct).size, distinct.length, 'different balls, different fit lines: ' + distinct.join(' / '));
+  const rack = by('own-rack-attack');
+  if (rack) assert.doesNotMatch(rack.effect, /straighter/i, 'an unverified ball is not called straighter');
 });
 
+test('v99 swapEffect: a plastic spare offered for a strike ball goes straighter; two spare balls read "Spare ball"', () => {
+  const ice = ST.itemOfOwned(P0, 'own-ice-storm'), big = ST.itemOfOwned(P0, 'own-rattler-big-bite');
+  assert.match(BE.swapEffect(big, ice), /^Spare ball: goes straighter than Rattler Big Bite/);
+  assert.equal(BE.swapEffect(ice, Object.assign({}, ice, { ownedId: 'other-spare', name: 'Other spare' })), 'Spare ball');
+});

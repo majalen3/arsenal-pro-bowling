@@ -30,6 +30,7 @@ import * as OP from '../cc/ownpat.js';
 import * as DR from '../cc/drill.js';
 import * as hub from '../hub.js';
 import * as ST from '../cc/status.js';
+import { openSwapSheet, swapNeedsReady } from './status.js';   // v99: one swap sheet for Bag and Tonight
 import * as BE from '../cc/bagedit.js';
 import { helpDot, withHelp } from './help.js';
 import { gameTotalButton } from './gametotal.js';
@@ -644,14 +645,11 @@ export async function render(o = {}) {
       li.append(h('button', { class: 'btn ghost', 'data-swap': r.ownedId, 'aria-haspopup': 'dialog', 'aria-label': `Swap ${r.name}`, type: 'button', onclick: () => {
         if (mine) {
           const plan = BE.swapPlan(P, mine, r.ownedId); if (!plan) return;
-          const btn = x => h('button', { class: 'btn ghost block swap-cand', 'data-cand': x.ownedId, 'data-swap-to': x.ownedId, type: 'button', onclick: async () => {
-            s.close(); await swapIn(proj(), ST.currentBag(proj()) || mine, plan.from.ownedId, x.ownedId); toast(`${x.name} in, ${plan.from.name} out.`);
-          } }, h('b', { text: x.name + (x.status === 'benched' ? ` \u00b7 ${ST.HOME_TAG}` : '') }), h('span', { class: 'small muted', text: x.effect }));
-          const s = sheet({ title: plan.title, id: 'bagSwap', body: h('div', { class: 'stack' },
-            plan.empty ? h('p', { class: 'muted', id: 'bagSwapEmpty', text: plan.emptyText }) : null,
-            plan.mine.length ? h('h3', { class: 'small', text: 'In my bag' }) : null, ...plan.mine.map(btn),
-            plan.home.length ? h('h3', { class: 'small', text: 'At home' }) : null, ...plan.home.map(btn),
-            h('button', { class: 'btn ghost block', id: 'bagSwapCancel', type: 'button', onclick: () => s.close() }, 'Cancel')) });
+          openSwapSheet(P, mine, r.ownedId, { onPick: async (from, x) => {   // v99: the same sheet as Bag
+            await swapIn(proj(), ST.currentBag(proj()) || mine, from.ownedId, x.ownedId);
+            if (swapNeedsReady(x)) await add('ownedBall.edited', x.ownedId, { fields: { status: 'inBag' } });
+            toast(`${x.name} in, ${from.name} out.` + (swapNeedsReady(x) ? ` ${x.name} is now Ready to bring.` : ''));
+          } });
           return;
         }
         if (!a.bench.length) { toast('No other ball in your bag or at home. Change a ball\u2019s Status on its page.'); return; }

@@ -9,13 +9,20 @@ const base = bag => { const nb = Object.assign({ slots: [], spare: null, exclude
 const home = (P, id) => ST.statusOf(P.owned[id]) === 'benched';
 const lvl = (P, id) => levelOf(catOf((P.owned[id] || {}).catalogId));
 const slotFor = (P, id, locked = false) => Object.assign({ owned: id, locked }, home(P, id) ? { fromHome: true } : {});
-// One-line effect for a swap candidate (strength vs the ball coming out, or spare-ball wording).
+// Fit line for a swap candidate, vs the ball coming out (spare involved: role note from the catalog cover).
+const fam = c => { const v = String((c && (c.cover || c.coverstock)) || ''); return /polyester|plastic/i.test(v) ? 'p' : /reactive|\b(solid|pearl|hybrid)\b/i.test(v) && !/urethane/i.test(v) ? 'r' : /urethane/i.test(v) ? 'u' : null; };
 export function swapEffect(from, to) {
   if (!from || !to) return '';
-  if (isSpareBall(to, to.cat) || isSpareBall(from, from.cat)) {
-    const cover = String((to.cat && (to.cat.coverstock || to.cat.cover || to.cat.role)) || '');
-    return /polyester|plastic/i.test(cover) ? 'Plastic cover goes straight: aim at the pins left.' : 'Goes straighter: aim at the pins left.';
+  const fs = isSpareBall(from, from.cat), ts = isSpareBall(to, to.cat), ff = fam(from.cat), tf = fam(to.cat);
+  if (fs && ts) return 'Spare ball';
+  if (fs && ff !== 'r') {
+    if (tf === 'p') return 'Spare ball';
+    if (tf === 'u') return `Hooks a little more than ${from.name}: urethane`;
+    if (tf !== 'r') return 'Cover not published: the app can’t say how it differs.';
+    const r = to.cat.role && !/unverified/i.test(to.cat.role) ? ` (${to.cat.role.toLowerCase()})` : '';
+    return `Hooks more than ${from.name}${r}; better as a strike ball`;
   }
+  if (ts && tf !== 'r') return `Spare ball: goes straighter than ${from.name}, for spares`;
   const fc = cellOf(from.catalogId), c = cellOf(to.catalogId);
   if (!fc || !c || fc.tbd || c.tbd) return 'Specs not published: the app can’t say how it differs.';
   if (c.level > fc.level) return `Stronger (level ${c.level} vs ${fc.level}): more hook on heavier oil.`;
@@ -24,24 +31,23 @@ export function swapEffect(from, to) {
   return 'Same strength and shape: little changes.';
 }
 
-// Candidates to swap in for fromId. A spare row only offers other spare balls (isSpareBall); never a hook ball.
+// v99: Swap lists every owned ball not in tonight's bag, except retired ones. Groups: Ready to bring, At home, At the pro shop.
+export const swapOffered = o => !!o && ST.statusOf(o) !== 'retired';
 export function swapPlan(P, bag, fromId) {
   const from = ST.itemOfOwned(P, fromId); if (!from) return null;
   const packed = new Set(ST.packedIds(P, bag));
   const spareSwap = !!(bag && bag.spare === fromId);
-  let list = Object.keys(P.owned || {}).map(id => ST.itemOfOwned(P, id)).filter(x => x && x.ownedId !== fromId && !packed.has(x.ownedId) && ST.offered(x));
-  if (spareSwap) list = list.filter(x => isSpareBall(x, x.cat));
+  const list = Object.keys(P.owned || {}).map(id => ST.itemOfOwned(P, id)).filter(x => x && x.ownedId !== fromId && !packed.has(x.ownedId) && swapOffered(P.owned[x.ownedId]));
   const row = x => Object.assign({}, x, { effect: swapEffect(from, x) });
   const mine = list.filter(x => x.status === 'inBag').map(row);
   const home = list.filter(x => x.status === 'benched').map(row);
+  const shop = list.filter(x => x.status === 'proShop').map(row);
   const nameSort = (a, b) => (a.name || '').localeCompare(b.name || '');
   mine.sort(nameSort); home.sort(nameSort);
   return {
     from, spareSwap, title: spareSwap ? `Swap spare · ${from.name}` : `Swap ${from.name}`,
-    mine, home, empty: !list.length,
-    emptyText: spareSwap
-      ? 'No other spare ball Ready to bring or At home. Change a ball’s Status on its page, or add a spare ball.'
-      : 'No other ball Ready to bring or At home. Change a ball’s Status on its page.'
+    mine, home, shop, empty: !list.length,
+    emptyText: 'Every other ball you own is already in tonight’s bag, or retired.'
   };
 }
 
@@ -49,12 +55,8 @@ export function swapPlan(P, bag, fromId) {
 // Swapping the spare only accepts another spare ball and keeps the spare role; a hook ball is a no-op.
 export function swap(P, bag, fromId, toId) {
   const nb = base(bag);
-  if (!toId || toId === fromId || !P.owned[toId] || !ST.offered(P.owned[toId])) return nb;
+  if (!toId || toId === fromId || !P.owned[toId] || !swapOffered(P.owned[toId])) return nb;   // v99: any owned ball but a retired one
   const spareSwap = nb.spare === fromId;
-  if (spareSwap) {
-    const to = ST.itemOfOwned(P, toId);
-    if (!to || !isSpareBall(to, to.cat)) return nb;
-  }
   nb.slots = nb.slots.filter(s => s.owned !== toId);
   const sl = slotFor(P, toId), j = nb.slots.findIndex(s => s.owned === fromId);
   if (j >= 0) nb.slots[j] = sl; else nb.slots.push(sl);
