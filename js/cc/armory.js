@@ -39,7 +39,7 @@ export function shelves(P, catOf) {
   const rec = records(P), out = { bag: [], bench: [], hall: [] };
   for (const [id, o] of Object.entries((P && P.owned) || {})) {
     const cat = catOf ? catOf(o.catalogId) : null, st = o.status || 'inBag';
-    const item = { id, catalogId: o.catalogId || null, cat, name: short(o.name || (cat && cat.name) || 'Ball'), status: st, benchmark: !!o.benchmark,
+    const item = { id, catalogId: o.catalogId || null, cat, name: short(o.name || (cat && cat.name) || 'Ball'), ownedName: o.name || null, status: st, benchmark: !!o.benchmark,
       color: cat && cat.color || null, role: cat && cat.role || null, rec: rec[id] || null, earned: milestones(rec[id]) };
     (st === 'retired' ? out.hall : st === 'inBag' ? out.bag : out.bench).push(item);
   }
@@ -47,6 +47,22 @@ export function shelves(P, catOf) {
   return out;
 }
 
+// v108 P1-3: a plastic / polyester spare goes straight, so it ranks after every hook ball in a strength sort, and after balls with
+// no strength data. Cover text only (cat.cover / coverstock / role); nothing is guessed.
+export const isPlasticBall = it => { const c = (it && (it.cat || it)) || {}; return /polyester|plastic/i.test(`${c.cover || ''} ${c.coverstock || ''} ${c.role || ''}`); };
+const numLevel = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+// v108 P1-3: brand-aware search. The displayed tile name drops the brand ("Storm Ice Storm" shows "Ice Storm"), so the old name-only
+// filter found only Ice Storm for "Storm". The haystack is brand + model name (as owned and as shown) + core. Every query word must
+// appear (partial, case- and punctuation-insensitive), so "storm nova", "radical rattler" and "hy road" all match.
+const normQ = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+export function searchText(it) {
+  const c = (it && (it.cat || it)) || {};
+  return normQ([c.brand, it && it.ownedName, it && it.name, c.name, c.coreName, c.core].filter(Boolean).join(' '));
+}
+export function matchesQuery(it, q) {
+  const t = normQ(q).split(' ').filter(Boolean); if (!t.length) return true;
+  const hay = searchText(it); return t.every(w => hay.includes(w));
+}
 // v74 Arsenal grid sort. Only real data: name, maker (catalogue brand), strength 1-5 (the app's oil tag, cc/rank.js levelOf),
 // date added (owned-ball event time), games logged (records). A ball with no value for the key goes last, then by name.
 export const SORTS = [['name', 'Name'], ['brand', 'Brand'], ['strength', 'Strongest to weakest'], ['newest', 'Newest'], ['used', 'Most used']];
@@ -55,7 +71,8 @@ export function sortBalls(items, key, { level = () => null, created = () => 0 } 
   const by = {
     name: nm,
     brand: (a, b) => { const x = a.cat && a.cat.brand || '', y = b.cat && b.cat.brand || ''; return !x !== !y ? (x ? -1 : 1) : x.localeCompare(y) || nm(a, b); },
-    strength: (a, b) => { const x = level(a), y = level(b); return (x == null) !== (y == null) ? (x == null ? 1 : -1) : (y || 0) - (x || 0) || nm(a, b); },
+    strength: (a, b) => { const pa = isPlasticBall(a), pb = isPlasticBall(b); if (pa !== pb) return pa ? 1 : -1;
+      const x = numLevel(level(a)), y = numLevel(level(b)); return (x == null) !== (y == null) ? (x == null ? 1 : -1) : (x == null ? 0 : y - x) || nm(a, b); },
     newest: (a, b) => (created(b) || 0) - (created(a) || 0) || nm(a, b),
     used: (a, b) => ((b.rec && b.rec.games) || 0) - ((a.rec && a.rec.games) || 0) || nm(a, b),
   };
