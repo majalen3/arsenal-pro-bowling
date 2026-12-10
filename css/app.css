@@ -1141,3 +1141,8 @@ html[data-brand=wraith][data-theme=dark]{
 
 /* v99 swap sheet: orb + name + one fit line per row; groups Ready to bring / At home / At the pro shop; the sheet head stays pinned while the list scrolls. */
 .swap-cand{grid-template-columns:auto 1fr;align-items:center;column-gap:10px}.swap-cand .swap-txt{display:grid;gap:2px;min-width:0}
+
+/* v103 P0-2: small "Unverified" tag on balls added by name (Arsenal tile, ball page). Neutral, not gold. */
+.arm-tile-unv{font-size:var(--fs-xs);font-weight:600;color:var(--text-2);border:1px solid var(--line-2);border-radius:var(--r-pill);padding:0 6px;line-height:1.5}
+#ballUnverified{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 0}
+#abManual{scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 16px)} #abManual input,#abManual button{scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 16px)}

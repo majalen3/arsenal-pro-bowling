@@ -624,6 +624,17 @@ Welcome emblem (compared to v85, which had no in-app mark):
 - **Fit line fix (owner check, 9 December 2026).** On "Swap spare · Ice Storm" every row read "Goes straighter: aim at the pins left.". Cause: `swapEffect` took the spare branch when *either* ball was a spare, and its cover test read `coverstock`, which the catalog does not have, so every candidate fell to the "Goes straighter" wording. Now, when the ball coming out is a plastic spare, a reactive candidate reads "Hooks more than Ice Storm (<catalog role>); better as a strike ball", urethane "Hooks a little more than Ice Storm: urethane", and a ball with no published cover "Cover not published: the app can’t say how it differs.". A plastic spare offered for a strike ball reads "Spare ball: goes straighter than <ball>, for spares"; two spare balls read "Spare ball". Strike vs strike keeps the level/shape lines. No numbers added.
 - **Zones.** Engine, scoring and event-log locked zones untouched; equivalence 7500/0.
 
+## v103 Add a ball by name on Add Ball (roadmap P0-2) — 9 December 2026 (America/Chicago)
+
+- **Roadmap P0-2.** A name outside the catalogue on `#/add-ball` left the lookup button disabled and no way forward. The manual "Add by name" form existed only in the Welcome tour (`#/welcome`).
+- **Shared form.** The Welcome manual form moved into `js/cc/ownership.js` (`manualNameForm`, `manualEntry`, `manualOwnedData`), which the ME zone may import (ADD_BALL is on its allow list). Welcome keeps its ids `#welManualName` / `#welManualAdd` and its "select, then review" flow. Add Ball shows the same form in a fold, `#abManual` "Not listed? Add by name", under the search: a link under every search, opened for you when the search returns no catalogue match, with the typed search copied into the name box.
+- **Save.** Add Ball's "Add by name" saves straight away as Ready to bring (`status: 'inBag'`), the same owned-ball record the Welcome review saves, with catalogue id `custom-<uuid>`. Only the name is required; brand and weight are optional. Blank specs stay blank (no assumed weight), and the stored record is marked `specStatus: 'unverified'`. Local only, so it works offline. Toast with Open and Undo.
+- **Welcome too (owner decision, 9 December 2026).** Welcome's manual balls get the same unverified mark, consistent with the rule against inventing data.
+- **Unverified label.** Kept minimal: a small neutral "Unverified" tag on the Arsenal tile and on the ball page hero (plus "· specs unverified" in the ball page source line). Bag rows unchanged. Detection lives in `js/cc/cats.js` (`isManualOwned`: `manual` flag or `custom-` catalogue id), which ARSENAL may import; older Welcome manual balls are caught by the `custom-` id.
+- **Scroll.** `#abManual` fields and button get `scroll-margin-bottom` so the "Add by name" button is not left under the fixed tab bar.
+- **Zones.** Engine, scoring and event-log locked zones untouched; equivalence 7500/0.
+- **Known, not ours.** `tests/foundation_smoke.py` fails on main too: `js/screens/welcome.js` reads `openFam`, which is never declared ("openFam is not defined").
+
 ## v100: Bag Swap button fits (2026-12-09)
 Owner screenshot showed Swap clipped/overlapped by Keep on long ball names. Cause: a later #bagRows rule used a 4-column grid (auto 1fr auto auto) for 3 children, so the name sat in an auto column sized to its full text and squeezed Swap. Fix: minmax(0,1fr) auto auto; long names now wrap. Checked at 390px with five balls including 900 Global Ordnance C4.
 

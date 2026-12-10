@@ -2292,11 +2292,50 @@ async def alpha_cycle(b):
     check(not errs, f'[alpha] no page errors {errs[:3]}')
     await c.close()
 
+async def manualadd_cycle(b):
+    # v103 (roadmap P0-2): Add Ball gets the Welcome tour's manual "Add by name". Name only; blank specs stay blank and read Unverified.
+    errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
+    await seed(p); await p.goto(BASE + '?mab#/add-ball'); await p.wait_for_selector('#abQ')
+    check(await p.query_selector('#abManual') is not None and not await p.evaluate("() => document.querySelector('#abManual').open"), '[manualadd] "Not listed? Add by name" link sits under the search, closed')
+    sh = await p.evaluate("() => Math.round(document.querySelector('#abManualSummary').getBoundingClientRect().height)")
+    check(sh >= 44, f'[manualadd] fold summary target >= 44px ({sh})')
+    await p.click('#abManualSummary'); await p.wait_for_selector('#abManualName')
+    await p.fill('#abQ', 'Storm Phaze II'); await p.wait_for_selector('#abList [data-pick]')
+    check(await p.evaluate("() => document.querySelector('#abManual').open"), '[manualadd] a fold the bowler opened stays open when matches show')
+    await p.click('#abManualSummary')
+    await p.fill('#abQ', 'Zephyr Mystery Qxv'); await p.wait_for_selector('#abNoMatch'); await p.wait_for_timeout(150)
+    check(await p.evaluate("() => document.querySelector('#abManual').open"), '[manualadd] no catalogue match -> the manual form opens on the same page')
+    check(await p.input_value('#abManualName') == 'Zephyr Mystery Qxv', '[manualadd] the typed search is copied into the name box')
+    small = await p.evaluate(SMALL); check(not small, f'[manualadd] targets >= 44px {small[:6]}')
+    if SHOTS: os.makedirs(SHOTS, exist_ok=True); await p.screenshot(path=os.path.join(SHOTS, 'addball-manual-360x780.png'), full_page=True)
+    await p.click('#abManualAdd'); await p.wait_for_timeout(400)
+    o = await p.evaluate("() => Object.values(window.__apData.projection().owned).find(x => x.name === 'Zephyr Mystery Qxv')")
+    check(o is not None and str(o.get('catalogId') or '').startswith('custom-') and o['spec']['cat'].get('specStatus') == 'unverified' and o['spec']['cat'].get('rg') is None and o.get('weight') is None,
+          f"[manualadd] saved by name only, custom id, unverified, no invented specs/weight {o and {k: o.get(k) for k in ('catalogId', 'weight', 'status')}}")
+    await p.goto(BASE + '?mab#/arsenal'); await p.wait_for_selector(f'#armList [data-own="{o["id"]}"]')
+    check(await p.query_selector(f'#armList [data-own="{o["id"]}"] [data-unverified]') is not None, '[manualadd] Arsenal tile shows Unverified')
+    await p.reload(); await p.wait_for_selector(f'#armList [data-own="{o["id"]}"]')
+    check(await p.query_selector(f'#armList [data-own="{o["id"]}"] [data-unverified]') is not None, '[manualadd] still in the Arsenal, labelled Unverified, after a refresh')
+    await p.goto(BASE + '?mab#/ball/' + o['id']); await p.wait_for_selector('#ballUnverified')
+    check('Unverified' in await p.text_content('#ballUnverified'), '[manualadd] ball page shows Unverified')
+    # Offline: the same path saves (local only)
+    await p.goto(BASE + '?mab#/add-ball'); await p.wait_for_selector('#abQ'); await p.wait_for_timeout(800)
+    await c.set_offline(True)
+    await p.fill('#abQ', 'Offline Nameonly Ball'); await p.wait_for_selector('#abNoMatch'); await p.wait_for_timeout(150)
+    if not await p.evaluate("() => document.querySelector('#abManual').open"): await p.click('#abManualSummary')
+    await p.fill('#abManualName', 'Offline Nameonly Ball'); await p.fill('#abManualBrand', 'Acme')
+    await p.click('#abManualWeight [data-v="15"]'); await p.click('#abManualAdd'); await p.wait_for_timeout(400)
+    o2 = await p.evaluate("() => Object.values(window.__apData.projection().owned).find(x => /Offline Nameonly/.test(x.name || ''))")
+    check(o2 is not None and o2.get('name') == 'Acme Offline Nameonly Ball' and o2.get('weight') == 15, f"[manualadd] offline: saved with optional brand and weight {o2 and o2.get('name')}")
+    await c.set_offline(False)
+    check(not errs, '[manualadd] no page errors ' + ' | '.join(errs[:2]))
+    await c.close()
+
 async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch()
         only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
-        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('ruby', lambda: ruby_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('offline', lambda: offline(b))]
+        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('ruby', lambda: ruby_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('manualadd', lambda: manualadd_cycle(b)), ('offline', lambda: offline(b))]
         for name, fn in steps:
             if only and name not in only: continue
             try: await asyncio.wait_for(fn(), 240)

@@ -121,7 +121,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Public interface:** `js/cc/addball.js`, `js/cc/ownership.js`, `js/cc/kit.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/addball.js`, `js/screens/kit.js`
 - **May import:** CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, BAG, GAME
-- **Tests that cover it:** `addball.test.mjs`, `kit.test.mjs`, Add a ball spec chain (addball_chain_smoke.py), Journey J18 kit
+- **Tests that cover it:** `addball.test.mjs`, `kit.test.mjs`, `manual_add.test.mjs`, Add a ball spec chain (addball_chain_smoke.py), Journey J18 kit
 
 #### GAME: Game page / night flow: Tonight scoring screen, fix a frame, league, wake lock
 

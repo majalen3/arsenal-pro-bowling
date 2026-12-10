@@ -1,5 +1,10 @@
 # Changelog
 
+## Add a ball by name on Add Ball — 2026-12-09 America/Chicago; offline build v103
+- **Add Ball (roadmap P0-2).** A "Not listed? Add by name" fold under the search, opened for you when the search finds no catalogue match. It is the Welcome tour's manual Add by name form, now shared (`js/cc/ownership.js`). Only the name is required; brand and weight are optional. The ball saves as Ready to bring, blank specs stay blank, and it is marked Unverified. Works offline.
+- **Unverified tag.** Small neutral tag on the Arsenal tile and the ball page for balls added by name, including earlier ones from the Welcome tour.
+- This build is v103 on top of live v101 (PR #43). PR #42 (Swap) is being rebased as v102. Cache `arsenal-pro-v103` / BUILD `v103`. Do not merge without owner OK.
+
 ## Bag row: pin, Swap, then ball; "aim" not "eyes" — 2026-12-09 America/Chicago; offline build v102
 - **Bag row.** Keep is an icon-only pin (44 px; aria-label still says Keep <ball> in bag). Pin and Swap sit left of the ball, so long ball names no longer squeeze or overlap the Swap button.
 - **Wording.** All text the bowler reads says "aim" instead of "eyes"; the Target control is labelled Aim. The light-miss house rule now says aim 1 board, the 2-and-1 move.

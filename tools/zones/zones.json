@@ -415,7 +415,8 @@
       ],
       "unit": [
         "tests/data/addball.test.mjs",
-        "tests/data/kit.test.mjs"
+        "tests/data/kit.test.mjs",
+        "tests/data/manual_add.test.mjs"
       ],
       "browser": [
         "chain",

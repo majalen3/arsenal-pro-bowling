@@ -18,6 +18,7 @@ import { HOUSE_ASSUMED } from '../cc/rank.js';
 import { openNight } from '../cc/night.js';
 import { helpDot } from './help.js';
 import { currentBag, packedIds } from '../cc/status.js';
+import { manualEntry, manualOwnedData, manualNameForm } from '../cc/ownership.js';   // v103 P0-2: the Welcome tour's manual Add by name, reused here
 const prov = (p, t) => h('span', { class: 'prov', 'data-prov': p || null, text: t });
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const WEIGHTS = [16, 15, 14, 13, 12];
@@ -49,6 +50,9 @@ export async function render() {
   const brandSel = h('select', { id: 'abBrand', 'aria-label': 'Brand for the maker lookup' }, h('option', { value: '', text: 'Brand: detect from name' }),
     ...A.LOOKUP_BRANDS.concat(Object.keys(A.UNSUPPORTED)).map(b => h('option', { value: b, text: b })));
   const results = h('div', { id: 'abResults', 'aria-live': 'polite' }), detail = h('div', { class: 'stack', id: 'abDetail' });
+  // v103 P0-2: manual Add by name, under every search (a link) and opened for you when the search has no catalogue match.
+  const manualFold = h('details', { class: 'card', id: 'abManual' }, h('summary', { id: 'abManualSummary', text: 'Not listed? Add by name' }),
+    manualNameForm({ ids: { form: 'abManualForm', name: 'abManualName', brand: 'abManualBrand', weight: 'abManualWeight', submit: 'abManualAdd' }, extras: true, submitLabel: 'Add by name', onSubmit: saveManual }));
   const ownedN = () => Object.keys(proj().owned || {}).length;
   const ownedCopies = id => id ? Object.values(proj().owned || {}).filter(o => o.catalogId === id) : [];
   const ownedMark = (e, fam) => {
@@ -58,8 +62,8 @@ export async function render() {
   const countEl = h('p', { class: 'small', id: 'abOwnedCount', text: `${ownedN()} in your arsenal` });
   const syncCount = () => { countEl.textContent = `${ownedN()} in your arsenal`; };
   body.append(h('div', { class: 'card', id: 'abSearch' }, h('h2', { class: 'card-title', text: '1. Find it' }), countEl,
-    h('label', { class: 'fld' }, h('span', { text: 'Brand and model' }), q), h('label', { class: 'fld' }, h('span', { text: 'Brand' }), brandSel), results), detail);
-  q.addEventListener('input', () => { st.q = q.value; drawResults(); });
+    h('label', { class: 'fld' }, h('span', { text: 'Brand and model' }), q), h('label', { class: 'fld' }, h('span', { text: 'Brand' }), brandSel), results), manualFold, detail);
+  q.addEventListener('input', () => { st.q = q.value; drawResults(); syncManual(); });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { const r = A.search(st.q); if (r.exact) pick(r.exact); else makerOnly(); } });
   brandSel.addEventListener('change', () => { st.brand = brandSel.value; drawResults(); });
   const brandOf = r => st.brand || r.brand || null;
@@ -109,6 +113,28 @@ export async function render() {
     let name = bw || raw; if (name === name.toLowerCase()) name = name.replace(/\b\w/g, c => c.toUpperCase());
     name = name.replace(/\b(i{2,3}|iv|vi{0,3})\b/gi, m => m.toUpperCase());
     pick({ id: null, brand, name, src: 'maker', fields: {} });
+  }
+  // Open the manual form when a search returns no catalogue match. It stays open after that (the bowler closes it), so a fold never snaps shut.
+  function syncManual() {
+    const typed = st.q.trim(), none = !!typed && !A.browse(typed).length;
+    if (none) {
+      manualFold.open = true;
+      const n = manualFold.querySelector('#abManualName');
+      if (n && !n.value.trim() && document.activeElement !== n) n.value = typed;
+      manualFold.dataset.nomatch = '1';
+    }
+  }
+  async function saveManual({ name, brand, weight }) {
+    const entry = manualEntry(name, brand), data = manualOwnedData(entry, { weight }), id = 'own-' + uuid();
+    try { await add('ownedBall.created', id, data, { prov: { kind: 'user' } }); }
+    catch (_) { toast('Could not save. Try again, or download a backup in Me.', { kind: 'bad' }); return false; }
+    UX.count('ball.added'); UX.once('first.ball');
+    st.justAdded = id; st.justAddedCat = data.catalogId; syncCount();
+    toast(`${data.name} added to your arsenal (Ready to bring, specs unverified).`, { actions: [
+      { label: 'Open', run: () => go('#/ball/' + id) },
+      { label: 'Undo', run: async () => { await add('ownedBall.edited', id, { fields: { deleted: true } }); st.justAdded = null; st.justAddedCat = null; toast(`${data.name} removed.`); drawResults(); draw(); syncCount(); } }
+    ] });
+    return true;
   }
   function pick(e) { st.pick = e; st.look = null; st.makerCands = null; st.level = null; st.manual = {}; runLookup({ brand: e.brand, name: e.name }); }
   async function runLookup(qs) {
@@ -285,6 +311,7 @@ export async function render() {
   drawResults();
   const pre = new URLSearchParams((location.hash.split('?')[1] || '')).get('q');
   if (pre) { q.value = st.q = pre; drawResults(); }
+  syncManual();
   // Pro shop kit (owner 2026-10-31, tactic 3): a printed QR opens #/add-ball?cat=<catalogue id> with that ball picked.
   // Nothing saves until the bowler taps Add, same as a search.
   const catId = catFromHash(location.hash), fromQR = catId && A.entryById(catId);
