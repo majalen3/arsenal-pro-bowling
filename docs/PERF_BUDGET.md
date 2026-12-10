@@ -36,9 +36,27 @@ Time limits are specific to this box: 4x CPU throttle against python's `http.ser
 ### Lighthouse: target 0.85, CI gate stays 0.80
 Lighthouse is noisy here: the same build scored 0.79, 0.86, 0.88, 0.79, 0.79 on five consecutive Tonight runs (LCP either ~3.5 s or ~4.8 s). A hard 0.85 gate would fail good builds at random, so 0.85 is the **target** (reported by `perf_budget.py --lighthouse`) and the CI journeys gate remains 0.80 (`tests/journeys/lighthouse.py`). Tonight is the weak route: its largest paint is a text line that appears only after the Tonight module chain has loaded, behind 78 KB of render-blocking CSS (Lighthouse estimates 590 ms).
 
+### v101 first-paint work: what was measured (Lighthouse 12 mobile defaults, CI serving `python -m http.server`, 3 runs per route, medians)
+Method: `npx lighthouse@12 http://localhost:PORT/#/ROUTE`, fresh profile, base = main at v99 (`e2f1290`), after = this branch. Lighthouse here simulates a 1.6 Mbps / 150 ms link, `http.server` speaks HTTP/1.0 (one connection per file, no compression), so the score tracks **bytes and files fetched before the observed LCP**; CPU slowdown made no difference (4x vs 1x vs 8x: LCP within 10 ms). Anything that finishes before the page's real LCP is charged to it, needed or not.
+
+| Route | before (perf / LCP s) | after (perf / LCP s) |
+|---|---|---|
+| Tonight | 0.79 / 4.97 | **0.87 / 3.61** |
+| Bowl | 0.81 / 4.67 | **0.87 / 3.61** |
+| Me | 0.79 / 4.67 (runs 0.83, 0.79, 0.79) | **0.90 / 3.30** |
+| Bag | 0.86 / 3.91 | 0.88 / 3.45 |
+| Learn | 0.89 / 3.30 | 0.94 / 2.85 |
+| Lane | 0.83 / 4.29 | 0.84 / 4.07 |
+| Results | 0.82 / 4.52 | 0.83 / 4.07 |
+| Welcome | 0.85 / 4.06 | 0.85 / 3.84 |
+
+What moved it, each measured on its own (Tonight / Me, 3 runs): (1) the favicon was a 47 KB data URI inside `index.html` (HTML 51 KB -> 3 KB; the header mark already fetches the same `icons/echo-stitch.svg`, so it is one fetch): Tonight 0.79 -> 0.83, Me 0.79 -> 0.83. (2) Route modules are hinted at once instead of one frame after the first paint (v95 did this for Me only): +0.01. (3) Tonight's heavy modules (advice, bag, recap, drills, league, swap sheet; 15 files, ~134 KB) load only once an arsenal exists, so a first visit does not fetch what "Your arsenal is empty" never runs; returning visits still warm them with the route: Tonight LCP 4.37 -> 3.91 s. (4) The web manifest link is added after the first paint (Chrome fetched `icon.svg`, 26 KB, for it before the LCP): Tonight LCP 3.91 -> 3.61 s. (5) Me fills Community / Ruby / Log a game / feedback after `PERF.painted` instead of one frame after the first paint; they and the redraw landed within ~20 ms of the LCP, so a run either counted them or not (Me flipped between 0.83 and 0.85): Me 0.85 -> 0.89, now 0.90 in 3 of 3.
+Measured and **not** adopted: a static tab bar in `index.html` (FCP -75 ms only; every script still finishes before the first paint on a fast link); splitting `css/app.css` into critical + route files (a 54 KB cut as a stand-in gave LCP -165 ms, FCP -225 ms, about +0.01-0.02 per route, for a hand-maintained cascade-order risk across 99 KB of CSS). Left for later if a route needs it: Results still imports `cc/card.js` (32 KB) at its first line, Lane/Results/Welcome sit at 0.83-0.85.
+
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v101 | JS limit 1,238,000 -> 1,240,000 (measured 1,239,599) | First-paint work: Tonight's lazy `heavy()` loader and `lazyPreloads` list, the deferred manifest link, Me's deferred extras. No module added (130), precache unchanged (138), CSS unchanged. |
 | v97 | CSS 95,800 -> 99,000 (measured 98,581) | Lit night: surface ladder, top-edge highlight, ball-color row and hero wash, tabular numerals, press states, empty-state halo. |
 | v96 | CSS 95,200 -> 95,800 (measured 95,565) | Compact ball-page hero, one use-when card, bottom Where is it? button. |
 | v95 | JS limit 1,221,000 -> 1,231,000 (measured 1,226,992); CSS 92,300 -> 95,200 (measured 95,021) | Phone type scale, toast-above-dock, Tonight's bag mint tint + left accent, ball-page contrast, Strike line auto-result and Re-check, iOS touch-action and 16px inputs. |

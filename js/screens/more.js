@@ -11,6 +11,7 @@ import { applyTheme, BRANDS, DEFAULT_BRAND } from '../main.js';
 import { helpDot } from './help.js';
 import { START as S } from '../engine.js';
 import { accountCard } from './account.js';
+import * as PERF from '../perf.js';
 import { account } from '../account.js';
 export const VERSION = '1.1.0';   // release version (CHANGELOG.md); the offline build id comes from the service worker cache name
 // v95 LH: first Me paint is Learn, the profile and #acctPitch (the LCP). Community, Ruby, Log a game
@@ -176,7 +177,8 @@ export function render() {
   draw();
   // After the first paint (and #acctPitch LCP), fill community, Ruby, Log a game, and feedback.
   const fillExtras = () => loadMeExtras().then(() => { if (body.isConnected) draw(); }).catch(() => {});
-  requestAnimationFrame(() => setTimeout(fillExtras, 0));
+  // v101: after PERF.painted (900 ms past the first paint), not one frame after it: the fetches and the redraw landed just before Lighthouse's LCP and were counted in it.
+  PERF.painted.then(fillExtras);
   const offA = on('account', () => draw());
   const off = on('status', paintStat), offD = on('data', paintData), offS = on('sync', paintData);
   const el = h('section', { class:'screen list-screen' }, h('header', { class:'appbar' }, h('h1', { class:'title' }, 'Me', helpDot('bm-matchup', 'Speed / rev match'))), body);

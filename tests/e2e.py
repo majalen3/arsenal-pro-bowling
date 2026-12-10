@@ -2293,7 +2293,7 @@ async def alpha_cycle(b):
     await c.close()
 
 async def manualadd_cycle(b):
-    # v102 (roadmap P0-2): Add Ball gets the Welcome tour's manual "Add by name". Name only; blank specs stay blank and read Unverified.
+    # v103 (roadmap P0-2): Add Ball gets the Welcome tour's manual "Add by name". Name only; blank specs stay blank and read Unverified.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
     await seed(p); await p.goto(BASE + '?mab#/add-ball'); await p.wait_for_selector('#abQ')
     check(await p.query_selector('#abManual') is not None and not await p.evaluate("() => document.querySelector('#abManual').open"), '[manualadd] "Not listed? Add by name" link sits under the search, closed')

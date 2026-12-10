@@ -7,7 +7,7 @@ import { h, segmented } from '../ui.js';
 export function selectionEvents(draft, importId) {
   return draft.map(d => {
     const e = d.entry; let cat = balls.find(b => b.id === e.id) || toCat(e.fields || {}, e);
-    if (e.markUnverified) cat = Object.assign({}, cat, { specStatus:'unverified', src:'manual' });   // v102: Welcome "Add by name" reads unverified too
+    if (e.markUnverified) cat = Object.assign({}, cat, { specStatus:'unverified', src:'manual' });   // v103: Welcome "Add by name" reads unverified too
     const w = d.weight == null || d.weight === '' ? null : +d.weight;
     const data = ownedEvent(cat, e.fields || {}, { weight: Number.isFinite(w) ? w : null, src:e.source || null, entryId:e.id });
     data.name = d.name.trim() || e.name;
@@ -16,7 +16,7 @@ export function selectionEvents(draft, importId) {
   });
 }
 
-// v102 (roadmap P0-2): the manual "Add by name" entry from the Welcome tour, shared with #/add-ball. Name only is required.
+// v103 (roadmap P0-2): the manual "Add by name" entry from the Welcome tour, shared with #/add-ball. Name only is required.
 // Brand and weight are optional. No spec is filled in: the stored catalogue record is marked specStatus "unverified".
 export function manualEntry(name, brand = '') {
   return { id:'custom-' + uuid(), brand:String(brand || '').trim().slice(0, 60), name:String(name || '').trim().replace(/\s+/g, ' ').slice(0, 100), fields:{}, src:'manual' };

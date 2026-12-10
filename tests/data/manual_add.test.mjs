@@ -1,4 +1,4 @@
-// v102 (roadmap P0-2): manual "Add by name" shared by the Welcome tour and #/add-ball. Name only is required; nothing is invented.
+// v103 (roadmap P0-2): manual "Add by name" shared by the Welcome tour and #/add-ball. Name only is required; nothing is invented.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { manualEntry, manualOwnedData, selectionEvents } from '../../js/cc/ownership.js';

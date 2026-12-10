@@ -18,7 +18,7 @@ import { HOUSE_ASSUMED } from '../cc/rank.js';
 import { openNight } from '../cc/night.js';
 import { helpDot } from './help.js';
 import { currentBag, packedIds } from '../cc/status.js';
-import { manualEntry, manualOwnedData, manualNameForm } from '../cc/ownership.js';   // v102 P0-2: the Welcome tour's manual Add by name, reused here
+import { manualEntry, manualOwnedData, manualNameForm } from '../cc/ownership.js';   // v103 P0-2: the Welcome tour's manual Add by name, reused here
 const prov = (p, t) => h('span', { class: 'prov', 'data-prov': p || null, text: t });
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const WEIGHTS = [16, 15, 14, 13, 12];
@@ -50,7 +50,7 @@ export async function render() {
   const brandSel = h('select', { id: 'abBrand', 'aria-label': 'Brand for the maker lookup' }, h('option', { value: '', text: 'Brand: detect from name' }),
     ...A.LOOKUP_BRANDS.concat(Object.keys(A.UNSUPPORTED)).map(b => h('option', { value: b, text: b })));
   const results = h('div', { id: 'abResults', 'aria-live': 'polite' }), detail = h('div', { class: 'stack', id: 'abDetail' });
-  // v102 P0-2: manual Add by name, under every search (a link) and opened for you when the search has no catalogue match.
+  // v103 P0-2: manual Add by name, under every search (a link) and opened for you when the search has no catalogue match.
   const manualFold = h('details', { class: 'card', id: 'abManual' }, h('summary', { id: 'abManualSummary', text: 'Not listed? Add by name' }),
     manualNameForm({ ids: { form: 'abManualForm', name: 'abManualName', brand: 'abManualBrand', weight: 'abManualWeight', submit: 'abManualAdd' }, extras: true, submitLabel: 'Add by name', onSubmit: saveManual }));
   const ownedN = () => Object.keys(proj().owned || {}).length;
