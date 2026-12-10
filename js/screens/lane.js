@@ -115,6 +115,7 @@ export function render({ query } = {}) {
         h('label', { class:'small opt-miss', for:'optMissSel' }, 'Optimize miss size at the arrows (1 SD) ', optMiss),
         h('figure', { class:'deck-fig deck-fig-detail' }, deckCv),
         h('details', { class:'deck-how', id:'deckHow' }, h('summary', { text:'How the pin deck works' }), h('div', { id:'deckHowBody' }), h('p', { class:'deck-cap', id:'deckCap' })),
+        h('a', { class:'btn ghost block', id:'laneModelHow', href:'#/learn/lane-model' }, 'How the lane model works'),   // v119 P2-4
         moreBox, inlineTune)));
   let tune = null;
   const lane = createLane(canvas, { onAdjust:ch => adjust(ch), lefty:isLefty, aimBox:aimLayer(patNow), eyes:target });

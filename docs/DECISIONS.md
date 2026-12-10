@@ -738,3 +738,8 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Footer placement:** Me, Learn, Guide, Glossary. Not on scoring, Bag, Lane or Welcome (Welcome already has its own Privacy · Terms line). Injected by the existing decorate hook to avoid a new module (130/130).
 - **Pricing page (roadmap P2-1) not built:** the addendum forbids price/tier claims before Phase 6 interviews. Left for the owner.
 - **Budget:** CSS +100 bytes (101,100 -> 101,200; measured 101,131).
+
+## How the lane model works page — 10 December 2026 (America/Chicago), v119
+- **Roadmap P2-4:** the Learn link "How the lane model works" pointed at Strike line itself. It now opens `#/learn/lane-model`, built in the existing Learn module (no new module, 130/130). Strike line > Details also links to it.
+- **Honesty:** the engine (`simulatePath`) does not read axis tilt, axis rotation or PAP; they are saved profile notes only. The page says this under "What it can’t know". The six presets, nearest-by-length mapping (Badger -> Shark), strike window and pocket % spreads on the page match the code. `simulatePath` untouched.
+- **Budget:** JS limit 1,266,500 -> 1,271,000 (measured 1,270,545) for the page text.

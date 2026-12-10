@@ -1,5 +1,10 @@
 # Changelog
 
+## How the lane model works page — 2026-12-10 America/Chicago; offline build v119
+- **New page `#/learn/lane-model`** (roadmap P2-4), in the existing Learn module. Plain-words sections: What it uses, The six presets (and how a library pattern maps to the nearest preset by length, e.g. 2026 PBA Badger 50 ft -> Shark 45 ft), What it assumes, What it can’t know, How confident to be, Where the numbers come from. Every claim is read from the engine and Strike line code.
+- **Links:** the Learn link "How the lane model works" now opens this page instead of Strike line itself. Strike line > Details gets a new "How the lane model works" link.
+- **Budget:** JS limit 1,266,500 -> 1,271,000 (measured 1,270,545). No new module. `simulatePath` untouched.
+
 ## Patterns contrast scrim, Patterns help markers, J23 network settle — 2026-12-10 America/Chicago; offline build v118
 - **Patterns contrast (A-3).** A brand-token scrim (`color-mix` of `--bg` at 78%) sits behind the Patterns list tools and list, and behind the pattern detail body. No backdrop blur. Measured text contrast on the Dark Patterns list and detail: pattern names 17:1, series labels and "709 patterns" about 10:1, chips about 12:1, stat labels 8:1 (AA needs 4.5:1).
 - **Help markers.** Pattern detail stats Length, Ratio, Volume and Rule of 31 get the existing "?" help dot (shown when Help is on), each opening its glossary bubble with "Learn more in the Bowling Guide": `ln-length`, `ln-ratio`, `ln-graph`, `tg-laydown`. The Patterns list gets a "?" beside the "N patterns" count (`ln-length`).

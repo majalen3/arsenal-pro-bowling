@@ -45,6 +45,7 @@ const BAG_SCREEN = { render: o => (o.query && o.query.get('view') === 'all' ? im
 route(/^\/bag$/, (p, q) => (q && q.get('view') === 'all' ? 'arsenal' : 'bag'), () => Promise.resolve(BAG_SCREEN));
 route(/^\/learn$/, 'learn', () => import('./screens/learn.js'));
 route(/^\/learn\/patterns$/, 'learn', () => import('./screens/patterns.js'));
+route(/^\/learn\/lane-model$/, 'learn', () => import('./screens/learn.js').then(m => ({ render: m.renderModel })));   // v119 P2-4: same Learn module, no new module
 route(/^\/pattern\/([\w.-]+)$/, 'learn', () => import('./screens/pattern.js'));
 route(/^\/glossary$/, 'learn', () => import('./screens/help.js'));
 route(/^\/guide$/, 'learn', () => import('./screens/help.js'));
