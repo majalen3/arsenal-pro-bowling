@@ -2,6 +2,7 @@
 
 ## Swap shows every ball — 2026-12-09 America/Chicago; offline build v99
 - **Swap sheet (Bag and Tonight).** Swap now lists every owned ball that is not in tonight's bag, except retired ones (deleted balls are already gone). Before, At the pro shop balls were dropped, and the spare row's Swap offered only other spare balls, so "Swap spare" could open an empty sheet. Groups: **Ready to bring** (a ball saved with no status counts as Ready), then **At home**, then **At the pro shop**. Each row has the ball's colour orb, its name and one short fit line. Picking an At home or pro shop ball swaps it in and marks it **Ready to bring**. The sheet's title and close button stay pinned while a long list scrolls. One shared sheet in `js/screens/status.js`.
+- **Swap fit line.** On the spare's Swap, reactive balls now read "Hooks more than <spare> (<role>); better as a strike ball" instead of "Goes straighter: aim at the pins left.", and different balls get different lines from their catalog role. Balls with no published cover say the app can't tell.
 - This build is v99 on top of live v98 (PR #40, `fc6ab1f`). Cache `arsenal-pro-v99` / BUILD `v99`. JS budget 1,237,000 -> 1,238,000 (measured 1,237,591). Do not merge without owner OK.
 
 ## Suggest a better ball — 2026-12-08 America/Chicago; offline build v98

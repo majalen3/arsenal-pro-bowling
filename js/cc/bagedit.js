@@ -9,13 +9,20 @@ const base = bag => { const nb = Object.assign({ slots: [], spare: null, exclude
 const home = (P, id) => ST.statusOf(P.owned[id]) === 'benched';
 const lvl = (P, id) => levelOf(catOf((P.owned[id] || {}).catalogId));
 const slotFor = (P, id, locked = false) => Object.assign({ owned: id, locked }, home(P, id) ? { fromHome: true } : {});
-// One-line effect for a swap candidate (strength vs the ball coming out, or spare-ball wording).
+// Fit line for a swap candidate, vs the ball coming out (spare involved: role note from the catalog cover).
+const fam = c => { const v = String((c && (c.cover || c.coverstock)) || ''); return /polyester|plastic/i.test(v) ? 'p' : /reactive|\b(solid|pearl|hybrid)\b/i.test(v) && !/urethane/i.test(v) ? 'r' : /urethane/i.test(v) ? 'u' : null; };
 export function swapEffect(from, to) {
   if (!from || !to) return '';
-  if (isSpareBall(to, to.cat) || isSpareBall(from, from.cat)) {
-    const cover = String((to.cat && (to.cat.coverstock || to.cat.cover || to.cat.role)) || '');
-    return /polyester|plastic/i.test(cover) ? 'Plastic cover goes straight: aim at the pins left.' : 'Goes straighter: aim at the pins left.';
+  const fs = isSpareBall(from, from.cat), ts = isSpareBall(to, to.cat), ff = fam(from.cat), tf = fam(to.cat);
+  if (fs && ts) return 'Spare ball';
+  if (fs && ff !== 'r') {
+    if (tf === 'p') return 'Spare ball';
+    if (tf === 'u') return `Hooks a little more than ${from.name}: urethane`;
+    if (tf !== 'r') return 'Cover not published: the app can’t say how it differs.';
+    const r = to.cat.role && !/unverified/i.test(to.cat.role) ? ` (${to.cat.role.toLowerCase()})` : '';
+    return `Hooks more than ${from.name}${r}; better as a strike ball`;
   }
+  if (ts && tf !== 'r') return `Spare ball: goes straighter than ${from.name}, for spares`;
   const fc = cellOf(from.catalogId), c = cellOf(to.catalogId);
   if (!fc || !c || fc.tbd || c.tbd) return 'Specs not published: the app can’t say how it differs.';
   if (c.level > fc.level) return `Stronger (level ${c.level} vs ${fc.level}): more hook on heavier oil.`;
@@ -24,10 +31,7 @@ export function swapEffect(from, to) {
   return 'Same strength and shape: little changes.';
 }
 
-// v99 (owner, 9 December 2026): Swap lists every owned ball that is not in tonight's bag, except retired ones (deleted balls are already
-// out of P.owned). Before, At the pro shop balls were dropped (ST.offered) and a spare row listed only other spare balls, so the spare's
-// Swap sheet could be empty. Groups, in order: Ready to bring (a ball saved with no status counts as Ready, ST.statusOf), At home, At the
-// pro shop. Picking a ball that is not Ready marks it Ready to bring (the screens do that), so it stays packed.
+// v99: Swap lists every owned ball not in tonight's bag, except retired ones. Groups: Ready to bring, At home, At the pro shop.
 export const swapOffered = o => !!o && ST.statusOf(o) !== 'retired';
 export function swapPlan(P, bag, fromId) {
   const from = ST.itemOfOwned(P, fromId); if (!from) return null;

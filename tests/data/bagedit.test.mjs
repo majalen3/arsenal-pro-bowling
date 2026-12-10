@@ -169,3 +169,27 @@ test('v99 swap: a hook ball, an At home ball or a pro shop ball can take the spa
 });
 
 
+
+// v99 follow-up (owner check, 9 December 2026): the spare's Swap said "Goes straighter" on every row, reactive balls included.
+test('v99 swapEffect: a reactive ball offered for a plastic spare hooks more (never "straighter"), and different balls get different lines', () => {
+  const P = structuredClone(P0);
+  P.owned['own-hy-road'] = { id: 'own-hy-road', name: 'Storm Hy-Road', catalogId: 'hy-road', status: 'inBag' };
+  const plan = BE.swapPlan(P, P.bags['bag-league'], 'own-ice-storm');
+  const rows = plan.mine.concat(plan.home, plan.shop);
+  const by = id => rows.find(x => x.ownedId === id);
+  for (const id of ['own-deadly-rattler', 'own-hy-road', 'own-super-nova', 'own-ordnance-c4', 'own-guru-supreme', 'own-raw-hammer']) {
+    assert.ok(by(id), `${id} listed`);
+    assert.match(by(id).effect, /^Hooks more than Ice Storm/, `${id}: ${by(id).effect}`);
+    assert.doesNotMatch(by(id).effect, /straighter/i, `${id} is reactive: not straighter than plastic`);
+  }
+  const distinct = ['own-deadly-rattler', 'own-hy-road', 'own-super-nova', 'own-ordnance-c4', 'own-guru-supreme'].map(id => by(id).effect);
+  assert.equal(new Set(distinct).size, distinct.length, 'different balls, different fit lines: ' + distinct.join(' / '));
+  const rack = by('own-rack-attack');
+  if (rack) assert.doesNotMatch(rack.effect, /straighter/i, 'an unverified ball is not called straighter');
+});
+
+test('v99 swapEffect: a plastic spare offered for a strike ball goes straighter; two spare balls read "Spare ball"', () => {
+  const ice = ST.itemOfOwned(P0, 'own-ice-storm'), big = ST.itemOfOwned(P0, 'own-rattler-big-bite');
+  assert.match(BE.swapEffect(big, ice), /^Spare ball: goes straighter than Rattler Big Bite/);
+  assert.equal(BE.swapEffect(ice, Object.assign({}, ice, { ownedId: 'other-spare', name: 'Other spare' })), 'Spare ball');
+});
