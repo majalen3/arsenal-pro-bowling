@@ -33,6 +33,7 @@ JOURNEYS = [
     ('J20', 'Drill card photo import', 'righty', J.j20_drillcard),
     ('J21', 'Strike line suggests a better ball (v98)', 'righty', J.j21_suggest),
     ('J22', 'League-game Insights verification + pocket % persistence (v114)', 'righty', J.j22_model_truth),
+    ('J23', 'Real 404 view + bottom-tab active state on every route (v115)', 'righty', J.j23_nav),
 ]
 
 

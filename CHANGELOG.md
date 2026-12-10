@@ -1,5 +1,12 @@
 # Changelog
 
+## Real 404 view and bottom-tab active state — 2026-12-10 America/Chicago; offline build v115
+- **Real 404 (P1-8).** An unknown hash such as `#/nope` used to open Bag silently, with Bag highlighted. It now shows a brand-styled "Page not found" view built in `js/router.js` (no new module) with the existing empty-state pattern: "There’s no page at #/nope. It may have moved, or the link may be mistyped.", a primary **Go to Bag** button and a secondary **Help** link (`#/guide`). The bad hash stays in the address bar. No bottom tab is highlighted.
+- **GitHub Pages path 404.** New `404.html` in the same brand style (app CSS, CSP meta, no script). It uses `<meta http-equiv="refresh">` plus a static **Go to PinWraith** link to `/arsenal-pro-bowling/`.
+- **Nav active state (P1-9).** Walked all 40 routes. The only wrong highlights were the unknown routes (`#/nope`, `#/ball/`, `#/xyz/abc`), which highlighted Bag; they now highlight nothing. Ball pages, Compare, Add a ball and Arsenal sheet highlight Arsenal; Team, Conduct, drill card and Prep highlight Bag; Lane and Target highlight Strike line; session, card and Wrapped highlight Log book; Me, Learn/Help pages, Game (`#/bowl`, tab bar hidden by design) and Welcome highlight nothing. `aria-current="page"` is set only on the active tab.
+- New journey **J23** walks every route and asserts the expected active tab, `aria-current` and tab-bar visibility, and checks the 404 view and its Go to Bag action.
+- Cache `arsenal-pro-v115` / BUILD `v115`.
+
 ## League Insights verification, numbered core map on phones, persistent pocket % — 2026-12-10 America/Chicago; offline build v114
 - **League-game Insights (verification).** One complete league game (X, 9/, 7-2, 8/, X, 9-0, X, X, 8/, X X X = 192) shows in Insights: "Last 1 game", 192 average, first-ball strikes 7 of 12, spares 3 of 5. No bug found. New unit test in `tests/data/card.test.mjs` and journey J22. The same game as practice stays out.
 - **Core map (P1-6).** Below 520 px the map had no ball names; the names-at-all-widths placer still overlapped in the 2.47–2.49 cluster. Now, below 520 px, each dot gets a small number and a compact numbered legend under the canvas lists number and name, with owned balls highlighted (★, accent). Above 520 px, names are kept only when `placeCoreLabels` places them cleanly; otherwise numbers. The RG axis now widens to fit the catalog, so Scout Reactive (RG 2.65) is on the map instead of clipped. Phones use 0.04 RG tick steps so axis labels don't run together.

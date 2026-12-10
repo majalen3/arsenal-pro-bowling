@@ -695,6 +695,7 @@
         "js/screens/team.js",
         "js/screens/welcome.js",
         "privacy.html",
+        "404.html",
         "terms.html"
       ],
       "public": [

@@ -1,6 +1,6 @@
 // Hash router (IA P2): #/tonight, #/bowl, #/results, #/bag, #/learn, #/me, tools #/lane and #/target, details (#/ball/:id, #/session/:id, #/pattern/:slug, ...). Old hashes redirect.
 // Browser/Android back works through history; sheets push a history entry so back closes them first.
-import { nav, topSheet, closeAllSheets, $, APP_NAME } from './ui.js';
+import { nav, topSheet, closeAllSheets, $, APP_NAME, h, emptyState } from './ui.js';
 import * as PERF from './perf.js';
 const routes = [];
 let cur = null, latest = null, first = true, mountEl = null, onTab = null, decorate = null, popped = false, scrollT = 0;
@@ -11,6 +11,14 @@ export function route(re, tab, load) { routes.push({ re, tab, load }); }
 // IA P2: old hashes land on their new home (replace, so Back does not bounce). to: '/new' or '/new?k=v' (merged with the old query).
 const redirects = [];
 export function redirect(re, to) { redirects.push({ re, to }); }
+// v115 P1-8: not-found view, built in the router (no new module). Existing empty-state pattern; one primary action to Bag, a secondary link to Help (#/guide).
+const NOT_FOUND = { tab: 'notfound', load: async () => ({ render: ({ params }) => {
+  const bad = String((params && params[0]) || location.hash.replace(/^#/, '').split('?')[0] || '');
+  const es = emptyState('Page not found', `There\u2019s no page at #${bad}. It may have moved, or the link may be mistyped.`, { label: 'Go to Bag', run: () => go('#/bag') });
+  es.id = 'notFound';
+  es.append(h('a', { class: 'btn ghost', id: 'nfHelp', href: '#/guide' }, 'Help'));
+  return { el: h('section', { class: 'screen' }, es), title: 'Page not found' };
+} }) };
 // A screen that swaps its own hash (Tonight -> Bowl while a game is open) re-marks the tab.
 export function retab(t) { if (cur) cur.tab = t; onTab && onTab(t); }
 export function go(hash, { replace = false } = {}) {
@@ -43,7 +51,8 @@ async function render() {
     history.replaceState(null, '', '#' + path + (q ? '?' + q : ''));
   }
   let m = null, r = routes.find(x => (m = path.match(x.re)));
-  if (!r) { r = routes.find(x => x.re.test('/bag')) || routes[0]; m = ['/bag']; }
+  // v115 P1-8: an unknown hash shows a real "Page not found" view (tab 'notfound': no bottom tab highlighted) instead of silently opening Bag.
+  if (!r) { r = NOT_FOUND; m = [path]; }
   const token = {}; latest = token;
   const pLoad = PERF.span('route.load', path), mod = await r.load(); pLoad();
   if (latest !== token) return;

@@ -164,7 +164,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 
 #### ME: Me: profile, settings, account card, learn, team, handedness
 
-- **Owns:** `js/screens/more.js`, `js/screens/usage.js`, `js/screens/learn.js`, `js/screens/patterns.js`, `js/screens/conduct.js`, `js/screens/team.js`, `js/screens/welcome.js`, `privacy.html`, `terms.html`
+- **Owns:** `js/screens/more.js`, `js/screens/usage.js`, `js/screens/learn.js`, `js/screens/patterns.js`, `js/screens/conduct.js`, `js/screens/team.js`, `js/screens/welcome.js`, `privacy.html`, `404.html`, `terms.html`
 - **Public interface:** `js/screens/more.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/more.js`, `js/screens/welcome.js`, `js/screens/team.js`, `js/screens/conduct.js`, `js/screens/learn.js`, `js/screens/patterns.js`, `js/screens/usage.js`
 - **May import:** CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, LANE, LOGBOOK, ADD_BALL, ARSENAL, GAME, IMPORT
