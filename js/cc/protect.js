@@ -59,3 +59,7 @@ export async function saveBackupFile(db, prefsObj) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' })); a.download = backupName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   await db.setMeta('backupDownloadedAt', Date.now());
 }
+
+// v107 P1-1: the one sync statement. By default nothing leaves this phone: sync runs only when an account is signed in (not pending)
+// or backup-code sync is turned on in Me, and never during a privacy conflict or an unfinished local recovery (destination() in js/data/privacy.js).
+export const SYNC_LOCAL = 'Saved on this phone only. Server sync is paused.';

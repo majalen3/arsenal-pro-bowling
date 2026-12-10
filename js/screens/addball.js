@@ -71,7 +71,7 @@ export async function render() {
   const brandOf = r => st.brand || r.brand || null;
   function drawResults() {
     results.innerHTML = ''; const r = A.search(st.q), brand = brandOf(r);
-    if (!st.q.trim()) { results.append(h('p', { class: 'muted small', text: `${A.catalog().length} balls in the catalogue. ${A.CATALOG_NOTE}` })); return; }
+    if (!st.q.trim()) { results.append(h('p', { class: 'muted small', text: `${A.catalogueCounts().models} catalogue models \u00b7 ${A.catalogueCounts().brands} brands. ${A.CATALOG_NOTE}` })); return; }
     const row = (e, score) => h('button', { class: 'brow-main' + (ownedCopies(e.id).length ? ' owned' : ''), 'data-pick': e.id, 'data-owned': ownedCopies(e.id).length ? '1' : null, onclick: () => pick(e) },
       h('span', { class: 'brow-text' }, h('span', { class: 'brow-name', text: `${e.brand} ${e.name}` }),
         h('span', { class: 'brow-meta', text: (e.src === 'app' ? 'app catalogue' : 'catalogue') + (typeof score === 'string' ? ` \u00b7 ${score}` : score != null ? ` \u00b7 match ${Math.round(score * 100)}%` : ' \u00b7 exact match') })), ownedMark(e));

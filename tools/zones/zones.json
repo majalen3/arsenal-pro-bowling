@@ -417,7 +417,8 @@
       "unit": [
         "tests/data/addball.test.mjs",
         "tests/data/kit.test.mjs",
-        "tests/data/manual_add.test.mjs"
+        "tests/data/manual_add.test.mjs",
+        "tests/data/trust_coherence.test.mjs"
       ],
       "browser": [
         "chain",
@@ -892,6 +893,12 @@
       "to": "js/cc/geom.js",
       "rule": "layer",
       "reason": "store.js reads AIM_MAX from the lane geometry module to clamp saved aim values. A constant shared via ENGINE/CATALOG would remove this; the clamp must not change."
+    },
+    {
+      "from": "js/screens/arsenal.js",
+      "to": "js/cc/addball.js",
+      "rule": "layer",
+      "reason": "v107 P1-2: the folded Arsenal reference section lazy-loads catalogueCounts() from cc/addball.js only when 'More: export, catalog reference' opens, so it shows the same 186 models / 15 brands as Add Ball and Welcome without adding spec_catalog.js to the cold Arsenal load. Only this one pure count helper is used."
     }
   ]
 }

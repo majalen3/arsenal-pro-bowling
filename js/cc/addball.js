@@ -80,6 +80,12 @@ export function catalog() {
   return LIST;
 }
 export const entryById = id => catalog().find(e => e.id === id) || null;
+// v107 P1-2: the one source for catalogue counts shown in the app. models/brands = the full searchable catalogue (Add Ball, Welcome);
+// reference = the older data.js app rows, a subset shown on Arsenal as "reference set".
+export function catalogueCounts() {
+  const all = catalog();
+  return { models: all.length, brands: new Set(all.map(e => e.brand).filter(Boolean)).size, reference: balls.length };
+}
 
 // ---- Search. Exact = one unambiguous alias; everything else is a ranked candidate the user must tap. Typo tolerant.
 const ROMAN = { ii: '2', iii: '3', iv: '4', v: '5', vi: '6' };

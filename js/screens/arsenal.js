@@ -107,8 +107,9 @@ export async function render() {
   const grid = h('div', { class:'bgrid', id:'arsGrid' });
   const tray = h('div', { class:'tray', id:'tray', hidden:true });
   const sugg = h('div', { class:'sugg', id:'sugg' });
+  let catN = null;
   const count = h('p', { class:'muted small', id:'arsCount', 'aria-live':'polite' });
-  const opts = [['all', 'All 22'], ['bag', 'My bag'], ['heavy', 'Heavy oil'], ['medium', 'Medium oil'], ['light', 'Light oil'], ['Solid', 'Solid'], ['Pearl', 'Pearl'], ['Hybrid', 'Hybrid'], ['Urethane', 'Urethane']];
+  const opts = [['all', 'All'], ['bag', 'My bag'], ['heavy', 'Heavy oil'], ['medium', 'Medium oil'], ['light', 'Light oil'], ['Solid', 'Solid'], ['Pearl', 'Pearl'], ['Hybrid', 'Hybrid'], ['Urethane', 'Urethane']];
   const drawChips = () => { chips.innerHTML = ''; opts.forEach(([v, l]) => chips.append(h('button', { class:'chip', 'data-f':v, 'aria-pressed':String(st.f === v), onclick:() => { st.f = v; drawChips(); draw(); } }, l))); };
   const match = b => { const own = owned(), q = st.q.trim().toLowerCase();
     return (!q || (b.name + ' ' + b.brand + ' ' + b.cover + ' ' + b.role + ' ' + (b.coverName || '') + ' ' + (b.coreName || '')).toLowerCase().includes(q))
@@ -116,7 +117,8 @@ export async function render() {
   const toggle = b => { const i = st.picked.indexOf(b.id); if (i >= 0) st.picked.splice(i, 1); else { if (st.picked.length >= 3) { toast('Compare up to 3 balls'); return; } st.picked.push(b.id); } draw(); };
   function draw() {
     const list = balls.filter(match); grid.innerHTML = ''; let lastCls = -1;
-    count.textContent = `${list.length} of ${balls.length} balls`;
+    // v107 P1-2: the data.js rows are a reference subset of the full catalogue; both counts come from A.catalogueCounts() once the folded section opens.
+    count.textContent = catN ? `${list.length} of ${catN.reference} reference models \u00b7 ${catN.models} catalogue models \u00b7 ${catN.brands} brands` : `${list.length} of ${balls.length} reference models`;
     if (!list.length) grid.append(h('div', { class:'empty' }, h('h3', { text:'No balls match' }), h('p', { class:'muted', text:'Try a different word, or clear the filters.' }), h('button', { class:'btn ghost', onclick:() => { st.q = ''; st.f = 'all'; search.value = ''; drawChips(); draw(); } }, 'Clear filters')));
     list.sort((a, b) => a.cls - b.cls).forEach(b => {
       if (b.cls !== lastCls) { lastCls = b.cls; grid.append(h('h2', { class:'group-h', text:CLASSES[b.cls] })); }
@@ -143,5 +145,10 @@ export async function render() {
     h('a', { class:'btn ghost block', id:'arsFullCatalog', href:'#/welcome' }, 'Search the complete shared catalog'),
     withHelp(h('h2', { class:'group-h arm-cat', text:'Catalog reference models · not owned' }), 'eq-cover-types', 'Ball types'),
     h('div', { class:'list-tools' }, search, chips, count), sugg, grid), tray);
+  el.querySelector('#armMoreD').addEventListener('toggle', async e => {
+    if (!e.target.open || catN) return;
+    catN = (await import('../cc/addball.js')).catalogueCounts();   // v107: loaded only when opened, so the cold Arsenal load stays light
+    opts[0][1] = `All ${catN.reference}`; drawChips(); draw();
+  });
   return { el, title:T.title };
 }

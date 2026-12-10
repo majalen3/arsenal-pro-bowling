@@ -63,6 +63,7 @@ function unknownStepper(k, p, set, opts) {
 }
 // Kept for older importers: empty always means empty, including a deliberate all-selected array.
 export async function render({ query } = {}) {
+  const CAT_N = A.catalogueCounts();   // v107 P1-2: one catalogue count and one brand count
   const db = await ready(), reviewLegacy = !!query?.has('review') && db.meta.ownershipReview?.needed;
   const draft = [], batchId = 'onboard-' + uuid(); let limit = 6, saving = false, reviewing = false, openFam = null;   // v104: was never declared (broke tests/foundation_smoke.py)
   const result = h('div', { class:'blist', id:'welResults', 'aria-live':'polite' }), chosen = h('div', { class:'stack', id:'welChosen' });
@@ -116,11 +117,11 @@ export async function render({ query } = {}) {
       h('div', { class:'btn-grid' }, h('button', { class:'btn ghost', 'data-copy':d.id, onclick:() => { const c = addDraft(d.entry, true); draw(); const f = chosen.querySelector(`[data-nickname="${c.id}"]`); if (f) f.focus(); } }, 'Add another copy'), h('button', { class:'btn ghost', 'data-remove':d.id, onclick:() => { draft.splice(draft.indexOf(d), 1); draw(); } }, 'Remove'))));
   }
   function draw() {
-    body.replaceChildren(h('h1', { class:'title xl', text:reviewing ? 'These are mine' : reviewLegacy ? 'Review your older bag' : 'Add your balls' }), h('p', { class:'muted', text: reviewLegacy ? 'The older app showed 22 catalog models by default. Choose only physical balls you own. Existing saved balls, games and lines stay unchanged.' : 'Your arsenal starts empty. Search the shared catalog, then save only the balls you own. No account needed.' }));
+    body.replaceChildren(h('h1', { class:'title xl', text:reviewing ? 'These are mine' : reviewLegacy ? 'Review your older bag' : 'Add your balls' }), h('p', { class:'muted', text: reviewLegacy ? `The older app showed ${CAT_N.reference} catalog models by default. Choose only physical balls you own. Existing saved balls, games and lines stay unchanged.` : 'Your arsenal starts empty. Search the shared catalog, then save only the balls you own. No account needed.' }));
     if (reviewing) { drawReview(); body.append(chosen, h('button', { class:'btn ghost block', id:'welBack', onclick:() => { reviewing = false; draw(); } }, 'Keep choosing')); }
     else { body.append(h('label', { class:'fld' }, h('span', { text:'Find a ball' }), q), h('label', { class:'fld' }, h('span', { text:'Brand filter' }), brand), result,
       h('details', { class:'card', id:'welManual' }, h('summary', { text:'Ball not found? Add by name' }), manualForm()),
-      h('p', { class:'small', text:`${A.catalog().length} searchable catalog models, not every ball ever made. Catalog facts may describe a reference weight. Set your ball’s weight on the next screen, or leave it unknown. Missing or unsupported specs have no model path.` }),
+      h('p', { class:'small', text:`${CAT_N.models} searchable catalog models \u00b7 ${CAT_N.brands} brands, not every ball ever made. Catalog facts may describe a reference weight. Set your ball’s weight on the next screen, or leave it unknown. Missing or unsupported specs have no model path.` }),
       h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', id:'welMaker', href:'#/add-ball' }, 'Maker lookup / typed specs'), h('a', { class:'btn ghost', href:'#/drill-card' }, 'Existing drill-card scan')),
       h('a', { class:'btn ghost block', href:'#/me' }, 'Restore a file or sign in'),
       h('p', { class:'small muted wel-legal', id:'welLegal' }, 'Your data stays on this phone unless you choose otherwise. ', h('a', { href:'privacy.html', id:'welPrivacy' }, 'Privacy'), ' \u00b7 ', h('a', { href:'terms.html', id:'welTerms' }, 'Terms')));

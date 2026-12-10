@@ -1,5 +1,11 @@
 # PinWraith (formerly Arsenal Pro) — Decisions record
 
+## Trust and coherence — 10 December 2026 (America/Chicago), v107
+
+- **Decision.** Sync is described everywhere by one statement defined once (`SYNC_LOCAL`, `js/cc/protect.js`): "Saved on this phone only. Server sync is paused." Catalogue and brand counts come from one helper (`catalogueCounts()`, `js/cc/addball.js`). The Arsenal "Catalog reference models" list stays the 22-row reference set and says so, with the full 186 models · 15 brands beside it.
+- **Why.** The roadmap (P1-1, P1-2) found the Log Book promising sync to other devices while Me said sync is paused, and 186 vs 22 balls and 16 vs 11 brands on different screens. Code check: `destination()` syncs only to a signed-in, non-pending account or to a backup code the user turned on; otherwise nothing leaves the phone.
+- **Consequence.** Byte limits stay as they are (no new module). `privacy.html` still needs review in the legal sprint, which waits on the owner's details.
+
 ## Look and feel — 7 December 2026 (America/Chicago), v97
 
 - Owner (7 December 2026, [pt252u]): “Make it all feel better. It feels blah. Go ahead and look into it.” Branched from main after PR #38 (v96, `68f9e20`). Cache `arsenal-pro-v97` / BUILD `v97`.

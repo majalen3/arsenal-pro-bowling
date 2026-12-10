@@ -1,4 +1,5 @@
 import { profile, setProfile, prefs, setPrefs, deviceId, useCode, status, on, rawGet, rawSet, memMode } from '../store.js';
+import { SYNC_LOCAL } from '../cc/protect.js';   // v107 P1-1
 import * as hub from '../hub.js';
 const { ready } = hub;
 import * as PR from '../cc/protect.js';
@@ -39,7 +40,7 @@ export function render() {
   const code = h('code', { class:'code', id:'devCode', text:deviceId() });
   const codeIn = h('input', { id:'codeIn', placeholder:'Paste a backup code', 'aria-label':'Backup code', autocomplete:'off', spellcheck:'false' });
   const stat = h('span', { class:'muted small', id:'moreStatus', 'aria-live':'polite' });
-  const paintStat = () => stat.textContent = status.text || 'Not synced yet';
+  const paintStat = () => stat.textContent = status.text || SYNC_LOCAL;
   const body = h('div', { class:'stack' });
   async function downloadBackup() {
     const db = await ready(); await PR.saveBackupFile(db, prefs()); toast('Backup file saved.'); paintData();
@@ -72,7 +73,7 @@ export function render() {
   function syncLine(st, unsynced) {
     if (hub.db?.meta.localRecovery && !['undone','closed'].includes(hub.db.meta.localRecovery.phase)) return 'Local recovery needs review. Sync is paused; no destination changed. Open Import to download the checkpoint, Undo before later edits, or keep completed recovery.';
     if (st?.recoveryBlocked) return 'Account recovery is paused for separate review. Conflicting incoming records were not applied and this attempt uploaded no new local records. Keep this phone’s backup and your account export. Full settings/nonempty-mirror recovery is unsupported here; do not clear this phone.';
-    if (!account.active() && (rawGet('ap_backup_sync') !== 'true' || hub.db?.meta.accountBinding)) return 'Saved on this phone only. Server sync is paused; no backup-code copy is made. Download a backup file below.';
+    if (!account.active() && (rawGet('ap_backup_sync') !== 'true' || hub.db?.meta.accountBinding)) return `${SYNC_LOCAL} No backup-code copy is made. Download a backup file below.`;
     if (st && st.quota && st.quota.full) return `Server backup is full; your ${unsynced} newest ${unsynced === 1 ? 'change is' : 'changes are'} kept only on this phone. Download a backup file below.`;
     if (!unsynced) return st && st.lastPushAt ? 'Server acknowledged the latest sync to your chosen target.' : 'Saved on this phone. Nothing to back up yet.';
     return `Saved on this phone; ${unsynced} ${unsynced === 1 ? 'change' : 'changes'} waiting to back up${st && st.lastError ? (navigator.onLine === false ? ' (offline, will retry)' : ' (server not reached, will retry)') : ''}.`;
