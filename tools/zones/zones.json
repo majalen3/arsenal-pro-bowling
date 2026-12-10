@@ -216,7 +216,8 @@
       "unit": [
         "tests/data/now64.test.mjs",
         "tests/data/search_browse.test.mjs",
-        "tests/data/perfcache.test.mjs"
+        "tests/data/perfcache.test.mjs",
+        "tests/data/recs_verified.test.mjs"
       ],
       "browser": [],
       "entry": []

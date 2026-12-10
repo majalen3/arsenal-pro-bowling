@@ -1,4 +1,4 @@
-import { balls, CLASSES, rgTxt, diffTxt, coverKind } from '../data.js';
+import { balls, CLASSES, rgTxt, diffTxt, coverKind, fitBalls } from '../data.js';
 import { S } from '../engine.js';
 import { app } from '../store.js';
 import { h, icon, toast } from '../ui.js';
@@ -127,7 +127,7 @@ export async function render() {
     if (st.picked.length) tray.append(h('div', { class:'tray-balls' }, ...st.picked.map(id => { const b = balls.find(x => x.id === id); return h('span', { class:'tray-ball' }, h('span', { class:'swatch', style:{ background:b.color } }), b.name); })),
       h('button', { class:'btn ghost sm', onclick:() => { st.picked = []; draw(); } }, 'Clear'),
       h('button', { class:'btn primary', id:'trayGo', disabled:st.picked.length < 2 ? true : null, onclick:() => go(`#/compare?ids=${st.picked.join(',')}`) }, st.picked.length < 2 ? 'Pick one more' : `Compare ${st.picked.length}`));
-    const oil = PAT_OIL[S.pattern], fit = balls.filter(b => b.oil.includes(oil) && b.id !== app.ball.id).sort((a, b) => a.cls - b.cls).slice(0, 4);
+    const oil = PAT_OIL[S.pattern], fit = fitBalls(oil, app.ball.id);   // v105: only balls with a lane line
     sugg.innerHTML = '';
     sugg.append(h('div', { class:'sugg-h' }, h('span', { class:'label', text:`Fits ${PATTERN_LABEL[S.pattern]} · ${oil} oil` }), h('span', { class:'muted small', text:'from each ball\u2019s oil tags' })),
       h('div', { class:'sugg-row' }, ...fit.map(b => h('button', { class:'sugg-ball', onclick:() => { setBall(b); go('#/lane?ball=' + encodeURIComponent(b.ownedId || b.id)); toast(`${b.name} · Strike line`); }}, h('span', { class:'sr-only', text:'Strike line' }), h('span', { class:'swatch', style:{ background:b.color } }), h('span', {}, b.name, h('small', { text:b.role }))))));

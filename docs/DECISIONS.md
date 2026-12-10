@@ -651,15 +651,22 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Trade-off, stated.** A first-time visitor on a slow link now gets Tonight's empty page sooner; a returning visitor's first Tonight paint is unchanged (same preloads). Me's Community card and Log a game button appear about a second after the first paint, below the fold. The install prompt can fire a moment later because the manifest is linked after the first paint.
 - **Not changed.** Engine, scoring, event log (locked zones), CSS, visuals, brand art (`icons/echo-stitch.svg` untouched). Unit test `tests/data/tonight_lazy.test.mjs` pins the lazy imports, the preload lists and the draw guard.
 
-## v104 Add-ball lookup times out with Cancel and catalogue fallback (handoff Sprint 1, P0-1) — 9 December 2026 (America/Chicago)
+## v106 Add-ball lookup times out with Cancel and catalogue fallback (handoff Sprint 1, P0-1) — 9 December 2026 (America/Chicago)
 
 - **Bug.** On `#/add-ball`, tapping a catalogue ball could sit on "Looking up… maker page, archived copy, USBC list…" with no Cancel. The only stop was a 35 s abort, which then showed a miss card.
 - **Fix (handoff pack `code/upgrades.js` §1 `pwLookupWithFallback`, wiring only).** The hard stop is now **8 s** (`LOOKUP_TIMEOUT_MS`) on the existing `AbortController`. While the lookup runs, the status line shows the pack's shimmer (`upgrades.css` §5 `.pw-skeleton`, brand tokens via `--accent` #3FE0B0) and a **Cancel lookup** button (44 px). A timeout, a Cancel, or a failed request falls back at once:
   - **Catalogue ball with specs on file:** the confirm card shows the ball's own catalogue specs, with the note "Live lookup did not finish, so the verified catalogue specs were used." (prefixed "Lookup cancelled." after Cancel), plus Retry lookup. When the request failed (server unreachable), the older offline line stays in front of the note.
   - **No catalogue specs on file** (catalogue id missing, or only a USBC entry): the manual "Add by name" fold from v103 opens, prefilled with the ball's name and brand. Nothing is invented.
 - **Welcome `openFam`.** `js/screens/welcome.js` read `openFam` without declaring it, which broke `tests/foundation_smoke.py`. It is now declared next to the other Welcome state.
-- **Version.** v104 on top of v103 (PR #44, merged). Cache `arsenal-pro-v104` / BUILD `v104`.
+- **Version.** v106 on top of live v105 (PR #46). Cache `arsenal-pro-v106` / BUILD `v106`. Main (v105) was merged in, not rebased.
 - **Zones.** Engine, scoring and event-log locked zones untouched; equivalence 7500/0.
 
 ## v102: PR #42 landed after v101 — 9 December 2026 (America/Chicago)
 - Merged main (v101, PR #43) into `v100-swap-btn` instead of rebasing, so nothing was force-pushed. Version conflicts only: SW cache, BUILD and the two test pins are set to v102. The `#bagRows` grid rules from #42 (pin, Swap, then ball; Keep is a 44 px pin) are kept.
+
+## v105: every suggested ball must produce a lane line (P0-3) — 9 December 2026 (America/Chicago)
+- **Rule.** A ball is suggested (Insights example sets, Arsenal Fits row, lane Try <ball>, the lane picker) only if `modelOK(ball)`: verified specs and a modelled cover. Otherwise it is filtered out. We do not guess specs.
+- **Why not add specs.** The repo has no citable spec for Hy-Road Pearl: `js/data.js` records that the maker archive page (`bbmthy-hy-road-pearl`) has a name only, re-checked 2026-11-29. Same for Hy-Road Solid/40/X and Rack Attack. Ice Storm is a plastic spare and the lane model does not draw plastic.
+- **Helpers.** `exampleSets()` and `fitBalls()` in `js/data.js` hold the filter so the screens cannot drift. Test: `tests/data/recs_verified.test.mjs`; browser acceptance: `recs` cycle in `tests/e2e.py` (fresh profile, Insights, follow each suggestion, lane renders a line).
+- **Left alone.** The bowler's own balls (Bag, Tonight) are not catalogue suggestions; an owned ball with no lane line still says so, and the lane now offers a picker. Engine and `simulatePath` untouched.
+

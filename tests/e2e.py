@@ -2292,6 +2292,38 @@ async def alpha_cycle(b):
     check(not errs, f'[alpha] no page errors {errs[:3]}')
     await c.close()
 
+async def recs_cycle(b):
+    # v105 (roadmap P0-3): every ball the app suggests produces a lane line. Fresh profile, no seed: Insights' example sets, then the
+    # Arsenal "Fits" row, then a ball with no lane model (the lane offers a picker of balls that have one).
+    errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs)
+    LANE_OK = "() => { const g = document.querySelector('.lane-grid'), m = document.querySelector('#laneMissing'); return !!g && !g.hidden && g.getBoundingClientRect().height > 0 && (!m || m.hidden) && !!document.querySelector('#laneStrike'); }"
+    await p.goto(BASE + '?rec#/arsenal/insights'); await p.wait_for_selector('#insArsenal'); await p.evaluate("() => { document.querySelector('#insArsenal').open = true; }")
+    await p.wait_for_selector('.bagset [data-ball]')
+    ids = await p.evaluate("() => [...new Set([...document.querySelectorAll('.bagset [data-ball]')].map(e => e.dataset.ball))]")
+    check(len(ids) >= 3 and 'hy-road-pearl' not in ids and 'ice-storm' not in ids, f'[recs] Insights example sets list only balls with a lane line {ids}')
+    first = await p.evaluate("() => document.querySelector('.bagset [data-ball]').dataset.ball")
+    await p.click('.bagset [data-ball]'); await p.wait_for_selector('#ballBtn')
+    await p.wait_for_function(LANE_OK)
+    check(True, f'[recs] fresh profile: Insights top recommendation ({first}) renders a lane line')
+    for bid in ids:
+        await p.goto(BASE + '?rec#/arsenal/insights'); await p.wait_for_selector('#insArsenal'); await p.evaluate("() => { document.querySelector('#insArsenal').open = true; }")
+        await p.click(f'.bagset [data-ball="{bid}"]'); await p.wait_for_selector('#ballBtn')
+        ok = await p.evaluate(LANE_OK) or (await p.wait_for_function(LANE_OK) and True)
+        check(ok, f'[recs] Insights {bid} -> lane renders a line')
+    await p.goto(BASE + '?rec#/arsenal'); await p.wait_for_selector('#sugg', state='attached')
+    fits = await p.evaluate("() => [...document.querySelectorAll('#sugg .sugg-ball')].length")
+    if fits:
+        await p.evaluate("() => document.querySelector('#sugg .sugg-ball').click()"); await p.wait_for_selector('#ballBtn'); await p.wait_for_function(LANE_OK)
+    check(fits > 0, f'[recs] Arsenal Fits row suggests balls ({fits}) and the first renders a lane line')
+    # A ball with no lane model: the lane never dead-ends; it offers a picker of balls that have one.
+    await p.goto(BASE + '?rec#/ball/hy-road-pearl'); await p.wait_for_selector('#putOnLane'); await p.click('#putOnLane'); await p.wait_for_selector('#laneMissing:not([hidden])')
+    n = await p.evaluate("() => document.querySelectorAll('#laneMissingPick [data-pick]').length")
+    check(n >= 3, f'[recs] lane for a ball with no model offers a picker of balls that have one ({n})')
+    await p.click('#laneMissingPick [data-pick]'); await p.wait_for_function(LANE_OK)
+    check(True, '[recs] picking one from the lane picker renders its line')
+    check(not errs, '[recs] no page errors ' + ' | '.join(errs[:2]))
+    await c.close()
+
 async def manualadd_cycle(b):
     # v103 (roadmap P0-2): Add Ball gets the Welcome tour's manual "Add by name". Name only; blank specs stay blank and read Unverified.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
@@ -2386,7 +2418,7 @@ async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch()
         only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
-        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('ruby', lambda: ruby_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('manualadd', lambda: manualadd_cycle(b)), ('lookuptimeout', lambda: lookuptimeout_cycle(b)), ('offline', lambda: offline(b))]
+        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('ruby', lambda: ruby_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('manualadd', lambda: manualadd_cycle(b)), ('lookuptimeout', lambda: lookuptimeout_cycle(b)), ('recs', lambda: recs_cycle(b)), ('offline', lambda: offline(b))]
         for name, fn in steps:
             if only and name not in only: continue
             try: await asyncio.wait_for(fn(), 240)
