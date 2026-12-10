@@ -10,12 +10,12 @@ import { arrowsBoard, aimFor, REACH, modelOf } from './geom.js';
 export const SRC = {   // all "search excerpt" (2026-10-24); see docs/TEAM_PROMPT_TARGETING.md §2
   offset: { label: 'Breakdown Bowling', url: 'https://www.breakdownbowling.com/targeting-with-a-bowling-line/', note: 'release ~6\u20137 boards from the ankle; stand = laydown + 7 \u2212 2 (drift left) in their example' },
   hk:     { label: 'Human Kinetics (Rule of 31)', url: 'https://us.humankinetics.com/blogs/excerpt/determining-the-breakpoint-using-the-rule-of-31', note: '"about a three-board area to hit at the breakpoint"; flatter patterns: high = breakpoint missed inside' },
-  nba:    { label: 'National Bowling Academy', url: 'https://www.nationalbowlingacademy.com/post/understanding-the-house-shot', note: 'house shot breakpoint 8\u201310 board, 39\u201341 ft; high \u2192 feet 2 left, eyes 1 left; parallel 2 and 2' },
+  nba:    { label: 'National Bowling Academy', url: 'https://www.nationalbowlingacademy.com/post/understanding-the-house-shot', note: 'house shot breakpoint 8\u201310 board, 39\u201341 ft; high \u2192 feet 2 left, aim 1 left; parallel 2 and 2' },
   bowl:   { label: 'bowl.com (USBC)', url: 'https://bowl.com/making-in-game-adjustments', note: 'move in the direction of the miss; 2-and-1 angular move' },
   btm:    { label: 'Bowling This Month', url: 'https://www.bowlingthismonth.com/bowling-tips/the-fundamentals-of-target-line-adjustments/', note: 'feet toward the miss and/or target opposite; 6-board ball-to-foot example' },
   community: { label: 'r/Bowling (community, not official)', url: 'https://www.reddit.com/r/Bowling/comments/11gnv9z/what_does_2_and_1_mean/', note: '"Any number can be subbed in, e.g. 3 and 1, 4 and 2"' },
 };
-// Cited move families, smallest first. feet/eyes in boards; direction is chosen by the engine check (both are tried).
+// Cited move families, smallest first. feet/aim in boards; direction is chosen by the engine check (both are tried).
 export const MOVES = [
   { id: 'p1',  feet: 1, eyes: 1, rule: 'parallel 1', src: 'nba' },
   { id: '21',  feet: 2, eyes: 1, rule: '2-and-1', src: 'bowl' },
@@ -115,11 +115,11 @@ export function suggest(cat, t, ctx, box, cur = read(cat, t, ctx, box)) {
   return { move: best.move, sign: best.sign, t: best.t, r: best.r, feet: best.sign * best.move.feet, eyes: best.sign * best.move.eyes, cited: false, modelAgrees: true };
 }
 export function moveWords(s, lefty) {
-  return `Move feet ${s.move.feet} ${dirWord(s.feet, lefty)}, eyes ${s.move.eyes} ${dirWord(s.eyes, lefty)}.`;
+  return `Move feet ${s.move.feet} ${dirWord(s.feet, lefty)}, aim ${s.move.eyes} ${dirWord(s.eyes, lefty)}.`;
 }
 // Coach line, numbers first, ≤ 2 sentences.
 export function coach(r, s, lefty) {
-  if (r.call === 'gutter') return s ? `Gutter before the pins. ${moveWords(s, lefty)}` : 'Gutter before the pins. Move your eyes toward the middle.';
+  if (r.call === 'gutter') return s ? `Gutter before the pins. ${moveWords(s, lefty)}` : 'Gutter before the pins. Move your aim toward the middle.';
   const deg = `${r.angle}\u00b0 model`;   // drawn-lane units, not real degrees (LIMITS.angle)
   const boxTxt = r.box.ok ? `Through the box at ${r.bpFt} ft, board ${r.bpBoard}.`
     : r.bpBoard == null ? 'No breakpoint on this line.' : `Box missed: breakpoint board ${r.bpBoard} at ${r.bpFt} ft.`;
@@ -131,9 +131,9 @@ export function coach(r, s, lefty) {
 export function fromLine(l, t) { const lay = +l.release, arrows = arrowsBoard(lay, +l.aim); return Object.assign({}, t, { feet: Math.round(lay + t.offset - t.drift), mode: 'arrows', eyes: r1(arrows) }); }
 
 // The engine's coachLine says high → feet right, light → feet left: the model's 3-zone oil only slides the line (DECISIONS #26).
-// Cited house-shot rule is the opposite, move toward the miss (bowl.com; NBA: high → feet 2 left, eyes 1 left; light → 2 right, 2 right).
+// Cited house-shot rule is the opposite, move toward the miss (bowl.com; NBA: high → feet 2 left, aim 1 left; light → 2 right, 2 right).
 // engine.js stays unchanged (equivalence test); only the advice sentence is replaced here, RH words (mirrored for lefties above).
 export function houseRule(txt) {
-  return txt.replace(/Move feet right \d+ boards?( or go weaker\.)/, 'Move toward the miss: feet 2 left, eyes 1 left$1')
-    .replace(/Move feet left \d+ boards?( or go stronger\.)/, 'Move toward the miss: feet 2 right, eyes 2 right$1');
+  return txt.replace(/Move feet right \d+ boards?( or go weaker\.)/, 'Move toward the miss: feet 2 left, aim 1 left$1')
+    .replace(/Move feet left \d+ boards?( or go stronger\.)/, 'Move toward the miss: feet 2 right, aim 1 right$1');
 }

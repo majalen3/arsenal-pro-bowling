@@ -635,6 +635,14 @@ Welcome emblem (compared to v85, which had no in-app mark):
 - **Zones.** Engine, scoring and event-log locked zones untouched; equivalence 7500/0.
 - **Known, not ours.** `tests/foundation_smoke.py` fails on main too: `js/screens/welcome.js` reads `openFam`, which is never declared ("openFam is not defined").
 
+## v100: Bag Swap button fits (2026-12-09)
+Owner screenshot showed Swap clipped/overlapped by Keep on long ball names. Cause: a later #bagRows rule used a 4-column grid (auto 1fr auto auto) for 3 children, so the name sat in an auto column sized to its full text and squeezed Swap. Fix: minmax(0,1fr) auto auto; long names now wrap. Checked at 390px with five balls including 900 Global Ordnance C4.
+
+## v100: "aim" not "eyes" (2026-12-09, owner t260u)
+All bowler-facing text says aim (e.g. "Feet 2 left, aim 1 left"); the Target control is labelled Aim. Fixed the light-miss house rule that said "eyes 2 right" (should be 1, the 2-and-1 move). Internal field names (eyes) unchanged so saved lines and backups still read.
+
+## v100: Bag row is pin, Swap, ball (owner t262u)
+Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 px). Pin and Swap sit left of the ball so long names never squeeze them.
 ## v101 Faster first paint — 9 December 2026 (America/Chicago)
 
 - **Owner ask (9 December 2026):** Lighthouse performance on every route clears the 0.80 CI gate with real margin, 0.85 or better on Tonight and Me (both scored 0.79 twice on PR #41), no visual change, no build step, no third-party code, CSP `script-src 'self'`, `simulatePath` and the locked zones untouched.
@@ -642,3 +650,6 @@ Welcome emblem (compared to v85, which had no in-app mark):
 - **Changes.** (1) `index.html` links `icons/echo-stitch.svg` as the favicon instead of a 47 KB inline data URI (`tools/brand/make_icons.py` keeps that link). (2) `js/main.js` hints the route's modules immediately for every route, not only Me. (3) `js/screens/tonight.js` loads its heavy modules through `heavy()` after the empty-state check; `render()` awaits it before the first full draw and `draw()` re-checks, so loading the example arsenal from the empty page works. `main.js` `lazyPreloads` warms them for a returning visit (a profile, onboarding or saved state exists), so the people with an arsenal see the same chain as before; a first visit skips ~134 KB. (4) The manifest link is added after `PERF.painted`. (5) Me's extras wait for `PERF.painted` instead of one frame.
 - **Trade-off, stated.** A first-time visitor on a slow link now gets Tonight's empty page sooner; a returning visitor's first Tonight paint is unchanged (same preloads). Me's Community card and Log a game button appear about a second after the first paint, below the fold. The install prompt can fire a moment later because the manifest is linked after the first paint.
 - **Not changed.** Engine, scoring, event log (locked zones), CSS, visuals, brand art (`icons/echo-stitch.svg` untouched). Unit test `tests/data/tonight_lazy.test.mjs` pins the lazy imports, the preload lists and the draw guard.
+
+## v102: PR #42 landed after v101 — 9 December 2026 (America/Chicago)
+- Merged main (v101, PR #43) into `v100-swap-btn` instead of rebasing, so nothing was force-pushed. Version conflicts only: SW cache, BUILD and the two test pins are set to v102. The `#bagRows` grid rules from #42 (pin, Swap, then ball; Keep is a 44 px pin) are kept.
