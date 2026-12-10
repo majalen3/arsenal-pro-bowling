@@ -2,7 +2,7 @@
 // What may leave the phone, and only to our own API (store.js API_BASE): a feedback note the bowler writes and sends, a post-game
 // survey answer, and, only after the bowler turns them on in Me > Privacy (both OFF by default), aggregate usage counts for a few
 // key actions and scrubbed crash reports. Never: names, emails, ball lists, scores, notes, account or device ids, team data.
-export const BUILD = 'v113';   // v111 A-6: the ONE app version. Me > About, the export sheet footer and Me > Tests and usage import it; sw.js CACHE must equal 'arsenal-pro-' + BUILD (tests/data/now_v87.test.mjs).
+export const BUILD = 'v114';   // v111 A-6: the ONE app version. Me > About, the export sheet footer and Me > Tests and usage import it; sw.js CACHE must equal 'arsenal-pro-' + BUILD (tests/data/now_v87.test.mjs).
 export const KEY = 'ap_fb';
 export const KINDS = [['bug', 'Bug'], ['idea', 'Idea'], ['praise', 'Praise']];
 export const TEXT_MAX = 1000, NOTE_MAX = 140;

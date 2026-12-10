@@ -128,3 +128,17 @@ test('F08: leaveFocus names the leave with the lowest make rate, seen twice or m
   assert.equal(C.leaveFocus({ leaves: [{ leave: '10', n: 2, made: 2 }] }), null, 'all made: nothing to name');
   assert.equal(C.leaveFocus({}), null);
 });
+
+test('v114 league-game Insights verification: one complete league game (192) shows in Insights with games, average, strike % and spare %', () => {
+  // Frames: X, 9/, 7-2, 8/, X, 9-0, X, X, 8/, X X X = 192.
+  const frames = [[[10, []]], [[9, [9]], [1, []]], [[7, [7, 8, 9]], [2, [9]]], [[8, [8, 9]], [2, []]], [[10, []]], [[9, [9]], [0, [9]]], [[10, []]], [[10, []]], [[8, [8, 9]], [2, []]], [[10, []], [10, []], [10, []]]];
+  const mk = (sid, event) => { const ev = [mkEvent('session.created', sid, { kind: 'tonight', date: '2026-12-10', event }, { ts: 5000 })]; let t = 5001;
+    frames.forEach((fr, i) => fr.forEach(([down, leave], k) => ev.push(mkEvent('shot.logged', sid, { sessionId: sid, game: 1, frame: i + 1, roll: k + 1, down, leave }, { ts: t++ })))); return ev; };
+  const L = C.lastGames(project(base().concat(mk('test-sess-lg114', 'league'))));
+  assert.ok(L, 'league game appears in the recent-games view');
+  assert.equal(L.n, 1); assert.equal(L.avg, 192); assert.equal(L.high, 192);
+  assert.equal(L.scored.strikes, 7); assert.equal(L.scored.first, 12);
+  assert.equal(L.scored.spareMade, 3); assert.equal(L.scored.spare, 5);
+  const Pr = C.lastGames(project(base().concat(mk('test-sess-pr114', 'practice'))));
+  assert.equal(Pr, null, 'the same game as practice stays out of Insights');
+});

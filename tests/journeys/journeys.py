@@ -1128,3 +1128,32 @@ async def j21_suggest(j):
         now = await j.text('#ballBtn')
         s.check(name_in(want, now), f'Use it switched the lane to "{want}" (ball button says "{now[:50]}")')
         s.check(not await j.visible('#suggestRow'), 'and nothing is suggested while the best ball is on the lane')
+
+# ---------- J22 v114: league-game Insights verification + pocket % persistence ----------
+V114_FRAMES = [[[10, []]], [[9, [9]], [1, []]], [[7, [7, 8, 9]], [2, [9]]], [[8, [8, 9]], [2, []]], [[10, []]], [[9, [9]], [0, [9]]], [[10, []]], [[10, []]], [[8, [8, 9]], [2, []]], [[10, []], [10, []], [10, []]]]
+V114_SEED = """async ([frames, event]) => { const [hb, e] = await Promise.all([import('./js/hub.js'), import('./js/data/events.js')]); await hb.ready();
+  const sid = 'lg114-' + event, evs = [e.mkEvent('session.created', sid, { kind: 'tonight', date: '2026-12-10', event })];
+  frames.forEach((fr, i) => fr.forEach(([down, leave], k) => evs.push(e.mkEvent('shot.logged', sid, { sessionId: sid, game: 1, frame: i + 1, roll: k + 1, down, leave }))));
+  await hb.addMany(evs); }"""
+async def j22_model_truth(j):
+    await boot(j, 'righty')
+    async with j.step('v114: one complete league game (192) shows in Insights: 1 game, 192 average, strikes 7 of 12, spares 3 of 5') as s:
+        await j.ev(V114_SEED, [V114_FRAMES, 'league'])
+        await j.goto('/arsenal/insights'); await j.page.reload(); await j.wait('#insLast'); await j.settle(600)
+        t = await j.text('#insLast')
+        s.check('Last 1 game' in t, f'games: "{t[:40]}"')
+        s.check('192 average' in t, 'average 192')
+        s.check('7 of 12' in t, 'first-ball strikes 7 of 12')
+        s.check('3 of 5' in t, 'spares made 3 of 5')
+    async with j.step('v114 P1-7: the Optimize pocket % survives navigating away and a reload') as s:
+        p = j.page
+        await j.goto('/lane?ball=rattler-big-bite'); await p.reload(); await j.settle(3500)
+        first = await j.data("() => { const o = document.getElementById('optOut'); return o && !o.hidden ? o.innerText.replace(/\\s+/g, ' ') : ''; }")
+        s.check('pocket' in first, f'pocket % shown after Optimize ("{first[:80]}")')
+        await j.goto('/arsenal'); await j.settle(500)
+        await j.goto('/lane'); await j.settle(1500)
+        back = await j.data("() => { const o = document.getElementById('optOut'); return o && !o.hidden ? o.innerText.replace(/\\s+/g, ' ') : ''; }")
+        s.check(back == first and back != '', f'after navigating away and back: "{back[:80]}"')
+        await p.reload(); await j.settle(2500)
+        again = await j.data("() => { const o = document.getElementById('optOut'); return o && !o.hidden ? o.innerText.replace(/\\s+/g, ' ') : ''; }")
+        s.check(again == first and again != '', f'after reload: "{again[:80]}"')
