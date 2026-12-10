@@ -123,3 +123,11 @@ test('opt-in offer: once ever, only after a good rating, never when both switche
   const r = F.parse(JSON.stringify(s)); assert.equal(r.optAsked, 1234); assert.equal(F.optInDue(r, { rating: 5 }), false);
   assert.equal(F.parse('{"v":1,"optAsked":"x"}').optAsked, 0);
 });
+
+test('v111 A-6: one version source (BUILD); sw.js CACHE and the VERSION re-export agree', async () => {
+  const fs = await import('node:fs');
+  const sw = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
+  assert.equal(/const CACHE = '([^']+)'/.exec(sw)[1], 'arsenal-pro-' + F.BUILD);
+  const more = await import('../../js/screens/more.js').catch(() => null);
+  if (more) assert.equal(more.VERSION, F.BUILD);
+});

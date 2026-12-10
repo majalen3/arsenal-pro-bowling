@@ -2,6 +2,7 @@
 // Cache prefix, IndexedDB name, localStorage keys and the backup format id stay arsenal-pro / ap_*.
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { buildBackup, readBackup, LEGACY_BACKUP_NAME, backupName } from '../../js/data/backup.js';
+import { BUILD } from '../../js/cc/feedback.js';
 
 const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 const sw = read('sw.js');
@@ -10,8 +11,8 @@ const backupSrc = read('js/data/backup.js');
 const boot = read('js/theme-boot.js');
 const rec = read('js/data/local_recovery.js');
 
-test('SW cache is arsenal-pro-v110 and activate still cleans the arsenal-pro- prefix', () => {
-  assert.match(sw, /const CACHE = 'arsenal-pro-v110'/);
+test('SW cache is arsenal-pro- + BUILD and activate still cleans the arsenal-pro- prefix', () => {
+  assert.equal(/const CACHE = '([^']+)'/.exec(sw)[1], 'arsenal-pro-' + BUILD);
   assert.match(sw, /k\.startsWith\('arsenal-pro-'\) && k !== CACHE/);
   assert.doesNotMatch(sw, /pinwraith-v\d+/);
 });

@@ -164,7 +164,7 @@ const routePreloads = { __proto__:null,
   // browser fetches the whole graph in one flat round instead of one level per round trip, and nothing the route does not use.
   // tests/data/preload_routes.test.mjs recomputes the closures and fails when a list drifts. Exception, measured: Lane and Target
   // keep their short v80 lists (the full Lane closure made Lighthouse's Lane LCP ~0.26 s worse in 6 of 6 runs); the test allows them a subset.
-  '/me':['screens/more','account','data/team','data/account','screens/account','cc/hand','ctl'],
+  '/me':['screens/more','cc/feedback','account','data/team','data/account','screens/account','cc/hand','ctl'],
   '/welcome':['screens/welcome','cc/ownership','cc/addball','cc/bag','cc/rank','cc/model','data/match','data/spec_catalog','ctl','cc/hand'],
   '/tonight':['screens/tonight','cc/hand','cc/line','cc/model','cc/night','cc/quicklog','cc/rank','cc/scoreui','cc/target','labels','patdata'],
   '/arsenal':['screens/arsenal','cc/keep','cc/status','cc/bag','cc/rank','cc/bagedit','cc/armory','labels','screens/pickers','cc/provenance','ctl','cc/hand'],

@@ -1,5 +1,10 @@
 # Changelog
 
+## One version string and honest README wording — 2026-12-10 America/Chicago; offline build v111
+- **One version (Sprint 2, A-6).** `BUILD` in `js/cc/feedback.js` is the one app version. Me > About showed "Version 1.1.0" while the Changelog said offline build v110; About now shows "Version v111" from BUILD. `js/screens/more.js` re-exports BUILD as `VERSION`, so the export sheet footer and Me > Tests and usage use it too. The feedback and survey consent lines already used BUILD. `sw.js` CACHE stays a separate bump (it can't import); the two test pins (`now_v87`, `rename_migrate`) now assert CACHE === 'arsenal-pro-' + BUILD instead of a hardcoded version, and the e2e About check reads BUILD.
+- **README (Sprint 2, A-6).** The Arsenal row said "a grid of your balls (picture and name, …)". The app ships no ball photos; tiles draw a coloured ball icon (`.ball-orb`). Now: "a grid of your balls (a drawn coloured ball icon and name, sortable; …)".
+- Cache `arsenal-pro-v111` / BUILD `v111`.
+
 ## Null guard and stale Bowler Card banner — 2026-12-10 America/Chicago; offline build v110
 - **Null guard (Sprint 2, A-4).** `pwText` / `pwPct` in `js/labels.js` (pack `code/upgrades.js` §2): null, undefined, NaN, Infinity, "" and the strings "null"/"undefined"/"NaN" render as an em dash. Applied to the Lane estimate line (pocket %, "was %", room left/right, and its aria-label) and the Bowler Card figure values.
 - **Stale Bowler Card banner (Sprint 2, A-5).** `headline()` in `js/cc/card.js` fell back to "Score a game from Strike line to see your strikes and spares here." whenever there were no coach takeaways (takeaways need spare attempts or LaneTrax levels). A logged score without frames, or a practice-only night (practice is left out of the average), therefore kept the prompt. Now, when games are logged, the headline says the games are logged and when strikes and spares appear. No MutationObserver.

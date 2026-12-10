@@ -14,7 +14,8 @@ import { START as S } from '../engine.js';
 import { accountCard } from './account.js';
 import * as PERF from '../perf.js';
 import { account } from '../account.js';
-export const VERSION = '1.1.0';   // release version (CHANGELOG.md); the offline build id comes from the service worker cache name
+import { BUILD as VERSION } from '../cc/feedback.js';   // v111 A-6: one version string, BUILD
+export { VERSION };
 // v95 LH: first Me paint is Learn, the profile and #acctPitch (the LCP). Community, Ruby, Log a game
 // and feedback.js are imported after this module evaluates so card.js / ruby / gametotal do not hold LCP.
 let communityMod, rubyMod, gameTotalMod, FB;
@@ -172,7 +173,7 @@ export function render() {
           h('a', { class:'btn ghost', href:'privacy.html', id:'aboutPrivacyPage' }, 'Privacy'),
           h('a', { class:'btn ghost', href:'terms.html', id:'aboutTermsPage' }, 'Terms')),   // Now item 5: counts on this phone only
         build));
-    if (self.caches) caches.keys().then(ks => { const k = ks.find(x => /^arsenal-pro-v\d+$/.test(x)); if (k) build.textContent += ` \u00b7 offline build ${k.replace('arsenal-pro-', '')}`; }).catch(() => {});
+    // v111 A-6: no "offline build" suffix from the service-worker cache name; About shows BUILD only (one version string).
     paintStat();
   }
   draw();
