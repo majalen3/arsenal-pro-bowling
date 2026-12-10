@@ -304,6 +304,15 @@ class Step:
                     known=self.known, fixed=getattr(self, 'fixed', False), carry=self.carry)
 
 
+# v120: resolve once a .screen exists and the same element is still mounted 3 animation frames later, capped at 3 s.
+SETTLED = """() => new Promise(done => { const end = performance.now() + 3000; let el = null, n = 0;
+  const tick = () => { const s = document.querySelector('.screen');
+    if (s && s === el) n++; else { el = s; n = 0; }
+    if ((s && n >= 3) || performance.now() > end) return done();
+    requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); })"""
+
+
 class Journey:
     def __init__(self, run, jid, title, persona, page, ctx, api):
         self.run, self.id, self.title, self.persona, self.page, self.ctx, self.api = run, jid, title, persona, page, ctx, api
@@ -312,7 +321,24 @@ class Journey:
         page.on('console', lambda m: m.type == 'error' and self.console.append(m.text[:300]))
         page.on('pageerror', lambda e: self.console.append('pageerror: ' + str(e)[:300]))
         page.on('requestfailed', lambda r: self._reqfail(r))
+        self._wrap_navigation(page)
         page.on('response', lambda r: r.status >= 400 and self.run.base_host in r.url and self.failed.append(f'{r.status} {r.url[-120:]}'))
+
+    def _wrap_navigation(self, page):
+        """v120: every full navigation or reload first lets in-flight requests finish (network idle, capped at 5 s), the J23
+        approach from v118, so a journey leaving a page no longer aborts its fetches (probe/*/requests, e.g. J09 patterns-index.json)."""
+        goto, reload = page.goto, page.reload
+        async def idle_goto(*a, **k):
+            await self.idle(); return await goto(*a, **k)
+        async def idle_reload(*a, **k):
+            await self.idle(); return await reload(*a, **k)
+        page.goto, page.reload = idle_goto, idle_reload
+
+    async def idle(self, timeout=5000):
+        try:
+            await self.page.wait_for_load_state('networkidle', timeout=timeout)
+        except Exception:
+            pass   # capped: a page that never goes idle must not hang the journey
 
     def _reqfail(self, r):
         f = r.failure or ''
@@ -435,6 +461,9 @@ class Journey:
         self.audit_screens.add(key)
         p = self.page; r = {'screen': screen, 'journey': self.id, 'persona': self.persona}
         try:
+            # v120: also wait until the route screen is mounted and has stayed mounted for 3 frames, so a route module that
+            # arrives late (live, right after a deploy) cannot start its .screen fade-in ("in", 220 ms) after the animation wait.
+            await p.evaluate(SETTLED)
             await p.evaluate("Promise.race([Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 1500))])")
             r.update(await p.evaluate(SCREEN))
             r['small'] = await p.evaluate(SMALL)

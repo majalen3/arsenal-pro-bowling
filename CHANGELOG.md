@@ -1,5 +1,10 @@
 # Changelog
 
+## Journey probes: network-idle before navigation, axe after the screen settles — 2026-12-10 America/Chicago; offline build v120
+- **Network-idle wait (shared).** The journey runner now waits for network idle (capped at 5 s) before every full navigation or reload, by wrapping `page.goto`/`page.reload` in `lib.Journey`. This is the v118 J23 approach, now shared by every journey; the J23-only copy was removed. It stops journeys from aborting in-flight fetches such as `data/patterns-index.json` (`probe/J09/requests`).
+- **Axe contrast on /results.** `probe/results/axe` (color-contrast ×8 on `button[data-v="lines"]`) came from axe running while the `.screen` fade-in (`in`, 220 ms) was still going: paused mid-fade at opacity ~0.36–0.64, axe reports the segmented buttons and muted text below AA; at rest every look is ≥ 6.5:1. The screen audit now waits until the route screen is mounted and stable for 3 frames (capped at 3 s) before waiting for animations. No CSS change; nothing visible changes.
+- No probe is masked in `known_issues.json`.
+
 ## How the lane model works page — 2026-12-10 America/Chicago; offline build v119
 - **New page `#/learn/lane-model`** (roadmap P2-4), in the existing Learn module. Plain-words sections: What it uses, The six presets (and how a library pattern maps to the nearest preset by length, e.g. 2026 PBA Badger 50 ft -> Shark 45 ft), What it assumes, What it can’t know, How confident to be, Where the numbers come from. Every claim is read from the engine and Strike line code.
 - **Links:** the Learn link "How the lane model works" now opens this page instead of Strike line itself. Strike line > Details gets a new "How the lane model works" link.

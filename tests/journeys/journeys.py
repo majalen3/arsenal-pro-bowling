@@ -1197,10 +1197,7 @@ async def j23_nav(j):
             bar = not st['hidden']
             if st['hash'] != want_hash or got != want_tab or len(st['cur']) > 1 or bar != want_bar:
                 bad.append(f"{r}: hash {st['hash']} tab {got} bar {'shown' if bar else 'hidden'} (want {want_hash}, {want_tab}, {'shown' if want_bar else 'hidden'})")
-            try:   # v118: let this page's fetches finish (e.g. data/patterns-steps.json) before the next reload, capped at 5 s
-                await j.page.wait_for_load_state('networkidle', timeout=5000)
-            except Exception:
-                pass
+            # v118 added a network-idle wait here before the next reload; v120 moved it into the shared runner (lib.Journey.idle, every goto/reload).
         s.check(not bad, f'{len(J23_EXPECT)} routes checked; mismatches: {bad or "none"}')
     async with j.step('v115 P1-8: #/nope shows the Page not found view with Go to Bag and Help, no silent redirect') as s:
         await j.page.goto(j.run.base + '?j23nf#/nope'); await j.settle(700)
