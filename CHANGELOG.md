@@ -1,5 +1,13 @@
 # Changelog
 
+## Value proposition, About and footer — 2026-12-10 America/Chicago; offline build v116
+- **Value line (P2-1).** One plain line, `VALUE_LINE` in `js/ui.js`: "A free, offline bowling companion that turns your ball, your lane and your scores into a Strike line, in plain words." Shown on Welcome (above "Add your balls"), at the top of the first-run empty Bag card, and in Me > About. No numbers, no hype; one hero per screen (Find my balls / Review selections stays the only primary).
+- **Welcome header.** Name "PinWraith" beside the mark and Skip; subtitle "PinWraith: Nothing Unfinished." and tagline "Quiet approaches. Known angles." on their own full-width row (no wrap at 360).
+- **Me > About.** Subtitle, tagline, value line, the model/credits line, then "Free. No ads, no tracking, no third-party scripts. Saved on this phone only. Server sync is paused. A server copy is made only if you turn on backup-code sync, an account or My Team. An account is optional, and you can export or delete it here." (`SYNC_LOCAL` from v107). New **Send feedback** button opens the existing feedback dialog. Privacy and Terms link the pages unchanged; one version (BUILD).
+- **Footer.** "PinWraith · v116 · Privacy · Terms" (`siteFooter()` in `js/ui.js`, added by the decorate hook in `js/main.js`) on Me, Learn, Bowling Guide and Glossary only; never on Bag, Game, Lane or Welcome. Links 44 px tall. No new module.
+- **Budget.** CSS 101,100 -> 101,200 (measured 101,131) for footer padding and the Welcome tag row. JS and modules unchanged limits.
+- Cache `arsenal-pro-v116` / BUILD `v116`.
+
 ## Real 404 view and bottom-tab active state — 2026-12-10 America/Chicago; offline build v115
 - **Real 404 (P1-8).** An unknown hash such as `#/nope` used to open Bag silently, with Bag highlighted. It now shows a brand-styled "Page not found" view built in `js/router.js` (no new module) with the existing empty-state pattern: "There’s no page at #/nope. It may have moved, or the link may be mistyped.", a primary **Go to Bag** button and a secondary **Help** link (`#/guide`). The bad hash stays in the address bar. No bottom tab is highlighted.
 - **GitHub Pages path 404.** New `404.html` in the same brand style (app CSS, CSP meta, no script). It uses `<meta http-equiv="refresh">` plus a static **Go to PinWraith** link to `/arsenal-pro-bowling/`.

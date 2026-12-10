@@ -718,3 +718,11 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **404:** router fallback to Bag replaced by `NOT_FOUND` in `js/router.js` (no new module; module budget is at 130/130). Empty-state pattern, primary Go to Bag, secondary Help (`#/guide`). Tab key `notfound`, so no tab gets `aria-current`. The roadmap's acceptance also names links to Bag builder and Patterns; the owner asked for Bag + Help, which is what shipped.
 - **Pages 404.html:** meta refresh + static link, absolute `/arsenal-pro-bowling/` paths (GitHub serves 404.html for any missing path, so relative URLs would resolve against the bad path). No script.
 - **Nav:** route walk found unknown routes as the only mismatches (Bag highlighted). Known redirects (`#/strike`, `#/building`, `#/game`, `#/sessions`, `#/more`, `#/patterns`) land on their new home with the right tab.
+
+## Value proposition, About, footer — 10 December 2026 (America/Chicago), v116
+- **One value line, one place.** `VALUE_LINE` in `js/ui.js`, used on Welcome, first-run empty Bag and Me > About. Owner wording; no numbers, so nothing to drift.
+- **"No ads, no tracking" verified** against code (only `fetch` targets are the app's own files and `arsenal-pro-api.onrender.com`; CSP `script-src 'self'`) and `privacy.html` ("No ads, no analytics services, no tracking, no third-party scripts"). Owner-approved short About line.
+- **Legal pages untouched**; linked as they are (owner details still pending).
+- **Footer placement:** Me, Learn, Guide, Glossary. Not on scoring, Bag, Lane or Welcome (Welcome already has its own Privacy · Terms line). Injected by the existing decorate hook to avoid a new module (130/130).
+- **Pricing page (roadmap P2-1) not built:** the addendum forbids price/tier claims before Phase 6 interviews. Left for the owner.
+- **Budget:** CSS +100 bytes (101,100 -> 101,200; measured 101,131).

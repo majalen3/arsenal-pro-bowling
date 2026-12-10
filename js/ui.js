@@ -1,3 +1,4 @@
+import { BUILD } from './cc/feedback.js';
 // Product name, tagline and short line live here (one place to swap). The emblem lives in tools/brand/mark.svg
 // (small-size / merch cut: tools/brand/mark-small.svg). After replacing either, run: python tools/brand/make_icons.py
 // (writes icons, splash, and the favicon in index.html from the small-size mark).
@@ -7,6 +8,7 @@
 export const APP_NAME = 'PinWraith';
 export const SLOGAN = 'Quiet approaches. Known angles.';
 export const SHORT_LINE = 'Nothing Unfinished.';
+export const VALUE_LINE = 'A free, offline bowling companion that turns your ball, your lane and your scores into a Strike line, in plain words.';
 // Ball Key Echo (hero, 32px+) is icon.svg. Echo Stitch (29px and below) is icons/echo-stitch.svg.
 export function brandMark({ size = 48, stitch = false, decorative = false } = {}) {
   const small = stitch || size <= 29;
@@ -152,3 +154,10 @@ export function emptyState(title, text, action) {
   return h('div', { class:'empty' }, h('div', { class:'empty-art', html:icon('lane') }), h('h2', { text:title }), h('p', { class:'muted', text }), action ? h('button', { class:'btn primary', onclick:action.run }, action.label) : null);
 }
 export function skeleton(n=3) { return h('div', { class:'skel-list', 'aria-busy':'true', 'aria-label':'Loading' }, ...Array.from({length:n}, () => h('div', { class:'skel' }))); }
+
+export function siteFooter() {
+  return h('footer', { class: 'row wrap between wel-legal small muted', id: 'siteFoot' },
+    h('span', { id: 'footBrand' }, `${APP_NAME} \u00b7 ${BUILD}`),
+    h('a', { href: 'privacy.html', id: 'footPrivacy' }, 'Privacy'),
+    h('a', { href: 'terms.html', id: 'footTerms' }, 'Terms'));
+}

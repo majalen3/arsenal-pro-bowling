@@ -1,7 +1,7 @@
 import { balls } from '../data.js';
 import { S, RANGES } from '../engine.js';
 import { profile, setOwnedMirror, setPrefs } from '../store.js';
-import { h, segmented, stepper, toast, APP_NAME, SLOGAN, brandMark } from '../ui.js';
+import { h, segmented, stepper, toast, APP_NAME, SLOGAN, SHORT_LINE, VALUE_LINE, brandMark } from '../ui.js';
 import { adjust } from '../ctl.js';
 import { go } from '../router.js';
 import { ready, proj, addMany } from '../hub.js';
@@ -117,7 +117,7 @@ export async function render({ query } = {}) {
       h('div', { class:'btn-grid' }, h('button', { class:'btn ghost', 'data-copy':d.id, onclick:() => { const c = addDraft(d.entry, true); draw(); const f = chosen.querySelector(`[data-nickname="${c.id}"]`); if (f) f.focus(); } }, 'Add another copy'), h('button', { class:'btn ghost', 'data-remove':d.id, onclick:() => { draft.splice(draft.indexOf(d), 1); draw(); } }, 'Remove'))));
   }
   function draw() {
-    body.replaceChildren(h('h1', { class:'title xl', text:reviewing ? 'These are mine' : reviewLegacy ? 'Review your older bag' : 'Add your balls' }), h('p', { class:'muted', text: reviewLegacy ? `The older app showed ${CAT_N.reference} catalog models by default. Choose only physical balls you own. Existing saved balls, games and lines stay unchanged.` : 'Your arsenal starts empty. Search the shared catalog, then save only the balls you own. No account needed.' }));
+    body.replaceChildren((!reviewing && !reviewLegacy) ? h('p', { id:'welValue', text: VALUE_LINE }) : null, h('h1', { class:'title xl', text:reviewing ? 'These are mine' : reviewLegacy ? 'Review your older bag' : 'Add your balls' }), h('p', { class:'muted', text: reviewLegacy ? `The older app showed ${CAT_N.reference} catalog models by default. Choose only physical balls you own. Existing saved balls, games and lines stay unchanged.` : 'Your arsenal starts empty. Search the shared catalog, then save only the balls you own. No account needed.' }));
     if (reviewing) { drawReview(); body.append(chosen, h('button', { class:'btn ghost block', id:'welBack', onclick:() => { reviewing = false; draw(); } }, 'Keep choosing')); }
     else { body.append(h('label', { class:'fld' }, h('span', { text:'Find a ball' }), q), h('label', { class:'fld' }, h('span', { text:'Brand filter' }), brand), result,
       h('details', { class:'card', id:'welManual' }, h('summary', { text:'Ball not found? Add by name' }), manualForm()),
@@ -144,9 +144,10 @@ export async function render({ query } = {}) {
   }
   q.oninput = () => { limit = 6; drawResults(); }; brand.onchange = () => { limit = 6; drawResults(); }; draw();
   const mark = brandMark({ size: 48, decorative: true });
-  const words = h('div', { class:'wel-words' }, h('span', { class:'brand', text: APP_NAME }), SLOGAN ? h('span', { class:'wel-slogan muted small', text: SLOGAN }) : null);
+  const words = h('div', { class:'wel-words' }, h('span', { class:'brand', text: APP_NAME }));
+  const tagRow = h('div', { class:'stack', id:'welTagRow' }, h('span', { class:'wel-slogan muted small', id:'welSubtitle', text: `${APP_NAME}: ${SHORT_LINE}` }), SLOGAN ? h('span', { class:'wel-slogan muted small', text: SLOGAN }) : null);
   const ident = h('div', { class:'wel-id', id:'welIdent' }, mark, words);
-  const el = h('section', { class:'screen welcome', id:'welcomeSearch' }, h('header', { class:'wel-top' }, ident, h('button', { class:'btn ghost sm', id:'welSkip', onclick:() => finish(true) }, reviewLegacy ? 'Keep older view' : 'Skip for now')), body, h('footer', { class:'wel-foot' }, count, next));
+  const el = h('section', { class:'screen welcome', id:'welcomeSearch' }, h('header', { class:'wel-top' }, ident, h('button', { class:'btn ghost sm', id:'welSkip', onclick:() => finish(true) }, reviewLegacy ? 'Keep older view' : 'Skip for now')), tagRow, body, h('footer', { class:'wel-foot' }, count, next));
 
   return { el, title:'Add your balls' };
 }
