@@ -1157,3 +1157,4 @@ html[data-brand=wraith][data-theme=dark]{
 #abCancelLookup{margin-top:8px;min-height:44px}
 #abStatus[data-state=fallback]{font-weight:600}
 @media (prefers-reduced-motion:reduce){.pw-skeleton{animation:none}}
+.ql-run{margin:6px 0 0;text-align:right;font-variant-numeric:tabular-nums}
