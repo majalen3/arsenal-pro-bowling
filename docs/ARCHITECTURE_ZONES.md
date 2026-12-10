@@ -109,7 +109,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 
 #### ARSENAL: Arsenal manager: ball grid, ball page, compare, armory, drill-card scan
 
-- **Owns:** `js/cc/armory.js`, `js/cc/export.js`, `js/cc/drillcard.js`, `js/cc/drillocr.js`, `js/screens/arsenal.js`, `js/screens/ball.js`, `js/screens/compare.js`, `js/cc/comparediff.js`, `js/screens/drillscan.js`, `js/vendor/tesseract/**`
+- **Owns:** `js/cc/armory.js`, `js/cc/export.js`, `js/cc/drillcard.js`, `js/cc/drillocr.js`, `js/screens/arsenal.js`, `js/screens/ball.js`, `js/screens/compare.js`, `js/screens/drillscan.js`, `js/vendor/tesseract/**`
 - **Public interface:** `js/cc/armory.js`, `js/cc/export.js`, `js/cc/drillcard.js`, `js/cc/drillocr.js`, `js/screens/drillscan.js`, `js/vendor/tesseract/tesseract.esm.min.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/arsenal.js`, `js/screens/ball.js`, `js/screens/compare.js`
 - **May import:** SCORING, CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, BAG, LANE, GAME, LOGBOOK
