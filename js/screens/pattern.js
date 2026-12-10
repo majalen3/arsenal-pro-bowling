@@ -45,7 +45,8 @@ export function render({ params }) {
       const pre = nearestPreset(ft);
       hm.setAttribute('aria-label', `Oil graph for ${p.name}: ${ft} feet, boards 1 to 39, brighter means more oil loads applied.`);
       cb.setAttribute('aria-label', 'Crossboard oil totals by board.');
-      const stat = (k, v) => h('div', { class:'spec' }, h('div', { class:'spec-k', text:k }), h('div', { class:'spec-v num', text:v }));
+      const HELP={Length:['ln-length','Pattern length'],Ratio:['ln-ratio','Oil ratio'],Volume:['ln-graph','Oil volume'],'Rule of 31':['tg-laydown','Rule of 31']};
+      const stat = (k, v) => h('div', { class:'spec' }, withHelp(h('div', { class:'spec-k', text:k }), ...HELP[k]), h('div', { class:'spec-v num', text:v }));
       body.innerHTML = '';
       body.append(
         h('div', { class:'muted small', text:p.series || '\u00a0' }),

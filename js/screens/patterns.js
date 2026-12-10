@@ -27,7 +27,7 @@ export function render() {
   drawChips();
   const el = h('section', { class:'screen list-screen' },
     h('header', { class:'appbar' }, h('h1', { class:'title' }, 'Patterns', helpDot('ln-oil', 'Lane oil'))),
-    h('div', { class:'list-tools' }, search, chips, count), list,
+    h('div', { class:'list-tools' }, search, chips, h('div', { class:'row pat-count' }, count, helpDot('ln-length', 'Pattern length'))), list,
     h('p', { class:'muted small source', text:`Data source: ${SOURCE}. Patterns are for reference; the lane model uses the nearest preset.` }));
   return { el, title:'Patterns', mounted() { loadIndex().then(x => { all = x; draw(); }).catch(() => { list.innerHTML = ''; list.append(emptyState('Pattern library unavailable', 'Could not load patterns. Check your connection and try again.', { label:'Retry', run:() => location.reload() })); }); } };
 }

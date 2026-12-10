@@ -1174,3 +1174,5 @@ html[data-brand=wraith][data-theme=dark]{
   #sessBody.stack,.screen:has(#meLearn)>.stack,.screen.detail:has(#insLast){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   .screen.detail:has(#insLast)>header,#sessBody>:not(.card),.screen:has(#meLearn)>.stack>#siteFoot{grid-column:1/-1}
 }
+/* v118 A-3 */
+.screen:has(#patList) .list-tools,.screen:has(#patList) .plist,.screen.detail:has(.heat)>.stack{background:color-mix(in srgb,var(--bg) 78%,transparent);border-radius:var(--r-lg)}

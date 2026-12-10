@@ -1,3 +1,8 @@
+## Patterns scrim, help markers, J23 network settle — 10 December 2026 (America/Chicago), v118
+- **A-3 scrim:** brand-token plate (`--bg` 78%) behind Patterns list tools/list and pattern detail body; no blur. Current Dark-theme text on Patterns already measured AA (lowest 8:1); the scrim darkens the mint glow further.
+- **Help markers on Patterns:** reuse `helpDot`/`withHelp` and existing glossary ids. Volume -> `ln-graph` ("look at length, volume, ratio and shape"); Rule of 31 -> `tg-laydown` (mentions the Rule of 31). No new glossary entries.
+- **J23 probe:** owner decision (10 Dec 2026): don't mask it. J23 waits for network idle (max 5 s) before the next route reload.
+
 ## Wider desktop layout — 10 December 2026 (America/Chicago), v117
 - **Breakpoint 1024px** for the new layout (laptop and up); the existing 900px left rail stays. Content max 1200px (asked: about 1100–1200px).
 - **Strike line lane not widened:** the lane canvas maps boards across its width and feet down its height independently (`X`/`Y` in `js/lane.js`), so a wider lane column would stretch the drawing sideways. It already sits beside the controls.
