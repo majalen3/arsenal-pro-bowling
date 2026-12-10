@@ -173,7 +173,7 @@ export function render() {
           h('a', { class:'btn ghost', href:'privacy.html', id:'aboutPrivacyPage' }, 'Privacy'),
           h('a', { class:'btn ghost', href:'terms.html', id:'aboutTermsPage' }, 'Terms')),   // Now item 5: counts on this phone only
         build));
-    if (self.caches) caches.keys().then(ks => { const k = ks.find(x => /^arsenal-pro-v\d+$/.test(x)); if (k) build.textContent += ` \u00b7 offline build ${k.replace('arsenal-pro-', '')}`; }).catch(() => {});
+    // v111 A-6: no "offline build" suffix from the service-worker cache name; About shows BUILD only (one version string).
     paintStat();
   }
   draw();
