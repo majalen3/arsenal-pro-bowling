@@ -1,5 +1,10 @@
 # Changelog
 
+## Every suggested ball has a lane line — 2026-12-09 America/Chicago; offline build v105
+- **Suggestions (roadmap P0-3).** Insights' example sets and the Arsenal "Fits" row now suggest only balls with a lane line (verified specs and a modelled cover). Hy-Road Pearl (the maker archive page has the name only) and Ice Storm (a plastic spare, no hook model) are no longer links in Insights; a spare shows as one line of text. Set titles no longer claim a ball count (3-ball, 6-ball). The House league set, now one ball, reads "Start with Rattler Big Bite; add your own spare." The Arsenal Fits row also stops offering Green Scout on light oil (cover not modelled). Nothing was guessed: no spec was added.
+- **Lane with no model.** A ball with no lane line now shows a short picker of balls that have one, instead of a sentence only. The lane never renders without a ball.
+- Build v105 on top of live v103. Cache `arsenal-pro-v105` / BUILD `v105`.
+
 ## Add a ball by name on Add Ball — 2026-12-09 America/Chicago; offline build v103
 - **Add Ball (roadmap P0-2).** A "Not listed? Add by name" fold under the search, opened for you when the search finds no catalogue match. It is the Welcome tour's manual Add by name form, now shared (`js/cc/ownership.js`). Only the name is required; brand and weight are optional. The ball saves as Ready to bring, blank specs stay blank, and it is marked Unverified. Works offline.
 - **Unverified tag.** Small neutral tag on the Arsenal tile and the ball page for balls added by name, including earlier ones from the Welcome tour.

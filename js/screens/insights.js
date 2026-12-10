@@ -1,4 +1,4 @@
-import { balls, specOK, BAGS } from '../data.js';
+import { balls, specOK, exampleSets } from '../data.js';
 import { h } from '../ui.js';
 import { setBall } from '../ctl.js';
 import { go } from '../router.js';
@@ -40,7 +40,7 @@ export async function render() {
     h('details', { class:'card tn-more', id:'insArsenal' }, h('summary', { text:'Arsenal charts: oil coverage, core map, bag builder' }),
     h('div', { class:'card' }, withHelp(h('h2', { class:'card-title', text:'Catalog reference coverage (not your bag)' }), 'ln-oil', 'Coverage by oil'), bars, h('p', { class:'muted small', text:`Thinnest is ${g.thin}. ${g.tbd ? g.tbd + ' ball' + (g.tbd === 1 ? '' : 's') + ' still spec TBD.' : 'All 22 balls have specs.'}` })),
     h('div', { class:'card' }, withHelp(h('h2', { class:'card-title', text:'Core map: RG vs differential' }), 'eq-rg', 'Core map'), h('div', { class:'chart-wrap' }, cv), h('p', { class:'muted small', text:'Low RG = revs up earlier. High differential = more flare / hook potential.' })),
-    h('div', { class:'card' }, withHelp(h('h2', { class:'card-title', text:'Example model sets · not owned or packed' }), 'bm-matchup', 'Bag builder'), ...BAGS.map(([t, l]) => h('div', { class:'bagset' }, h('h3', { text:t }), h('div', { class:'bag-row' }, ...l.map(([id, r]) => { const b = balls.find(x => x.id === id); return h('button', { class:'sugg-ball', 'data-ball':id, onclick:() => { setBall(b); go('#/lane?ball=' + encodeURIComponent(b.ownedId || b.id)); } }, h('span', { class:'swatch', style:{ background:b.color } }), h('span', {}, b.name, h('small', { text:r }))); })))))));
+    h('div', { class:'card' }, withHelp(h('h2', { class:'card-title', text:'Example model sets · not owned or packed' }), 'bm-matchup', 'Bag builder'), ...exampleSets().map(({ title, rows, note }) => h('div', { class:'bagset', 'data-set':title }, h('h3', { text:title }), note ? h('p', { class:'muted small', 'data-set-note':title, text:note }) : null, h('div', { class:'bag-row' }, ...rows.map(([b, r]) => h('button', { class:'sugg-ball', 'data-ball':b.id, onclick:() => { setBall(b); go('#/lane?ball=' + encodeURIComponent(b.ownedId || b.id)); } }, h('span', { class:'swatch', style:{ background:b.color } }), h('span', {}, b.name, h('small', { text:r }))))))), h('p', { class:'muted small', id:'insSetsNote', text:'Only balls with verified specs and a lane line are suggested here. Bring a plastic spare of your own; the lane model does not draw plastic.' }))));
   let pts = [];
   function draw() {
     const r = cv.getBoundingClientRect(); if (!r.width) return; const dpr = Math.min(3, devicePixelRatio || 1);

@@ -38,3 +38,15 @@ export const modelOK=b=>specOK(b)&&['Solid','Pearl','Hybrid','Urethane'].include
 export const specNote=b=>{ if(!b) return null; const plastic=coverKind(b)==='Plastic'; if(specOK(b)&&(plastic||modelOK(b))) return plastic?'Plastic spare: goes straight, no hook line to model.':null;
   if(plastic) return 'Plastic spare: makers rarely publish RG/differential for these. It goes straight.';
   return 'Some specs not published by the maker, so the app can\u2019t place it or draw its line yet.'; };
+// v105 P0-3: suggestions keep only modelOK balls (verified specs, modelled cover); nothing is guessed. Docs: DECISIONS v105.
+export const fitBalls = (oil, exceptId = null, cat = balls, n = 4) => cat.filter(b => modelOK(b) && b.oil.includes(oil) && b.id !== exceptId).sort((a, b) => a.cls - b.cls).slice(0, n);
+export function exampleSets(sets = BAGS, cat = balls) {
+  return sets.map(([t, l]) => {
+    const all = l.map(([id, role]) => [cat.find(x => x.id === id), role]).filter(([b]) => b), rows = all.filter(([b]) => modelOK(b));
+    const title = t.replace(/\s*\d-ball\s*(bag)?/i, ' ').replace(/\s+/g, ' ').trim().replace(/^Tournament$/, 'Tournament bag');
+    const spare = all.some(([b, role]) => !modelOK(b) && /spare/i.test(role));
+    // A set cut to one ball reads as a sentence, not a lone chip.
+    const note = rows.length === 1 ? `Start with ${rows[0][0].name}${spare ? '; add your own spare' : ''}.` : null;
+    return { title, rows, spare, note };
+  }).filter(x => x.rows.length);
+}

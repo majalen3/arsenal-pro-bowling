@@ -653,3 +653,10 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 
 ## v102: PR #42 landed after v101 — 9 December 2026 (America/Chicago)
 - Merged main (v101, PR #43) into `v100-swap-btn` instead of rebasing, so nothing was force-pushed. Version conflicts only: SW cache, BUILD and the two test pins are set to v102. The `#bagRows` grid rules from #42 (pin, Swap, then ball; Keep is a 44 px pin) are kept.
+
+## v105: every suggested ball must produce a lane line (P0-3) — 9 December 2026 (America/Chicago)
+- **Rule.** A ball is suggested (Insights example sets, Arsenal Fits row, lane Try <ball>, the lane picker) only if `modelOK(ball)`: verified specs and a modelled cover. Otherwise it is filtered out. We do not guess specs.
+- **Why not add specs.** The repo has no citable spec for Hy-Road Pearl: `js/data.js` records that the maker archive page (`bbmthy-hy-road-pearl`) has a name only, re-checked 2026-11-29. Same for Hy-Road Solid/40/X and Rack Attack. Ice Storm is a plastic spare and the lane model does not draw plastic.
+- **Helpers.** `exampleSets()` and `fitBalls()` in `js/data.js` hold the filter so the screens cannot drift. Test: `tests/data/recs_verified.test.mjs`; browser acceptance: `recs` cycle in `tests/e2e.py` (fresh profile, Insights, follow each suggestion, lane renders a line).
+- **Left alone.** The bowler's own balls (Bag, Tonight) are not catalogue suggestions; an owned ball with no lane line still says so, and the lane now offers a picker. Engine and `simulatePath` untouched.
+
