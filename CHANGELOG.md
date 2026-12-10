@@ -1,5 +1,12 @@
 # Changelog
 
+## Patterns contrast scrim, Patterns help markers, J23 network settle — 2026-12-10 America/Chicago; offline build v118
+- **Patterns contrast (A-3).** A brand-token scrim (`color-mix` of `--bg` at 78%) sits behind the Patterns list tools and list, and behind the pattern detail body. No backdrop blur. Measured text contrast on the Dark Patterns list and detail: pattern names 17:1, series labels and "709 patterns" about 10:1, chips about 12:1, stat labels 8:1 (AA needs 4.5:1).
+- **Help markers.** Pattern detail stats Length, Ratio, Volume and Rule of 31 get the existing "?" help dot (shown when Help is on), each opening its glossary bubble with "Learn more in the Bowling Guide": `ln-length`, `ln-ratio`, `ln-graph`, `tg-laydown`. The Patterns list gets a "?" beside the "N patterns" count (`ln-length`).
+- **J23.** Before reloading for the next route, J23 waits for `networkidle` (capped at 5 s), so the live probe `probe/J23/requests` (`data/patterns-steps.json` aborted by the next reload) stops failing. Not masked: `known_issues.json` unchanged.
+- **Budget:** CSS 101,700 -> 101,900 (measured 101,818).
+- Cache `arsenal-pro-v118` / BUILD `v118`.
+
 ## Wider desktop layout and steadier nav check — 2026-12-10 America/Chicago; offline build v117
 - **Desktop layout (P2-2), CSS only, 1024px and wider.** Screens capped at 880px now widen to 1200px, so the app no longer sits as a narrow phone column on a laptop. The left rail (from 900px) is unchanged, with `aria-current` as before.
 - **Arsenal:** the "My balls" tile grid and the catalog grid go from 3 to 5 across. **Log Book, Insights, Me:** cards in 2 columns; stat tiles, night list, headers and the footer span the full width.
