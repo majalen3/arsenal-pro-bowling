@@ -1166,3 +1166,11 @@ html[data-brand=wraith][data-theme=dark]{
 .cm-legend .cm-key.owned{color:var(--accent-ink);font-weight:700}
 .cm-legend .cm-group{grid-column:1 / -1}
 #siteFoot{padding:0 var(--s4)}#welTagRow{margin-bottom:var(--s4)}
+/* v117 P2-2: wider desktop (1024px+) */
+@media (min-width:1024px){
+  .screen:not(.lane-screen):not(.compare){max-width:1200px}
+  #view{max-width:1240px}
+  .bgrid,.arm-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #sessBody.stack,.screen:has(#meLearn)>.stack,.screen.detail:has(#insLast){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .screen.detail:has(#insLast)>header,#sessBody>:not(.card),.screen:has(#meLearn)>.stack>#siteFoot{grid-column:1/-1}
+}

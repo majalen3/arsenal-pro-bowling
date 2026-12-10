@@ -1,5 +1,14 @@
 # Changelog
 
+## Wider desktop layout and steadier nav check — 2026-12-10 America/Chicago; offline build v117
+- **Desktop layout (P2-2), CSS only, 1024px and wider.** Screens capped at 880px now widen to 1200px, so the app no longer sits as a narrow phone column on a laptop. The left rail (from 900px) is unchanged, with `aria-current` as before.
+- **Arsenal:** the "My balls" tile grid and the catalog grid go from 3 to 5 across. **Log Book, Insights, Me:** cards in 2 columns; stat tiles, night list, headers and the footer span the full width.
+- **Strike line:** unchanged layout (lane beside the controls); only the overall width grows slightly. The lane drawing is not widened, because the canvas scales width and height separately and would stretch sideways.
+- **Phones:** all new rules are inside `@media (min-width:1024px)`, so 360 and 414 are untouched (CI visual baselines).
+- **J23 hardened.** The route walk waited a fixed 700 ms; right after a deploy it sometimes read the Log book tab before it was marked. It now waits (up to 15 s) for the route screen, the expected hash, the expected `aria-current` tab and tab-bar visibility before asserting. No sleep added.
+- **Budget:** CSS 101,200 -> 101,700 (measured 101,624).
+- Cache `arsenal-pro-v117` / BUILD `v117`.
+
 ## Value proposition, About and footer — 2026-12-10 America/Chicago; offline build v116
 - **Value line (P2-1).** One plain line, `VALUE_LINE` in `js/ui.js`: "A free, offline bowling companion that turns your ball, your lane and your scores into a Strike line, in plain words." Shown on Welcome (above "Add your balls"), at the top of the first-run empty Bag card, and in Me > About. No numbers, no hype; one hero per screen (Find my balls / Review selections stays the only primary).
 - **Welcome header.** Name "PinWraith" beside the mark and Skip; subtitle "PinWraith: Nothing Unfinished." and tagline "Quiet approaches. Known angles." on their own full-width row (no wrap at 360).

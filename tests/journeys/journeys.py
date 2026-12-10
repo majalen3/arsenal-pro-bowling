@@ -1175,12 +1175,23 @@ J23_EXPECT = [  # (route, expected hash after redirects, expected aria-current t
 J23_STATE = """() => { const tb = document.getElementById('tabs'); return { hash: location.hash, title: document.title,
   cur: [...document.querySelectorAll('#tabs .tab[aria-current="page"]')].map(a => a.dataset.tab), hidden: tb.hidden || getComputedStyle(tb).display === 'none',
   nf: !!document.getElementById('notFound') }; }"""
+J23_READY = """([wantHash, wantTab, wantBar]) => { const v = document.getElementById('view'), tb = document.getElementById('tabs');
+  if (!v || !v.querySelector('.screen') || location.hash !== wantHash) return false;
+  const cur = [...document.querySelectorAll('#tabs .tab[aria-current="page"]')].map(a => a.dataset.tab);
+  const bar = !(tb.hidden || getComputedStyle(tb).display === 'none');
+  return bar === wantBar && (wantTab == null ? cur.length === 0 : cur.length === 1 && cur[0] === wantTab); }"""
 async def j23_nav(j):
     await boot(j, 'righty')
     async with j.step('v115 P1-9: bottom-tab highlight and aria-current match the open page on every route') as s:
         bad = []
         for i, (r, want_hash, want_tab, want_bar) in enumerate(J23_EXPECT):
-            await j.page.goto(j.run.base + f'?j23={i}#' + r); await j.settle(700)
+            await j.page.goto(j.run.base + f'?j23={i}#' + r)
+            # v117: wait for the route to render and the tab highlight to settle (no fixed sleep): right after a deploy the route
+            # module can arrive late, and a fixed 700 ms read sometimes saw the Log book tab not yet marked.
+            try:
+                await j.page.wait_for_function(J23_READY, arg=[want_hash, want_tab, want_bar], timeout=15000)
+            except Exception:
+                pass   # the assertion below records the mismatch
             st = await j.data(J23_STATE)
             got = st['cur'][0] if len(st['cur']) == 1 else (None if not st['cur'] else st['cur'])
             bar = not st['hidden']
