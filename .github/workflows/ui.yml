@@ -24,6 +24,6 @@ jobs:
         run: python tests/local_recovery_smoke.py http://localhost:8099/ --shots e2e-shots/local-recovery68
       - name: Feedback button, post-game survey and opt-ins (mock API, no outside requests)
         run: python tests/feedback_smoke.py http://localhost:8099/ --shots e2e-shots/feedback82
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: e2e-shots, path: e2e-shots }
