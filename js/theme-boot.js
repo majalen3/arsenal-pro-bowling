@@ -5,7 +5,7 @@
 // tests/data/theme_boot.test.mjs checks BRANDS, DEFAULT_BRAND and TEXT_SIZES against those modules.
 (function () {
   'use strict';
-  var BRANDS = ['wraith', 'pine', 'maple', 'night'], DEFAULT_BRAND = 'wraith', TEXT = ['normal', 'large', 'xl'];
+  var BRANDS = ['wraith', 'pine', 'maple', 'night', 'heritage'], DEFAULT_BRAND = 'wraith', TEXT = ['normal', 'large', 'xl'];
   try {
     var p = JSON.parse(localStorage.getItem('ap_prefs'));
     if (!p || typeof p !== 'object' || Array.isArray(p)) p = {};

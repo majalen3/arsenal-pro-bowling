@@ -9,7 +9,7 @@ import * as UX from './cc/ux.js';   // Now item 5: on-device counts only (localS
 // theme (v79, owner t144u): mode = dark (default), light or system; brand = one of BRANDS (colors live in the THEME TOKENS block of css/app.css as tokens).
 // An unset or unknown brand falls back to DEFAULT_BRAND, so an older install keeps working and lands on the default look.
 export const DEFAULT_BRAND = 'wraith';
-export const BRANDS = ['wraith', 'pine', 'maple', 'night'];
+export const BRANDS = ['wraith', 'pine', 'maple', 'night', 'heritage'];
 export function applyTheme(t = prefs().theme || 'dark', b = prefs().brand) {
   const dark = t === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : t !== 'light';
   const el = document.documentElement;
