@@ -1,5 +1,14 @@
 # Changelog
 
+## Brand hierarchy, Heritage first run, about page — 2026-12-14 America/Chicago; offline build v123
+- Hero hierarchy everywhere: **Quiet approaches. Known angles.** first, plain descriptor second, **Nothing Unfinished.** as the signature.
+- New bowlers (no saved prefs or state) start in **Heritage light**; existing installs keep their saved look, and Wraith dark remains the night/approach look in Me > Appearance.
+- Catalogue count reconciled: **186 models / 15 brands** (README no longer says 163).
+- Meta/OG/Twitter/canonical rewritten for search and sharing; manifest description and colors match Heritage.
+- New static `about.html`: sample night, how it works, trust/privacy, backup-code key warning, model-not-measurement, FAQ. Precached in the shell.
+- Welcome: slogan first, sample-night card before Add your balls. Press kit and launch copy in `docs/PRESS_KIT.md`.
+- Cache `arsenal-pro-v123` / BUILD `v123`.
+
 ## Heritage look — 2026-12-14 America/Chicago; offline build v122
 - New **Heritage** look in Me > Appearance: deep-autumn cream/oatmeal, brown, olive and navy, dark and light. Existing looks unchanged; default stays PinWraith.
 - Contrast 470/470 pairs across 5 looks x 2 modes. Cache `arsenal-pro-v122` / BUILD `v122`.
