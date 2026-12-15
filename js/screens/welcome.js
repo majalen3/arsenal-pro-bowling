@@ -20,12 +20,9 @@ export function profileForm(p, onChange) {
     pap: h('label', { class:'fld' }, h('span', { class:'label', text:'PAP (optional note)' }), h('input', { id:'pPap', value:p.pap || '', placeholder:'e.g. 4 3/4 \u00d7 1/2 up', autocomplete:'off', oninput:e => set('pap', e.target.value.slice(0, 40)) }),
       h('span', { class:'small muted', id:'pPapHint', text:'Saved as a note for you and your pro shop. The lane model does not use it.' })),
     tilt: tiltField(p, set, bad),
-    // Alpha fix 4 (v85): the first problem with what was typed, or null. Save waits until it is fixed.
     invalid: () => Object.values(bad).find(Boolean) || null,
   };
 }
-// Alpha fix 4 (v85): rev rate is exact. A whole number 100-600 in the box (the slider moves in 10s), plus an optional low/high
-// range for bowlers whose revs vary. The lane model's own range (engine RANGES) is unchanged; above it the model uses its top.
 export const REV = { min:100, max:600 };
 export const revProblem = t => { t = String(t == null ? '' : t).trim(); if (!t) return null; const v = Number(t); return Number.isInteger(v) && v >= REV.min && v <= REV.max ? null : `Rev rate is a whole number from ${REV.min} to ${REV.max} rpm.`; };
 export function tiltOf(t) { t = String(t == null ? '' : t).trim().replace(/\s*(\u00b0|deg(rees)?)\s*$/i, ''); if (!t) return { v:'' }; const v = Number(t);
@@ -61,7 +58,6 @@ function unknownStepper(k, p, set, opts) {
   if (!known) { row.querySelector('output').textContent = 'Not set · model input is assumed'; row.querySelector('input').setAttribute('aria-valuetext', 'Not entered; model input ' + S[k] + ' is assumed'); }
   return row;
 }
-// Kept for older importers: empty always means empty, including a deliberate all-selected array.
 export async function render({ query } = {}) {
   const CAT_N = A.catalogueCounts();   // v107 P1-2: one catalogue count and one brand count
   const db = await ready(), reviewLegacy = !!query?.has('review') && db.meta.ownershipReview?.needed;
@@ -72,7 +68,6 @@ export async function render({ query } = {}) {
   const next = h('button', { class:'btn primary block', id:'welNext', onclick:() => { if (reviewing) save(); else { reviewing = true; draw(); } } });
   const body = h('div', { class:'wel-body' }), count = h('p', { class:'small', id:'welCount', role:'status' });
   const finish = (skip = false) => { setPrefs({ onboarded:true }); go('#/bag', { replace:true }); };   // PRODUCT_SPINE: land on the front door, tonight's bag
-  // A second physical copy sits right under the ball it copies (live eval: it landed at the bottom, so nicknames went on the wrong row).
   const addDraft = (e, near = false) => { const id = 'own-' + uuid(), base = `${e.brand} ${e.name}`.trim(), same = draft.filter(d => d.entry.id === e.id).length;
     const row = { id, entry:e, name:same ? `${base} #${same + 1}` : base, copyOf:same ? e.id : null, weight:null };
     if (near && same) { let at = -1; draft.forEach((d, i) => { if (d.entry.id === e.id) at = i; }); draft.splice(at + 1, 0, row); } else draft.push(row); return row; };
