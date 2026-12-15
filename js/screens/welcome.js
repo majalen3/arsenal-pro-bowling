@@ -124,6 +124,9 @@ export async function render({ query } = {}) {
       h('p', { class:'small', text:`${CAT_N.models} searchable catalog models \u00b7 ${CAT_N.brands} brands, not every ball ever made. Catalog facts may describe a reference weight. Set your ball’s weight on the next screen, or leave it unknown. Missing or unsupported specs have no model path.` }),
       h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', id:'welMaker', href:'#/add-ball' }, 'Maker lookup / typed specs'), h('a', { class:'btn ghost', href:'#/drill-card' }, 'Existing drill-card scan')),
       h('a', { class:'btn ghost block', href:'#/me' }, 'Restore a file or sign in'),
+      h('details', { class:'card', id:'welSample' }, h('summary', { text:'See a sample night' }),
+        h('p', { class:'small', text:'Bag: bring 3 — a strong solid, a pearl, and your spare ball. Strike line: stand 18, aim 10, breakpoint 7 (a model, not a measurement). Game: strike in one tap, spare in two. Recap: 192 average, single-pin spares are the leave to work on. Nothing Unfinished.' }),
+        h('a', { class:'btn ghost block', href:'about.html' }, 'About, FAQ and privacy in plain words')),
       h('p', { class:'small muted wel-legal', id:'welLegal' }, 'Your data stays on this phone unless you choose otherwise. ', h('a', { href:'privacy.html', id:'welPrivacy' }, 'Privacy'), ' \u00b7 ', h('a', { href:'terms.html', id:'welTerms' }, 'Terms')));
       drawResults(); }
     paintChosen();
@@ -145,7 +148,7 @@ export async function render({ query } = {}) {
   q.oninput = () => { limit = 6; drawResults(); }; brand.onchange = () => { limit = 6; drawResults(); }; draw();
   const mark = brandMark({ size: 48, decorative: true });
   const words = h('div', { class:'wel-words' }, h('span', { class:'brand', text: APP_NAME }));
-  const tagRow = h('div', { class:'stack', id:'welTagRow' }, h('span', { class:'wel-slogan muted small', id:'welSubtitle', text: `${APP_NAME}: ${SHORT_LINE}` }), SLOGAN ? h('span', { class:'wel-slogan muted small', text: SLOGAN }) : null);
+  const tagRow = h('div', { class:'stack', id:'welTagRow' }, h('span', { class:'wel-slogan', id:'welSubtitle', text: SLOGAN }), h('span', { class:'wel-slogan muted small', text: SHORT_LINE }));
   const ident = h('div', { class:'wel-id', id:'welIdent' }, mark, words);
   const el = h('section', { class:'screen welcome', id:'welcomeSearch' }, h('header', { class:'wel-top' }, ident, h('button', { class:'btn ghost sm', id:'welSkip', onclick:() => finish(true) }, reviewLegacy ? 'Keep older view' : 'Skip for now')), tagRow, body, h('footer', { class:'wel-foot' }, count, next));
 

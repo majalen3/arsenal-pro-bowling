@@ -1,4 +1,4 @@
-import { restoreState, startSync, deviceId, prefs, profile, rawGet } from './store.js';
+import { restoreState, startSync, deviceId, prefs, setPrefs, profile, rawGet } from './store.js';
 import { route, redirect, start, go, setDecorate } from './router.js';
 import { helpToggle } from './screens/help.js';
 import { $, $$, toast, icon, brandMark, siteFooter } from './ui.js';
@@ -10,6 +10,8 @@ import * as UX from './cc/ux.js';   // Now item 5: on-device counts only (localS
 // An unset or unknown brand falls back to DEFAULT_BRAND, so an older install keeps working and lands on the default look.
 export const DEFAULT_BRAND = 'wraith';
 export const BRANDS = ['wraith', 'pine', 'maple', 'night', 'heritage'];
+const FRESH = !rawGet('ap_prefs') && !rawGet('ap_state') && !profile();
+if (FRESH) setPrefs({ brand:'heritage', theme:'light' });   // v123: Heritage is the new-bowler face; existing installs keep their look
 export function applyTheme(t = prefs().theme || 'dark', b = prefs().brand) {
   const dark = t === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : t !== 'light';
   const el = document.documentElement;
