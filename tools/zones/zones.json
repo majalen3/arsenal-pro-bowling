@@ -696,7 +696,8 @@
         "js/screens/welcome.js",
         "privacy.html",
         "404.html",
-        "terms.html"
+        "terms.html",
+        "about.html"
       ],
       "public": [
         "js/screens/more.js"
