@@ -1,5 +1,9 @@
 # Changelog
 
+## Heritage look — 2026-12-14 America/Chicago; offline build v122
+- New **Heritage** look in Me > Appearance: deep-autumn cream/oatmeal, brown, olive and navy, dark and light. Existing looks unchanged; default stays PinWraith.
+- Contrast 470/470 pairs across 5 looks x 2 modes. Cache `arsenal-pro-v122` / BUILD `v122`.
+
 ## Best line button on Strike line (BA-25) — 2026-12-10 America/Chicago; offline build v121
 - **Always-visible "Best line" button** (`#bestLine`, ghost style, 44 px tall) in the Strike line action row, next to the "Re-check" button (which still appears only when the line is dirty). Hidden for balls the model can't use, along with the rest of the lane grid.
 - It runs the same Forgiving sweep as Optimize. That sweep searches with tie 0 (highest pocket % only). The result carries the "estimate" label and shows "N% pocket (was M%)" when it moved the line. Undo stays.
