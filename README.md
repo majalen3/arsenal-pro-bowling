@@ -1,10 +1,16 @@
 # PinWraith
 
+*Quiet approaches. Known angles.*
+
+**Bring the right balls. Start on a known line. Score one-handed. Leave with a plain recap of your night.**
+
+Free bowling arsenal, strike-line, and scoring companion. Works offline. No account. No ads. No tracking.
+
 **Nothing Unfinished.**
 
-Formerly Arsenal Pro. The public URL, the repo name and your saved data keys are unchanged.
+PinWraith, formerly Arsenal Pro — same app, same saved data. The public URL, the repo name and your saved data keys are unchanged.
 
-**A free bowling arsenal, lane and scoring app for any bowler. Works offline.**
+[About, sample night and FAQ](https://majalen3.github.io/arsenal-pro-bowling/about.html) · [Press kit](docs/PRESS_KIT.md)
 
 **[Open the app →](https://majalen3.github.io/arsenal-pro-bowling/)** (works on any phone; add it to your home screen and it runs offline)
 
@@ -17,7 +23,7 @@ Four tabs, in the order a bowler uses them (the product spine, [docs/PRODUCT_SPI
 | Tab | Use it for |
 |---|---|
 | **Bag** (home) | Packing tonight's bag: where you bowl, Bring N, tonight's balls (Swap, Always bring), then **Pack these N**. A new profile starts here, empty: Find my balls searches the catalog. While a night is open: **Back to the game**. |
-| **Arsenal** | Everything you own: a grid of your balls (a drawn coloured ball icon and name, sortable; tap a ball for all its data and Keep in bag) (in the bag, at home, Old Friends), status (ready to bring, at home, at the pro shop, retired), each ball's specs, compare, insights, and add a ball from a 163-row manufacturer spec catalogue or by typing the specs. |
+| **Arsenal** | Everything you own: a grid of your balls (a drawn coloured ball icon and name, sortable; tap a ball for all its data and Keep in bag) (in the bag, at home, Old Friends), status (ready to bring, at home, at the pro shop, retired), each ball's specs, compare, insights, and add a ball from a 186-model / 15-brand manufacturer spec catalogue or by typing the specs. |
 | **Strike line** | Before scoring: the ball to start with and where to stand and aim, who is bowling, then **Start bowling**. The screen opens on your strike line (stand and aim). After you change feet or eyes by hand, **Re-check** runs the search again. |
 | **Game** (no tab) | The scoring page you enter from Strike line: strike in 1 tap, spare in 2, leaves, splits, 10th frame, fouls, fix any frame, league and team scoring with USBC handicap. No tab bar or extras; **← Strike line** leaves without ending the night. |
 | **Log book** | Nights, games and series: End night lands here with the night you just bowled, then every night, your lines, lane notes, the Bowler Card (average, strikes, single-pin spares, the leave to work on) and Season Wrapped. |
@@ -28,7 +34,8 @@ Strike line (and the Stand · Aim chip, or the game page) shows a labelled 2-D m
 ## Your data and privacy
 
 - Everything is saved on your phone first (IndexedDB) and the app works with no signal.
-- A copy syncs to the PinWraith server under your **backup code**, so you can restore on a new phone (Me › Restore from another device). No ads and no tracking.
+- Backup-code sync is optional and off until you enable it. **Anyone with your backup code can access its copy — treat it like a key.** No ads and no tracking.
+- The strike line is a **model, not a measurement**: it is built from your ball, speed, revs and pattern. Your eyes and feet make the final call.
 - **Optional account** (Me › Account): sign in with an email and password to keep your arsenal, profile, games and shots private to you and synced across phones. You choose whether this phone's data goes in. Export or delete the account on the same card. Without an account everything works as before.
 - Me › Download backup saves a file you keep. Log book › More › Export games (CSV) gives you your scores.
 - LaneTrax PDFs are read on the phone; the file itself is never uploaded.
