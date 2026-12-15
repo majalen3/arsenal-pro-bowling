@@ -42,9 +42,9 @@ test('system mode follows the OS', () => {
   assert.equal(run(JSON.stringify({ theme: 'system' }), { systemDark: true }).attrs['data-theme'], 'dark');
 });
 
-test('nothing saved, bad values, bad JSON or blocked storage fall back to the defaults', () => {
+test('nothing saved is a new bowler (Heritage light); bad values, bad JSON or blocked storage fall back to the defaults', () => {
   const def = { 'data-theme': 'dark', 'data-brand': 'wraith', 'data-text': 'normal' };
-  assert.deepEqual(run(null).attrs, def);
+  assert.deepEqual(run(null).attrs, { 'data-theme': 'light', 'data-brand': 'heritage', 'data-text': 'normal' });
   assert.deepEqual(run(JSON.stringify({ brand: '<script>', textSize: 'huge' })).attrs, def);
   assert.deepEqual(run(JSON.stringify([1, 2])).attrs, def);
   assert.deepEqual(run('{not json').attrs, {});           // throws inside try: untouched, main.js applies defaults
