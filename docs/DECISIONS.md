@@ -1,3 +1,12 @@
+## Achievements trophy case — 18 December 2026 (America/Chicago), v126
+- **Placement:** the private trophy case is on My Bowler Card (`#/card`). The adapter (`pwStats`), evaluator (`pwEvaluate`, `pwActiveSet`) and the 9-badge catalogue are in `js/cc/card.js`; the renderer is in `js/screens/card.js`. No new JS module (cap 130/130).
+- **Catalogue capped at 9:** the prototype's 36 badges were cut to 9 that the local data can support honestly: 200 Club, 600 Series, Clean Machine, Split Decision, Turkey Hunter, 20 Over, 50 Games, Season Regular (weekly rate), First Bag Packed. Secrets, honours, team and state badges are left out.
+- **Retroactive, silent first install:** the prototype treated every badge found on an empty store as newly earned. Now the first evaluation (no saved record) marks earned badges `retro` and returns no `newlyEarned`. No unlock popup or toast is shown in v126.
+- **Weekly streak is a rate:** distinct Monday weeks with a logged game / weeks from the first logged week to the current week. No bye weeks are stored, so `byeWeeks` is 0. Never daily.
+- **Private:** localStorage `pinwraith.achievements.v1` only; no share button, rank or points.
+- **Split check:** the 14 split conversions in the 19 seeded screenshot games came from the seed, which wrote `facing.slice(down)` leaves, so every "9" first ball left [9, 10] (18 such leaves, 13 converted) plus one real [8, 10]. [9, 10] is a split under USBC Rule 2h (a pin, the 6, is down immediately ahead of both standing pins), as is the app's `isSplit`. [6, 10] is not. No bug in `pwStats`; a test now pins this.
+- **Budgets:** JS 1,271,000 -> 1,279,000; CSS 102,200 -> 104,100 (see `docs/PERF_BUDGET.md`).
+
 ## Patterns scrim, help markers, J23 network settle — 10 December 2026 (America/Chicago), v118
 - **A-3 scrim:** brand-token plate (`--bg` 78%) behind Patterns list tools/list and pattern detail body; no blur. Current Dark-theme text on Patterns already measured AA (lowest 8:1); the scrim darkens the mint glow further.
 - **Help markers on Patterns:** reuse `helpDot`/`withHelp` and existing glossary ids. Volume -> `ln-graph` ("look at length, volume, ratio and shape"); Rule of 31 -> `tg-laydown` (mentions the Rule of 31). No new glossary entries.

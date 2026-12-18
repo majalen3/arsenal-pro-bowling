@@ -3,7 +3,7 @@
 // that labels are not definitive (USBC 2010 study, search excerpt); MOTIV speed↔rev balance rule (search excerpt);
 // USBC Rule 319a 21-game minimum (search excerpt). Anything else is labelled "app estimate".
 import { stateOf } from './quicklog.js';
-import { playOrder } from '../data/scoring.js';
+import { playOrder, isSplit } from '../data/scoring.js';
 export const SRC = {
   levels: { label: 'LaneTrax Levels table', how: 'fetched', url: 'https://docs.lanetrax.app/ios/pastsessions/past-sessions' },
   style: { label: 'bowling.com ranges: stroker 200–300, tweener 300–400, cranker 400+ rpm', how: 'search excerpt', url: 'https://www.bowling.com/knowledge-hub/bowling-balls/bowler-types/all' },
@@ -324,4 +324,95 @@ export function gamesRows(P, nameOf = id => id) {
     for (const x of s.scores) rows.push([s.date || '', s.id, s.source, x.game || '', x.score, 'yes', x.ballId ? nameOf(x.ballId) : '', '', '', '', '', '', '']);
   }
   return rows;
+}
+
+// ---- v126 (BA-29): Achievements trophy case. Private, local only. Pure apart from the optional localStorage record.
+// Ported from the Grok handoff prototype (code/achievements.js) with the binding rules: retroactive always, silent on first
+// install, weekly streak is a RATE (weeks logged / (season weeks - bye weeks), never a daily chain), active set <= 9,
+// past-tense recognition copy. Not built: daily streaks, points, leaderboards, expiring badges, quests, loot, sharing.
+export const ACH_KEY = 'pinwraith.achievements.v1';
+export const ACH_ACTIVE_MAX = 9;
+export const ACH_BADGES = [
+  { id: 'game-200', fam: 'Skill', name: '200 Club', desc: 'Bowled a 200 game', metric: s => s.highGame, goal: 200, unit: '' },
+  { id: 'series-600', fam: 'Skill', name: '600 Series', desc: 'Bowled a 600 three-game series', metric: s => s.highSeries, goal: 600, unit: '' },
+  { id: 'clean-1', fam: 'Skill', name: 'Clean Machine', desc: 'Bowled a clean game with no open frames', metric: s => s.cleanGames, goal: 1, unit: 'clean games' },
+  { id: 'split-1', fam: 'Skill', name: 'Split Decision', desc: 'Converted a split', metric: s => s.splitConversions, goal: 1, unit: 'splits converted' },
+  { id: 'turkey-10', fam: 'Skill', name: 'Turkey Hunter', desc: 'Threw 10 turkeys (3 strikes in a row)', metric: s => s.turkeyCount, goal: 10, unit: 'turkeys' },
+  { id: 'over-avg-20', fam: 'Personal Best', name: '20 Over', desc: 'Bowled 20 or more pins over your average in a game', metric: s => s.bestPinsOverAvg, goal: 20, unit: 'pins over average' },
+  { id: 'games-50', fam: 'Milestones', name: '50 Games', desc: 'Logged 50 games', metric: s => s.games, goal: 50, unit: 'games' },
+  { id: 'season-rate-90', fam: 'Milestones', name: 'Season Regular', desc: 'Logged 90% of your bowling weeks this season (skipped weeks only lower the rate)', metric: s => pwSeasonRate(s) * 100, goal: 90, unit: '% of weeks', rate: true },
+  { id: 'bag-first', fam: 'Arsenal', name: 'First Bag Packed', desc: 'Packed a bag for a session', metric: s => s.bagsPacked, goal: 1, unit: 'bags' },
+];
+// Forgiving weekly streak as a RATE: byes excluded; a missed week lowers it, nothing breaks.
+export function pwSeasonRate(s) {
+  const denom = Math.max(0, (s.seasonWeeksElapsed || 0) - (s.byeWeeks || 0));
+  return denom === 0 ? 0 : Math.min(1, (s.leagueWeeksLogged || 0) / denom);
+}
+const mondayOf = date => { const [y, m, d] = String(date).split('-').map(Number); const t = new Date(y, m - 1, d); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return dayOf(t.getTime()); };
+const weekIdx = wk => { const [y, m, d] = wk.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 6048e5); };
+// pwStats adapter: the prototype's stats fields, computed from the real local projection P.
+// Games = complete pin-scored games + typed/imported game totals. Throw-level badges only count pin-scored games.
+export function pwStats(P, today = dayOf(Date.now())) {
+  const S = sessionsOf(P).slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.ts - b.ts);
+  const list = [];   // chronological {score, date, game|null, session}
+  for (const s of S) {
+    const pin = new Set(s.games.filter(g => g.complete && g.score != null).map(g => g.game));
+    for (const g of s.games) if (g.complete && g.score != null) list.push({ score: g.score, date: s.date, game: g, session: s });
+    for (const x of s.scores) if (Number.isFinite(+x.score) && !pin.has(x.game)) list.push({ score: +x.score, date: x.date || s.date, game: null, session: s });
+  }
+  const games = list.length, scores = list.map(x => x.score);
+  const avg = games ? scores.reduce((a, b) => a + b, 0) / games : 0;
+  let totalStrikes = 0, totalSpares = 0, cleanGames = 0, splitConversions = 0, turkeyCount = 0, has710Split = false;
+  for (const x of list) if (x.game) {
+    const d = walk(x.game.throws), st = stateOf(x.game.throws), t = throwStats([x.game]);
+    totalStrikes += t.strikes; totalSpares += t.spareMade;
+    if (st.done && t.frames === 10 && t.opens === 0) cleanGames++;
+    // splits: a first ball (fresh rack) that left a split; converted when the next delivery cleared it
+    for (let i = 0; i < d.length; i++) {
+      const w = d[i]; if (!w.rack || w.strike || w.t.foul) continue;
+      const left = (w.t.leave || []).slice().sort((a, b) => a - b); if (!left.length || !isSplit(left)) continue;
+      const nx = d[i + 1]; if (nx && nx.frame === w.frame && !nx.rack) {
+        if (nx.facing.length && nx.made) { splitConversions++; if (left.join('-') === '7-10') has710Split = true; }
+      }
+    }
+    // turkeys: every run of 3 consecutive strikes inside one game
+    let run = 0;
+    for (const w of d) { if (w.strike) { run++; if (run >= 3) turkeyCount++; } else if (w.rack) run = 0; }
+  }
+  // series: best 3 consecutive games within one session
+  let highSeries = 0;
+  const byS = new Map(); for (const x of list) { const k = x.session.id; if (!byS.has(k)) byS.set(k, []); byS.get(k).push(x.score); }
+  for (const arr of byS.values()) for (let i = 0; i + 3 <= arr.length; i++) highSeries = Math.max(highSeries, arr[i] + arr[i + 1] + arr[i + 2]);
+  // weekly rate: distinct Monday weeks with a logged game, over the weeks from the first logged week to this week
+  const weeks = new Set(list.map(x => x.date).filter(Boolean).map(mondayOf));
+  const first = [...weeks].sort()[0];
+  const seasonWeeksElapsed = first ? Math.max(weeks.size, weekIdx(mondayOf(today)) - weekIdx(first) + 1) : 0;
+  const centers = new Set(), patterns = new Set();
+  for (const s of S) { const m = s.meta || {}; if (m.centerId) centers.add(m.centerId); const p = m.patternSlug || (m.ft != null ? 'ft' + m.ft : null); if (p) patterns.add(p); }
+  const owned = Object.values(P.owned || {});
+  return { games, highGame: games ? Math.max(...scores) : 0, highSeries, totalStrikes, totalSpares, cleanGames, splitConversions, has710Split, turkeyCount,
+    bestPinsOverAvg: games ? Math.max(0, Math.round(Math.max(...scores) - avg)) : 0,
+    leagueWeeksLogged: weeks.size, seasonWeeksElapsed, byeWeeks: 0,
+    centersVisited: centers.size, distinctPatterns: patterns.size, ballsOwned: owned.length,
+    bagsPacked: Object.values(P.bags || {}).filter(b => (b.slots || []).length).length, surfaceLogs: (P.surface || []).length };
+}
+// Evaluate the whole history. store: the saved record ({ first: ts, ids: {...} }) or null when never evaluated.
+// First evaluation (store null): everything already earned is recorded and newlyEarned stays empty (silent first install).
+export function pwEvaluate(stats, store, now = Date.now(), badges = ACH_BADGES) {
+  const first = !store || !store.ids;
+  const ids = Object.assign({}, first ? {} : store.ids);
+  const earned = [], progress = [], newlyEarned = [];
+  for (const b of badges) {
+    let v = 0; try { v = Number(b.metric(stats)) || 0; } catch (e) { v = 0; }
+    const done = v >= b.goal, pct = Math.max(0, Math.min(100, Math.round(100 * v / b.goal)));
+    progress.push({ badge: b, value: v, pct, done });
+    if (!done) continue;
+    earned.push(b);
+    if (!ids[b.id]) { ids[b.id] = { earnedAt: new Date(now).toISOString(), retro: first }; if (!first) newlyEarned.push(b); }
+  }
+  return { earned, progress, newlyEarned, silent: first, store: { first: first ? now : store.first, ids } };
+}
+// Active set: at most `max` unearned, non-secret badges, closest first. Never a wall of locked badges.
+export function pwActiveSet(progress, max = ACH_ACTIVE_MAX) {
+  return progress.filter(p => !p.badge.secret && !p.done).sort((a, b) => b.pct - a.pct || (a.badge.id < b.badge.id ? -1 : 1)).slice(0, Math.max(0, Math.min(max, ACH_ACTIVE_MAX)));
 }
