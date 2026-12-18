@@ -78,11 +78,30 @@ export async function render() {
       toast(`${x.name} in, ${from.name} out.` + (swapNeedsReady(x) ? ` ${x.name} is now Ready.` : ''));
     } });
   }
+
+  // v129 (Part B Phase 2): Suggested first bag. Shown while no bag has been packed and the saved bag is still empty, once 2+ balls are Ready.
+  // Balls and reasoning come from the bag builder (advisor.firstBagSuggestion). One tap packs it exactly as "Pack these N" does.
+  function suggestCard(sug) {
+    const card = h('div', { class: 'card fb-suggest', id: 'bagSuggest' },
+      h('h2', { class: 'card-title', text: 'Suggested first bag' }),
+      h('p', { class: 'muted small', text: `League night, bring ${sug.bring}. Picked by the bag builder from your Ready balls.` }),
+      h('ul', { class: 'plain stack fb-list', id: 'bagSuggestList' }, ...sug.rows.map(r => h('li', { class: 'fb-row', 'data-own': r.ownedId },
+        h('b', { text: r.name }), h('span', { class: 'fb-role small', text: r.label || r.role }), h('span', { class: 'muted small', text: r.line || r.reason || '' })))),
+      h('button', { class: 'btn primary block', id: 'bagSuggestPack', onclick: async () => {
+        await add('bag.saved', ST.TONIGHT_BAG, { name: 'League night', format: BE.formatOfBring(sug.bring), bring: sug.bring, slots: sug.slots, spare: sug.spare, excluded: [], event: 'league', packedTs: Date.now(), source: 'first-bag' });
+        setPrefs({ advisor: Object.assign({}, prefs().advisor, { last: 'league', league: Object.assign({}, (prefs().advisor || {}).league, { packedTs: Date.now(), swaps: {} }) }) });
+        UX.count('bag.built'); toast(`Packed: ${sug.names.join(', ')}.`); draw(); } }, `Pack these ${sug.rows.length}`),
+      h('div', { class: 'btn-grid' }, h('a', { class: 'btn ghost', id: 'bagSuggestAdd', href: '#/add-ball' }, 'Add another ball'),
+        h('button', { class: 'btn ghost', id: 'bagSuggestCustom', onclick: async () => { setPrefs({ firstBagSkip: true }); await add('bag.saved', ST.TONIGHT_BAG, { name: 'Tonight', slots: [], spare: null, format: 'league3', event: 'league', bring: 3 }); draw(); } }, 'Build it myself')));
+    return card;
+  }
   function draw() {
     const endDraw = PERF.span('bag.draw');
     const P = proj(), bag = ST.currentBag(P);
     body.innerHTML = '';
-    if (!bag) { const have = Object.keys(P.owned || {}).length; body.append(h('div', { class:'card', id:'bagNone' }, have ? null : h('p', { id:'bagValue', text: VALUE_LINE }), h('h2', { class:'card-title', text:have ? 'Your arsenal is saved' : 'No balls owned yet' }), h('p', { class:'muted', text:have ? 'Start an empty bag, then choose Bring for each physical ball you want tonight. Owning a ball does not pack it automatically.' : 'Search the shared catalog and save only the physical balls you own. You can skip and keep using the app.' }), have ? h('button', { class:'btn primary block', id:'bagStartEmpty', onclick:async () => { await add('bag.saved', ST.TONIGHT_BAG, { name:'Tonight', slots:[], spare:null, format:'league3', event:'league', bring:3 }); draw(); } }, 'Start an empty bag') : h('a', { class:'btn primary block', id:'bagFindBalls', href:'#/welcome' }, 'Find my balls'), have ? null : h('a', { class:'btn ghost block', id:'bagAddOwn', href:'#/add-ball' }, 'Add a ball with its specs'), h('a', { class:'btn ghost block', id:'goPrep', href:'#/prep' }, 'Tournament prep'))); return; }
+    if (!bag && !prefs().firstBagSkip) { const sug0 = A.firstBagSuggestion(P, { tert: TERT }); if (sug0) { body.append(suggestCard(sug0)); return; } }
+    if (!bag) { const have = Object.keys(P.owned || {}).length; body.append(h('div', { class:'card', id:'bagNone' }, have ? null : h('p', { id:'bagValue', text: VALUE_LINE }), h('h2', { class:'card-title', text:have ? 'Your arsenal is saved' : 'No balls owned yet' }), h('p', { class:'muted', text:have ? 'Start an empty bag, then choose Bring for each physical ball you want tonight. Owning a ball does not pack it automatically.' : 'Search the shared catalog and save only the physical balls you own. You can skip and keep using the app.' }), have ? h('button', { class:'btn primary block', id:'bagStartEmpty', onclick:async () => { await add('bag.saved', ST.TONIGHT_BAG, { name:'Tonight', slots:[], spare:null, format:'league3', event:'league', bring:3 }); draw(); } }, 'Start an empty bag') : h('a', { class:'btn primary block', id:'bagFindBalls', href:'#/welcome' }, 'Find my balls'), have ? null : h('a', { class:'btn ghost block', id:'bagAddOwn', href:'#/add-ball' }, 'Add a ball with its specs'), have ? null : h('a', { class:'btn ghost block', id:'bagImportBackup', href:'#/import' }, 'Import a backup file'), h('a', { class:'btn ghost block', id:'goPrep', href:'#/prep' }, 'Tournament prep'))); return; }
+    if (!prefs().firstBagSkip && !bag.packedTs && !(bag.slots || []).length) { const sug = A.firstBagSuggestion(P, { tert: TERT }); if (sug) { body.append(suggestCard(sug)); return; } }
     const ev = evOf(bag), E = A.EVENTS[ev], bring = bringOfBag(P, bag, ev), n0 = night(P);
     // PRODUCT_SPINE: the Bag is the front door, so an open night is one tap from here too (the game is kept until End night).
     const openSid = openNight(P);

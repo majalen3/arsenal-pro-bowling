@@ -152,3 +152,14 @@ export function advise(P, opts = {}) {
     left: Object.values(P.owned || {}).filter(o => !ids.includes(o.id) && o.id !== spareId).map(itemOf).map(o => Object.assign({ ownedId: o.ownedId, name: short(o.name), status: o.status },
       ST.whyNot(o, { bag: strike, demand: d.demand, health: opts.health, size: strike.length + (spareId ? 1 : 0) }))), src: { min: MIN_SRC, tag: SRC.tag } };
 }
+
+// ---- v129 (Part B Phase 2): suggested first bag. Uses advise() itself (league night), so the balls and the reasoning are the
+// bag builder's own. Up to 3 balls for a starter league bag; with exactly 2 Ready balls, both. Null when fewer than 2 are Ready.
+export function firstBagSuggestion(P, opts = {}) {
+  const ready = Object.values((P && P.owned) || {}).filter(o => ST.statusOf(o) === 'inBag').length;
+  if (ready < 2) return null;
+  const bring = Math.min(EVENTS.league.bring, ready);
+  const a = advise(P, Object.assign({ event: 'league', bring }, opts));
+  if (!a || a.none || !a.rows || !a.rows.length) return null;
+  return { bring, rows: a.rows, slots: a.rows.map(r => ({ owned: r.ownedId, locked: false })), spare: a.spare || null, names: a.rows.map(r => r.name) };
+}

@@ -87,3 +87,17 @@ test('C2: small samples read as counts, not rates', () => {
   assert.equal(A.evidenceText('X', { n: 8, strikes: 2, strikePct: 25, pocketN: 4, pocket: 3, pocketPct: 75, sessions: 1, games: 1 }), 'X: 3 of 4 pocket, 2 of 8 strikes over 1 session (n=8 first balls)');
   assert.equal(A.evidenceText('X', { n: 40, strikes: 24, strikePct: 60, pocketN: 30, pocket: 20, pocketPct: 66.7, sessions: 4, games: 4 }), 'X: 67% pocket, 60% strikes over 4 sessions (n=40 first balls)');
 });
+
+test('v129 suggested first bag: null under 2 Ready balls; 2 Ready -> both; 3+ -> league bring 3; same rows as the bag builder', () => {
+  const keep = ids => { const owned = {}; for (const id of ids) owned[id] = P0.owned[id]; return Object.assign({}, P0, { owned }); };
+  assert.equal(A.firstBagSuggestion({ owned: {} }), null);
+  assert.equal(A.firstBagSuggestion(keep(['own-rattler-big-bite'])), null);
+  const two = keep(['own-rattler-big-bite', 'own-super-nova']);
+  const s2 = A.firstBagSuggestion(two);
+  assert.equal(s2.bring, 2); assert.equal(s2.rows.length, 2);
+  assert.deepEqual(s2.slots.map(s => s.owned).sort(), ['own-rattler-big-bite', 'own-super-nova']);
+  const s3 = A.firstBagSuggestion(P0);
+  assert.equal(s3.bring, 3); assert.equal(s3.rows.length, 3);
+  assert.deepEqual(s3.rows, A.advise(P0, { event: 'league', bring: 3 }).rows);
+  for (const r of s3.rows) assert.equal(ST.statusOf(P0.owned[r.ownedId]), 'inBag');
+});

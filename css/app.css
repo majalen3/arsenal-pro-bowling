@@ -1243,3 +1243,10 @@ html[data-alley="1"] .btn.ghost,html[data-alley="1"] .chip,html[data-alley="1"] 
 html[data-alley="1"] .card{border-width:2px;border-color:var(--line-2)}
 html[data-alley="1"] #qlFrames .frames,html[data-alley="1"] #qlFrames{font-size:1.08em}
 html[data-alley="1"] :focus-visible{outline-width:3px}
+
+/* v129 (Part B Phase 2) Suggested first bag on the Bag screen. Brand tokens only; no inline styles, no blur, no hover lift. */
+.fb-suggest .fb-list{margin:0;gap:8px}
+.fb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2)}
+.fb-row b{color:var(--text)}
+.fb-row .fb-role{color:var(--text-2);font-weight:700;text-align:right}
+.fb-row .muted{grid-column:1/-1;color:var(--text-2)}
