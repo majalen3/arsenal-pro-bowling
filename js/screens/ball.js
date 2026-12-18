@@ -102,7 +102,7 @@ function instanceEditor(own) {
   return h('details', { class:'tn-more', id:'ownEdit' }, h('summary', { text:'Name, weight, layout and surface for this copy' }),
     h('label', { class:'fld' }, h('span', { text:'Copy name' }), name), h('div', { class:'fld', id:'ownWeightFld' }, h('span', { text:'Ball weight' }), segmented('Ball weight', [['', 'Unknown'], ['16', '16 lb'], ['15', '15 lb'], ['14', '14 lb'], ['13', '13 lb'], ['12', '12 lb']], own.weight == null ? '' : String(own.weight), v => { own._w = v === '' ? null : +v; }, 'wide wrap'), h('p', { class:'small muted', id:'ownWeightHint', text: own.weight == null ? 'Weight unknown.' : own.weight + ' lb.' })), h('label', { class:'fld' }, h('span', { text:'Layout (as recorded, not modeled)' }), layout), h('label', { class:'fld' }, h('span', { text:'Your surface note (not factory specs)' }), finish),
     h('button', { class:'btn primary block', id:'ownSave', onclick:async () => { await add('ownedBall.edited', own.id, { fields:{ name:name.value.trim().slice(0,100) || own.name, weight: Object.prototype.hasOwnProperty.call(own, '_w') ? own._w : (own.weight == null ? null : own.weight), layout:layout.value === (typeof own.layout === 'string' ? own.layout : '') ? own.layout : layout.value.trim().slice(0,100), finish:finish.value.trim().slice(0,80) } }); toast('Saved for this physical copy.'); go(location.hash, { replace:true }); } }, 'Save this copy'),
-    h('button', { class:'btn ghost block', id:'ownCopy', onclick:async e => { e.currentTarget.disabled = true; const id = 'own-' + uuid(); await add('ownedBall.created', id, { catalogId:own.catalogId, name:(own.name || 'Ball') + ' (another copy)', status:'benched', weight:null, spec:own.spec || null }); toast('Another physical copy added; layout and weight are unknown.'); go('#/ball/' + id); } }, 'I own another copy of this model'),
+    h('button', { class:'btn ghost block', id:'ownCopy', onclick:async e => { e.currentTarget.disabled = true; const id = 'own-' + uuid(); await add('ownedBall.created', id, { catalogId:own.catalogId, name:(own.name || 'Ball') + ' (another copy)', status:'inBag', weight:null, spec:own.spec || null }); toast('Another physical copy added; layout and weight are unknown.'); go('#/ball/' + id); } }, 'I own another copy of this model'),
     h('button', { class:'btn danger ghost block', id:'ownDelete', onclick:() => deleteBall(own) }, 'Delete this ball'));
 }
 // Alpha fix 3 (v85): delete a ball (sold, cracked, added by mistake). Confirm, then Undo on the toast. It is a tombstone field
@@ -126,7 +126,7 @@ function keepToggle(P, own, b) {
     btn.replaceChildren(h('span', { html:icon('pin', on ? 'pin-on' : 'pin-off') }), `${ST.ALWAYS}: ${on ? 'on' : 'off'}`); };
   set(); btn.disabled = !can && !on;
   btn.onclick = async () => { const r = await KP.setKeep(own.id, !on); if (!r.ok) { toast(r.msg); return; } on = r.on; set(); toast(on ? `${b.name}: kept in tonight\u2019s bag.` : `${b.name}: no longer kept.`); };
-  return h('div', { class:'stack', id:'ballKeepRow' }, btn, !can && !on ? h('p', { class:'small muted', text:`${ST.label(own)}: set it back to Ready to bring or At home to keep it in a bag.` }) : null);
+  return h('div', { class:'stack', id:'ballKeepRow' }, btn, !can && !on ? h('p', { class:'small muted', text:`${ST.label(own)}: set it back to Ready to keep it in a bag.` }) : null);
 }
 function recordCard(P, own, b) {
   const row = (k, v, id) => [h('dt', { text:k }), h('dd', { id, text:v })];

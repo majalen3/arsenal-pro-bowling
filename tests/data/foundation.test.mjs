@@ -110,9 +110,9 @@ test('ambiguous legacy model results and service counts never appear as either p
 });
 
 import { advise } from '../../js/cc/advisor.js';
-test('a first empty bag can explicitly Bring only At-home copies without treating the whole catalog as packed',()=>{
+test('a fixed bag brings only the chosen Ready copy (a stored benched ball reads as Ready), not the whole catalog',()=>{
  const catalogId=balls[0].id,P={owned:{a:{id:'a',catalogId,status:'benched'},b:{id:'b',catalogId,status:'benched'}},shots:[],games:[],scores:[],aggregates:[]};
- assert.equal(advise(P).none,true);const a=advise(P,{fixed:{slots:['b']}});assert.deepEqual(a.slots,['b']);assert.equal(a.rows.length,1);assert.equal(a.rows[0].home,true);
+ assert.ok(!advise(P).none);const a=advise(P,{fixed:{slots:['b']}});assert.deepEqual(a.slots,['b']);assert.equal(a.rows.length,1);assert.equal(a.rows[0].home,undefined);
 });
 
 test('conflicting privacy metadata pauses every destination, including explicitly consented code',async()=>{

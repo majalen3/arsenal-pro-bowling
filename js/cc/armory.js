@@ -1,5 +1,5 @@
 // Armory (owner brief 2026-10-24): the Arsenal screen as a trophy room. Pure helpers, no DOM.
-// Shelves come from the owned balls (status is the user's own: inBag / benched / proShop / retired). Milestones come only
+// Shelves come from the owned balls (status is the user's own: inBag = Ready / proShop = Maintenance / retired; the old benched counts as Ready). Milestones come only
 // from games the bowler logged with frames (P.games / P.shots). Nothing is shown until it is earned, and nothing is invented.
 import { playOrder } from '../data/scoring.js';
 import { APP_NAME } from '../ui.js';
@@ -34,11 +34,11 @@ export function milestones(rec) {
   out.push({ id: 'n' + g, text: g === 1 ? 'First game logged' : `${g}+ games` });
   return out;
 }
-// Shelves: bag (in bag, highlighted), bench (benched + pro shop), hall (retired). Sorted by name inside each shelf.
+// Shelves: bag (Ready, highlighted), bench (Maintenance), hall (retired). Sorted by name inside each shelf.
 export function shelves(P, catOf) {
   const rec = records(P), out = { bag: [], bench: [], hall: [] };
   for (const [id, o] of Object.entries((P && P.owned) || {})) {
-    const cat = catOf ? catOf(o.catalogId) : null, st = o.status || 'inBag';
+    const cat = catOf ? catOf(o.catalogId) : null, st = o.status === 'proShop' || o.status === 'retired' ? o.status : 'inBag';
     const item = { id, catalogId: o.catalogId || null, cat, name: short(o.name || (cat && cat.name) || 'Ball'), ownedName: o.name || null, status: st, benchmark: !!o.benchmark,
       color: cat && cat.color || null, role: cat && cat.role || null, rec: rec[id] || null, earned: milestones(rec[id]) };
     (st === 'retired' ? out.hall : st === 'inBag' ? out.bag : out.bench).push(item);

@@ -1,5 +1,5 @@
 // v98: "Try <ball>" on the Strike line. Read-only engine comparison; picks a clearly better ball, stays silent on small margins,
-// ignores balls that are not Ready to bring, and never touches S.
+// ignores balls that are not Ready, and never touches S.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { balls } from '../../js/data.js';
@@ -41,12 +41,12 @@ test('a bigger gain does suggest: a ball that holds MIN_GAIN more small misses b
   assert.equal(r.id, 'own-ordnance-c4'); assert.ok(r.nowStrike && r.hold >= r.now + MIN_GAIN);
 });
 
-test('ignores At home, pro shop, retired and removed balls; a missing status counts as Ready to bring', () => {
+test('ignores Maintenance, retired and removed balls; a missing status or the old benched counts as Ready', () => {
   const owned = {
     'own-a': { status: 'inBag' }, 'own-b': { status: 'benched' }, 'own-c': { status: 'proShop' }, 'own-d': { status: 'retired' },
     'own-e': { status: 'inBag', removed: true }, 'own-f': {}, 'own-me': { status: 'inBag' },
   };
-  assert.deepEqual(readyIds(owned, 'own-me'), ['own-a', 'own-f']);
+  assert.deepEqual(readyIds(owned, 'own-me'), ['own-a', 'own-b', 'own-f']);
   assert.deepEqual(readyIds(null, 'x'), []);
 });
 

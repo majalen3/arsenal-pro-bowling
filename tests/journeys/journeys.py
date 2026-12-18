@@ -189,20 +189,20 @@ async def j02_home_prep(j):
         first = await j.ev("() => { const b = document.querySelector('#bagBody'); if (!b) return ''; const r = [...b.querySelectorAll('p,h2,button')].filter(e => e.getBoundingClientRect().top < innerHeight).map(e => e.textContent.trim()); return r.join(' | ').slice(0, 300); }")
         s.check(re.search(r'\b(tonight|pack|take|bring)\b', first, re.I), f'above the fold says what to pack tonight ("{first[:120]}")')
         n = len(re.findall(r'\d+', first)); s.check(n <= 12, f'<= 12 numbers above the fold ({n})')
-    async with j.step('Send a ball to the Pro shop (Status)', task='status', target_taps=3) as s:
+    async with j.step('Send a ball to Maintenance (Status)', task='status', target_taps=3) as s:
         await j.tap('#bagCare > summary'); await j.settle(200)   # C9: status and care is one tap away
         await j.wait('#bagCareBall')
         opt = await j.page.eval_on_selector('#bagCareBall', 'e => [e.value, e.selectedOptions[0].textContent]')
         j.state['statusBall'] = opt
         await j.tap('#bagCare [aria-label="Status"] [data-v="proShop"]'); await j.settle(400)
-        s.check(await j.page.get_attribute('#bagCare [aria-label="Status"] [data-v="proShop"]', 'aria-checked') == 'true', f'{opt[1]} is now Pro shop')
+        s.check(await j.page.get_attribute('#bagCare [aria-label="Status"] [data-v="proShop"]', 'aria-checked') == 'true', f'{opt[1]} is now Maintenance')
     async with j.step('Status carries to the Arsenal page', carry='status=proShop') as s:
         await j.nav('/bag'); await j.tap('#tabs a[href="#/arsenal"]'); await j.settle(); await j.audit('arsenal')
         # v74 (owner t129u): the grid tiles are picture + name only; the status shows on the shelves (one tap) and on the ball page
         await j.tap('#armShelvesD summary')
         if await j.page.locator('#armBench:not([open]) > summary').count(): await j.tap('#armBench > summary')
         txt = await j.text('#armory')
-        s.check(re.search(r'pro shop', txt, re.I), 'Arsenal shows the ball as at the pro shop')
+        s.check(re.search(r'maintenance', txt, re.I), 'Arsenal shows the ball under Maintenance')
     async with j.step('Status carries to Tonight (ball not suggested)', carry='status=proShop') as s:
         await j.nav('/tonight'); await j.settle()
         pick = (await tonight_line(j)).get('ball', ''); adv = await j.text('#tnAdvisor') if await j.page.locator('#tnAdvisor').count() else ''
@@ -211,7 +211,7 @@ async def j02_home_prep(j):
     async with j.step('Ball page shows the same Status', carry='status=proShop') as s:
         oid = j.state['statusBall'][0]
         await j.goto('/ball/' + oid.replace('own-', '')); await j.settle(500); await j.audit('ball')
-        txt = await j.text('.screen'); s.check(re.search(r'pro shop', txt, re.I), 'ball page says Pro shop')
+        on = await j.page.get_attribute('#ballStatus [data-v="proShop"]', 'aria-checked'); s.check(on == 'true', f'ball page Status shows Maintenance ({on})')
     async with j.step('Export the arsenal (file)', task='export', target_taps=3) as s:
         await j.nav('/me'); await j.settle()   # IA P2: shortest path is Me › Your data › Export my arsenal (also on Bag › All my balls, +1 tap)
         btn = j.page.locator('#moreExport, #arsExport').filter(has_text=re.compile(r'export', re.I))
@@ -704,8 +704,8 @@ async def j12_coach(j):
 # These steps are listed as "PENDING P1.x" in known_issues.json until the build lands; when one starts passing the run
 # prints it under "Known issues now passing" and the entry is deleted so the step guards from then on. Selectors are
 # by visible bowler words (IA_PLAN §4 glossary) and the event store, not by ids that do not exist yet.
-STATUS_WORDS = ['Ready to bring', 'At home', 'At the pro shop', 'Retired']   # 2026-11-10: inBag reads "Ready to bring"
-OLD_WORDS = re.compile(r'\b(Exclude[ds]?|Benched|Bench & pro shop|Bench and pro shop|Lock(ed)?|Hall of Fame)\b')
+STATUS_WORDS = ['Ready', 'Maintenance', 'Retired']   # BA-27 v122: three buttons; inBag reads "Ready", proShop "Maintenance"
+OLD_WORDS = re.compile(r'\b(Exclude[ds]?|Benched|At home|At the pro shop|Bench & pro shop|Bench and pro shop|Lock(ed)?|Hall of Fame)\b')
 ROLES = re.compile(r'Start ball|If it hooks early|If it stops hooking|For heavy oil|Spares?|Specs to add', re.I)
 
 def name_in(n, t):
@@ -739,9 +739,8 @@ async def click_text(j, s, pattern, scope='body'):
     await loc.first.click(); s.taps += 1; await j.settle(400); return True   # click scrolls and re-resolves itself (a screen that re-renders mid-scroll detached the element in CI)
 
 async def set_where(j, s, pattern):
-    """Ball page: open Where is it? then pick a status. Two taps."""
-    if not await click_text(j, s, r'Where is it:'): return False
-    return await click_text(j, s, pattern, '#statusSheet, .sheet, [role=dialog]')
+    """Ball page: tap one of the three Status buttons (#ballStatus). One tap."""
+    return await click_text(j, s, pattern, '#ballStatus')
 
 
 
@@ -753,7 +752,7 @@ async def j13_status(j):
     j.page.on('dialog', on_dialog)
     balls = await owned(j); names = await ball_names(j); j.state['owned'] = len(balls)
     tgt = next((b for b in balls if b['status'] == 'inBag'), None); j.state['ps'] = tgt and tgt['id']; j.state['psName'] = tgt and names.get(tgt['id'], '')
-    async with j.step('Status uses the four bowler words everywhere (no Exclude / Benched / Lock)') as s:
+    async with j.step('Status uses the three bowler words everywhere (no Exclude / Benched / At home / Lock)') as s:
         bad = {}
         for r in ('/arsenal', '/bag', '/tonight'):
             await j.nav(r); await j.settle(400); t = await visible_text(j)
@@ -761,28 +760,29 @@ async def j13_status(j):
             if m: bad[r] = m
         if tgt:
             await j.goto('/ball/' + tgt['id'].replace('own-', '')); await j.settle(500)
-            await click_text(j, s, r'Where is it:'); t = await visible_text(j)
-            m = sorted({x.group(0) for x in OLD_WORDS.finditer(t)}); s.check(all(w in t for w in STATUS_WORDS), 'ball page offers Ready to bring / At home / At the pro shop / Retired')
+            t = await j.text('#ballStatus')
+            m = sorted({x.group(0) for x in OLD_WORDS.finditer(t)}); s.check(all(w in t for w in STATUS_WORDS), 'ball page offers Ready / Maintenance / Retired as three buttons')
             if m: bad['/ball'] = m
-            await j.page.keyboard.press('Escape'); await j.settle(200)
+            hs = await j.data("() => [...document.querySelectorAll('#ballStatus button')].map(b => Math.round(b.getBoundingClientRect().height))")
+            s.check(len(hs) == 3 and min(hs) >= 44, f'the three Status buttons are >= 44 px tall ({hs})')
         s.check(not bad, f'no old Status words on screen ({bad})')
-    async with j.step('Set a ball to "At the pro shop" on its page in <= 2 taps', task='status', target_taps=2) as s:
-        ok = tgt and await set_where(j, s, r'^\s*At the pro shop\s*$')
+    async with j.step('Set a ball to Maintenance on its page in 1 tap', task='status', target_taps=2) as s:
+        ok = tgt and await set_where(j, s, r'^\s*Maintenance\s*$')
         st = next((b['status'] for b in await owned(j) if tgt and b['id'] == tgt['id']), None)
         s.check(ok and st == 'proShop', f'{j.state["psName"]} stored as proShop ({st})')
-    async with j.step('Without a reload, the builder leaves it out and says why ("At the pro shop")', carry='status=proShop') as s:
+    async with j.step('Without a reload, the builder leaves it out and says why ("Maintenance")', carry='status=proShop') as s:
         await j.nav('/bag'); await j.settle(500)
         await unfold(j, '#bagLeft', '#bagLeftAll')   # C9: Left out is folded; it lists the first few and the rest are one tap away
         why = await j.ev("n => { const re = /why not|left out/i; const sec = [...document.querySelectorAll('section, details, div')].find(e => re.test((e.querySelector('h2,h3,summary') || {}).textContent || ''));"
                          " return sec ? sec.innerText : ''; }", j.state['psName'])
         s.check(bool(why), 'a "Why not" / "Left out" section exists')
-        s.check(name_in(j.state['psName'], why) and re.search(r'pro shop', why, re.I), f'{j.state["psName"]} is listed there with "pro shop"')
+        s.check(name_in(j.state['psName'], why) and re.search(r'maintenance', why, re.I), f'{j.state["psName"]} is listed there with "Maintenance"')
         swap = await click_text(j, s, r'^\s*Swap\b')
         s.check(swap, 'a Swap button opens the eligible balls')
         offer = await j.ev("() => { const d = document.querySelector('.sheet, [role=dialog]'); return d ? d.innerText : ''; }") if swap else ''
-        # v99 (owner, 9 December 2026): Swap lists every owned ball not in tonight's bag except retired ones, so the pro shop ball is offered
-        # under "At the pro shop"; picking it marks it Ready to bring.
-        s.check(swap and name_in(j.state['psName'], offer) and 'At the pro shop' in offer, f'v99: Swap offers it under At the pro shop ("{offer[:80]}")')
+        # v99 (owner, 9 December 2026): Swap lists every owned ball not in tonight's bag except retired ones, so the Maintenance ball is offered
+        # under "Maintenance"; picking it marks it Ready.
+        s.check(swap and name_in(j.state['psName'], offer) and 'Maintenance' in offer, f'v99: Swap offers it under Maintenance ("{offer[:80]}")')
         if swap:   # close the sheet the way a bowler would (Cancel), so the next step starts from the tab bar
             if not await click_text(j, s, r'^\s*Cancel\s*$', '.sheet, [role=dialog]'): await j.page.keyboard.press('Escape')
     async with j.step('Tonight and the score pad ball chip never offer it', carry='status=proShop') as s:
@@ -795,15 +795,12 @@ async def j13_status(j):
             if await j.visible('#qlBallDone'): await j.tap('#qlBallDone')
         except Exception as e:
             s.check(False, f'ball chip list opened ({str(e)[:80]})')
-    async with j.step('"At home" balls are offered but tagged "grab from home"', carry='status=atHome') as s:
-        b2 = next((b for b in await owned(j) if b['status'] == 'inBag'), None); n2 = b2 and names.get(b2['id'], '')
-        ok = False
-        if b2:
-            await j.goto('/ball/' + b2['id'].replace('own-', '')); await j.settle(400); ok = await set_where(j, s, r'^\s*At home\s*$')
-        st = next((b['status'] for b in await owned(j) if b2 and b['id'] == b2['id']), None)
-        s.check(ok and st == 'benched', f'{n2} stored as At home (benched) ({st})')
+    async with j.step('Set it back to Ready in 1 tap (it is offered again)', task='status', target_taps=1) as s:
+        await j.goto('/ball/' + (j.state['ps'] or '').replace('own-', '')); await j.settle(400); ok = await set_where(j, s, r'^\s*Ready\s*$')
+        st = next((b['status'] for b in await owned(j) if tgt and b['id'] == tgt['id']), None)
+        s.check(ok and st == 'inBag', f'{j.state["psName"]} stored as Ready (inBag) ({st})')
         await j.nav('/bag'); await j.settle(400); await unfold(j, '#bagLeft', '#bagLeftAll'); t = await visible_text(j)   # C9: Left out is folded
-        s.check(re.search(r'grab from home', t, re.I), 'the builder tags it "grab from home"')
+        s.check(not re.search(r'grab from home|At home', t, re.I), 'no "grab from home" / "At home" wording on the builder')
     async with j.step('Retired: never offered, history kept') as s:
         b3 = next((b for b in await owned(j) if b['status'] == 'inBag'), None); n3 = b3 and names.get(b3['id'], '')
         if b3:
@@ -1121,8 +1118,8 @@ async def j21_suggest(j):
         s.check(hgt >= 44, f'Use it is {hgt} px tall')
         orb = await j.data("() => { const o = document.querySelector('#suggestRow .ball-orb'); return o ? o.style.getPropertyValue('--c') : ''; }")
         s.check(bool(orb), f'the orb carries the ball colour ({orb})')
-        home = await j.data("() => Object.values(window.__apData.projection().owned || {}).filter(o => !o.removed && o.status && o.status !== 'inBag').map(o => o.name || o.catalogId)")
-        s.check(not any(h and h.lower() in t.lower() for h in home), f'never suggests an At home ball ({home})')
+        home = await j.data("() => Object.values(window.__apData.projection().owned || {}).filter(o => !o.removed && o.status && o.status !== 'inBag' && o.status !== 'benched').map(o => o.name || o.catalogId)")
+        s.check(not any(h and h.lower() in t.lower() for h in home), f'never suggests a Maintenance or retired ball ({home})')
         want = re.search(r'Try (.+?):', t).group(1) if t else ''
         await j.tap('#suggestUse'); await j.settle(1200)
         now = await j.text('#ballBtn')

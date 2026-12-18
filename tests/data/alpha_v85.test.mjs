@@ -76,12 +76,12 @@ import * as BE from '../../js/cc/bagedit.js';
 import { advise } from '../../js/cc/advisor.js';
 import { isSpareBall } from '../../js/cc/bag.js';
 const own = (id, catalogId, status, name) => ({ id, catalogId, status, name });
-test('fix 7: Shake it up packs Ready to bring balls before At home ones', () => {
+test('fix 7: Shake it up packs Ready balls, never Maintenance or retired ones', () => {
   const P = { owned: { r1: own('r1', 'rattler-big-bite', 'inBag', 'Big Bite'), r2: own('r2', 'phaze-ii', 'inBag', 'Phaze II'),
-    h1: own('h1', 'hy-road-pearl', 'benched', 'Hy-Road'), h2: own('h2', 'ice-storm', 'benched', 'Ice Storm') }, bags: {}, shots: [], games: [], scores: [], aggregates: [] };
+    h1: own('h1', 'hy-road-pearl', 'proShop', 'Hy-Road'), h2: own('h2', 'ice-storm', 'retired', 'Ice Storm') }, bags: {}, shots: [], games: [], scores: [], aggregates: [] };
   let seed = 7; const rand = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   for (let i = 0; i < 20; i++) { const r = BE.shakeUp(P, { slots: [{ owned: 'h1' }, { owned: 'h2' }] }, 2, rand);
-    assert.deepEqual(r.ids.slice().sort(), ['r1', 'r2'], 'both Ready balls before any At home ball'); }
+    assert.deepEqual(r.ids.slice().sort(), ['r1', 'r2'], 'both Ready balls, no Maintenance or retired ball'); }
 });
 test('fix 7: a plastic / polyester ball is the spare, never "If it hooks early"', () => {
   assert.equal(isSpareBall({ name: 'Ice Storm' }, { cover: 'Polyester' }), true); assert.equal(isSpareBall({ name: 'My Spare Plastic' }), true);

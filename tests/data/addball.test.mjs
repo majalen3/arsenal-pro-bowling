@@ -133,7 +133,7 @@ test('live Hustle Ink (Wayback, older Storm layout): 15 lb row is 2.53 / 0.030, 
   assert.notEqual(A.fromLookup(res, 10).fields.rg.v, 2.53);
 });
 
-test('ownedEvent defaults a new ball to Ready to bring (inBag)', () => {
+test('ownedEvent defaults a new ball to Ready (inBag)', () => {
   const ev = A.ownedEvent({ id: 'x', brand: 'Storm', name: 'Phaze II' }, {}, { weight: 15, src: 'maker' });
   assert.equal(ev.status, 'inBag');
   assert.equal(ev.name, 'Storm Phaze II');

@@ -56,6 +56,7 @@ Measured and **not** adopted: a static tab bar in `index.html` (FCP -75 ms only;
 ## Budget changelog
 | Version | Change | Reason |
 |---|---|---|
+| v122 | CSS limit 101,900 -> 102,000 (measured 101,916); JS measured 1,269,181 (limit unchanged) | BA-27: the 3-button Status control needs a 44 px tap height (`.status-seg .seg-opt`, one rule). Removing the four-status copy and the "grab from home" code freed about 1.8 KB of JS |
 | v119 | JS limit 1,266,500 -> 1,271,000 (measured 1,270,545) | Sprint 4 P2-4: "How the lane model works" explainer page (text in the existing Learn module, no new module). Smallest round amount that fits. |
 | v118 | CSS 101,700 -> 101,900 (measured 101,818) | Sprint 4 A-3: Patterns contrast scrim |
 | v117 | CSS 101,200 -> 101,700 (measured 101,624) | Sprint 4 P2-2: wider desktop layout at 1024px+ (screens up to 1200px, Arsenal 5-across ball grid, Log Book / Insights / Me 2-column cards) |

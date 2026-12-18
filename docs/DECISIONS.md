@@ -739,6 +739,16 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Pricing page (roadmap P2-1) not built:** the addendum forbids price/tier claims before Phase 6 interviews. Left for the owner.
 - **Budget:** CSS +100 bytes (101,100 -> 101,200; measured 101,131).
 
+## Ball status: Ready, Maintenance, Retired — 10 December 2026 (America/Chicago), v122
+- **Decision (owner, BA-27):** three statuses in bowler words, every ball defaults to Ready. The ball page uses a 3-button segmented control (44 px buttons, brand tokens, not gold).
+- **Legacy mapping (decided from the code):** stored keys stay `inBag`, `proShop`, `retired`; labels are Ready, Maintenance, Retired. `benched` ("At home") is read as `inBag` (Ready) through `LEGACY` in `cc/status.js`, and a missing or unknown status is Ready. Nothing is rewritten or migrated in the event log, so old backups, exports and the API keep working, and no ball loses data. `benched` stays in `js/data/schema.js` BALL_STATUS and in the seed so old data still validates.
+- **`inBag` is a status, not bag membership.** I read the code: tonight's bag membership is `bag.slots`; `packedIds` was already "slots whose ball is Ready (inBag)". So no separate membership field is needed. Ready balls in the slots are packed; a ball moved to Maintenance or Retired leaves the packed list at once (as before for pro shop).
+- **Consequence, stated plainly:** "At home" used to mean "owned, but not in the advisor pool unless you swap it in". With At home folded into Ready, the advisor and builder pool is every Ready ball. The "grab from home" tag, the `fromHome` slot flag and the "Bring one from home" prompt are removed (old saved slots that carry `fromHome` are harmless). Owners who want a ball kept out of tonight's pool set it to Maintenance, or leave it out of the bag.
+- **Maintenance:** not offered for tonight's bag (as pro shop). In Swap, Maintenance balls are still listed (after Ready); picking one marks it Ready, as before.
+- **Excluded migration:** it now only clears a bag's old `excluded` list; At home is just Ready, so it no longer writes a status event.
+- **Tests:** unit test for the legacy mapping in `tests/data/status.test.mjs` (already claimed by its zone, so no zone entry change); e2e and journey tests use the new words.
+- **Budget:** CSS 101,900 -> 102,000 (measured 101,916) for the 44 px tap rule; JS unchanged (measured 1,269,181).
+
 ## How the lane model works page — 10 December 2026 (America/Chicago), v119
 - **Roadmap P2-4:** the Learn link "How the lane model works" pointed at Strike line itself. It now opens `#/learn/lane-model`, built in the existing Learn module (no new module, 130/130). Strike line > Details also links to it.
 - **Honesty:** the engine (`simulatePath`) does not read axis tilt, axis rotation or PAP; they are saved profile notes only. The page says this under "What it can’t know". The six presets, nearest-by-length mapping (Badger -> Shark), strike window and pocket % spreads on the page match the code. `simulatePath` untouched.

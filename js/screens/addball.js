@@ -1,6 +1,6 @@
 // #/add-ball (docs/TEAM_PROMPT_ADD_BALL.md). Type a name → catalogue match → maker-site lookup (server, allowlisted,
 // cached) → confirm every field with its source chip → engine card vs the benchmark on tonight's pattern → grid placement
-// → save as an owned ball Ready to bring (status key `inBag`). Nothing is saved until the user taps Add. Unknown fields read "spec TBD".
+// → save as an owned ball Ready (status key `inBag`). Nothing is saved until the user taps Add. Unknown fields read "spec TBD".
 import { catOf } from '../cc/cats.js';
 import { uuid } from '../data/schema.js';
 import { START } from '../engine.js';
@@ -152,7 +152,7 @@ export async function render() {
     catch (_) { toast('Could not save. Try again, or download a backup in Me.', { kind: 'bad' }); return false; }
     UX.count('ball.added'); UX.once('first.ball');
     st.justAdded = id; st.justAddedCat = data.catalogId; syncCount();
-    toast(`${data.name} added to your arsenal (Ready to bring, specs unverified).`, { actions: [
+    toast(`${data.name} added to your arsenal (Ready, specs unverified).`, { actions: [
       { label: 'Open', run: () => go('#/ball/' + id) },
       { label: 'Undo', run: async () => { await add('ownedBall.edited', id, { fields: { deleted: true } }); st.justAdded = null; st.justAddedCat = null; toast(`${data.name} removed.`); drawResults(); draw(); syncCount(); } }
     ] });
@@ -278,7 +278,7 @@ export async function render() {
     // ---- 4. grid placement against the balls in the bag
     const bag = currentBag(P);   // P1.1: the one saved bag
     const items = bag ? packedIds(P, bag).filter(id => id !== bag.spare && P.owned[id]).map(id => ({ ownedId: id, catalogId: P.owned[id].catalogId || null, name: P.owned[id].name }))
-      : Object.keys(P.owned).filter(id => (P.owned[id].status || 'inBag') === 'inBag').map(id => ({ ownedId: id, catalogId: P.owned[id].catalogId || null, name: P.owned[id].name }));
+      : Object.keys(P.owned).filter(id => !['proShop', 'retired'].includes(P.owned[id].status)).map(id => ({ ownedId: id, catalogId: P.owned[id].catalogId || null, name: P.owned[id].name }));
     const pl = A.placement(cat, items), dec = items.map(x => Object.assign({}, x, G.cellOf(x.catalogId)));
     const over = new Set(pl.overlaps.flatMap(o => [o.a, o.b]));
     const grid = h('div', { class: 'grid5', id: 'abGrid', role: 'group', 'aria-label': 'Where it lands: strength 5 to 1 by shape' },
@@ -304,7 +304,7 @@ export async function render() {
     const just = st.justAdded && st.justAddedCat === cat.id;
     detail.append(h('div', { class: 'card', id: 'abSaveCard' },
       h('button', { class: 'btn primary block', id: 'abSave', 'data-added': just ? '1' : null, disabled: st.saving || just ? true : null, onclick: () => save(fields, conflicts, cat, made) }, just ? 'Added \u2713' : (dup ? `Add another ${e.name}` : `Add ${e.name} to my arsenal`)),
-      h('p', { class: 'muted small', text: 'Saved as Ready to bring with the values above and their sources. Change its Status on its page or in Bag if you want it At home.' })));
+      h('p', { class: 'muted small', text: 'Saved as Ready with the values above and their sources. Change its Status on its page or in Bag for Maintenance or Retired.' })));
     if (st.lookState === 'found' || st.lookState === 'skip' || st.lookState === 'miss') setTimeout(() => { const b = detail.querySelector('#abSave'); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 0);
   }
   function typeCard() {
@@ -335,7 +335,7 @@ export async function render() {
     await add('ownedBall.created', id, data, { prov: made ? { kind: 'manufacturer', ref: made.source.ref, url: made.source.url } : { kind: 'user' } });
     UX.count('ball.added'); UX.once('first.ball');
     st.justAdded = id; st.justAddedCat = cat.id; st.saving = false; syncCount();
-    toast(`${e.name} added to your arsenal (Ready to bring).`, { actions: [
+    toast(`${e.name} added to your arsenal (Ready).`, { actions: [
       { label: 'Open', run: () => go('#/ball/' + id) },
       { label: 'Undo', run: async () => { await add('ownedBall.edited', id, { fields: { deleted: true } }); st.justAdded = null; st.justAddedCat = null; toast(`${e.name} removed.`); drawResults(); draw(); syncCount(); } }
     ] });

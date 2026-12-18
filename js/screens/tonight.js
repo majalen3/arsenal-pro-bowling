@@ -99,7 +99,7 @@ export async function render(o = {}) {
   function bagOf(P, s) {
     // P1.1: ONE saved bag. Tonight, the builder and the ball chip all read the latest bag.saved (status.js currentBag).
     const bags = Object.values(P.bags), bag = ST.currentBag(P);
-    // P1.3: only what is actually packed (status.js) — a ball moved to At home / the pro shop / Retired drops out at once.
+    // P1.3: only what is actually packed (status.js) — a ball moved to Maintenance / Retired drops out at once.
     const ids = bag ? ST.packedIds(P, bag) : Object.values(P.owned).filter(ST.inMyBag).map(o => o.id);
     // Alpha fix 7 (v85): a plastic / polyester ball is the spare ball even when the bag names none, so it is never offered as
     // a weaker hook option ("Spare Ball if it hooks early").
@@ -647,7 +647,7 @@ export async function render(o = {}) {
           openSwapSheet(P, mine, r.ownedId, { onPick: async (from, x) => {   // v99: the same sheet as Bag
             await swapIn(proj(), ST.currentBag(proj()) || mine, from.ownedId, x.ownedId);
             if (swapNeedsReady(x)) await add('ownedBall.edited', x.ownedId, { fields: { status: 'inBag' } });
-            toast(`${x.name} in, ${from.name} out.` + (swapNeedsReady(x) ? ` ${x.name} is now Ready to bring.` : ''));
+            toast(`${x.name} in, ${from.name} out.` + (swapNeedsReady(x) ? ` ${x.name} is now Ready.` : ''));
           } });
           return;
         }
@@ -656,7 +656,7 @@ export async function render(o = {}) {
       } }, 'Swap'));
       if (swapOpen === r.ownedId && !mine) li.append(h('div', { class: 'chips', role: 'group', 'aria-label': `Swap ${r.name} for` }, ...a.bench.map(x => h('button', { class: 'btn ghost', 'data-swap-to': x.ownedId, type: 'button', onclick: async () => {
         const m = Object.assign({}, prefs().advisor), e2 = Object.assign({}, m[ev]); e2.swaps = Object.assign({}, e2.swaps); for (const [k, v] of Object.entries(e2.swaps)) if (v === r.ownedId) delete e2.swaps[k];
-        e2.swaps[r.ownedId] = x.ownedId; m[ev] = e2; swapOpen = null; setPrefs({ advisor: m }); draw(); toast(`${x.name} in for ${r.name}.`); } }, x.home ? `${x.name} \u00b7 ${ST.HOME_TAG}` : x.name))));
+        e2.swaps[r.ownedId] = x.ownedId; m[ev] = e2; swapOpen = null; setPrefs({ advisor: m }); draw(); toast(`${x.name} in for ${r.name}.`); } }, x.name))));
       return li; }));
     // v72: Strike line is for the line; the bag's rows fold under one line of ball names (the Bag tab is the full builder).
     const rowsBox = h('details', { class: 'tn-more adv-rows', id: 'tnBagRows', open: bagRowsOpen || !!swapOpen, ontoggle: e => { bagRowsOpen = e.target.open; } },
@@ -670,7 +670,7 @@ export async function render(o = {}) {
       assumed ? h('p', { class: 'small muted', id: 'advOffset' }, 'Stand = laydown + 7 boards (offset 7 assumed). Set your own on Strike line.') : null));
     const n = a.rows.length;
     bagCard.append(h('div', { class: 'btn-grid' }, h('button', { class: 'btn primary', id: 'advPack', onclick: async () => {
-      const ids = a.slots.concat(a.spare ? [a.spare] : []), slots = ids.map(o => Object.assign({ owned: o, locked: !!(mine && (mine.slots.find(x => x.owned === o) || {}).locked) }, a.fromHome.includes(o) ? { fromHome: true } : {}));
+      const ids = a.slots.concat(a.spare ? [a.spare] : []), slots = ids.map(o => ({ owned: o, locked: !!(mine && (mine.slots.find(x => x.owned === o) || {}).locked) }));
       await add('bag.saved', ST.TONIGHT_BAG, { name: `${A.EVENTS[ev].label}`, format: BE.formatOfBring(bring), bring, slots, spare: a.spare || null, excluded: [], eventDate: (mine && mine.eventDate) || today(), source: 'advisor', event: ev, packedTs: Date.now() });
       const m = Object.assign({}, prefs().advisor), e2 = Object.assign({}, m[ev], { packedTs: Date.now(), swaps: {} }); m[ev] = e2; setPrefs({ advisor: m });
       await save({ bagId: ST.TONIGHT_BAG, pickId: a.A.ownedId }); UX.count('bag.built'); toast(`Packed: ${a.rows.map(r => r.name).join(', ')}.`); if (UX.once('first.bag')) setTimeout(() => import('../feedback.js').then(m => m.offerOptIn('bag')).catch(() => {}), 3000); } }, packed ? 'Packed \u2713 Pack again' : `Pack these ${n}`),

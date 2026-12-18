@@ -1,5 +1,14 @@
 # Changelog
 
+## Ball status is three buttons: Ready, Maintenance, Retired (BA-27) — 2026-12-10 America/Chicago; offline build v122
+- **Ball page:** the Status field is now a 3-button segmented control (`#ballStatus`: Ready / Maintenance / Retired), each button at least 44 px tall, one tap to change (was a button that opened a four-choice sheet). Brand tokens, not gold (class `status-seg`).
+- **Every ball defaults to Ready.** New balls, copies (`ownCopy`) and Add a ball save `inBag` (Ready). The old "At home" status is gone from the UI.
+- **Stored keys unchanged, nothing lost:** `inBag` = Ready, `proShop` = Maintenance, `retired`. When reading, the old `benched` (At home) counts as Ready (`LEGACY` map in `cc/status.js`). It is never written, so old backups, exports and the event log still load as they were.
+- **Maintenance balls are not offered for tonight's bag** (as pro shop balls were). Swap lists Ready then Maintenance; picking a Maintenance ball marks it Ready.
+- **Removed "grab from home":** the HOME_TAG label, the `fromHome` slot flag and the "Bring one from home" prompt are gone. Bag and Tonight copy, `whyNot`, the swap sheet and the empty-bag reasons use the new words.
+- **Behaviour note:** the advisor and builder now draw from every Ready ball. Before, balls marked At home were left out unless you swapped them in.
+- **Budget:** CSS 101,900 -> 102,000 (measured 101,916); JS measured 1,269,181 (limit unchanged). No new module. `simulatePath` untouched; engine equivalence 7500/0.
+
 ## Best line button on Strike line (BA-25) — 2026-12-10 America/Chicago; offline build v121
 - **Always-visible "Best line" button** (`#bestLine`, ghost style, 44 px tall) in the Strike line action row, next to the "Re-check" button (which still appears only when the line is dirty). Hidden for balls the model can't use, along with the rest of the lane grid.
 - It runs the same Forgiving sweep as Optimize. That sweep searches with tie 0 (highest pocket % only). The result carries the "estimate" label and shows "N% pocket (was M%)" when it moved the line. Undo stays.

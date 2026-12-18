@@ -53,9 +53,9 @@ export function betterBall({ current, candidates, base, eng = analyze }) {
   }
   return best;
 }
-// Owned-ball ids that are Ready to bring (status inBag; a missing status counts as inBag, like the Arsenal shelves). At home
-// (benched), At the pro shop, retired and removed balls are never suggested.
-export const readyIds = (owned, exceptId) => Object.entries(owned || {}).filter(([id, o]) => id !== exceptId && o && !o.removed && (o.status || 'inBag') === 'inBag').map(([id]) => id);
+// Owned-ball ids that are Ready (status inBag or the old benched; a missing status counts as Ready, like the Arsenal shelves).
+// Maintenance (proShop), retired and removed balls are never suggested.
+export const readyIds = (owned, exceptId) => Object.entries(owned || {}).filter(([id, o]) => id !== exceptId && o && !o.removed && o.status !== 'proShop' && o.status !== 'retired').map(([id]) => id);
 // One small cache per set of conditions: dragging back to a line already seen costs nothing.
 const cache = new Map();
 export function cached(key, fn) { if (cache.has(key)) return cache.get(key); const v = fn(); cache.set(key, v); if (cache.size > 40) cache.delete(cache.keys().next().value); return v; }

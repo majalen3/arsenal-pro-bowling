@@ -37,7 +37,7 @@ export async function render({ query } = {}) {
   const ft = sess.ft != null ? +sess.ft : HOUSE_ASSUMED.ft;
   const speed = num(b.speed) || START.speed, rev = num(b.rev) || START.rev;   // sim2 #1: the same release as Tonight's line (js/cc/line.js defaults)
   const relSrc = k => { const f = b[k]; return f && f.prov ? (f.prov.kind === 'device' ? ['device', 'measured · ' + (f.prov.label || 'LaneTrax')] : f.prov.ref === 'default' ? ['assumed', 'default (not entered)'] : ['user', 'your profile']) : ['assumed', 'assumed']; };
-  // balls: owned (not pro shop / retired) + the Lane ball; ?ball= picks one (Tonight link)
+  // balls: owned (not Maintenance / retired) + the Lane ball; ?ball= picks one (Tonight link)
   const owned = Object.values(P.owned || {}).filter(o => !['proShop', 'retired'].includes(o.status)).map(o => ballFor(o.id)).filter(Boolean);
   const requested = query?.get('ball') && ballFor(query.get('ball'));
   const list = [...new Map([app.ball, ...owned, ...owned.map(c => catOf(c.id)), requested].filter(Boolean).map(c => [ballKey(c), c])).values()];

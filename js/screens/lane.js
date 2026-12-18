@@ -206,7 +206,7 @@ export function render({ query } = {}) {
     import('../cc/suggest.js').then(Z => {   // loaded after the first paint, so the Strike line's cold start gains no module
       if (!el.isConnected || ballKey(app.ball) !== me) return;
       const P = proj(), mi = modelIn(), line = { release:mi.release, aim:mi.aim }, cands = [];
-      for (const id of Z.readyIds((P && P.owned) || {}, me)) {   // only balls marked Ready to bring
+      for (const id of Z.readyIds((P && P.owned) || {}, me)) {   // only balls marked Ready
         const c = ballFor(id); if (!c || !modelOK(c)) continue;
         const k = keptLine(id) || (c.legacyLineKey && keptLine(c.legacyLineKey));   // the ball's own kept line when it has one
         cands.push(k ? { id, cat:c, line:(({ release, aim }) => ({ release, aim }))(modelOf(+k.lay, +k.eyes)) } : { id, cat:c });   // no kept line: cc/suggest.js searches near the lane's line
