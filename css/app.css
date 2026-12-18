@@ -1228,3 +1228,18 @@ html[data-brand=wraith][data-theme=dark]{
 .rc-pb.rc-record{color:var(--accent-ink)}
 .rc-avg,.rc-hi,.rc-badge{color:var(--text-2)}
 .rc-next{color:var(--text);padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2)}
+
+/* v128 Part B Phase 1: Alley mode (Me > Appearance, <html data-alley="1">). Bigger scoring and main targets (56 px), stronger borders from existing tokens.
+   Brand tokens only; no inline styles, no hardcoded colours, no blur, no hover lift. Off by default, so the normal look is unchanged. */
+html[data-alley="1"] .ql-pad .btn,html[data-alley="1"] .ql-btns .btn,html[data-alley="1"] #qlEnd,html[data-alley="1"] #qlNext,html[data-alley="1"] #qlBall,html[data-alley="1"] #tnLeave,html[data-alley="1"] #tnStartBowl,html[data-alley="1"] .ql-ballpick .btn{min-height:56px}
+html[data-alley="1"] .ql-pad .seg-opt,html[data-alley="1"] .ql-hit .seg-opt{min-height:56px}
+html[data-alley="1"] .pins{max-width:264px;gap:6px}
+html[data-alley="1"] .pin{min-width:56px;min-height:56px;border-width:2px;border-color:var(--text-3);font-size:var(--fs-md)}
+html[data-alley="1"] .pin[aria-pressed=true]{border-color:var(--accent)}
+html[data-alley="1"] .tab,html[data-alley="1"] #tonightBody summary,html[data-alley="1"] .icon-btn{min-height:56px}
+html[data-alley="1"] .icon-btn{min-width:56px}
+html[data-alley="1"] .btn{border-width:2px}
+html[data-alley="1"] .btn.ghost,html[data-alley="1"] .chip,html[data-alley="1"] .seg{border-color:var(--text-3)}
+html[data-alley="1"] .card{border-width:2px;border-color:var(--line-2)}
+html[data-alley="1"] #qlFrames .frames,html[data-alley="1"] #qlFrames{font-size:1.08em}
+html[data-alley="1"] :focus-visible{outline-width:3px}
