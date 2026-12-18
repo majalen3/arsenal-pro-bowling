@@ -43,6 +43,13 @@
         "{base}"
       ]
     },
+    "offline": {
+      "label": "Forced-offline verification (offline_forced.py)",
+      "py": [
+        "tests/offline_forced.py",
+        "{base}"
+      ]
+    },
     "J02": {
       "label": "Journey J02 home prep",
       "journey": "J02"
@@ -681,7 +688,8 @@
       "browser": [
         "J11",
         "recov",
-        "found"
+        "found",
+        "offline"
       ],
       "entry": []
     },
