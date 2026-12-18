@@ -1,5 +1,16 @@
 # Changelog
 
+## Differentiate on the moat (Part B Phase 5) — 2026-12-18 America/Chicago; offline build v132
+- **Welcome** (`#/welcome`): under the existing value line, first-run now lists PinWraith's three strengths:
+  - "709 sourced oil patterns. The pattern library, each with its length, volume and ratio where published." (709 rows in `data/patterns-index.json`; all have length and ratio, 443 have volume.)
+  - "Bag reasoning that explains why. Tonight's bag comes with a reason for each ball, and "Why not the others?" says why the rest stay home."
+  - "An honest lane model. Strike line is a model, not a measurement. It compares with your imported sensor shots and marks specs that are estimated."
+- The same three points appear in Me > About and on `about.html` under "What PinWraith does differently".
+- Unchanged: tagline "Quiet approaches. Known angles.", signature "Nothing Unfinished.", the search-first flow, and the "Import a backup file" link. No competitor names and no new claims.
+- No new module (130/130). `simulatePath` untouched.
+- **Budget:** JS 1,303,000 -> 1,304,500 (measured 1,303,801); CSS 107,800 -> 108,300 (measured 108,014).
+- Cache `arsenal-pro-v132` / BUILD `v132`.
+
 ## The retention loop (Part B Phase 4) — 2026-12-18 America/Chicago; offline build v131
 - **Pattern of the week** on Patterns (`#/learn/patterns`): a compact card above the search with the pattern name, length, volume, ratio and series, and one tap opens its chart. `patternOfWeek()` in `js/patdata.js` picks it from the 709-pattern library by ISO week, so it is the same all week and for everyone. It prefers the 443 patterns that have length, volume and ratio.
 - **Optional Season goal** on My Bowler Card, just above the Trophy case: "Set a goal" opens an inline average field (50–300), with no modal. The goal is saved locally in `ap_prefs.seasonGoal`. Progress counts finished scored games and logged scores on non-practice nights, the same rule Insights uses. Examples: "Season goal: 195 league average · currently 185 across 2 league games (10 pins to go)." or "Goal reached: 198 league average across 15 league games." Quiet Edit goal / Clear goal buttons, both at least 44 px. Nothing is asked during games.
