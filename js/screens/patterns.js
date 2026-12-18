@@ -1,5 +1,5 @@
 import { h, icon, skeleton, emptyState } from '../ui.js';
-import { loadIndex, SOURCE } from '../patdata.js';
+import { loadIndex, SOURCE, patternOfWeek } from '../patdata.js';
 import { helpDot, withHelp } from './help.js';
 const st = { q:'', f:'all', n:60 };
 export function render() {
@@ -25,9 +25,17 @@ export function render() {
   }
   let t; search.oninput = () => { clearTimeout(t); t = setTimeout(() => { st.q = search.value; st.n = 60; draw(); }, 120); };
   drawChips();
+  const week = h('div', { id:'patWeekSlot' });
   const el = h('section', { class:'screen list-screen' },
-    h('header', { class:'appbar' }, h('h1', { class:'title' }, 'Patterns', helpDot('ln-oil', 'Lane oil'))),
+    h('header', { class:'appbar' }, h('h1', { class:'title' }, 'Patterns', helpDot('ln-oil', 'Lane oil'))), week,
     h('div', { class:'list-tools' }, search, chips, h('div', { class:'row pat-count' }, count, helpDot('ln-length', 'Pattern length'))), list,
     h('p', { class:'muted small source', text:`Data source: ${SOURCE}. Patterns are for reference; the lane model uses the nearest preset.` }));
-  return { el, title:'Patterns', mounted() { loadIndex().then(x => { all = x; draw(); }).catch(() => { list.innerHTML = ''; list.append(emptyState('Pattern library unavailable', 'Could not load patterns. Check your connection and try again.', { label:'Retry', run:() => location.reload() })); }); } };
+  return { el, title:'Patterns', mounted() { loadIndex().then(x => { all = x; draw();
+      const p = patternOfWeek(all); if (!p) return;   // v131: Pattern of the week
+      const bits = [p.ft != null ? `${p.ft} ft` : null, p.ml != null ? `${p.ml} ml` : null, p.ratio != null ? `${p.ratio}:1 ratio` : null].filter(Boolean).join(' · ');
+      week.replaceChildren(h('a', { class:'card pat-week', id:'patWeek', href:`#/pattern/${p.slug}` },
+        h('span', { class:'pat-week-k small', text:'Pattern of the week' }), h('span', { class:'pat-week-name', text:p.name }),
+        bits ? h('span', { class:'muted small', text:bits + (p.series ? ' · ' + p.series : '') }) : (p.series ? h('span', { class:'muted small', text:p.series }) : null),
+        h('span', { class:'pat-week-go small', text:'Open chart ›' })));
+    }).catch(() => { list.innerHTML = ''; list.append(emptyState('Pattern library unavailable', 'Could not load patterns. Check your connection and try again.', { label:'Retry', run:() => location.reload() })); }); } };
 }

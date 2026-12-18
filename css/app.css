@@ -1255,3 +1255,14 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .lane-hits{margin:var(--s2) 0 0;padding-top:var(--s2);border-top:1px solid var(--line)}
 .lane-hits p{margin:0}
 .lane-hits p + p{margin-top:2px}
+
+/* v131 (Part B Phase 4) Pattern of the week, Season goal. Tokens only; no inline styles, blur or hover lift. */
+.pat-week{display:grid;gap:2px;margin:0 var(--s4) var(--s3);min-height:var(--tap);text-decoration:none;color:var(--text)}
+.pat-week-k{color:var(--text-2);font-weight:700}
+.pat-week-name{font-weight:800;font-size:var(--fs-lg)}
+.pat-week-go{color:var(--accent-ink);font-weight:700}
+.sg-row{gap:var(--s2);flex-wrap:wrap}
+.sg-btn{min-height:var(--tap)}
+.sg-input{min-height:var(--tap)}
+.sg-text{margin:0}
+.sg-err:empty{display:none}

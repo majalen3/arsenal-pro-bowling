@@ -94,3 +94,29 @@ export function nextUp(P = {}) {
   if (!(P.surface || []).length) return { text:'Next up: note a surface change when you make one.', href:'#/bag' };
   return null;
 }
+
+// ---- v131 (Part B Phase 4): games logged with one ball since its last surface note or care entry (refresh / resurface / detox).
+// Uses the same game counting as ball health (P.health): quick-log games, logged scores and games-logged entries for this ball.
+export function gamesSinceCare(P, own) {
+  if (!P || !own) return null;
+  const copies = Object.values(P.owned || {}).concat(Object.values(P.ownedDeleted || {})).filter(o => o.catalogId === own.catalogId).length;
+  const keys = new Set([own.id]); if (copies <= 1 && own.catalogId) keys.add(own.catalogId);
+  const owned = P.owned || {}, byCat = {};
+  for (const [id, o] of Object.entries(owned)) if (o && o.catalogId) byCat[o.catalogId] = o.catalogId in byCat ? null : id;
+  const canon = b => (owned[b] ? b : byCat[b] || b);
+  const ts = [];
+  const use = (b, t, n = 1) => { if (b && (keys.has(b) || canon(b) === own.id)) for (let i = 0; i < n; i++) ts.push(t || 0); };
+  for (const g of P.games || []) for (const b of g.balls || []) use(b, g.ts);
+  for (const x of P.scores || []) if (x.ballId) use(x.ballId, x.ts);
+  for (const x of P.gamesLogged || []) if (x.ballId) use(x.ballId, x.ts, x.games | 0);
+  const care = [];
+  for (const s of P.surface || []) if (s.ballId && keys.has(s.ballId)) care.push(s.ts || 0);
+  for (const s of P.service || []) if (s.ballId && keys.has(s.ballId)) care.push(s.ts || 0);
+  const total = ts.length;
+  if (!care.length) {
+    if (!total) return null;
+    return { n: total, care: false, text: `${total} game${total === 1 ? '' : 's'} logged with this ball; no surface note yet.` };
+  }
+  const last = Math.max(...care), n = ts.filter(t => t > last).length;
+  return { n, care: true, text: `${n} game${n === 1 ? '' : 's'} logged since last surface note.` };
+}
