@@ -1,5 +1,16 @@
 # Changelog
 
+## Achievements trophy case (BA-29) — 2026-12-18 America/Chicago; offline build v126
+- **Trophy case on My Bowler Card** (`#/card`, `#bcTrophies`): earned badges first, then "Next up" (3) and the badges in progress with real progress bars from your history.
+- **9 achievements, no more:** 200 Club, 600 Series, Clean Machine, Split Decision, Turkey Hunter, 20 Over, 50 Games, Season Regular, First Bag Packed. The active set is capped at 9.
+- **Retroactive and silent:** the whole history is scored every time, so games logged before v126 count. The first evaluation records those badges without any popup or toast; later there are still no popups.
+- **Weekly streak is a rate:** weeks with a logged game divided by the weeks since your first logged week. A skipped week only lowers the rate; nothing breaks.
+- **Private:** stored only on this device (`pinwraith.achievements.v1`); no sharing, ranking or points. None of the do-not-build items (daily streaks, points, leaderboards, expiring badges, quests, loot, public profiles) were built.
+- **Splits** use the app's USBC Rule 2h check (`isSplit`): 6-10 is not a split; 9-10 and 8-10 are.
+- **Under the hood:** the `pwStats` adapter and evaluator live in `js/cc/card.js`; no new module (130/130). Styles use brand tokens only. `simulatePath` untouched.
+- **Budget:** JS 1,271,000 -> 1,279,000 (measured 1,278,210); CSS 102,200 -> 104,100 (measured 103,959).
+- Cache `arsenal-pro-v126` / BUILD `v126`.
+
 ## Sport pattern search, and Maintenance on one line (BA-26 Step 1) — 2026-12-18 America/Chicago; offline build v125
 - **Sport chip:** in Strike line > Pattern (Lane conditions), the Sport option now says "Search 700+ patterns". Tapping it opens a search of the 709-pattern library right in the sheet. Tapping a pattern saves its name, length, volume and ratio as tonight's pattern (the same fields Tonight's Pattern box writes), and sets Strike line to the nearest preset by length (`presetFor`). The Pattern chip then shows the pattern's name.
 - **Plain Sport preset:** a "Use the plain Sport preset (42 ft)" button keeps the old behaviour. Choosing any other preset clears the named pattern.

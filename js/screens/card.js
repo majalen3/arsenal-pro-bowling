@@ -107,6 +107,7 @@ export async function render() {
       sec('bcCons', 'Consistency (LaneTrax levels)', cons ? [h('dl', { class: 'kv' }, ...lvRow('Speed', cons.speed, 'avg impact'), ...lvRow('Revs', cons.rpm, 'avg'), ...lvRow('Arrows', cons.arrows, 'avg off'), ...lvRow('Spares', cons.conversion, 'conversion')), h('p', { class: 'muted small', text: 'LaneTrax levels speed and revs by how much they vary shot to shot (5 = tightest).' })] : null, 'Import a LaneTrax report to see speed, rev and accuracy consistency.'),
       sec('bcAcc', 'Accuracy and breakpoint', acc, 'Import a LaneTrax report for arrows, breakpoint and entry. Tag "First ball hit" in the game for pocket %.'),
       sec('bcSrc', 'Sources and thresholds', [figs.length ? h('ul', { class: 'plain small bc-src', id: 'bcFigSrc' }, ...figs.map(f => h('li', { text: `${f.label}: ${[f.src, f.n ? `${f.n} ${f.nUnit || ''}`.trim() : null].filter(Boolean).join(' \u00b7 ')}` }))) : null, h('ul', { class: 'plain small bc-src' }, ...Object.values(C.SRC).map(s => h('li', {}, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.label) : s.label, ` (${s.how})`)))], '')].filter(Boolean));   // Element.append(null) would print "null"
+    body.append(trophyCase(P));   // v126 (BA-29): private trophy case, evaluated from all history, silent on first install
     body.append(h('div', { class: 'btn-grid' }, h('a', { class: 'btn ghost', href: '#/results', id: 'bcToSessions' }, 'Log book'),
       figs.length ? h('button', { class: 'btn ghost', id: 'bcShare', onclick: () => sharePng(c, head, figs) }, 'Share as image') : h('a', { class: 'btn ghost', href: '#/import?kind=lanetrax', id: 'bcImport' }, 'Import LaneTrax')));
   }
@@ -114,4 +115,35 @@ export async function render() {
   draw();
   const offs = [on('data', drawKeep), on('profile', drawKeep)];
   return { el, title: 'My Bowler Card', destroy() { offs.forEach(f => f()); } };
+}
+
+// ---- v126 (BA-29): private trophy case. Earned badges + at most 9 in progress (closest first), "Next up" shows 3.
+// Nothing is shared, posted or ranked; no popups or toasts. The first evaluation records past badges silently.
+function achLoad() { try { return JSON.parse(localStorage.getItem(C.ACH_KEY)); } catch (e) { return null; } }
+function achSave(v) { try { localStorage.setItem(C.ACH_KEY, JSON.stringify(v)); } catch (e) { /* private mode: still shown, just not remembered */ } }
+const achDate = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
+const BUCKETS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
+function trophyCase(P) {
+  const stats = C.pwStats(P), r = C.pwEvaluate(stats, achLoad());
+  achSave(r.store);
+  const when = b => (r.store.ids[b.id] || {}).earnedAt;
+  const badge = (b, meta, cls) => h('li', { class: 'pw-badge ' + cls, 'data-badge': b.id },
+    h('span', { class: 'pw-badge-mark', 'aria-hidden': 'true', text: cls.includes('earned') ? '\u2713' : '\u25cb' }),
+    h('div', { class: 'pw-badge-body' }, h('b', { class: 'pw-badge-name', text: b.name }), h('span', { class: 'pw-badge-desc small', text: b.desc }), meta));
+  const earned = r.earned.slice().sort((a, b) => String(when(b)).localeCompare(String(when(a))));
+  const active = C.pwActiveSet(r.progress), next = active.slice(0, 3);
+  const rate = Math.round(C.pwSeasonRate(stats) * 100);
+  const prog = p => {
+    const b = p.badge, bucket = BUCKETS.filter(x => x <= p.pct).pop();
+    const txt = b.rate ? `${rate}% of ${stats.seasonWeeksElapsed} week${stats.seasonWeeksElapsed === 1 ? '' : 's'}` : b.goal === 1 ? (p.value ? 'Almost' : 'Not yet') : `${Math.floor(p.value)} of ${b.goal}${b.unit ? ' ' + b.unit : ''}`;
+    return badge(b, h('div', { class: 'pw-prog' }, h('progress', { class: `pw-bar pw-p${bucket}`, max: '100', value: String(p.pct), 'aria-label': `${b.name}: ${p.pct}%` }), h('span', { class: 'pw-prog-t small', text: txt })), 'pw-badge--progress');
+  };
+  return h('details', { class: 'card bc-more pw-case', id: 'bcTrophies', open: true },
+    h('summary', {}, 'Trophy case ', h('span', { class: 'pw-count', id: 'pwCount', text: `${earned.length} earned` })),
+    h('p', { class: 'small muted pw-private', id: 'pwPrivate', text: 'Private: only on this device. Past games count too.' }),
+    stats.seasonWeeksElapsed ? h('p', { class: 'small pw-rate', id: 'pwRate' }, h('b', { text: `Weekly streak: ${rate}%` }), ` of ${stats.seasonWeeksElapsed} week${stats.seasonWeeksElapsed === 1 ? '' : 's'} this season logged (${stats.leagueWeeksLogged}). A skipped week only lowers the rate.`) : null,
+    earned.length ? h('ul', { class: 'pw-grid', id: 'pwEarned', 'aria-label': 'Earned badges' }, ...earned.map(b => badge(b, h('span', { class: 'pw-badge-when small', text: (r.store.ids[b.id] || {}).retro ? 'From games logged earlier' : `Earned ${achDate(when(b))}` }), 'pw-badge--earned')))
+      : h('p', { class: 'small muted pw-empty', text: 'No badges yet. Every game you log counts, including games you logged before.' }),
+    next.length ? h('p', { class: 'pw-next', id: 'pwNext' }, h('b', { text: 'Next up: ' }), next.map(p => p.badge.rate ? `${p.badge.name} ${Math.round(C.pwSeasonRate(stats) * 100)}% of weeks` : `${p.badge.name} ${p.pct}%`).join(' \u00b7 ')) : null,
+    active.length ? h('ul', { class: 'pw-grid', id: 'pwActive', 'aria-label': 'In progress' }, ...active.map(prog)) : null);
 }

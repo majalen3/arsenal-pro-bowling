@@ -142,3 +142,112 @@ test('v114 league-game Insights verification: one complete league game (192) sho
   const Pr = C.lastGames(project(base().concat(mk('test-sess-pr114', 'practice'))));
   assert.equal(Pr, null, 'the same game as practice stays out of Insights');
 });
+
+// ---- v126 (BA-29): achievements trophy case
+import { stateOf as achState } from '../../js/cc/quicklog.js';
+// frames as notation: X strike, 9/ spare, 9- open, 9 misses. leaves: the pins left by a non-strike first ball (default: highest pins).
+function achGame(ev, sid, game, frames, ts, leaves = {}) {
+  const throws = [];
+  frames.forEach((fr, i) => { const f = i + 1; let k = 0;
+    for (const ch of fr) {
+      const st = achState(throws), facing = st.standing.slice(); let down, leave;
+      if (ch === 'X') { down = 10; leave = []; }
+      else if (ch === '/') { down = facing.length; leave = []; }
+      else if (ch === '-') { down = 0; leave = facing; }
+      else { down = +ch; leave = (k === 0 && leaves[f]) ? leaves[f] : facing.slice(down); }
+      k++;
+      const th = { sessionId: sid, game, frame: f, roll: st.roll, down, leave, foul: false }; throws.push(th);
+      ev.push(mkEvent('shot.logged', sid, th, { ts: ts++ }));
+    } });
+  return ts;
+}
+const SPARES = ['9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/9'];   // 190, clean
+const OPENS = ['9-', '9-', '9-', '9-', '9-', '9-', '9-', '9-', '9-', '9-'];    // 90
+function achHistory() {
+  const ev = []; let t = 100;
+  const night = (sid, date, extra = {}) => ev.push(mkEvent('session.created', sid, Object.assign({ kind: 'tonight', date }, extra), { ts: t++ }));
+  night('a1', '2026-10-05', { centerId: 'c1' });
+  t = achGame(ev, 'a1', 1, ['X', 'X', 'X', '9/', '9/', '9/', '9/', '9/', '9/', '9/9'], t);          // turkey, clean-ish  (strikes then spares)
+  t = achGame(ev, 'a1', 2, SPARES, t);
+  t = achGame(ev, 'a1', 3, OPENS, t);
+  night('a2', '2026-10-12');
+  ev.push(mkEvent('game.logged', 'a2', { sessionId: 'a2', game: 1, score: 205, date: '2026-10-12' }, { ts: t++ }));
+  ev.push(mkEvent('game.logged', 'a2', { sessionId: 'a2', game: 2, score: 150, date: '2026-10-12' }, { ts: t++ }));
+  night('a3', '2026-10-26');
+  t = achGame(ev, 'a3', 1, ['7-', '9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/9'], t, { 1: [7, 10] });   // 7-10 missed
+  t = achGame(ev, 'a3', 2, ['8/', '9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/9'], t, { 1: [8, 10] });   // 8-10 split converted
+  return ev;
+}
+test('v126 pwStats adapter reads real local history: games, series, strikes, clean games, splits, weeks, centers, bags', () => {
+  const P = project(seedEvents().concat(achHistory()));
+  const s = C.pwStats(P, '2026-11-02');
+  assert.equal(s.games, 7, '5 pin-scored games + 2 typed totals');
+  assert.equal(s.highGame, 212, 'the turkey + spares game');
+  assert.ok(s.highSeries > 0 && s.highSeries <= 3 * 205, 'best 3 consecutive games in one session');
+  assert.equal(s.totalStrikes, 3);
+  assert.equal(s.turkeyCount, 1);
+  assert.equal(s.splitConversions, 1, '8-10 converted; 7-10 missed');
+  assert.equal(s.has710Split, false);
+  assert.ok(s.cleanGames >= 2, 'spare games with no opens are clean');
+  assert.equal(s.leagueWeeksLogged, 3, 'weeks of Oct 5, Oct 12, Oct 26');
+  assert.equal(s.seasonWeeksElapsed, 5, 'Oct 5 week through Nov 2 week');
+  assert.equal(s.centersVisited, 1);
+  assert.equal(s.bagsPacked, 2);
+  assert.ok(s.ballsOwned >= 1);
+  const empty = C.pwStats(project([]), '2026-11-02');
+  assert.equal(empty.games, 0); assert.equal(empty.highGame, 0); assert.equal(C.pwSeasonRate(empty), 0);
+});
+test('v126 weekly streak is a rate over season weeks, never a daily chain', () => {
+  assert.equal(C.pwSeasonRate({ leagueWeeksLogged: 9, seasonWeeksElapsed: 10, byeWeeks: 0 }), 0.9);
+  assert.equal(C.pwSeasonRate({ leagueWeeksLogged: 8, seasonWeeksElapsed: 10, byeWeeks: 1 }), 8 / 9, 'byes do not count against you');
+  assert.equal(C.pwSeasonRate({ leagueWeeksLogged: 3, seasonWeeksElapsed: 2 }), 1, 'capped at 100%');
+  const P = project(achHistory());
+  const a = C.pwStats(P, '2026-11-02'), b = C.pwStats(P, '2026-11-16');
+  assert.equal(a.leagueWeeksLogged, b.leagueWeeksLogged);
+  assert.ok(C.pwSeasonRate(b) < C.pwSeasonRate(a), 'a skipped week lowers the rate');
+  assert.ok(C.pwSeasonRate(b) > 0, 'nothing breaks or resets to zero');
+  const badge = C.ACH_BADGES.find(x => x.id === 'season-rate-90');
+  assert.equal(Math.round(badge.metric({ leagueWeeksLogged: 9, seasonWeeksElapsed: 10 })), 90);
+});
+test('v126 retroactive and silent on first install; later unlocks are reported once', () => {
+  const P = project(seedEvents().concat(achHistory()));
+  const stats = Object.assign(C.pwStats(P, '2026-10-26'), { highGame: 205 });
+  const first = C.pwEvaluate(stats, null, 1000);
+  assert.equal(first.silent, true);
+  assert.deepEqual(first.newlyEarned, [], 'past games light up without a burst of unlocks');
+  const ids = first.earned.map(b => b.id);
+  for (const id of ['game-200', 'clean-1', 'split-1', 'bag-first']) assert.ok(ids.includes(id), id + ' earned from past games');
+  assert.ok(Object.values(first.store.ids).every(x => x.retro === true));
+  const again = C.pwEvaluate(stats, JSON.parse(JSON.stringify(first.store)), 2000);
+  assert.equal(again.silent, false); assert.deepEqual(again.newlyEarned, []);
+  const later = C.pwEvaluate(Object.assign({}, stats, { games: 50 }), again.store, 3000);
+  assert.deepEqual(later.newlyEarned.map(b => b.id), ['games-50']);
+  assert.equal(later.store.ids['games-50'].retro, false);
+  const kept = C.pwEvaluate(Object.assign({}, stats, { games: 0 }), later.store, 4000);
+  assert.ok(kept.store.ids['games-50'], 'an earned badge never expires');
+});
+test('v126 active set is at most 9, unearned and closest first; catalogue is 9 and private', () => {
+  assert.ok(C.ACH_BADGES.length <= 9);
+  assert.equal(C.ACH_ACTIVE_MAX, 9);
+  const many = Array.from({ length: 30 }, (_, i) => ({ id: 'x' + i, fam: 'T', name: 'x' + i, desc: 'Did x', metric: s => s.v, goal: 100 }));
+  const r = C.pwEvaluate({ v: 10 }, null, 1, many);
+  const act = C.pwActiveSet(r.progress);
+  assert.equal(act.length, 9);
+  assert.equal(C.pwActiveSet(r.progress, 50).length, 9, 'callers cannot raise the cap');
+  const prog = [{ badge: { id: 'a' }, pct: 20, done: false }, { badge: { id: 'b' }, pct: 80, done: false }, { badge: { id: 'c' }, pct: 100, done: true }, { badge: { id: 's', secret: true }, pct: 90, done: false }];
+  assert.deepEqual(C.pwActiveSet(prog).map(p => p.badge.id), ['b', 'a']);
+  const src = readFileSync(new URL('../../js/screens/card.js', import.meta.url), 'utf8');
+  assert.ok(!/share|leaderboard|points/i.test(src.slice(src.indexOf('function trophyCase'))), 'trophy case is private: no share, rank or points');
+});
+test('v126 split rule (USBC 2h): head pin down and a pin down between or immediately ahead of standing pins; [6,10] never counts, [9,10] is a split', async () => {
+  const { isSplit } = await import('../../js/data/scoring.js');
+  for (const l of [[6, 10], [2, 4, 5, 8], [1, 2, 10], [10], [3, 6, 10]]) assert.equal(isSplit(l), false, l.join('-') + ' is not a split');
+  for (const l of [[7, 10], [8, 10], [9, 10], [5, 6], [4, 5], [3, 10]]) assert.equal(isSplit(l), true, l.join('-') + ' is a split');
+  const count = (leaves, second) => { const ev = [mkEvent('session.created', 'sp', { kind: 'tonight', date: '2026-11-02' }, { ts: 1 })];
+    achGame(ev, 'sp', 1, [leaves.ch, '9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/9'], 10, { 1: leaves.pins }); return C.pwStats(project(ev)).splitConversions; };
+  assert.equal(count({ ch: '8/', pins: [6, 10] }), 0, 'converted 6-10 is a spare, not a split conversion');
+  assert.equal(count({ ch: '8-', pins: [6, 10] }), 0);
+  assert.equal(count({ ch: '8/', pins: [9, 10] }), 1, 'converted 9-10 (pin 6 down, ahead of both) is a split conversion');
+  assert.equal(count({ ch: '8/', pins: [8, 10] }), 1);
+  assert.equal(count({ ch: '8-', pins: [8, 10] }), 0, 'a missed split is not a conversion');
+});
