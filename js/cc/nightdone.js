@@ -3,6 +3,8 @@
 // so reopening never brings it back); while the screen stays open it can be used or dismissed with Not now. Native share sheet only.
 import { h } from '../ui.js';
 import { prefs, setPrefs } from '../store.js';
+import { nightRecap } from './card.js';
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 export function nightDoneCard(P, id, seen, redraw) {
   const ses = id && P && P.sessions[id]; if (!ses || !ses.ended) return null;
   const games = (P.games || []).filter(gm => gm.sessionId === id && gm.complete).sort((x, y) => x.game - y.game), tot = games.map(gm => gm.score).filter(x => x != null);
@@ -13,8 +15,21 @@ export function nightDoneCard(P, id, seen, redraw) {
   const shareRow = canShare ? h('div', { class: 'btn-grid share-row', id: 'tnShareOffer' },
     h('button', { class: 'btn ghost', id: 'tnShareNight', onclick: async () => { seen.done.add(id); try { await navigator.share({ title: 'My bowling night', text: `Bowled ${line}.` }); } catch (e) {} redraw(); } }, 'Share this night'),
     h('button', { class: 'btn ghost', id: 'tnShareSkip', onclick: () => { seen.done.add(id); redraw(); } }, 'Not now')) : null;
-  return h('div', { class: 'card', id: 'tnNightDone', role: 'status' }, h('h2', { class: 'card-title', text: 'Night saved' }), h('p', { id: 'tnNightLine', text: line }),
+  const R = nightRecap(P, id);
+  return h('div', { class: 'card rc', id: 'tnNightDone', role: 'status' }, h('h2', { class: 'card-title', text: 'Night saved' }),
+    R ? recapBlock(R) : h('p', { id: 'tnNightLine', text: line }),
     h('a', { class: 'btn block', id: 'tnNightResults', href: '#/session/' + encodeURIComponent(id) }, 'Open the night \u203a'),
     h('div', { class: 'btn-grid' }, h('a', { class: 'btn ghost', id: 'tnNightNote', href: '#/session/' + encodeURIComponent(id) + '?note=1' }, 'Add an adjustment note'), h('a', { class: 'btn ghost', id: 'tnNightExport', href: '#/session/' + encodeURIComponent(id) + '?export=1' }, 'Export series')),
     shareRow);
+}
+
+function recapBlock(R) {
+  return h('div', { class: 'rc-body', id: 'rcRecap' },
+    h('p', { class: 'rc-hero', id: 'rcHero' }, h('span', { class: 'rc-num', text: String(R.hero) }), h('span', { class: 'rc-hero-l', text: R.heroLabel })),
+    h('p', { class: 'small muted rc-line', id: 'tnNightLine', text: R.line }),
+    h('p', { class: 'rc-pb' + (R.pb.record ? ' rc-record' : ''), id: 'rcPB', text: R.pb.text }),
+    R.vsAvg != null ? h('p', { class: 'small rc-avg', id: 'rcAvg', text: `${R.isSeries ? 'Series' : 'Total'} ${R.total}: ${R.vsAvg === 0 ? 'right on' : plural(Math.abs(R.vsAvg), 'pin') + (R.vsAvg > 0 ? ' over' : ' under')} ${R.avg * R.games} (${R.games} × your ${R.avg} average from earlier nights).` }) : null,
+    R.highlights.length ? h('p', { class: 'small rc-hi', id: 'rcHi', text: R.highlights.join(' \u00b7 ') }) : null,
+    R.earnedTonight.length ? h('p', { class: 'small rc-badge', id: 'rcEarned', text: (() => { const E = R.earnedTonight, shown = E.slice(0, 3).join(', ') + (E.length > 3 ? ` and ${E.length - 3} more` : ''); return R.earlierNights ? `Badge${E.length > 1 ? 's' : ''} earned tonight: ${shown}. In your private Trophy case on My Bowler Card.` : `From your logged games: ${shown}${E.length > 1 ? ' badges' : ' badge'}. In your private Trophy case on My Bowler Card.`; })() }) : null,
+    R.target ? h('p', { class: 'small rc-next', id: 'rcNext', text: R.target.text }) : null);
 }

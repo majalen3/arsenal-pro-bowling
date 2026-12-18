@@ -1,3 +1,12 @@
+## Post-night recap — 18 December 2026 (America/Chicago), v127
+- **Source:** the handoff names the post-night recap as the next step after achievements ("personal-best proximity + one next target", research rank #1) but ships no recap code. `upgrades.js`/`.css` hold unrelated fixes and visual extras (glass cards, hover lift, confetti), which were not used because they conflict with the design rules. The recap was built on the existing "Night saved" card (`js/cc/nightdone.js`), which already appears only after End night.
+- **Placement:** logic `nightRecap(P, id)` in `js/cc/card.js` (pure, node-testable); rendering in `js/cc/nightdone.js`. No new JS module.
+- **PB proximity:** best 3-game series within a night for nights of 3+ games; otherwise the high game. Compared with earlier nights only.
+- **Next target:** one line, the closest unearned badge from the private trophy case (v126), computed from history up to that night.
+- **Earned tonight:** badges earned with this night that were not earned without it, shown as one text line on the recap. No popup or toast, nothing mid-game.
+- **Design:** one hero number, no animation, no new gold (a new best uses the accent text colour), token-based `.rc-*` classes, no inline styles.
+- **Found while testing:** a `plural` helper rename broke the recap render (`rcPlural is not defined`); caught in the local browser check and fixed before pushing.
+
 ## Achievements trophy case — 18 December 2026 (America/Chicago), v126
 - **Placement:** the private trophy case is on My Bowler Card (`#/card`). The adapter (`pwStats`), evaluator (`pwEvaluate`, `pwActiveSet`) and the 9-badge catalogue are in `js/cc/card.js`; the renderer is in `js/screens/card.js`. No new JS module (cap 130/130).
 - **Catalogue capped at 9:** the prototype's 36 badges were cut to 9 that the local data can support honestly: 200 Club, 600 Series, Clean Machine, Split Decision, Turkey Hunter, 20 Over, 50 Games, Season Regular (weekly rate), First Bag Packed. Secrets, honours, team and state badges are left out.

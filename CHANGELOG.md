@@ -1,5 +1,16 @@
 # Changelog
 
+## Post-night recap (BA-30) — 2026-12-18 America/Chicago; offline build v127
+- **After End night**, the "Night saved" card in the Log book is now a recap. It leads with one hero number (the series for 3+ games, otherwise the game or total).
+- **Personal-best proximity:** "Series 554, 76 pins off your best series (630)", "New best series…" when tonight beats it, or the high game for nights under 3 games. Only earlier nights count, so reopening an old night does not compare it with later ones.
+- **Context:** the series against your average from earlier nights, strikes, spare chances made and clean games.
+- **Badges earned tonight** are listed once, on the recap only (at most 3 names), pointing to the private Trophy case. No popups.
+- **One next target:** the closest unearned badge in the private Trophy case, as of that night.
+- **Only when the night ends:** nothing new appears during scoring. No animation, no gold added, no inline styles.
+- **Under the hood:** recap logic `nightRecap` in `js/cc/card.js`, rendering in `js/cc/nightdone.js`. No new module (130/130). `simulatePath` untouched.
+- **Budget:** JS 1,279,000 -> 1,286,000 (measured 1,285,056); CSS 104,100 -> 104,900 (measured 104,827).
+- Cache `arsenal-pro-v127` / BUILD `v127`.
+
 ## Achievements trophy case (BA-29) — 2026-12-18 America/Chicago; offline build v126
 - **Trophy case on My Bowler Card** (`#/card`, `#bcTrophies`): earned badges first, then "Next up" (3) and the badges in progress with real progress bars from your history.
 - **9 achievements, no more:** 200 Club, 600 Series, Clean Machine, Split Decision, Turkey Hunter, 20 Over, 50 Games, Season Regular, First Bag Packed. The active set is capped at 9.
