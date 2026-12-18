@@ -1250,3 +1250,8 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .fb-row b{color:var(--text)}
 .fb-row .fb-role{color:var(--text-2);font-weight:700;text-align:right}
 .fb-row .muted{grid-column:1/-1;color:var(--text-2)}
+
+/* v130 (Part B Phase 3) logged-shot feedback inside Strike line Details. Tokens only. */
+.lane-hits{margin:var(--s2) 0 0;padding-top:var(--s2);border-top:1px solid var(--line)}
+.lane-hits p{margin:0}
+.lane-hits p + p{margin-top:2px}

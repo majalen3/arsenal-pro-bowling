@@ -24,7 +24,7 @@ import { SYNC_LOCAL } from '../cc/protect.js';   // v107 P1-1
 import { ready, proj } from '../hub.js';
 import { lineFor, standOf, keepLine, keptLine } from '../cc/line.js';
 import { modelOf } from '../cc/geom.js';
-import { releaseSource, specSource, pathSummary, aboutAngle } from '../cc/provenance.js';
+import { releaseSource, specSource, pathSummary, aboutAngle, loggedHits } from '../cc/provenance.js';
 import * as UX from '../cc/ux.js';   // Now items 4/5: S1 Lane variant flag + on-device counts
 import { openNight } from '../cc/night.js';
 import { presetFor } from '../cc/model.js';
@@ -117,6 +117,7 @@ export function render({ query } = {}) {
         h('figure', { class:'deck-fig deck-fig-detail' }, deckCv),
         h('details', { class:'deck-how', id:'deckHow' }, h('summary', { text:'How the pin deck works' }), h('div', { id:'deckHowBody' }), h('p', { class:'deck-cap', id:'deckCap' })),
         h('a', { class:'btn ghost block', id:'laneModelHow', href:'#/learn/lane-model' }, 'How the lane model works'),   // v119 P2-4
+        h('div', { class:'small lane-hits', id:'laneHits', hidden:true }),   // v130: logged-shot feedback vs the model (filled after data loads; hidden under 3 hits)
         moreBox, inlineTune)));
   let tune = null;
   const lane = createLane(canvas, { onAdjust:ch => adjust(ch), lefty:isLefty, aimBox:aimLayer(patNow), eyes:target });
@@ -318,6 +319,15 @@ export function render({ query } = {}) {
   const seedLine = () => { if (seedShared()) seeded = true; atOpen = snapSig(); showRecheck(); };
   const keepMoved = () => { if (seeded) keepShared(); };
   ready().then(seedLine).catch(() => {});
+  // v130 (Part B Phase 3): read-only readout of the bowler's logged first-ball hits for this ball, inside Details only, from 3 hits up.
+  ready().then(() => {
+    const box = el.querySelector('#laneHits'); if (!box) return;
+    const P = proj(), b = app.ball, r = loggedHits(P, b);
+    if (!r) { box.hidden = true; return; }
+    const nm = String(b.name || 'this ball').replace(/^(Radical|Storm|Hammer|900 Global|Columbia 300|Roto Grip|Motiv|Brunswick|Ebonite|Track|DV8)\s+/, '');
+    box.hidden = false;
+    box.replaceChildren(h('p', { class:'small', id:'laneHitsCounts', text:`Your logged shots with ${nm}: ${r.pocket} pocket, ${r.high} high, ${r.light} light.` }), h('p', { class:'small muted', id:'laneHitsNote', text:r.note }));
+  }).catch(() => {});
   const AUTO_KEY = 'ap_strike_auto';
   const autoMark = () => { try { sessionStorage.setItem(AUTO_KEY, optKey()); } catch (e) {} };
   const alreadyAuto = () => { try { return sessionStorage.getItem(AUTO_KEY) === optKey(); } catch (e) { return false; } };
