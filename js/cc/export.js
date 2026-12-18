@@ -3,7 +3,7 @@
 // the bowler's own Status, the saved bag, and games the bowler logged with frames. Nothing is estimated or filled in.
 import { records, milestones, TEAM } from './armory.js';
 import * as ST from './status.js';
-const GROUPS = ST.STATUS;   // In my bag, At home, At the pro shop, Retired (the four bowler words)
+const GROUPS = ST.STATUS;   // Ready, Maintenance, Retired (the three bowler words)
 const pad = n => String(n).padStart(2, '0');
 const day = ts => { if (!(Number.isFinite(+ts) && +ts > 0)) return ''; const d = new Date(+ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };   // the bowler's local date
 const num = v => (v == null || v === '' ? null : v);

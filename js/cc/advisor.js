@@ -38,7 +38,7 @@ export function roleWords(rows) {
 // "Recent rule changes", search excerpt). Below it, results are shown but labelled "app estimate".
 export const MIN_GAMES = 21;
 export const MIN_SRC = { label: 'USBC Rule 319a: 21 games', url: 'https://bowl.com/welcome/recent-rule-changes' };
-// P1.3: the advisor picks from In my bag; Swap also offers At home (tagged "grab from home"). Labels live in status.js.
+// P1.3: the advisor picks from Ready balls. Labels live in status.js.
 export const AVAILABLE = o => ST.inMyBag(o);
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
 const short = n => String(n || '').replace(/^(Radical|Storm|Hammer|900 Global|Columbia 300|Roto Grip|Motiv)\s+/, '');
@@ -89,8 +89,8 @@ export function advise(P, opts = {}) {
     return { ownedId: o.id, catalogId: o.catalogId || null, name: o.name || (c && c.name) || 'Unknown ball', benchmark: !!o.benchmark, status: ST.statusOf(o), note: o.note || '', finish: o.finish || 'factory', cat: c }; };
   const pool = Object.values(P.owned || {}).filter(ST.offered).map(itemOf), owned = pool.filter(AVAILABLE);
   if (!owned.length && !(opts.fixed?.slots || []).some(id => pool.some(o => o.ownedId === id))) {
-    const home = Object.values(P.owned || {}).filter(o => ST.statusOf(o) === 'benched').length;
-    const reason = home ? `You have ${home} ball${home === 1 ? '' : 's'} marked At home, so the bag preview has nothing to pack yet. Open a ball and set Status to Ready to bring \u2014 one tap.` : 'Add a ball first. A new ball starts as Ready to bring, so it shows in the bag preview right away.';
+    const away = Object.values(P.owned || {}).filter(o => ST.statusOf(o) === 'proShop').length;
+    const reason = away ? `You have ${away} ball${away === 1 ? '' : 's'} in Maintenance, so the bag preview has nothing to pack yet. Open a ball and set Status to Ready \u2014 one tap.` : 'Add a ball first. A new ball starts as Ready, so it shows in the bag preview right away.';
     return { none: true, reason };
   }
   const pat = opts.pattern || null, stage = 'fresh';
@@ -133,8 +133,8 @@ export function advise(P, opts = {}) {
     return `${lv}: other shape, same strength.`;
   };
   const rows = order.map(x => { const role = roleOf(x), e = ev[x.id];
-    return { ownedId: x.id, catalogId: x.catalogId, name: short(x.name), role, level: x.level, ang: x.ang, home: (pool.find(o => o.ownedId === x.id) || {}).status === 'benched', reason: reasonOf(x, role), confidence: confidenceOf(e), evidence: evidenceText(short(x.name), e), warning: warningFor({ ownedId: x.id, catalogId: x.catalogId, cat: x.cat, name: x.name }, all, opts.health) }; });
-  if (spareId) { const s = pool.find(o => o.ownedId === spareId); rows.push({ ownedId: s.ownedId, catalogId: s.catalogId, name: short(s.name), role: 'spare', level: levelOf(s.cat), home: s.status === 'benched', plastic: !!(s.cat && /polyester|plastic/i.test(s.cat.coverstock || s.cat.cover || '')), reason: 'Straight at spares (3-6-9).', confidence: confidenceOf(ev[s.ownedId]), evidence: evidenceText(short(s.name), ev[s.ownedId]), warning: null }); }
+    return { ownedId: x.id, catalogId: x.catalogId, name: short(x.name), role, level: x.level, ang: x.ang, reason: reasonOf(x, role), confidence: confidenceOf(e), evidence: evidenceText(short(x.name), e), warning: warningFor({ ownedId: x.id, catalogId: x.catalogId, cat: x.cat, name: x.name }, all, opts.health) }; });
+  if (spareId) { const s = pool.find(o => o.ownedId === spareId); rows.push({ ownedId: s.ownedId, catalogId: s.catalogId, name: short(s.name), role: 'spare', level: levelOf(s.cat), plastic: !!(s.cat && /polyester|plastic/i.test(s.cat.coverstock || s.cat.cover || '')), reason: 'Straight at spares (3-6-9).', confidence: confidenceOf(ev[s.ownedId]), evidence: evidenceText(short(s.name), ev[s.ownedId]), warning: null }); }
   roleWords(rows);
   // A → B → C: weaker first (lanes break down as the night goes), then stronger if they never hook.
   const weaker = order.filter(x => x !== A && x.level != null && lvA != null && x.level < lvA).sort((a, b) => b.level - a.level);
@@ -145,10 +145,9 @@ export function advise(P, opts = {}) {
   const levels = [...new Set(order.map(x => x.level).filter(x => x != null))].sort((a, b) => b - a);
   const anyEnough = rows.some(x => x.confidence.key === 'measured'), anyData = rows.some(x => x.confidence.key !== 'spec');
   const why = `${strike.length} strike ball${strike.length === 1 ? '' : 's'} covering level${levels.length === 1 ? '' : 's'} ${levels.join('\u2013') || 'unknown'} around demand ${d.demand}${spareId ? ', plus a spare ball' : ''}; ${anyEnough ? 'order uses your results.' : anyData ? `results shown, but under ${MIN_GAMES} games they don\u2019t re-order the bag.` : 'based on specs + your release, no results logged yet.'}`;
-  const change = pat ? `${MIN_GAMES}+ logged games with a ball, a lane-condition change, or a ball at the pro shop.` : `Setting the pattern (now an assumed ${HOUSE_ASSUMED.ft} ft house shot), ${MIN_GAMES}+ logged games with a ball, or a ball at the pro shop.`;
+  const change = pat ? `${MIN_GAMES}+ logged games with a ball, a lane-condition change, or a ball in maintenance.` : `Setting the pattern (now an assumed ${HOUSE_ASSUMED.ft} ft house shot), ${MIN_GAMES}+ logged games with a ball, or a ball in maintenance.`;
   return { event: opts.event || 'league', E, bring, demand: d, rows, plan, A: A ? { ownedId: A.id, catalogId: A.catalogId, name: short(A.name), cat: A.cat } : null, line: ml, slots: strike.map(x => x.ownedId), spare: spareId,
-    why, change, noData: !anyData, fromHome: all.filter(x => x.status === 'benched').map(x => x.ownedId),
-    bench: pool.filter(o => !ids.includes(o.ownedId) && o.ownedId !== spareId).map(o => ({ ownedId: o.ownedId, name: short(o.name), level: levelOf(o.cat), home: o.status === 'benched' })),
+    why, change, noData: !anyData,    bench: pool.filter(o => !ids.includes(o.ownedId) && o.ownedId !== spareId).map(o => ({ ownedId: o.ownedId, name: short(o.name), level: levelOf(o.cat) })),
     // "Why not this ball?" for every owned ball left out (status.js, the same words as the ball page and the builder).
     left: Object.values(P.owned || {}).filter(o => !ids.includes(o.id) && o.id !== spareId).map(itemOf).map(o => Object.assign({ ownedId: o.ownedId, name: short(o.name), status: o.status },
       ST.whyNot(o, { bag: strike, demand: d.demand, health: opts.health, size: strike.length + (spareId ? 1 : 0) }))), src: { min: MIN_SRC, tag: SRC.tag } };

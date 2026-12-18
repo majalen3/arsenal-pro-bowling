@@ -12,10 +12,10 @@ test('Bring defaults count the spare; bringOf accepts any whole number incl. 7, 
   assert.deepEqual(Object.fromEntries(Object.entries(A.EVENTS).map(([k, e]) => [k, e.bring])), { league: 3, tournament: 6, practice: 3, newCenter: 3, sport: 6 });
   assert.equal(A.bringOf('7'), 7); assert.equal(A.bringOf(2.6), 3); assert.equal(A.bringOf(0), null); assert.equal(A.bringOf('x'), null); assert.equal(A.bringOf(99), 20);
 });
-test('advise(bring) sizes the bag incl. the spare; capped by what is In my bag', () => {
+test('advise(bring) sizes the bag incl. the spare; capped by what is Ready', () => {
   for (const n of [2, 3, 4, 6]) assert.equal(A.advise(P0, { event: 'league', bring: n }).rows.length, n, `bring ${n}`);
   const inBag = Object.values(P0.owned).filter(ST.inMyBag).length;
-  assert.equal(A.advise(P0, { event: 'league', bring: 7 }).rows.length, inBag);
+  assert.equal(A.advise(P0, { event: 'league', bring: inBag + 1 }).rows.length, inBag);
   assert.equal(A.advise(P0, { event: 'league', bring: 3 }).rows.at(-1).role, 'spare');
 });
 test('role words: one Start ball, spare reads Spares, every row has a label and one line', () => {
@@ -29,10 +29,10 @@ test('fixed: the saved bag is used as-is (no refill), filtered to offered balls'
   assert.deepEqual(a.rows.map(r => r.ownedId).sort(), ids.slice().sort());
 });
 test('formatOfBring', () => { assert.deepEqual([2, 3, 4, 6, 7].map(BE.formatOfBring), ['league3', 'league3', 'league4', 'tournament6', 'custom']); });
-test('swap: replacement takes the slot; At home ball tagged fromHome; no id/ts leak', () => {
+test('swap: replacement takes the slot; a legacy benched (Ready) ball can come in; no id/ts or fromHome leak', () => {
   const bag = P0.bags['bag-league'], d = BE.swap(P0, bag, 'own-hy-road-pearl', 'own-guru-supreme');
   assert.equal(d.id, undefined); assert.equal(d.ts, undefined);
-  const s = d.slots.find(x => x.owned === 'own-guru-supreme'); assert.ok(s && s.fromHome); assert.ok(!d.slots.some(x => x.owned === 'own-hy-road-pearl'));
+  const s = d.slots.find(x => x.owned === 'own-guru-supreme'); assert.ok(s && s.fromHome === undefined && s.locked === false); assert.ok(!d.slots.some(x => x.owned === 'own-hy-road-pearl'));
   assert.equal(d.spare, bag.spare);
 });
 // Live eval 2026-11-10: Bring used to swap a packed ball out (once the only ball with specs). Bring is now additive.
@@ -81,13 +81,13 @@ test('fromAnswer keeps 📌 Always bring and sets format from bring', () => {
   const d = BE.fromAnswer(P0, bag, { slots: a.rows.filter(r => r.role !== 'spare').map(r => r.ownedId), spare: a.rows.find(r => r.role === 'spare').ownedId }, { bring: 3, event: 'league' });
   assert.ok(d.slots.find(s => s.owned === 'own-rattler-big-bite').locked); assert.equal(d.format, 'league3'); assert.equal(d.bring, 3);
 });
-test('a fresh arsenal (every ball At home) still fills Bring N, as "grab from home"; Ready balls go first', () => {
+test('a fresh arsenal (every ball Ready, some stored as the old benched) fills Bring N; Maintenance balls are never added', () => {
   const P = evalArsenal(); for (const id of Object.keys(P.owned)) P.owned[id].status = 'benched';
   const r = BE.resize(P, { id: ST.TONIGHT_BAG, slots: [], spare: null }, 3);
-  assert.equal(r.size, 3); assert.equal(r.added[0], 'own-super-nova', 'the ball with specs first'); assert.ok(r.data.slots.every(s => s.fromHome));
-  assert.equal(ST.packedIds(P, r.data).length, 3, 'packed means packed: At-home slots count');
-  P.owned['own-zz-3'].status = 'inBag';
-  assert.equal(BE.resize(P, { id: 'b', slots: [], spare: null }, 1).added[0], 'own-zz-3', 'Ready to bring before At home');
+  assert.equal(r.size, 3); assert.equal(r.added[0], 'own-super-nova', 'the ball with specs first'); assert.ok(r.data.slots.every(s => s.fromHome === undefined));
+  assert.equal(ST.packedIds(P, r.data).length, 3, 'packed means packed: every slot is a Ready ball');
+  P.owned['own-zz-3'].status = 'proShop';
+  assert.ok(!BE.resize(P, { id: 'b', slots: [], spare: null }, 20).added.includes('own-zz-3'), 'Maintenance is never added');
 });
 // Shake it up (owner t120): random-but-sensible, same size, Keep in bag stays, differs when possible, small arsenals are fine.
 const seq = xs => { let i = 0; return () => xs[i++ % xs.length]; };
@@ -131,20 +131,20 @@ test('Keep in bag survives Bring-size changes and Suggest again (resize + fromAn
 });
 
 // v99 (owner, 9 December 2026): Swap lists every owned ball not in tonight's bag, except retired ones.
-test('v99 swapPlan: all owned balls not in tonight\'s bag are listed, grouped Ready to bring, At home, At the pro shop', () => {
+test('v99 swapPlan: all owned balls not in tonight\'s bag are listed, grouped Ready, Maintenance', () => {
   const P = structuredClone(P0);
   P.owned['own-shop'] = { id: 'own-shop', name: 'Shop ball', catalogId: 'guru-supreme', status: 'proShop' };
   P.owned['own-legacy'] = { id: 'own-legacy', name: 'Older ball (no status)', catalogId: 'hy-road' };
   P.owned['own-retired'] = { id: 'own-retired', name: 'Old retired ball', catalogId: 'hy-road', status: 'retired' };
   const bag = P.bags['bag-league'], packed = new Set(ST.packedIds(P, bag));
   const plan = BE.swapPlan(P, bag, 'own-hy-road-pearl');
-  const listed = plan.mine.concat(plan.home, plan.shop).map(x => x.ownedId);
+  const listed = plan.mine.concat(plan.shop).map(x => x.ownedId);
   const want = Object.keys(P.owned).filter(id => id !== 'own-hy-road-pearl' && !packed.has(id) && P.owned[id].status !== 'retired');
   assert.deepEqual([...listed].sort(), want.sort(), 'every owned ball not in tonight\'s bag, retired excluded');
-  assert.ok(plan.mine.includes(plan.mine.find(x => x.ownedId === 'own-legacy')), 'a legacy ball with no status is Ready to bring');
-  assert.ok(plan.shop.some(x => x.ownedId === 'own-shop'), 'At the pro shop is listed, last');
+  assert.ok(plan.mine.includes(plan.mine.find(x => x.ownedId === 'own-legacy')), 'a legacy ball with no status is Ready');
+  assert.ok(plan.shop.some(x => x.ownedId === 'own-shop'), 'Maintenance is listed, last');
   assert.ok(!listed.includes('own-retired'));
-  assert.ok(plan.mine.every(x => x.status === 'inBag') && plan.home.every(x => x.status === 'benched'));
+  assert.ok(plan.mine.every(x => x.status === 'inBag') && plan.shop.every(x => x.status === 'proShop') && plan.home === undefined);
   assert.equal(plan.empty, false);
 });
 
@@ -152,10 +152,10 @@ test('v99 swapPlan: the spare row lists every other ball too (no spare-only filt
   const plan = BE.swapPlan(P0, P0.bags['bag-league'], 'own-ice-storm');
   assert.equal(plan.spareSwap, true);
   assert.equal(plan.empty, false);
-  assert.ok(plan.mine.concat(plan.home).some(x => x.ownedId === 'own-super-nova'), 'a hook ball is offered for the spare');
+  assert.ok(plan.mine.some(x => x.ownedId === 'own-super-nova'), 'a hook ball is offered for the spare');
 });
 
-test('v99 swap: a hook ball, an At home ball or a pro shop ball can take the spare slot; a retired ball cannot', () => {
+test('v99 swap: a hook ball, a Ready ball or a Maintenance ball can take the spare slot; a retired ball cannot', () => {
   const P = structuredClone(P0);
   P.owned['own-shop'] = { id: 'own-shop', name: 'Shop ball', catalogId: 'guru-supreme', status: 'proShop' };
   P.owned['own-retired'] = { id: 'own-retired', name: 'Old retired ball', catalogId: 'hy-road', status: 'retired' };

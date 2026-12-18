@@ -39,10 +39,10 @@ test('B14 checks on the reported T6: overlap warns, benchmark in the middle, spa
   assert.equal(c.length, 10); assert.deepEqual(w, []);
   assert.match(c[0].text, /benchmark, in the middle/);
 });
-test('B15 checks: no spare, benchmark at the top, USBC check for Rack Attack, pro shop blocked', () => {
+test('B15 checks: no spare, benchmark at the top, USBC check for Rack Attack, Maintenance blocked', () => {
   const c = G.checks([BB, C4, DR, Object.assign({}, HRP, { status: 'proShop' }), RACK], null, { format: 'league3' }), w = n => c.find(x => x.n === n);
   assert.equal(w(1).warn, true); assert.match(w(1).text, /strongest/);
-  assert.equal(w(2).warn, true); assert.equal(w(9).warn, true); assert.match(w(9).text, /pro shop/);
+  assert.equal(w(2).warn, true); assert.equal(w(9).warn, true); assert.match(w(9).text, /in maintenance/);
   assert.equal(w(10).warn, true); assert.match(w(10).text, /Rack Attack/);
 });
 test('B16 check 7: spare polyester does not count as reactive control; known pearl does', () => {
@@ -93,5 +93,5 @@ test('B20 care rules: urethane detox off; Hammer has resurface only', () => {
 test('B21 pack list: role → ball → why; blocked listed with a reason', () => {
   const r = G.packList([BB, SN, HRP, Object.assign({}, C4, { status: 'proShop' })], ICE, {});
   assert.deepEqual(r.rows.map(x => x.role), ['Stronger', 'Benchmark', 'Ball', 'Spare']);
-  assert.deepEqual(r.blocked, [{ name: 'c4', why: 'at the pro shop' }]);
+  assert.deepEqual(r.blocked, [{ name: 'c4', why: 'in maintenance' }]);
 });

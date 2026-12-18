@@ -6,9 +6,8 @@ import { catOf } from './cats.js';
 import { isSpareBall, cellOf } from './bag.js';
 export const formatOfBring = n => n <= 3 ? 'league3' : n === 4 ? 'league4' : n === 6 ? 'tournament6' : 'custom';
 const base = bag => { const nb = Object.assign({ slots: [], spare: null, excluded: [] }, bag); delete nb.id; delete nb.ts; nb.slots = (bag && bag.slots || []).map(s => Object.assign({}, s)); return nb; };
-const home = (P, id) => ST.statusOf(P.owned[id]) === 'benched';
 const lvl = (P, id) => levelOf(catOf((P.owned[id] || {}).catalogId));
-const slotFor = (P, id, locked = false) => Object.assign({ owned: id, locked }, home(P, id) ? { fromHome: true } : {});
+const slotFor = (P, id, locked = false) => ({ owned: id, locked });
 // Fit line for a swap candidate, vs the ball coming out (spare involved: role note from the catalog cover).
 const fam = c => { const v = String((c && (c.cover || c.coverstock)) || ''); return /polyester|plastic/i.test(v) ? 'p' : /reactive|\b(solid|pearl|hybrid)\b/i.test(v) && !/urethane/i.test(v) ? 'r' : /urethane/i.test(v) ? 'u' : null; };
 export function swapEffect(from, to) {
@@ -31,7 +30,7 @@ export function swapEffect(from, to) {
   return 'Same strength and shape: little changes.';
 }
 
-// v99: Swap lists every owned ball not in tonight's bag, except retired ones. Groups: Ready to bring, At home, At the pro shop.
+// v99: Swap lists every owned ball not in tonight's bag, except retired ones. Groups: Ready, Maintenance.
 export const swapOffered = o => !!o && ST.statusOf(o) !== 'retired';
 export function swapPlan(P, bag, fromId) {
   const from = ST.itemOfOwned(P, fromId); if (!from) return null;
@@ -40,18 +39,17 @@ export function swapPlan(P, bag, fromId) {
   const list = Object.keys(P.owned || {}).map(id => ST.itemOfOwned(P, id)).filter(x => x && x.ownedId !== fromId && !packed.has(x.ownedId) && swapOffered(P.owned[x.ownedId]));
   const row = x => Object.assign({}, x, { effect: swapEffect(from, x) });
   const mine = list.filter(x => x.status === 'inBag').map(row);
-  const home = list.filter(x => x.status === 'benched').map(row);
   const shop = list.filter(x => x.status === 'proShop').map(row);
   const nameSort = (a, b) => (a.name || '').localeCompare(b.name || '');
-  mine.sort(nameSort); home.sort(nameSort);
+  mine.sort(nameSort);
   return {
     from, spareSwap, title: spareSwap ? `Swap spare · ${from.name}` : `Swap ${from.name}`,
-    mine, home, shop, empty: !list.length,
+    mine, shop, empty: !list.length,
     emptyText: 'Every other ball you own is already in tonight’s bag, or retired.'
   };
 }
 
-// Swap one ball for another (the replacement takes the slot; "grab from home" when it is At home).
+// Swap one ball for another (the replacement takes the slot).
 // Swapping the spare only accepts another spare ball and keeps the spare role; a hook ball is a no-op.
 export function swap(P, bag, fromId, toId) {
   const nb = base(bag);
@@ -73,12 +71,11 @@ export function bringIn(P, bag, id, bring) {
   return { data: nb, out: null, grew: size > bring ? size : null };
 }
 const modeled = (P, id) => lvl(P, id) != null;
-// Balls Bring N and Suggest again may add, not yet packed: Ready to bring first, then At home (packed as "grab from home"; new
-// balls start Ready to bring; At home still fills a bag as grab-from-home); within each, the ones with specs first, then by name.
+// Balls Bring N and Suggest again may add, not yet packed (Ready balls only): the ones with specs first, then by name.
 export function readyIds(P, except = []) {
-  const name = id => String((P.owned[id] || {}).name || id), home = id => ST.statusOf(P.owned[id]) === 'benched' ? 1 : 0;
+  const name = id => String((P.owned[id] || {}).name || id);
   return Object.keys(P.owned || {}).filter(id => ST.offered(P.owned[id]) && !except.includes(id))
-    .sort((a, b) => (home(a) - home(b)) || (modeled(P, b) - modeled(P, a)) || name(a).localeCompare(name(b)));
+    .sort((a, b) => (modeled(P, b) - modeled(P, a)) || name(a).localeCompare(name(b)));
 }
 // Bring N (the size control) never silently reshuffles: going up keeps every packed ball and adds (the advisor's picks first,
 // then other Ready balls); going down takes out balls without specs first and never the last ball with specs, the spare or a
@@ -108,7 +105,7 @@ export function topUp(P, answer, n, current = []) {
   return out;
 }
 // Shake it up (owner t120 "need a random or shake it up function"): a different random-but-sensible bag of the same size from the
-// balls the bowler owns and can bring (Ready to bring, then At home as "grab from home"). Kept balls (Keep in bag) always stay; at
+// balls the bowler owns and can bring (Ready). Kept balls (Keep in bag) always stay; at
 // least one ball with specs stays in, the spare stays the spare when any is available; the exact same set is avoided when another one exists. Pure: rand is
 // injectable for tests. Nothing leaves the arsenal; the caller keeps the previous bag for Undo. → { data, ids, added, removed, same }.
 export function shakeUp(P, bag, n, rand = Math.random) {
@@ -120,14 +117,10 @@ export function shakeUp(P, bag, n, rand = Math.random) {
   const shuffle = xs => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const key = ids => ids.slice().sort().join('|'), cur = key(now);
   let ids = null;
-  // Alpha fix 7 (v85): Ready to bring balls come first; At home balls only fill what Ready balls cannot (first 24 tries), and
-  // only when no other all-Ready mix exists does a shake pull one from home (the last 8 tries).
-  const ready = free.filter(id => !home(P, id)), atHome = free.filter(id => home(P, id));
   for (let t = 0; t < 32; t++) {
-    const order = t < 24 ? shuffle(ready).concat(shuffle(atHome)) : shuffle(free);
-    let pick = kept.concat(order.slice(0, size - kept.length));
+    let pick = kept.concat(shuffle(free).slice(0, size - kept.length));
     if (anyModel && !pick.some(id => modeled(P, id))) {   // keep one ball the app can place
-      const ms = free.filter(id => modeled(P, id)), m = shuffle(ms.filter(id => !home(P, id)))[0] || shuffle(ms)[0], out = pick.filter(id => !kept.includes(id)).pop();
+      const ms = free.filter(id => modeled(P, id)), m = shuffle(ms)[0], out = pick.filter(id => !kept.includes(id)).pop();
       if (m && out) pick = pick.filter(id => id !== out).concat([m]);
     }
     ids = pick; if (key(pick) !== cur) break;

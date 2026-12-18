@@ -66,16 +66,16 @@ export async function render() {
     const a = packed.length < n ? A.advise(P, Object.assign(opts(P, ev, n), { locked, current: packed })) : null;
     const r = BE.resize(P, bag, n, a && !a.none ? a : null), nm = id => (itemOf(P, id) || { name: id }).name;
     await saveBag(bag, r.data, ev, n);
-    toast(r.added.length ? `Bring ${n}: added ${r.added.map(nm).join(', ')}.` + (r.size < n ? ` Only ${r.size} ready; mark more balls ${ST.LABEL.inBag} or Bring one from home.` : '')
+    toast(r.added.length ? `Bring ${n}: added ${r.added.map(nm).join(', ')}.` + (r.size < n ? ` Only ${r.size} ready; mark more balls ${ST.LABEL.inBag}` : '')
       : r.removed.length ? `Bring ${n}: took out ${r.removed.map(nm).join(', ')}.` + (r.size > n ? ` ${r.size} stay (spare or ${ST.ALWAYS}).` : '')
-      : r.size < n ? `Bring ${n}: all ${r.size} ready balls are packed. Mark more balls ${ST.LABEL.inBag} or Bring one from home.` : `Bring ${n}.`);
+      : r.size < n ? `Bring ${n}: all ${r.size} ready balls are packed. Mark more balls ${ST.LABEL.inBag}` : `Bring ${n}.`);
   }
-  // [Swap]: In my bag first, then At home, each with one line on what changes. A spare row only offers other spare balls.
+  // [Swap]: Ready first, then Maintenance, each with one line on what changes. A spare row only offers other spare balls.
   function swapSheet(P, bag, ev, bring, fromId) {
     openSwapSheet(P, bag, fromId, { onPick: async (from, x) => {
       await saveBag(bag, BE.swap(P, bag, fromId, x.ownedId), ev, bring);
-      if (swapNeedsReady(x)) await add('ownedBall.edited', x.ownedId, { fields: { status: 'inBag' } });   // v99: an At home / pro shop ball swapped in is marked Ready
-      toast(`${x.name} in, ${from.name} out.` + (swapNeedsReady(x) ? ` ${x.name} is now Ready to bring.` : ''));
+      if (swapNeedsReady(x)) await add('ownedBall.edited', x.ownedId, { fields: { status: 'inBag' } });   // v99: a Maintenance ball swapped in is marked Ready
+      toast(`${x.name} in, ${from.name} out.` + (swapNeedsReady(x) ? ` ${x.name} is now Ready.` : ''));
     } });
   }
   function draw() {
@@ -99,7 +99,7 @@ export async function render() {
         h('a', { class: 'btn ghost sm', id: 'bagWhereChange', href: '#/tonight?lanes=1' }, 'Oil & lanes \u203a')),
       h('div', { class: 'fld' }, segmented('Lane condition', [['fresh', 'Fresh'], ['transition', 'Transition'], ['burn', 'Burned']], stage, v => setStage(v), 'wide')));
     top.querySelector('[role=radiogroup], .seg') && (top.querySelector('[role=radiogroup], .seg').id = 'bagStage');
-    if (a.none) top.append(h('p', { class: 'muted', id: 'bagEmptyNote', text: packed.length ? a.reason : 'Nothing packed yet. Choose Bring below to fill the bag, or tap Bring on a ball under \u201cWhy not the others?\u201d. Balls At home are packed as \u201cgrab from home\u201d.' }));
+    if (a.none) top.append(h('p', { class: 'muted', id: 'bagEmptyNote', text: packed.length ? a.reason : 'Nothing packed yet. Choose Bring below to fill the bag, or tap Bring on a ball under \u201cWhy not the others?\u201d.' }));
     if (rows.length < bring) top.append(h('p', { class: 'small', id: 'bagShort', text: `Bring ${bring}: ${rows.length} packed. Bring more from Why not the others, or mark a ball ${ST.LABEL.inBag}.` }));
     const keepBtn = r => { const on = locked.includes(r.ownedId);
       return h('button', { class: 'btn sm ghost keep-btn', 'data-pin': r.ownedId, 'data-keep': on ? 'on' : 'off', 'aria-pressed': String(on), 'aria-label': `Keep ${r.name} in bag: ${on ? 'on' : 'off'}`,
@@ -107,7 +107,7 @@ export async function render() {
     top.append(h('ul', { class: 'plain stack', id: 'bagRows' }, ...rows.map(r => { const it = itemOf(P, r.ownedId), color = (it && it.cat && it.cat.color) || '#888';
       return h('li', { class: 'bb-row', 'data-own': r.ownedId, 'data-ball': r.ownedId, 'data-role': r.role, style: { '--c': color } },
       keepBtn(r), h('button', { class: 'btn ghost', 'data-swap': r.ownedId, 'aria-haspopup': 'dialog', 'aria-label': `Swap ${r.name}`, type: 'button', onclick: () => swapSheet(proj(), ST.currentBag(proj()), ev, bring, r.ownedId) }, 'Swap'),
-      h('div', { class: 'bb-main' }, h('span', { class: 'ball-orb xs', style: `--c:${color}`, 'aria-hidden': 'true' }), h('span', { class: 'bb-copy' }, h('b', { class: 'bb-name', text: r.name, title: r.line }), h('span', { class: 'bb-role small' }, h('span', { 'data-role-label': '', text: r.label }), r.home ? ` \u00b7 ${ST.HOME_TAG}` : ''))),
+      h('div', { class: 'bb-main' }, h('span', { class: 'ball-orb xs', style: `--c:${color}`, 'aria-hidden': 'true' }), h('span', { class: 'bb-copy' }, h('b', { class: 'bb-name', text: r.name, title: r.line }), h('span', { class: 'bb-role small' }, h('span', { 'data-role-label': '', text: r.label })))),
       r.warning ? h('p', { class: 'small adv-warn', 'data-warn': '' }, '\u26a0 ' + r.warning) : null);})));
     // one short line for what Keep means (owner t121u), shown once when any ball is kept
     if (rows.some(r => locked.includes(r.ownedId))) top.append(h('p', { class: 'small keep-hint', id: 'bagKeepHint', text: ST.KEEP_HINT }));
@@ -163,7 +163,7 @@ export async function render() {
       h('div', {}, h('b', { text: w.x.name }), h('p', { class: 'small muted why-not', text: w.text })),
       h('div', { class: 'row' }, w.canBring ? h('button', { class: 'btn sm', 'data-bring': w.x.ownedId, 'aria-label': `Bring ${w.x.name}`, onclick: async () => {
         const P2 = proj(), b2 = ST.currentBag(P2), r = BE.bringIn(P2, b2, w.x.ownedId, bring);
-        if (r.blocked) return toast(`Set it ${ST.LABEL.inBag} or At home first.`);
+        if (r.blocked) return toast(`Set it ${ST.LABEL.inBag} first.`);
         await saveBag(b2, r.data, ev, r.grew || bring); toast(r.grew ? `${w.x.name} added. Tonight\u2019s bag is now ${r.grew}.` : `${w.x.name} added to tonight\u2019s bag.`); } }, 'Bring') : null,
         statusButton(P, w.x.ownedId, { onDone: draw, text: w.canBring ? null : 'Change where it is \u203a' })));
     const shown = left.slice(0, LEFT_SHOWN), rest = left.slice(LEFT_SHOWN);

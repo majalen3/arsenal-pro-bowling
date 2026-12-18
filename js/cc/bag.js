@@ -91,7 +91,7 @@ export function checks(items, spare, ctx = {}) {
   add(8, !due.length, due.length ? `Service${ctx.eventDate ? ' before ' + ctx.eventDate : ''}: ` + due.map(y => `${y.x.name} (${y.d.map(d => `${d.type} ${d.atLeast ? '\u2265' : ''}${d.n}/${d.every}`).join(', ')})`).join('; ') + '.' : 'No service due.', due.length ? due[0].d[0].src : SRC.team);
   // 9 status
   const blocked = xs.filter(x => x.status === 'proShop' || x.status === 'retired');
-  add(9, !blocked.length, blocked.length ? blocked.map(x => `${x.name} is ${x.status === 'proShop' ? 'at the pro shop' : 'retired'}; left off the pack list.`).join(' ') : 'Every ball is available.', SRC.you);
+  add(9, !blocked.length, blocked.length ? blocked.map(x => `${x.name} is ${x.status === 'proShop' ? 'in maintenance' : 'retired'}; left off the pack list.`).join(' ') : 'Every ball is available.', SRC.you);
   // 10 USBC approved list: we can only say "check" when the ball is not matched to the catalog
   const unk = xs.filter(x => !x.catalogId);
   add(10, !unk.length, unk.length ? `Check the USBC approved list for ${unk.map(x => x.name).join(', ')} (not matched to a catalog ball).` : 'Every ball is matched to the catalog by name.', SRC.usbc, !!unk.length);
@@ -130,6 +130,6 @@ export function packList(items, spare, ctx = {}) {
     why: x.tbd ? 'specs not published: no level' : `level ${x.level} (${SRC.tag}), ${x.shape} shape (estimate)` }));
   if (spare) rows.push({ role: 'Spare', ownedId: spare.ownedId, name: spare.name, why: 'straight at spares' });
   const service = xs.flatMap(x => dueOf(x.cat, ctx.health && ctx.health[x.ownedId || x.catalogId], ctx.gamesAhead || 0).map(d => ({ name: x.name, ...d })));
-  const blocked = xs.filter(x => !ok.includes(x)).map(x => ({ name: x.name, why: x.status === 'proShop' ? 'at the pro shop' : 'retired' }));
+  const blocked = xs.filter(x => !ok.includes(x)).map(x => ({ name: x.name, why: x.status === 'proShop' ? 'in maintenance' : 'retired' }));
   return { rows, service, blocked };
 }

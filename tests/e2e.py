@@ -481,7 +481,7 @@ async def bag_cycle(b):
     taps = 0
     await p.click('#bagRows [data-swap="own-hy-road-pearl"]'); taps += 1; await p.wait_for_selector('#bagSwap')
     sw = await p.eval_on_selector_all('#bagSwap [data-cand]', 'e => e.map(x => [x.dataset.cand, x.textContent])')
-    check(all(x[1].strip() for x in sw) and all(('grab from home' in x[1]) == (x[0] in ('own-guru-supreme', 'own-raw-hammer', 'own-green-scout', 'own-rack-attack')) for x in sw) and any(('Stronger' in x[1] or 'Weaker' in x[1] or 'Same' in x[1] or 'not published' in x[1]) for x in sw), '[bag] Swap sheet: In my bag + At home ("grab from home"), each with what changes')
+    check(all(x[1].strip() for x in sw) and all('grab from home' not in x[1] for x in sw) and any(('Stronger' in x[1] or 'Weaker' in x[1] or 'Same' in x[1] or 'not published' in x[1]) for x in sw), '[bag] Swap sheet: Ready + Maintenance, no "grab from home", each with what changes')
     await axe_ok(p, '[bag] swap sheet')
     await p.click('#bagSwap [data-cand="own-ordnance-c4"]'); taps += 1
     await p.wait_for_function("() => document.querySelector('#bagRows [data-own=\"own-ordnance-c4\"]') && !document.querySelector('#bagRows [data-own=\"own-hy-road-pearl\"]')")
@@ -498,18 +498,18 @@ async def bag_cycle(b):
     check(True, '[bag] tapping again turns Keep in bag off (icon back to outline)')
     await p.click(pin); await p.wait_for_function(f"() => document.querySelector('{pin}').getAttribute('aria-pressed') === 'true'")
     await p.evaluate("() => { document.querySelectorAll('#bagCare, #bagLeft, #bagLeftAll').forEach(d => { d.open = true; }) }")
-    await p.click('#bagLeft [data-status-of="own-hy-road-pearl"]'); await p.click('#statusSheet [data-set-status="benched"]')
-    await p.wait_for_function("() => (document.querySelector('#bagLeft [data-why-not=\"own-hy-road-pearl\"]') || {}).dataset?.why === 'home'")
+    await p.click('#bagLeft [data-status-of="own-hy-road-pearl"]'); await p.click('#statusSheet [data-set-status="proShop"]')
+    await p.wait_for_function("() => (document.querySelector('#bagLeft [data-why-not=\"own-hy-road-pearl\"]') || {}).dataset?.why === 'proShop'")
     await p.reload(); await p.wait_for_selector('#bagRows [data-pin="own-ordnance-c4"][aria-pressed="true"]')
-    check(await p.get_attribute('#bagLeft [data-why-not="own-hy-road-pearl"]', 'data-why') == 'home', '[bag] Always bring + Status persist across reload (events)')
+    check(await p.get_attribute('#bagLeft [data-why-not="own-hy-road-pearl"]', 'data-why') == 'proShop', '[bag] Always bring + Status (Maintenance) persist across reload (events)')
     # pro shop via the care card, then suggest again: In my bag only, pinned kept, At home + pro shop out
     await p.evaluate("() => { document.querySelectorAll('#bagCare, #bagLeft, #bagLeftAll').forEach(d => { d.open = true; }) }"); await p.select_option('#bagCareBall', 'own-guru-supreme'); await p.click('#bagCare [data-v="proShop"]')
     await p.wait_for_function("() => (document.querySelector('#bagLeft [data-why-not=\"own-guru-supreme\"]') || {}).dataset?.why === 'proShop'")
     await p.click('#bagFill'); await p.wait_for_timeout(150)
     if await p.query_selector('#bagApply'): await p.click('#bagApply'); await p.wait_for_timeout(150)
     ids = await p.evaluate("() => [...document.querySelectorAll('#bagRows [data-own]:not([data-role=spare])')].map(x => x.dataset.own)")
-    inbag = await p.evaluate("""async () => { const h = await import('./js/hub.js'); const P = h.proj(); return Object.values(P.owned).filter(o => (o.status || 'inBag') === 'inBag').map(o => o.id); }""")
-    check(len(ids) == 2 and 'own-ordnance-c4' in ids and 'own-hy-road-pearl' not in ids and 'own-guru-supreme' not in ids and all(i in inbag for i in ids), f'[bag] suggest again (Bring 3): Ready to bring only, pinned kept, At home + pro shop out {ids}')
+    inbag = await p.evaluate("""async () => { const h = await import('./js/hub.js'), S = await import('./js/cc/status.js'); const P = h.proj(); return Object.values(P.owned).filter(S.offered).map(o => o.id); }""")
+    check(len(ids) == 2 and 'own-ordnance-c4' in ids and 'own-hy-road-pearl' not in ids and 'own-guru-supreme' not in ids and all(i in inbag for i in ids), f'[bag] suggest again (Bring 3): Ready only, pinned kept, Maintenance out {ids}')
     # Shake it up (owner t120): same size, Keep in bag stays, a different bag, one-tap Undo puts it back.
     before = await p.evaluate("() => [...document.querySelectorAll('#bagRows [data-own]')].map(x => x.dataset.own).sort()")
     await p.click('#bagShake'); await p.wait_for_selector('#bagShakeUndo')
@@ -595,7 +595,7 @@ async def whynot_cycle(b):
     await p.wait_for_selector('#bagRows [data-own="own-guru-supreme"]')
     # Live eval 2026-11-10: Bring is additive (it used to swap a ball out, once the only one with specs); the bag grows by one.
     t2 = await tally(); check(len(t2['bag']) == len(t['bag']) + 1 and set(t['bag']) <= set(t2['bag']) and len(t2['bag']) + len(t2['left']) == len(t['ids']), f"[whynot] [Bring] adds without dropping a packed ball (bag {len(t['bag'])} -> {len(t2['bag'])})")
-    check('grab from home' in await p.text_content('#bagRows [data-own="own-guru-supreme"]'), '[whynot] an At home ball brought in is tagged "grab from home"')
+    check('grab from home' not in await p.text_content('#bagRows [data-own="own-guru-supreme"]'), '[whynot] a Ready ball (stored as the old benched) brought in has no "grab from home" tag')
     await axe_ok(p, '[whynot]'); small = await p.evaluate(SMALL); check(not small, f'[whynot] targets >= 44px {small[:6]}')
     w = await p.evaluate('[innerWidth, document.documentElement.scrollWidth]'); check(w[1] <= 360, f'[whynot] no horizontal overflow {w}')
     await p.click('#bagPackGo'); await p.wait_for_function("() => location.hash === '#/tonight'"); await p.click('[data-event=league]'); await p.wait_for_selector('.adv-row[data-owned="own-guru-supreme"]', state='attached')   # v72: rows fold under the ball names
@@ -890,7 +890,7 @@ async def addball_cycle(b):
     check(taps <= 4, f'[addball] type + {taps} taps to a saved ball')
     check('Added' in (await p.text_content('#abSave') or ''), '[addball] stays on the page with Added ✓')
     st = await p.evaluate("() => Object.values(window.__apData.projection().owned).find(x => x.catalogId === 'add-storm-phaze-ii')")
-    check(st and st.get('status') == 'inBag', f'[addball] saved as Ready to bring (inBag) {st}')
+    check(st and st.get('status') == 'inBag', f'[addball] saved as Ready (inBag) {st}')
     await p.evaluate("location.hash = '#/bag'"); await p.wait_for_selector('#bagRows')
     n = await p.evaluate("() => [...document.querySelectorAll('#bagBody [data-ball]')].filter(x => window.__apData.projection().owned[x.dataset.ball]?.catalogId === 'add-storm-phaze-ii').length")
     check(n == 1, f'[addball] Bag lists the new ball ({n})')
@@ -1114,7 +1114,8 @@ async def advisor_cycle(b):
     st = await p.text_content('#advStart'); check(st.startswith('Start with: Rattler Big Bite, from feet 17, aim 10\u00bd'), f'[advisor] 1 tap -> start line with stand feet (laydown 10 + offset 7), not the laydown: {st!r}')
     rows = await p.eval_on_selector_all('.adv-row', 'e=>e.map(x=>[x.dataset.owned, x.dataset.role, !!document.querySelector(`#advDetails [data-ev-of="${x.dataset.owned}"] .prov`), x.querySelector("p").textContent.length>5])')
     check(len(rows) == 3 and rows[-1][1] == 'spare' and all(r[2] and r[3] for r in rows), f'[advisor] league = 2 + spare, each with role, reason, confidence {rows}')
-    check(all(r[0] not in ('own-guru-supreme', 'own-raw-hammer', 'own-green-scout', 'own-rack-attack') for r in rows), '[advisor] benched balls never packed')
+    notReady = await p.evaluate("""async () => { const h = await import('./js/hub.js'), S = await import('./js/cc/status.js'); const P = h.proj(); return [...document.querySelectorAll('.adv-row')].map(x => x.dataset.owned).filter(id => !S.offered(P.owned[id])); }""")
+    check(not notReady, f'[advisor] Maintenance / retired balls never packed; old benched balls are Ready (offered) {notReady}')
     check('no results logged yet' in await p.text_content('#advWhy') and await p.query_selector('#advNoData') is not None, '[advisor] no data -> "based on specs + your release, no results logged yet" + quick-log / import offered')
     check(await p.query_selector('#advPlan') is not None and 'A Rattler Big Bite' in await p.text_content('#advPlan'), '[advisor] A -> B -> C plan')
     check('21' in await p.text_content('#advChange'), '[advisor] "what would change it" cites the 21-game minimum')
@@ -1126,7 +1127,7 @@ async def advisor_cycle(b):
     await shot(p, 'phone-advisor')
     # swap in 2 taps
     await p.click('#tnBagRows summary')   # v72: open the folded bag rows (Swap stays 2 taps after it; the full builder is the Bag tab)
-    await p.click('.adv-row[data-role=weaker-control] [data-swap]'); await p.click('[data-swap-to]'); await p.wait_for_timeout(300)
+    await p.locator('.adv-row:not([data-role=spare]):not([data-role=benchmark]) [data-swap]').first.click(); await p.click('[data-swap-to]'); await p.wait_for_timeout(300)   # v124: keep the Start ball, as the old weaker-control swap did; the Ready Guru Supreme can take that slot
     rows2 = await p.eval_on_selector_all('.adv-row', 'e=>e.map(x=>x.dataset.owned)'); check(rows2 != [r[0] for r in rows] and len(rows2) == 3, f'[advisor] swap in 2 taps {rows2}')
     await p.click('#advPack'); await p.wait_for_selector('#advPackList')
     pl = await p.text_content('#advPackList'); check('3 balls' in pl and 'Spare' in pl, f'[advisor] Pack this -> pack list shown {pl[:80]!r}')
@@ -1459,8 +1460,8 @@ async def armory_cycle(b):
     check(len(rows) == 10 and top[0] < 200 and top[1] <= 56 and top[2], f'[armory] v74: find + sort + one tile per ball first (52 px ball, no big hero), shelves folded {top}')
     await p.click('#armShelvesD summary')
     ids = await p.evaluate("() => [...document.querySelectorAll('#armBag .ped[data-own]')].map(x => x.dataset.own)")
-    check(len(ids) == 6 and ids[0] == 'own-rattler-big-bite', f'[armory] bag shelf: 6 in-bag balls, benchmark first {ids}')
-    check(await p.evaluate("() => document.querySelectorAll('#armBenchShelf .ped').length") == 4 and not await p.evaluate("() => document.querySelector('#armBench').open"), '[armory] bench (4) folded behind a tap')
+    check(len(ids) == 10 and ids[0] == 'own-rattler-big-bite', f'[armory] bag shelf: all 10 Ready balls (the 4 old benched ones included), benchmark first {ids}')
+    check(await p.query_selector('#armBench') is None, '[armory] no Maintenance fold while no ball is in Maintenance')
     check(await p.evaluate("() => !document.querySelector('#armory [data-m]')"), '[armory] no marks without logged games')
     spec = await p.text_content('#armBag [data-own="own-rattler-big-bite"] .plate-spec'); check('RG' in spec and 'Diff' in spec, f'[armory] nameplate keeps catalog RG/Diff for screen readers (C10: visible on the ball page) ({spec})')
     check(await p.query_selector('#tabs a[href="#/arsenal"][aria-current=page]') is not None and await p.query_selector('#tabs a[href*="armory"]') is None, '[armory] the Armory is the Arsenal tab (PRODUCT_SPINE)')
@@ -1590,9 +1591,8 @@ async def armgrid_cycle(b):
     await p.click(f'#armList [data-own="{first}"] a'); await p.wait_for_selector('#ballKeep')
     check(await p.evaluate("() => location.hash") == f'#/ball/{first}', f'[armgrid] tap a tile opens that ball ({first})')
     got = await p.evaluate("() => ['ballKeep', 'ballRecord', 'ballFactLayout', 'ballFactSurface', 'ballFactGames', 'ownEdit', 'ballSpecs', 'logSurf'].map(i => [i, !!document.getElementById(i)]).filter(x => !x[1]).map(x => x[0])")
-    await p.click('#ballStatus'); await p.wait_for_selector('#statusSheet [data-set-status="retired"]')
-    check(not got and await p.evaluate("() => document.querySelector('#ballSpecs').open") and await p.query_selector('#statusSheet [data-set-status="retired"]') is not None, f'[armgrid] ball page has Keep, record (layout, surface, games), specs open, edit, surface log, Retired status {got}')
-    await p.click('#statusSheet [aria-pressed="true"]'); await p.wait_for_selector('#statusSheet', state='hidden')
+    await p.wait_for_selector('#ballStatus [data-v="retired"]')
+    check(not got and await p.evaluate("() => document.querySelector('#ballSpecs').open") and await p.query_selector('#ballStatus [data-v="retired"]') is not None, f'[armgrid] ball page has Keep, record (layout, surface, games), specs open, edit, surface log, Retired status {got}')
     k = await p.evaluate("() => { const b = document.querySelector('#ballKeep'), r = b.getBoundingClientRect(); return [b.getAttribute('aria-pressed'), b.getAttribute('aria-label'), Math.round(r.height), b.textContent.trim()]; }")
     check(k[0] == 'false' and k[2] >= 44 and k[3] == 'Keep in bag: off' and k[1].startswith('Keep in bag: off'), f'[armgrid] ball page Keep in bag toggle, off, 44 px {k}')
     await shot(p, 'armgrid-ball')
@@ -1723,16 +1723,16 @@ async def status_cycle(b):
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 740})
     await seed(p); await p.goto(BASE + '?st#/tonight'); await p.wait_for_selector('#noBag'); await load_sample(p); await p.wait_for_selector('#tnAdvisor')
     words = await p.evaluate("""async () => { const m = await import('./js/cc/status.js'); return m.STATUS.map(x => x[1]); }""")
-    check(words == ['Ready to bring', 'At home', 'At the pro shop', 'Retired'], f'[status] four words {words}')
+    check(words == ['Ready', 'Maintenance', 'Retired'], f'[status] three words {words}')
     await p.evaluate("async () => { const s = await import('./js/store.js'); s.setPrefs({ help: true }); }")   # show the "?" dots
     await p.evaluate("location.hash = '#/ball/ordnance-c4'"); await p.wait_for_selector('#ballStatus')
-    t = await p.text_content('#ballStatus'); check(t.startswith('Where is it: ') and t.endswith('›'), f'[status] ball page: Where is it button ({t})')
-    await p.click('#ballStatus'); await p.wait_for_selector('#statusSheet')
-    opts = await p.eval_on_selector_all('#statusSheet [data-set-status]', 'e => e.map(x => x.textContent)'); check(opts == words, f'[status] ball page: one Status control with the four words {opts}')
+    opts = await p.eval_on_selector_all('#ballStatus button[data-v]', 'e => e.map(x => [x.dataset.v, x.textContent.trim(), Math.round(x.getBoundingClientRect().height), x.getAttribute("aria-checked")])')
+    check([o[1] for o in opts] == words and opts[0][3] == 'true', f'[status] ball page: one 3-button Status control with the three words, Ready checked {opts}')
+    check(len(opts) == 3 and min(o[2] for o in opts) >= 44, f'[status] ball page Status buttons >= 44 px {[o[2] for o in opts]}')
     check(await p.query_selector('#ballOwned .help-dot, #ballOwned [data-help]') is not None, '[status] ball page Status has a "?"')
     await axe_ok(p, '[status] ball page'); small = await p.evaluate(SMALL); check(not small, f'[status] ball page targets >= 44px {small[:6]}')
-    await p.click('#statusSheet [data-set-status="proShop"]'); await p.wait_for_selector('#ballWhyNot[data-why="proShop"]')
-    check('pro shop' in await p.text_content('#ballWhyNot'), '[status] ball page: "Why not this ball?" says at the pro shop')
+    await p.click('#ballStatus [data-v="proShop"]'); await p.wait_for_selector('#ballWhyNot[data-why="proShop"]')
+    check('Maintenance' in await p.text_content('#ballWhyNot'), '[status] ball page: "Why not this ball?" says Maintenance')
     await p.evaluate("location.hash = '#/tonight'"); await p.wait_for_selector('#tnAdvisor')
     await p.click('[data-event=tournament]'); await p.wait_for_selector('#advStart'); await p.wait_for_selector('.adv-row', state='attached')
     rows = await p.eval_on_selector_all('.adv-row', 'e => e.map(x => x.dataset.owned)'); check('own-ordnance-c4' not in rows, f'[status] advisor never packs a pro-shop ball {rows}')
@@ -1743,7 +1743,7 @@ async def status_cycle(b):
     await p.click('.adv-row [data-swap]'); await p.wait_for_selector('[data-swap-to]')
     sw = await p.eval_on_selector_all('[data-swap-to]', 'e => e.map(x => [x.dataset.swapTo, x.textContent])')
     check(sw and all(x[0] != 'own-ordnance-c4' for x in sw), f'[status] absent from Tonight Swap {[x[0] for x in sw]}')
-    check(all(('grab from home' in x[1]) == (x[0] in ('own-guru-supreme', 'own-raw-hammer', 'own-green-scout', 'own-rack-attack')) for x in sw), '[status] At home balls offered in Swap, tagged "grab from home"')
+    check(all('grab from home' not in x[1] for x in sw), '[status] Tonight Swap has no "grab from home" tags')
     left = await p.get_attribute('#advLeft [data-why-not="own-ordnance-c4"]', 'data-why'); check(left == 'proShop', f'[status] present in Tonight\'s Why not ({left})')
     if await p.query_selector('#qlBall') is None:
         await p.evaluate("location.hash = '#/bag'"); await p.wait_for_selector('#bagRows')
@@ -1759,7 +1759,7 @@ async def status_cycle(b):
     check(await p.query_selector('#bagLeft [data-help="ap-why-not"], #bagLeft .help-dot') is not None, '[status] builder has a "?"')
     await p.click('#bagRows [data-swap]'); await p.wait_for_selector('#bagSwap')
     cands = await p.eval_on_selector_all('#bagSwap [data-cand]', 'e => e.map(x => x.dataset.cand)'); groups = await p.eval_on_selector_all('#bagSwap .swap-h', 'e => e.map(x => x.dataset.group)'); pro = await p.eval_on_selector('#bagSwap [data-cand="own-ordnance-c4"]', 'e => e.dataset.status') if 'own-ordnance-c4' in cands else None
-    check('own-ordnance-c4' in cands and pro == 'proShop' and groups and groups[-1] == 'shop', f'[status] v99: the pro-shop ball is listed in the builder Swap, in the last group At the pro shop {cands} {groups}')
+    check('own-ordnance-c4' in cands and pro == 'proShop' and groups and groups[-1] == 'shop', f'[status] v99: the Maintenance ball is listed in the builder Swap, in the last group Maintenance {cands} {groups}')
     await p.click('#bagSwapCancel')
     # change it back on the builder (2 taps): the builder and Swap update at once
     await p.evaluate("() => { document.querySelectorAll('#bagCare, #bagLeft, #bagLeftAll').forEach(d => { d.open = true; }) }")
@@ -1774,7 +1774,7 @@ async def status_cycle(b):
     mg = await p.evaluate("""async () => { const h = await import('./js/hub.js'); await h.ready(); const b = Object.assign({}, h.proj().bags['bag-league']); delete b.id; delete b.ts;
       await h.add('bag.saved', 'bag-league', Object.assign(b, { excluded: ['own-super-nova'] })); for (let i = 0; i < 40 && (h.proj().bags['bag-league'].excluded || []).length; i++) await new Promise(r => setTimeout(r, 50));
       const P = h.proj(); return [P.owned['own-super-nova'].status, P.bags['bag-league'].excluded.length]; }""")
-    check(mg == ['benched', 0], f'[status] migration: excluded -> At home, list cleared ({mg})')
+    check(mg == ['inBag', 0], f'[status] migration: excluded list cleared, ball stays Ready ({mg})')
     check(not errs, f'[status] no page errors {errs[:3]}'); await c.close()
 
 async def center_cycle(b):

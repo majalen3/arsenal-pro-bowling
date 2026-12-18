@@ -50,8 +50,7 @@ function syncOwnedFromProfile() {
   const add = p.owned.filter(id => typeof id === 'string' && !have.has(id)).map(id => mkEvent('ownedBall.created', 'own-' + id, { catalogId: id, name: null, status: 'inBag' }, { deviceId: deviceId(), prov: { kind: 'user' } }));
   if (add.length) db.append(add);
 }
-// P1.3: Exclude is gone. Any bag still carrying `excluded` moves those balls to At home (unless at the pro shop or
-// retired) and clears the list. Idempotent, so it is safe on every change. status.js loads only when needed (fast boot).
+// P1.3: Exclude is gone. Any bag still carrying `excluded` has its list cleared (At home is now just Ready, so no ball changes status). Idempotent, so it is safe on every change. status.js loads only when needed (fast boot).
 let migrating = false;
 async function migrateStatus() {
   if (!db || migrating) return; const P = db.projection(); if (!Object.values(P.bags || {}).some(b => (b.excluded || []).length)) return;

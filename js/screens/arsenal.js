@@ -30,7 +30,7 @@ export function tile(b, { onCompareToggle, picked }) {
   return t;
 }
 // Armory (owner brief 2026-10-24): owned balls on lit shelves with gold nameplates; retired balls on the Old Friends shelf (owner, 2026-10-31).
-// One takeaway: what is in your bag. At home / pro shop and Old Friends sit behind a tap; the full catalog stays below.
+// One takeaway: what is in your bag. Maintenance and Old Friends sit behind a tap; the full catalog stays below.
 function pedestal(it, why) {
   const c = it.cat, onLane = it.id === app.ball.ownedId;
   const specs = c && c.rg != null ? `RG ${rgTxt(c)} \u00b7 Diff ${diffTxt(c)}` : 'Specs not entered';
@@ -90,7 +90,7 @@ function armory(P) {
   return h('section', { class:'armory', id:'armory', 'aria-labelledby':'armBagH' },
     withHelp(h('h2', { class:'group-h', id:'armBagH', text:`${ST.LABEL.inBag} \u00b7 ${sh.bag.length}` }), 'ap-status', 'Ball status'),
     shelf(sh.bag, 'armBag', ST.LABEL.inBag, empty),
-    sh.bench.length ? fold('armBench', 'At home and at the pro shop', sh.bench.length, shelf(sh.bench, 'armBenchShelf', 'At home and at the pro shop')) : null,
+    sh.bench.length ? fold('armBench', ST.LABEL.proShop, sh.bench.length, shelf(sh.bench, 'armBenchShelf', ST.LABEL.proShop)) : null,
     badges.length ? h('section', { class:'card', id:'armMilestones', 'aria-labelledby':'armMarksH' }, h('h2', { class:'card-title', id:'armMarksH', text:'Milestones' }),
       h('div', { class:'badge-shelf' }, ...badges.map(m => h('a', { class:'badge-card', href:m.href, 'data-badge':m.id, onclick:() => UX.count('badge.open') }, h('b', { text:m.title }), h('span', { class:'small muted', text:m.note })))),
       h('p', { class:'muted small', text:'Private, from what you have logged. Nothing to unlock or keep up with.' })) : null,

@@ -54,7 +54,7 @@ export async function render() {
     );
 
     const bagCard = h('div', { class: 'card', id: 'prepBag' }, h('h2', { class: 'card-title', text: 'Suggested 6-ball bag' }));
-    if (sug.none && !bag.rows.length) bagCard.append(h('p', { class: 'muted', id: 'prepBagNone', text: sug.reason || 'No ball is marked Ready to bring yet.' }));
+    if (sug.none && !bag.rows.length) bagCard.append(h('p', { class: 'muted', id: 'prepBagNone', text: sug.reason || 'No ball is marked Ready yet.' }));
     else {
       bagCard.append(h('ul', { class: 'plain stack', id: 'prepBagList' }, ...bag.rows.map(r => h('li', { class: 'row between', 'data-owned': r.ownedId }, h('span', {}, h('b', { text: r.role }), ' ', r.name)))));
       if (!bag.fromSaved && sug.why) bagCard.append(h('p', { class: 'small muted', id: 'prepBagWhy', text: sug.why }));

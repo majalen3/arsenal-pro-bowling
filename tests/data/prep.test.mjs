@@ -51,7 +51,7 @@ test('centers and patterns come only from known data; a name without length is n
   assert.deepEqual(P.advisePattern(known), { name: 'Example Pattern', ft: 41, ml: null, ratio: 4 });
 });
 
-test('suggested tournament bag uses advisor fill: 5 strike + spare from owned Ready to bring balls', () => {
+test('suggested tournament bag uses advisor fill: 5 strike + spare from owned Ready balls', () => {
   const ev = P.blankPrep('prep-bag');
   const sug = P.suggestBag(P0, ev, []);
   assert.equal(sug.none, false);
@@ -70,11 +70,11 @@ test('suggested tournament bag uses advisor fill: 5 strike + spare from owned Re
   assert.ok(bag.rows.some(r => r.role === 'Spare'));
 });
 
-test('no Ready to bring balls: a reason, not an invented bag', () => {
-  const evs = base().concat(Object.keys(P0.owned).map((id, i) => mkEvent('ownedBall.edited', id, { fields: { status: 'benched' } }, { ts: 9000 + i })));
+test('no Ready balls (all in Maintenance): a reason, not an invented bag', () => {
+  const evs = base().concat(Object.keys(P0.owned).map((id, i) => mkEvent('ownedBall.edited', id, { fields: { status: 'proShop' } }, { ts: 9000 + i })));
   const sug = P.suggestBag(project(evs), P.blankPrep('prep-none'), []);
   assert.equal(sug.none, true);
-  assert.match(sug.reason, /Ready to bring/);
+  assert.match(sug.reason, /Ready/);
   assert.equal(sug.slots.length, 0);
 });
 
