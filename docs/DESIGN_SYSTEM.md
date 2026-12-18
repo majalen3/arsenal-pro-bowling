@@ -1,6 +1,6 @@
 # Arsenal Pro 2.0 — Design system
 
-Source of truth for color: `css/theme.css` (v79; every color is a token). Layout/type/space tokens stay in `css/app.css`. Two switches on `<html>`: `data-theme` = dark | light (Me → Appearance → Mode: Dark, Light, Auto) and `data-brand` = pine | maple | night (Look; default pine, `DEFAULT_BRAND` in `js/main.js`). Brand/contrast/team notes: BRAND_TEAM_FINDINGS.md.
+Source of truth for color: the THEME TOKENS block of `css/app.css` (every color is a token). Layout/type/space tokens stay in `css/app.css`. Two switches on `<html>`: `data-theme` = dark | light (Me → Appearance → Mode: Dark, Light, Auto) and `data-brand` = wraith | pine | maple | night | heritage (Look; default wraith, `DEFAULT_BRAND` in `js/main.js`). Brand/contrast/team notes: BRAND_TEAM_FINDINGS.md.
 All text/surface pairs below meet WCAG AA (4.5:1 body, 3:1 large/UI) — verified by axe in `tests/e2e.py` on every route.
 
 ## Tokens

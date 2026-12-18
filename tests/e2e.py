@@ -1127,7 +1127,7 @@ async def advisor_cycle(b):
     await shot(p, 'phone-advisor')
     # swap in 2 taps
     await p.click('#tnBagRows summary')   # v72: open the folded bag rows (Swap stays 2 taps after it; the full builder is the Bag tab)
-    await p.locator('.adv-row:not([data-role=spare]) [data-swap]').first.click(); await p.click('[data-swap-to]'); await p.wait_for_timeout(300)   # v124: the Ready Guru Supreme can take the weaker-control slot
+    await p.locator('.adv-row:not([data-role=spare]):not([data-role=benchmark]) [data-swap]').first.click(); await p.click('[data-swap-to]'); await p.wait_for_timeout(300)   # v124: keep the Start ball, as the old weaker-control swap did; the Ready Guru Supreme can take that slot
     rows2 = await p.eval_on_selector_all('.adv-row', 'e=>e.map(x=>x.dataset.owned)'); check(rows2 != [r[0] for r in rows] and len(rows2) == 3, f'[advisor] swap in 2 taps {rows2}')
     await p.click('#advPack'); await p.wait_for_selector('#advPackList')
     pl = await p.text_content('#advPackList'); check('3 balls' in pl and 'Spare' in pl, f'[advisor] Pack this -> pack list shown {pl[:80]!r}')
@@ -1460,8 +1460,8 @@ async def armory_cycle(b):
     check(len(rows) == 10 and top[0] < 200 and top[1] <= 56 and top[2], f'[armory] v74: find + sort + one tile per ball first (52 px ball, no big hero), shelves folded {top}')
     await p.click('#armShelvesD summary')
     ids = await p.evaluate("() => [...document.querySelectorAll('#armBag .ped[data-own]')].map(x => x.dataset.own)")
-    check(len(ids) == 6 and ids[0] == 'own-rattler-big-bite', f'[armory] bag shelf: 6 in-bag balls, benchmark first {ids}')
-    check(await p.evaluate("() => document.querySelectorAll('#armBenchShelf .ped').length") == 4 and not await p.evaluate("() => document.querySelector('#armBench').open"), '[armory] bench (4) folded behind a tap')
+    check(len(ids) == 10 and ids[0] == 'own-rattler-big-bite', f'[armory] bag shelf: all 10 Ready balls (the 4 old benched ones included), benchmark first {ids}')
+    check(await p.query_selector('#armBench') is None, '[armory] no Maintenance fold while no ball is in Maintenance')
     check(await p.evaluate("() => !document.querySelector('#armory [data-m]')"), '[armory] no marks without logged games')
     spec = await p.text_content('#armBag [data-own="own-rattler-big-bite"] .plate-spec'); check('RG' in spec and 'Diff' in spec, f'[armory] nameplate keeps catalog RG/Diff for screen readers (C10: visible on the ball page) ({spec})')
     check(await p.query_selector('#tabs a[href="#/arsenal"][aria-current=page]') is not None and await p.query_selector('#tabs a[href*="armory"]') is None, '[armory] the Armory is the Arsenal tab (PRODUCT_SPINE)')

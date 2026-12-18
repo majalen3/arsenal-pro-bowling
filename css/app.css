@@ -1,10 +1,5 @@
 /* THEME TOKENS BEGIN (v80: folded in from css/theme.css so first paint waits on one stylesheet, not two) */
-/* PinWraith themes (v84). Every color is a token defined here. <html data-theme=dark|light> is the resolved mode,
-   data-brand=wraith|pine|maple|night the look (DEFAULT_BRAND = wraith in js/main.js). :root and unprefixed
-   [data-theme] are the PinWraith look so first paint is the new default; Pine & Brass lives in [data-brand=pine]
-   (same tokens as the v79–v83 default, so anyone who picked it keeps it). Roles and the contrast table:
-   docs/BRAND_TEAM_FINDINGS.md, checked by tests/brand/contrast.mjs. brand/brand-2/brand-hi are mode-independent
-   (print sheet, share cards, icon). Tints are derived. */
+/* Themes: tokens here; data-theme=dark|light, data-brand=wraith|pine|maple|night|heritage. Contrast: tests/brand/contrast.mjs. */
 :root,[data-theme=dark],[data-theme=light]{
   --accent-soft:color-mix(in srgb,var(--accent) 14%,transparent); --good-soft:color-mix(in srgb,var(--good) 13%,transparent); --warn-soft:color-mix(in srgb,var(--warn) 13%,transparent);
   --bad-soft:color-mix(in srgb,var(--bad) 13%,transparent); --info-soft:color-mix(in srgb,var(--info) 13%,transparent);
@@ -88,8 +83,24 @@
   --lane-gutter:#0C1A30;
 }
 [data-brand=night]{--lane-top:#0D2547; --lane-bottom:#1A4A85; --lane-approach:#0A1B33; --lane-mark:#FFD166; --brand:#12306A; --brand-2:#1E4FA0; --brand-hi:#5AA9FF}
+/* ---- Heritage: cream/oatmeal, brown, olive, navy. */
+[data-brand=heritage][data-theme=dark]{
+  --bg:#17140F; --surface:#211C15; --surface-2:#2A241B; --surface-3:#352D22;
+  --text:#F5EEDD; --text-2:#CFC2AA; --text-3:#A99B83;
+  --accent:#E0B45C; --accent-ink:#EBC87E; --on-accent:#1D1608;
+  --good:#7FC98F; --warn:#EBC24E; --bad:#FF8A7A; --info:#9AB8E8;
+  --lane-top:#16283F; --lane-bottom:#24405E; --lane-approach:#101C2A; --lane-gutter:#0A0F16;
+}
+[data-brand=heritage][data-theme=light]{
+  --bg:#F7F1E3; --surface:#FFFDF6; --surface-2:#EFE6D2; --surface-3:#E3D6BC;
+  --text:#201812; --text-2:#55483A; --text-3:#6B5D4C;
+  --accent:#6B5A1E; --accent-ink:#5C4C14; --on-accent:#FFFFFF; --primary:#1E344D; --on-primary:#FFFFFF;
+  --good:#2E6B2E; --warn:#8A5200; --bad:#B3261E; --info:#2F4E7A;
+  --lane-top:#1E344D; --lane-bottom:#2E4E73; --lane-approach:#16283F; --lane-gutter:#0E1A29;
+}
+[data-brand=heritage]{--lane-mark:#EBC87E; --brand:#24344A; --brand-2:#4A5A3A; --brand-hi:#EBC87E}
 /* THEME TOKENS END */
-/* PinWraith design system — tokens documented in docs/DESIGN_SYSTEM.md; colors live in the THEME TOKENS block at the top of this file */
+/* Design system: docs/DESIGN_SYSTEM.md */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
   --fs-xs:.75rem; --fs-sm:.875rem; --fs-md:1rem; --fs-lg:1.0625rem; --fs-xl:clamp(1.2rem,1.1rem + 1.2vw,1.375rem); --fs-2xl:clamp(1.4rem,1.2rem + 1.8vw,1.75rem); --fs-num:1.625rem;
@@ -145,7 +156,7 @@ body[data-ingame] .tabbar{display:none}
 #tnLeave,#tnStartBowl,.bld-strip .btn{min-height:44px}
 body:has(.ps-screen) .tabbar{background:var(--surface)}   /* C10: opaque over the white sheet so tab labels keep 4.5:1 (v71: the bar is opaque everywhere; content under it, e.g. a gold button, cut label contrast) */
 body[data-tab=none] #view{padding-bottom:var(--s4)}
-/* IA P2: nothing extra during active scoring: no help bubbles on the pad or its now-line, even with Help on (fold extras keep theirs). */
+/* No help bubbles during scoring. */
 body[data-tab=bowl] #tnLog .help-dot,body[data-tab=bowl] #tnNow .help-dot{display:none}
 @media (min-width:900px){
   .tabbar{top:0;right:auto;bottom:0;width:88px;height:auto;grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;padding:var(--s4) 0;border-top:0;border-right:1px solid var(--line)}
@@ -800,7 +811,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .ps-bag li small{color:var(--ink-2);margin-left:auto;text-align:right}
 .ps-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.35);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ps-tscroll{overflow-x:auto}
-/* C10 (clutter audit): on a phone the sheet fits the screen; only a wide ball table scrolls, inside its own region. Print is unchanged. */
+/* Sheet fits phone; wide table scrolls. */
 @media screen and (max-width:719px){.ps-paper{min-width:0;padding:18px 14px}.ps-head{margin:-18px -14px 0;padding:14px 14px 12px}.ps-facts{margin-left:-14px;margin-right:-14px;padding:8px 14px}.ps-table{min-width:600px}.ps-bag ol{grid-template-columns:1fr}.ps-facts{gap:4px 6px}.ps-facts dd{margin:0 10px 0 0}}
 .ps-table{width:100%;border-collapse:collapse;font-size:10px;font-variant-numeric:tabular-nums}
 .ps-table th{text-align:left;font-size:8.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);font-weight:700;padding:3px 5px;border-bottom:1px solid var(--ink)}
@@ -1005,7 +1016,7 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 /* t123u: the lookup miss is a card; Retry and the maker link are full 44 px buttons side by side */
 .ab-miss .btn-grid{margin-top:var(--s2)}
 .ab-miss #abStatus{margin:0}
-/* ---- v78 (owner t143u): the Lane view is the strike page. Lane picture + pin deck + stand/aim + Optimize fit one screen; everything else is behind Details. */
+/* Lane = strike page; rest behind Details. */
 .lane-grid{grid-template-rows:auto auto 1fr auto;align-items:start;row-gap:0}
 .lane-grid>.deck-card,.lane-grid>.hand-ask{margin-bottom:10px}.lane-more{margin-top:10px}
 .lane-more{grid-area:more;display:block;padding:0 var(--s4)}
@@ -1139,7 +1150,7 @@ html[data-brand=wraith][data-theme=dark]{
 
 .sug-row{display:flex;align-items:center;gap:8px;font-size:.78rem;line-height:1.3;color:var(--text-2)}.sug-row[hidden]{display:none}.sug-txt{flex:1;min-width:0}.sug-txt b{color:var(--text)}.sug-row .btn{min-height:44px;min-width:64px;flex:none}
 
-/* v99 swap sheet: orb + name + one fit line per row; groups Ready to bring / At home / At the pro shop; the sheet head stays pinned while the list scrolls. */
+/* Swap sheet rows; head pinned. */
 .swap-cand{grid-template-columns:auto 1fr;align-items:center;column-gap:10px}.swap-cand .swap-txt{display:grid;gap:2px;min-width:0}
 
 /* v103 P0-2: small "Unverified" tag on balls added by name (Arsenal tile, ball page). Neutral, not gold. */
@@ -1147,7 +1158,7 @@ html[data-brand=wraith][data-theme=dark]{
 #ballUnverified{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 0}
 #abManual{scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 16px)} #abManual input,#abManual button{scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 16px)}
 
-/* v104 P0-1: loading shimmer while the add-ball lookup runs (handoff pack upgrades.css §5 .pw-skeleton), on brand tokens #3FE0B0 / #0B0F0D. */
+/* Add-ball lookup shimmer. */
 .pw-skeleton{display:block;border-radius:12px;min-height:1rem;
   background:linear-gradient(90deg, color-mix(in srgb, var(--accent, #3FE0B0) 8%, transparent) 25%, color-mix(in srgb, var(--accent, #3FE0B0) 24%, transparent) 50%, color-mix(in srgb, var(--accent, #3FE0B0) 8%, transparent) 75%);
   background-size:200% 100%;animation:pw-shimmer 1.2s infinite}

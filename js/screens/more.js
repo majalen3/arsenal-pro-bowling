@@ -149,7 +149,7 @@ export function render() {
         h('details', { class:'tn-more', id:'dataMore' }, h('summary', { text:'What\u2019s saved' }), dataCounts),
         h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/import', id:'goImport' }, 'Import a file'), h('a', { class:'btn ghost', href:'#/import?kind=ruby', id:'goRuby' }, 'Import Ruby CSV'), h('a', { class:'btn ghost', href:'#/import?kind=lanetrax', id:'goLaneTrax' }, 'LaneTrax report'), h('a', { class:'btn ghost', href:'#/card', id:'goCardMore' }, 'My Bowler Card'), h('a', { class:'btn ghost', href:'#/results', id:'goNights' }, 'Log book'), h('a', { class:'btn ghost', href:'#/prep', id:'goPrep' }, 'Tournament prep'), h('button', { class:'btn ghost', id:'moreExport', onclick:async () => (await import('./export.js')).openExport() }, 'Export my arsenal')),
         gameTotalMod ? gameTotalMod.gameTotalButton('moreAddTotal', { onDone: sid => go('#/session/' + encodeURIComponent(sid)) }) : null),
-      h('div', { class:'card' }, h('h2', { class:'card-title', text:'Appearance' }), segmented('Mode', [['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']], prefs().theme || 'dark', v => { setPrefs({ theme:v }); applyTheme(v); markLook(); }, 'wide'),
+      h('div', { class:'card' }, h('h2', { class:'card-title', text:'Appearance' }), segmented('Mode', [['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']], prefs().theme || (document.documentElement.dataset.brand === 'heritage' ? 'light' : 'dark'), v => { setPrefs({ theme:v }); applyTheme(v); markLook(); }, 'wide'),
         lookPicker(),
         h('div', { class:'fld', id:'textSizeFld' }, h('span', { text:'Text size' }), segmented('Text size', [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']], prefs().textSize || 'normal', v => { setPrefs({ textSize:v }); WK.applyTextSize(v); }, 'wide')),
         h('div', { class:'fld', id:'wakeFld' }, h('span', { text:'Keep the screen on during a game' }), segmented('Keep the screen on during a game', [['on', 'On'], ['off', 'Off']], prefs().wakeLock === false ? 'off' : 'on', v => setPrefs({ wakeLock: v === 'on' }), 'wide'),
@@ -190,8 +190,8 @@ export function render() {
   return { el, title:'Me', destroy:() => { offA(); off(); offD(); offS(); } };
 }
 
-// v79 (owner t144u): the look picker. Each option carries its own data-brand/data-theme, so its tokens (css/app.css (THEME TOKENS block)) preview the real colors.
-const LOOKS = { wraith:[APP_NAME, 'Mist and mint'], pine:['Pine & Brass', 'Green and gold'], maple:['Maple & Copper', 'Warm wood'], night:['Night Pocket', 'Navy and ice'] };
+// Look picker: each option previews its own tokens.
+const LOOKS = { wraith:[APP_NAME, 'Mist and mint'], pine:['Pine & Brass', 'Green and gold'], maple:['Maple & Copper', 'Warm wood'], night:['Night Pocket', 'Navy and ice'], heritage:['Heritage', 'Cream, olive, navy'] };
 function lookPicker() {
   const cur = () => BRANDS.includes(prefs().brand) ? prefs().brand : DEFAULT_BRAND, mode = () => document.documentElement.dataset.theme || 'dark';
   return h('div', { class:'fld', id:'lookFld' }, h('span', { text:'Look' }),

@@ -1,6 +1,6 @@
 # Changelog
 
-## Ball status is three buttons: Ready, Maintenance, Retired (BA-27) — 2026-12-10 America/Chicago; offline build v122
+## Ball status is three buttons: Ready, Maintenance, Retired (BA-27) — 2026-12-18 America/Chicago; offline build v124
 - **Ball page:** the Status field is now a 3-button segmented control (`#ballStatus`: Ready / Maintenance / Retired), each button at least 44 px tall, one tap to change (was a button that opened a four-choice sheet). Brand tokens, not gold (class `status-seg`).
 - **Every ball defaults to Ready.** New balls, copies (`ownCopy`) and Add a ball save `inBag` (Ready). The old "At home" status is gone from the UI.
 - **Stored keys unchanged, nothing lost:** `inBag` = Ready, `proShop` = Maintenance, `retired`. When reading, the old `benched` (At home) counts as Ready (`LEGACY` map in `cc/status.js`). It is never written, so old backups, exports and the event log still load as they were.
@@ -8,6 +8,21 @@
 - **Removed "grab from home":** the HOME_TAG label, the `fromHome` slot flag and the "Bring one from home" prompt are gone. Bag and Tonight copy, `whyNot`, the swap sheet and the empty-bag reasons use the new words.
 - **Behaviour note:** the advisor and builder now draw from every Ready ball. Before, balls marked At home were left out unless you swapped them in.
 - **Budget:** CSS 101,900 -> 102,000 (measured 101,916); JS measured 1,269,181 (limit unchanged). No new module. `simulatePath` untouched; engine equivalence 7500/0.
+- Renumbered from v122 to v124 after merging main (Heritage look v122, brand hierarchy v123).
+- Cache `arsenal-pro-v124` / BUILD `v124`.
+
+## Brand hierarchy, Heritage first run, about page — 2026-12-14 America/Chicago; offline build v123
+- Hero hierarchy everywhere: **Quiet approaches. Known angles.** first, plain descriptor second, **Nothing Unfinished.** as the signature.
+- New bowlers (no saved prefs or state) start in **Heritage light**; existing installs keep their saved look, and Wraith dark remains the night/approach look in Me > Appearance.
+- Catalogue count reconciled: **186 models / 15 brands** (README no longer says 163).
+- Meta/OG/Twitter/canonical rewritten for search and sharing; manifest description and colors match Heritage.
+- New static `about.html`: sample night, how it works, trust/privacy, backup-code key warning, model-not-measurement, FAQ. Precached in the shell.
+- Welcome: slogan first, sample-night card before Add your balls. Press kit and launch copy in `docs/PRESS_KIT.md`.
+- Cache `arsenal-pro-v123` / BUILD `v123`.
+
+## Heritage look — 2026-12-14 America/Chicago; offline build v122
+- New **Heritage** look in Me > Appearance: deep-autumn cream/oatmeal, brown, olive and navy, dark and light. Existing looks unchanged; default stays PinWraith.
+- Contrast 470/470 pairs across 5 looks x 2 modes. Cache `arsenal-pro-v122` / BUILD `v122`.
 
 ## Best line button on Strike line (BA-25) — 2026-12-10 America/Chicago; offline build v121
 - **Always-visible "Best line" button** (`#bestLine`, ghost style, 44 px tall) in the Strike line action row, next to the "Re-check" button (which still appears only when the line is dirty). Hidden for balls the model can't use, along with the rest of the lane grid.

@@ -795,10 +795,12 @@ async def j13_status(j):
             if await j.visible('#qlBallDone'): await j.tap('#qlBallDone')
         except Exception as e:
             s.check(False, f'ball chip list opened ({str(e)[:80]})')
-    async with j.step('Set it back to Ready in 1 tap (it is offered again)', task='status', target_taps=1) as s:
-        await j.goto('/ball/' + (j.state['ps'] or '').replace('own-', '')); await j.settle(400); ok = await set_where(j, s, r'^\s*Ready\s*$')
+    async with j.step('Set it back to Ready in 1 tap (it is offered again)', task='status') as s:   # the 1-tap target is checked on the Maintenance -> Ready tap alone (below)
+        await j.goto('/ball/' + (j.state['ps'] or '').replace('own-', '')); await j.settle(400)
+        t0 = s.taps; ok = await set_where(j, s, r'^\s*Ready\s*$'); used = s.taps - t0   # count only the Maintenance -> Ready tap; getting to the page is setup
         st = next((b['status'] for b in await owned(j) if tgt and b['id'] == tgt['id']), None)
         s.check(ok and st == 'inBag', f'{j.state["psName"]} stored as Ready (inBag) ({st})')
+        s.check(used == 1, f'Maintenance -> Ready took {used} tap(s)')
         await j.nav('/bag'); await j.settle(400); await unfold(j, '#bagLeft', '#bagLeftAll'); t = await visible_text(j)   # C9: Left out is folded
         s.check(not re.search(r'grab from home|At home', t, re.I), 'no "grab from home" / "At home" wording on the builder')
     async with j.step('Retired: never offered, history kept') as s:
@@ -845,7 +847,7 @@ async def j14_bag(j):
     async with j.step('Every owned ball is either in the bag or in Why not, with a reason') as s:
         inbag = await j.ev("() => [...document.querySelectorAll('[data-role], .bag-pick, .bb-row')].map(r => r.innerText)")
         whyn = await j.ev("() => { const re = /why not|left out/i; const sec = [...document.querySelectorAll('section, details, div')].find(e => re.test((e.querySelector('h2,h3,summary') || {}).textContent || ''));"
-                          " return sec ? [...sec.querySelectorAll('li, .row, [data-why]')].map(r => r.innerText) : []; }")
+                          " return sec ? [...sec.querySelectorAll('li[data-why-not]')].map(r => r.innerText) : []; }")   # v124: only the ball rows; the header and button .row divs are not rows (their word count moved when "Ready to bring" became "Ready")
         missing = [n for n in names.values() if not any(name_in(n, r) for r in inbag + whyn)]
         s.check(len(inbag) + len(whyn) >= len(names), f'bag {len(inbag)} + why not {len(whyn)} covers {len(names)} owned')
         s.check(not missing, f'every ball accounted for (missing: {missing[:4]})')

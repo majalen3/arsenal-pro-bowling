@@ -1,4 +1,4 @@
-// Status UI (P1.3; BA-27 v122): one control, the same three words everywhere (Ready, Maintenance, Retired), and the shared "Why not this ball?" line.
+// Status UI (P1.3; BA-27 v124): one control, the same three words everywhere (Ready, Maintenance, Retired), and the shared "Why not this ball?" line.
 import { h, sheet, toast, segmented } from '../ui.js';
 import { go } from '../router.js';
 import { add } from '../hub.js';
@@ -19,7 +19,7 @@ export function statusButton(P, id, { onDone = rerender, text = null, elId = nul
         s.close(); if (k !== x.status) await setStatus(id, k, x.name); setTimeout(onDone, 80); } }, l))) });
   } }, label);
 }
-// BA-27 v122 ball page: a 3-button segmented control (Ready / Maintenance / Retired), each at least 44 px, one tap to change.
+// BA-27 v124 ball page: a 3-button segmented control (Ready / Maintenance / Retired), each at least 44 px, one tap to change.
 export function statusField(P, id) {
   const x = ST.itemOfOwned(P, id); if (!x) return null;
   return h('div', { class: 'fld', id: 'ballStatus' }, h('span', { class: 'label', text: 'Status' }),

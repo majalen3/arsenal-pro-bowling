@@ -1,4 +1,4 @@
-// One Status per ball (IA_PLAN P1.3 / owner item D, 2026-10-24; BA-27 v122): three choices, in bowler words: Ready, Maintenance, Retired.
+// One Status per ball (IA_PLAN P1.3 / owner item D, 2026-10-24; BA-27 v124): three choices, in bowler words: Ready, Maintenance, Retired.
 // The stored keys stay the v1 ones (inBag = Ready, proShop = Maintenance, retired) so old backups, the API and the event log keep
 // working. The old 'benched' (At home) is still accepted when reading and counts as Ready; it is never written any more.
 // This module is the single source for the labels, who the builder may offer, and the one-line
