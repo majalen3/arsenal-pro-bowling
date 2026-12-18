@@ -1,5 +1,13 @@
 # Changelog
 
+## Truth in the model (Part B Phase 3) — 2026-12-18 America/Chicago; offline build v130
+- **Spec source on every ball page:** `#/ball/...` now ends with one consistent line. Catalogue balls with a maker page show "Spec source: maker page (host) · checked <date>", with the link. Balls added from the maker catalogue now show their stored maker source and date; before, they read "No manufacturer page found · checked not checked". Unverified catalogue balls say "Specs not yet verified from a manufacturer sheet", with the real checked date. Balls added by name say "Specs entered by you". No source or date is ever invented.
+- **Logged shots vs the model:** Strike line > Details shows a quiet readout once you have logged 3 or more first-ball hits (Pocket / High / Light) with the selected ball: "Your logged shots with Rattler Big Bite: 1 pocket, 2 high, 1 light." It adds one directional note only when High or Light clearly dominates (at least 2× the other and at least 2); otherwise it says "Mostly balanced around the pocket so far." It stays hidden under 3 hits and outside Details. It only reads stored tags (`loggedHits` in `js/cc/provenance.js`). `simulatePath` is untouched.
+- **Left-handed test set:** new `tests/data/model_truth_v130.test.mjs` checks that saving Left persists in `ap_profile`, and that the profile summary and identity tag read Left-handed / Lefty, never "Hand not set". A 360px browser check covers the Strike line mirroring for left vs right hand, including after reload.
+- No new module (130/130).
+- **Budget:** JS 1,290,000 -> 1,295,000 (measured 1,294,386); CSS 107,000 -> 107,200 (measured 107,002).
+- Cache `arsenal-pro-v130` / BUILD `v130`.
+
 ## Onboarding in 60 seconds (Part B Phase 2) — 2026-12-18 America/Chicago; offline build v129
 - **Import a backup file at entry:** a fresh profile opens Welcome, where the old "Restore a file or sign in" link (it went to Me) is now a secondary "Import a backup file" button that opens the existing Import screen (`#/import`) with its preview and restore. The empty Bag (0 balls) gets the same secondary link under "Add a ball with its specs". "Find my balls" stays the one primary action. No new parser or module.
 - **Suggested first bag:** once you own 2 or more Ready balls and have not packed a bag (no bag yet, or an empty, unpacked saved bag), `#/bag` shows a "Suggested first bag" card. Balls and reasoning are the bag builder's own (`advisor.firstBagSuggestion` calls `advise()` for league night): up to 3 balls for a starter league bag, or both when you have exactly 2.
