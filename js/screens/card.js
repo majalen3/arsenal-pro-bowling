@@ -3,7 +3,7 @@
 // Numbers come from js/cc/card.js with source, n and dates; measured values replace typed ones only after you confirm.
 import { h, toast, confirmSheet, APP_NAME } from '../ui.js';
 import { ready, proj, addMany } from '../hub.js';
-import { on, profile, lsSet, LS, emit, deviceId } from '../store.js';
+import { on, profile, lsSet, LS, emit, deviceId, prefs, setPrefs } from '../store.js';
 import { mkEvent } from '../data/events.js';
 import { adjust } from '../ctl.js';
 import * as C from '../cc/card.js';
@@ -107,6 +107,7 @@ export async function render() {
       sec('bcCons', 'Consistency (LaneTrax levels)', cons ? [h('dl', { class: 'kv' }, ...lvRow('Speed', cons.speed, 'avg impact'), ...lvRow('Revs', cons.rpm, 'avg'), ...lvRow('Arrows', cons.arrows, 'avg off'), ...lvRow('Spares', cons.conversion, 'conversion')), h('p', { class: 'muted small', text: 'LaneTrax levels speed and revs by how much they vary shot to shot (5 = tightest).' })] : null, 'Import a LaneTrax report to see speed, rev and accuracy consistency.'),
       sec('bcAcc', 'Accuracy and breakpoint', acc, 'Import a LaneTrax report for arrows, breakpoint and entry. Tag "First ball hit" in the game for pocket %.'),
       sec('bcSrc', 'Sources and thresholds', [figs.length ? h('ul', { class: 'plain small bc-src', id: 'bcFigSrc' }, ...figs.map(f => h('li', { text: `${f.label}: ${[f.src, f.n ? `${f.n} ${f.nUnit || ''}`.trim() : null].filter(Boolean).join(' \u00b7 ')}` }))) : null, h('ul', { class: 'plain small bc-src' }, ...Object.values(C.SRC).map(s => h('li', {}, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.label) : s.label, ` (${s.how})`)))], '')].filter(Boolean));   // Element.append(null) would print "null"
+    body.append(seasonGoalCard(P));   // v131 (Part B Phase 4): optional season goal
     body.append(trophyCase(P));   // v126 (BA-29): private trophy case, evaluated from all history, silent on first install
     body.append(h('div', { class: 'btn-grid' }, h('a', { class: 'btn ghost', href: '#/results', id: 'bcToSessions' }, 'Log book'),
       figs.length ? h('button', { class: 'btn ghost', id: 'bcShare', onclick: () => sharePng(c, head, figs) }, 'Share as image') : h('a', { class: 'btn ghost', href: '#/import?kind=lanetrax', id: 'bcImport' }, 'Import LaneTrax')));
@@ -146,4 +147,38 @@ function trophyCase(P) {
       : h('p', { class: 'small muted pw-empty', text: 'No badges yet. Every game you log counts, including games you logged before.' }),
     next.length ? h('p', { class: 'pw-next', id: 'pwNext' }, h('b', { text: 'Next up: ' }), next.map(p => p.badge.rate ? `${p.badge.name} ${Math.round(C.pwSeasonRate(stats) * 100)}% of weeks` : `${p.badge.name} ${p.pct}%`).join(' \u00b7 ')) : null,
     active.length ? h('ul', { class: 'pw-grid', id: 'pwActive', 'aria-label': 'In progress' }, ...active.map(prog)) : null);
+}
+
+// ---- v131 (Part B Phase 4): optional Season Goal. One target league average; progress from logged non-practice games. Inline edit, no modal.
+function seasonGoalCard(P) {
+  const card = h('div', { class: 'card sg-card', id: 'seasonGoal' });
+  const goal = prefs().seasonGoal;
+  const save = v => { setPrefs({ seasonGoal: v }); draw2(); };
+  let editing = false;
+  const draw2 = () => {
+    card.innerHTML = '';
+    const g = prefs().seasonGoal;
+    if (editing || g == null) {
+      if (!editing && g == null) {
+        card.append(h('div', { class: 'row between sg-row' }, h('span', { class: 'small muted', text: 'Season goal (optional): a league average to aim for.' }),
+          h('button', { class: 'btn ghost sg-btn', id: 'sgSet', type: 'button', onclick: () => { editing = true; draw2(); } }, 'Set a goal')));
+        return;
+      }
+      const inp = h('input', { type: 'number', inputmode: 'numeric', min: C.SEASON_GOAL_MIN, max: C.SEASON_GOAL_MAX, id: 'sgInput', class: 'field sg-input', 'aria-label': 'Season goal league average', value: g != null ? String(g) : '' });
+      const err = h('p', { class: 'small sg-err', id: 'sgErr', role: 'status' });
+      card.append(h('h2', { class: 'card-title', text: 'Season goal' }),
+        h('label', { class: 'fld' }, h('span', { text: `Target league average (${C.SEASON_GOAL_MIN}–${C.SEASON_GOAL_MAX})` }), inp), err,
+        h('div', { class: 'btn-grid' }, h('button', { class: 'btn ghost sg-btn', id: 'sgSave', type: 'button', onclick: () => { const v = Math.round(+inp.value); if (!inp.value.trim() || !Number.isFinite(v) || v < C.SEASON_GOAL_MIN || v > C.SEASON_GOAL_MAX) { err.textContent = `Enter an average from ${C.SEASON_GOAL_MIN} to ${C.SEASON_GOAL_MAX}.`; return; } editing = false; save(v); } }, 'Save goal'),
+          h('button', { class: 'btn ghost sg-btn', id: 'sgCancel', type: 'button', onclick: () => { editing = false; draw2(); } }, 'Cancel')));
+      setTimeout(() => inp.focus(), 0);
+      return;
+    }
+    const r = C.seasonGoalProgress(P, g);
+    card.append(h('h2', { class: 'card-title', text: 'Season goal' }),
+      h('p', { class: 'sg-text', id: 'sgText', text: r ? r.text : 'Season goal not set.' }),
+      h('div', { class: 'btn-grid' }, h('button', { class: 'btn ghost sg-btn', id: 'sgEdit', type: 'button', onclick: () => { editing = true; draw2(); } }, 'Edit goal'),
+        h('button', { class: 'btn ghost sg-btn', id: 'sgClear', type: 'button', onclick: () => { setPrefs({ seasonGoal: null }); draw2(); toast('Season goal cleared.'); } }, 'Clear goal')));
+  };
+  void goal; draw2();
+  return card;
 }

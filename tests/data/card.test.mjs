@@ -251,3 +251,43 @@ test('v126 split rule (USBC 2h): head pin down and a pin down between or immedia
   assert.equal(count({ ch: '8/', pins: [8, 10] }), 1);
   assert.equal(count({ ch: '8-', pins: [8, 10] }), 0, 'a missed split is not a conversion');
 });
+
+// ---- v131 (Part B Phase 4): Pattern of the week, Season goal, games since last surface note.
+test('v131 pattern of week: deterministic within an ISO week, changes across weeks, prefers full data, null on empty', async () => {
+  const PD = await import('../../js/patdata.js');
+  const fs = await import('node:fs');
+  const j = JSON.parse(fs.readFileSync(new URL('../../data/patterns-index.json', import.meta.url)));
+  const L = j.rows.map(([slug, name, series, ft, ratio, ml, src, len]) => ({ slug, name, series, ft, ratio, ml, src, len }));
+  assert.equal(PD.isoWeekKey(new Date(2026, 11, 18)), 202651);
+  assert.equal(PD.isoWeekKey(new Date(2027, 0, 3)), 202653); assert.equal(PD.isoWeekKey(new Date(2027, 0, 4)), 202701);
+  const a = PD.patternOfWeek(L, new Date(2026, 11, 14)), b = PD.patternOfWeek(L, new Date(2026, 11, 20));
+  assert.equal(a.slug, b.slug);
+  const picks = new Set(); for (let w = 0; w < 52; w++) { const p = PD.patternOfWeek(L, new Date(2026, 0, 5 + w * 7)); assert.ok(p && p.ml != null, 'full data'); picks.add(p.slug); }
+  assert.ok(picks.size > 30, `varies across weeks (${picks.size})`);
+  assert.equal(PD.patternOfWeek([]), null);
+  assert.equal(PD.patternOfWeek([{ slug: 'x', ft: 40 }]).slug, 'x');
+});
+test('v131 season goal: progress from non-practice games, pins to go, reached, no games, invalid goal', async () => {
+  const C = await import('../../js/cc/card.js');
+  const P = { sessions: {}, shots: [], scores: [{ sessionId: 's1', score: 180 }, { sessionId: 's1', score: 190 }, { sessionId: 's2', score: 300 }], games: [] };
+  P.sessions.s2 = { event: 'practice' };
+  assert.deepEqual(C.seasonLeagueGames(P).sort(), [180, 190]);
+  const r = C.seasonGoalProgress(P, 195);
+  assert.equal(r.avg, 185); assert.equal(r.n, 2); assert.equal(r.text, 'Season goal: 195 league average · currently 185 across 2 league games (10 pins to go).');
+  assert.equal(C.seasonGoalProgress(P, 185).text, 'Goal reached: 185 league average across 2 league games.');
+  assert.equal(C.seasonGoalProgress({ sessions: {}, shots: [], scores: [] }, 195).text, 'Season goal: 195 league average · no league games logged yet.');
+  assert.equal(C.seasonGoalProgress(P, 20), null); assert.equal(C.seasonGoalProgress(P, 'abc'), null);
+});
+test('v131 games since surface note: total before any note, since last note/care after, singular wording', async () => {
+  const ARM = await import('../../js/cc/armory.js');
+  const own = { id: 'own-a', catalogId: 'r' };
+  const P = { owned: { 'own-a': own }, games: [{ balls: ['own-a'], ts: 10 }, { balls: ['own-a'], ts: 20 }, { balls: ['own-b'], ts: 30 }], scores: [], gamesLogged: [], surface: [], service: [] };
+  assert.equal(ARM.gamesSinceCare(P, own).text, '2 games logged with this ball; no surface note yet.');
+  P.surface.push({ ballId: 'own-a', ts: 25 });
+  assert.equal(ARM.gamesSinceCare(P, own).text, '0 games logged since last surface note.');
+  P.games.push({ balls: ['own-a'], ts: 40 });
+  assert.equal(ARM.gamesSinceCare(P, own).text, '1 game logged since last surface note.');
+  P.service.push({ ballId: 'own-a', ts: 45, type: 'refresh' });
+  assert.equal(ARM.gamesSinceCare(P, own).text, '0 games logged since last surface note.');
+  assert.equal(ARM.gamesSinceCare({ owned: {}, games: [], surface: [], service: [] }, own), null);
+});

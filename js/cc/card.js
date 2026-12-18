@@ -464,3 +464,26 @@ export function nightRecap(P, id) {
     heroLabel: isSeries ? 'series' : n > 1 ? `total over ${n} games` : 'game', pb, highlights: hi, avg, vsAvg, target, earnedTonight, earlierNights: earlier.length,
     line: `${plural(n, 'game')} \u00b7 ${mine.join(', ')}${n > 1 ? ` \u00b7 ${isSeries ? 'series' : 'total'} ${total}` : ''}` };
 }
+
+// ---- v131 (Part B Phase 4): optional Season Goal. One target league average, stored locally in ap_prefs.seasonGoal.
+// Progress = every finished scored game and logged score on non-practice nights (practice left out, as Insights does).
+export const SEASON_GOAL_MIN = 50, SEASON_GOAL_MAX = 300;
+export function seasonLeagueGames(P) {
+  const out = [];
+  for (const s of sessionsOf(P)) {
+    if ((s.meta && s.meta.event) === 'practice') continue;
+    for (const g of s.games) if (g.complete && g.score != null) out.push(g.score);
+    for (const x of s.scores) if (Number.isFinite(+x.score)) out.push(+x.score);
+  }
+  return out;
+}
+export function seasonGoalProgress(P, goal) {
+  const g = Math.round(+goal);
+  if (!Number.isFinite(g) || g < SEASON_GOAL_MIN || g > SEASON_GOAL_MAX) return null;
+  const games = seasonLeagueGames(P), n = games.length;
+  if (!n) return { goal: g, n: 0, avg: null, text: `Season goal: ${g} league average · no league games logged yet.` };
+  const avg = Math.round(games.reduce((a, b) => a + b, 0) / n), word = `${n} league game${n === 1 ? '' : 's'}`;
+  if (avg >= g) return { goal: g, n, avg, reached: true, text: `Goal reached: ${avg} league average across ${word}.` };
+  const togo = g - avg;
+  return { goal: g, n, avg, reached: false, text: `Season goal: ${g} league average · currently ${avg} across ${word} (${togo} pin${togo === 1 ? '' : 's'} to go).` };
+}
