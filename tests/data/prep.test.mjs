@@ -104,3 +104,27 @@ test('pickActive prefers the next dated event; Rule 18 wording is the bag wordin
   assert.match(P.RULE18, /USBC Rule 18|dry towel is fine/);
   assert.ok(P.RULE18.startsWith('Sand, polish or clean'));
 });
+
+// v125 BA-26: picking a named Sport pattern from the library sets tonight's pattern for the advisor and the Strike line preset.
+import { sportFields, matchPatterns, CLEAR_PATTERN } from '../../js/patdata.js';
+import { presetFor } from '../../js/cc/model.js';
+import { demandOf } from '../../js/cc/rank.js';
+test('v125 Sport search: a named library pattern maps to session fields, the nearest Strike line preset and the advisor demand', async () => {
+  const { readFileSync } = await import('node:fs');
+  const idx = JSON.parse(readFileSync(new URL('../../data/patterns-index.json', import.meta.url), 'utf8'));
+  const rows = idx.rows.map(([slug, name, series, ft, ratio, ml, src, len]) => ({ slug, name, series, ft, ratio, ml, src, len }));
+  assert.equal(rows.length, 709);
+  const hits = matchPatterns(rows, 'shark'); assert.ok(hits.length >= 2 && hits.every(p => /shark/i.test(p.name + ' ' + p.series)));
+  assert.equal(matchPatterns(rows, 'shark', 2).length, 2);
+  const shark = rows.find(p => p.slug === '2026-pba-shark'), f = sportFields(shark);
+  assert.deepEqual(f, { pickId: null, patternOwn: false, patternSlug: '2026-pba-shark', patternName: '2026 PBA Shark', ft: 48, ml: 32.44, ratio: 2.5 });
+  assert.equal(presetFor(f.ft), 'shark');   // Strike line: nearest preset by length
+  // the session stores it; Tonight and the advisor read the same fields
+  const P = project(seedEvents({ now: 1000 }).concat([mkEvent('session.created', 'night-sport', Object.assign({ kind: 'tonight', date: '2026-12-18' }, f), { ts: 2000 })]));
+  const s = P.sessions['night-sport'], pat = { slug: s.patternSlug, name: s.patternName, ft: s.ft, ml: s.ml, ratio: s.ratio };
+  assert.equal(pat.name, '2026 PBA Shark'); assert.equal(pat.ft, 48);
+  const d = demandOf({ pattern: pat }); assert.equal(d.band, 'long'); assert.equal(d.assumed, false);
+  const a = A.advise(P, { event: 'sport', pattern: pat }); assert.ok(!a.none && a.rows.length > 0);
+  assert.ok(!/assumed/.test(a.change || ''), a.change);
+  assert.equal(CLEAR_PATTERN.patternSlug, null); assert.equal(CLEAR_PATTERN.ft, null);
+});

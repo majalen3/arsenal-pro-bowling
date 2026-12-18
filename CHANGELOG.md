@@ -1,5 +1,13 @@
 # Changelog
 
+## Sport pattern search, and Maintenance on one line (BA-26 Step 1) — 2026-12-18 America/Chicago; offline build v125
+- **Sport chip:** in Strike line > Pattern (Lane conditions), the Sport option now says "Search 700+ patterns". Tapping it opens a search of the 709-pattern library right in the sheet. Tapping a pattern saves its name, length, volume and ratio as tonight's pattern (the same fields Tonight's Pattern box writes), and sets Strike line to the nearest preset by length (`presetFor`). The Pattern chip then shows the pattern's name.
+- **Plain Sport preset:** a "Use the plain Sport preset (42 ft)" button keeps the old behaviour. Choosing any other preset clears the named pattern.
+- **Taps:** Pattern chip, Sport, pattern = 3 taps. Rows are 58 px tall. No new module.
+- **Status control:** "Maintenance" stays on one line at 360 px (no wrap, tighter side padding). Buttons stay 44 px tall.
+- **Budget:** CSS 102,000 -> 102,200 (measured 102,159). JS 1,267,044 (limit unchanged).
+- Cache `arsenal-pro-v125` / BUILD `v125`.
+
 ## Ball status is three buttons: Ready, Maintenance, Retired (BA-27) — 2026-12-18 America/Chicago; offline build v124
 - **Ball page:** the Status field is now a 3-button segmented control (`#ballStatus`: Ready / Maintenance / Retired), each button at least 44 px tall, one tap to change (was a button that opened a four-choice sheet). Brand tokens, not gold (class `status-seg`).
 - **Every ball defaults to Ready.** New balls, copies (`ownCopy`) and Add a ball save `inBag` (Ready). The old "At home" status is gone from the UI.

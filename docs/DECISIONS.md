@@ -756,6 +756,17 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **J14 "Why not" reason:** the journey selector `li, .row, [data-why]` also collected the button rows (`div.row`, "Bring" + status button). With the old label "Ready to bring" those rows had 4+ words and passed; with "Ready" they have 3 and failed. Every ball row still shows its reason. The selector now takes only the ball rows (`li[data-why-not]`). No app change.
 - **Scheduled live journeys on main (Dec 16-17):** the sessions (Log book) visual check failed twice because the captured screenshot was the Me screen, pixel-identical to the Me capture in the same run (360x780 on Dec 16 19:26 UTC, 414x896 on Dec 17 15:48 UTC). The Dec 16 04:18 UTC run failed one probe, not a visual check. This is not the Heritage look: the colours are unchanged and the baseline is still the Log book. The baseline is not refreshed. The Dec 15 scheduled and post-deploy runs passed. Cause of the wrong capture not yet found; watch the PR and post-deploy runs.
 
+## Sport pattern search — 18 December 2026 (America/Chicago), v125
+- **Where:** the Sport chip is one of the six presets in the Lane conditions sheet (`openConditions` in `js/screens/pickers.js`, opened from the Pattern chip on Strike line). Tonight already had a pattern search box, so the gap was the Sport chip.
+- **Decision:** tapping Sport opens a search of the 709-pattern library inside the same sheet. Picking a pattern writes `patternSlug`, `patternName`, `ft`, `ml`, `ratio` to the open tonight session, the same fields Tonight's Pattern box writes, so the advisor demand and Strike line read it with no new storage. Strike line's preset is `presetFor(ft)`, the nearest of the six presets by length, as the pattern page already does.
+- **Plain Sport:** "Use the plain Sport preset (42 ft)" keeps the old behaviour. Picking another preset clears the named pattern so a stale name is not shown.
+- **Pattern chip:** shows the named pattern when tonight has one and the lane is on its nearest preset.
+- **Limits:** 3 taps, rows 58 px, CSS classes and tokens only, no new module. Step 2 (manual custom sheet entry) and Step 3 (photo OCR) are not in this PR.
+- **Status control polish:** `.status-seg .seg-opt` gets `white-space: nowrap` and 6 px side padding so "Maintenance" stays on one line at 360 px; height stays 44 px.
+- **Test:** `tests/data/prep.test.mjs` (already registered in zones).
+- **Preloads:** the Arsenal route preload list gained `cc/model`, `cc/night`, `cc/quicklog` and `patdata`, which `screens/pickers.js` now imports (checked by `preload_routes.test.mjs`).
+- **Budget:** CSS 102,000 -> 102,200 (measured 102,159).
+
 ## How the lane model works page — 10 December 2026 (America/Chicago), v119
 - **Roadmap P2-4:** the Learn link "How the lane model works" pointed at Strike line itself. It now opens `#/learn/lane-model`, built in the existing Learn module (no new module, 130/130). Strike line > Details also links to it.
 - **Honesty:** the engine (`simulatePath`) does not read axis tilt, axis rotation or PAP; they are saved profile notes only. The page says this under "What it can’t know". The six presets, nearest-by-length mapping (Badger -> Shark), strike window and pocket % spreads on the page match the code. `simulatePath` untouched.
