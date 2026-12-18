@@ -8,7 +8,7 @@
 - **Private:** stored only on this device (`pinwraith.achievements.v1`); no sharing, ranking or points. None of the do-not-build items (daily streaks, points, leaderboards, expiring badges, quests, loot, public profiles) were built.
 - **Splits** use the app's USBC Rule 2h check (`isSplit`): 6-10 is not a split; 9-10 and 8-10 are.
 - **Under the hood:** the `pwStats` adapter and evaluator live in `js/cc/card.js`; no new module (130/130). Styles use brand tokens only. `simulatePath` untouched.
-- **Budget:** JS 1,271,000 -> 1,279,000 (measured 1,278,210); CSS 102,200 -> 104,100 (measured 103,959).
+- **Budget:** JS 1,271,000 -> 1,279,000 (measured 1,278,210); CSS 102,200 -> 104,100 (measured 104,000).
 - Cache `arsenal-pro-v126` / BUILD `v126`.
 
 ## Sport pattern search, and Maintenance on one line (BA-26 Step 1) — 2026-12-18 America/Chicago; offline build v125

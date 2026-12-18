@@ -1198,20 +1198,21 @@ html[data-brand=wraith][data-theme=dark]{
 .pw-private{margin:var(--s2) 0}
 .pw-rate{margin:var(--s2) 0;color:var(--text-2)}
 .pw-rate b{color:var(--text)}
-.pw-grid{list-style:none;margin:var(--s2) 0;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
-@media (min-width:600px){.pw-grid{grid-template-columns:1fr 1fr}}
+.pw-grid{list-style:none;margin:var(--s2) 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:600px){.pw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pw-badge{display:flex;gap:10px;align-items:flex-start;min-height:var(--tap);padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2)}
 .pw-badge--earned{border-color:var(--accent)}
 .pw-badge-mark{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;background:var(--surface-3);color:var(--text-2)}
 .pw-badge--earned .pw-badge-mark{background:var(--accent);color:var(--on-accent)}
+.pw-badge{min-width:0}
 .pw-badge-body{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pw-badge-name{color:var(--text)}
 .pw-badge-desc,.pw-badge-when{color:var(--text-2)}
 .pw-next{margin:var(--s2) 0;color:var(--text-2)}
 .pw-next b{color:var(--text)}
 .pw-prog{display:flex;align-items:center;gap:8px;margin-top:4px}
-.pw-prog-t{color:var(--text-2);white-space:nowrap}
-.pw-bar{appearance:none;-webkit-appearance:none;flex:1 1 auto;min-width:60px;height:8px;border:0;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.pw-prog-t{color:var(--text-2)}
+.pw-bar{appearance:none;-webkit-appearance:none;flex:1 1 60px;min-width:40px;width:60px;height:8px;border:0;border-radius:99px;background:var(--surface-3);overflow:hidden}
 .pw-bar::-webkit-progress-bar{background:var(--surface-3);border-radius:99px}
 .pw-bar::-webkit-progress-value{background:var(--accent);border-radius:99px}
 .pw-bar::-moz-progress-bar{background:var(--accent);border-radius:99px}
