@@ -1188,4 +1188,7 @@ html[data-brand=wraith][data-theme=dark]{
 /* v118 A-3 */
 .screen:has(#patList) .list-tools,.screen:has(#patList) .plist,.screen.detail:has(.heat)>.stack{background:color-mix(in srgb,var(--bg) 78%,transparent);border-radius:var(--r-lg)}
 #bestLine{min-height:var(--tap);min-width:var(--tap)}
-.status-seg .seg-opt{min-height:var(--tap)}
+.status-seg .seg-opt{min-height:var(--tap);padding:0 6px;white-space:nowrap}
+
+/* v125 BA-26: Sport pattern search inside Lane conditions */
+.sport-pick{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s2) 0}.sport-pick .prow{width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;cursor:pointer;min-height:var(--tap)}.sport-pick .plist{padding:0;max-height:46vh;overflow:auto}

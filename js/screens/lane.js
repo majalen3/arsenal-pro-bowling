@@ -15,7 +15,7 @@ import * as PERF from '../perf.js';
 import { ballFor } from '../cc/cats.js';
 import { OIL_LEN } from '../engine.js';
 import { balls } from '../data.js';
-import { openBallSheet, openConditions, openTune, openLines, tunePanel } from './pickers.js';
+import { openBallSheet, openConditions, openTune, openLines, tunePanel, namedPattern } from './pickers.js';
 import { PATTERN_LABEL, FINISH_LABEL, CALL_LABEL, CALL_TONE, f1, fmtBoard, fmtHalf, pwText, pwPct } from '../labels.js';
 import { profile } from '../store.js';
 import { houseRule } from '../cc/target.js';
@@ -131,7 +131,8 @@ export function render({ query } = {}) {
     ballBtn.querySelector('.ball-btn-sub').append(chip(specSource(b, 'rg')[0], specSource(b, 'rg')[1] + (b.weight ? ' · ' + b.weight + ' lb' : '')));
     ballBtn.title = 'Change ball';
     el.querySelector('#laneH1').textContent = `Lane: ${b.name}`;
-    patChip.innerHTML = `<span class="chip-k">Pattern</span> ${PATTERN_LABEL[S.pattern]}`; patChip.setAttribute('aria-label', `Pattern ${PATTERN_LABEL[S.pattern]}. Change conditions`);
+    const np = namedPattern(), npOk = np && presetFor(np.ft) === S.pattern, patTxt = npOk ? np.name : PATTERN_LABEL[S.pattern];
+    patChip.innerHTML = `<span class="chip-k">Pattern</span> ${esc(patTxt)}`; patChip.setAttribute('aria-label', `Pattern ${patTxt}. Change conditions`);
     surfChip.innerHTML = `<span class="chip-k">Surface</span> ${FINISH_LABEL[S.finish]}`; surfChip.setAttribute('aria-label', `Surface ${FINISH_LABEL[S.finish]}. Change conditions`);
     oilChip.innerHTML = `<span class="chip-k">Oil</span> ×${(+S.oil).toFixed(1)}`; oilChip.setAttribute('aria-label', `Oil ×${(+S.oil).toFixed(1)}. Change oil volume`);
     const bw = (proj() || {}).bowler || {}, sp = releaseSource(bw.speed, S.speed), rv = releaseSource(bw.rev, S.rev);
