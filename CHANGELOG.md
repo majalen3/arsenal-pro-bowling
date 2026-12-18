@@ -1,5 +1,14 @@
 # Changelog
 
+## Onboarding in 60 seconds (Part B Phase 2) — 2026-12-18 America/Chicago; offline build v129
+- **Import a backup file at entry:** a fresh profile opens Welcome, where the old "Restore a file or sign in" link (it went to Me) is now a secondary "Import a backup file" button that opens the existing Import screen (`#/import`) with its preview and restore. The empty Bag (0 balls) gets the same secondary link under "Add a ball with its specs". "Find my balls" stays the one primary action. No new parser or module.
+- **Suggested first bag:** once you own 2 or more Ready balls and have not packed a bag (no bag yet, or an empty, unpacked saved bag), `#/bag` shows a "Suggested first bag" card. Balls and reasoning are the bag builder's own (`advisor.firstBagSuggestion` calls `advise()` for league night): up to 3 balls for a starter league bag, or both when you have exactly 2.
+- **One tap to pack:** "Pack these N" saves the bag on Tonight's bag the same way the builder's pack does (`bag.saved` with `packedTs`), then shows the packed bag. Quiet options: "Add another ball" and "Build it myself", which starts an empty bag and keeps the suggestion away (`prefs.firstBagSkip`).
+- **Steps out of the way:** the card is gone once a bag is packed or the suggestion is skipped.
+- No new module (130/130). `simulatePath` untouched.
+- **Budget:** JS 1,286,000 -> 1,290,000 (measured 1,289,258); CSS 106,400 -> 107,000 (measured 106,767).
+- Cache `arsenal-pro-v129` / BUILD `v129`.
+
 ## Alley mode (Part B Phase 1) — 2026-12-18 America/Chicago; offline build v128
 - **Alley mode** in Me > Appearance, right under Text size: Off / On, with the hint "Bigger scoring targets and stronger contrast under lane glare." Off by default.
 - **Saved on this phone** in the same settings as Text size (`ap_prefs.alley`) and applied as `<html data-alley="1">` before first paint (`js/theme-boot.js`), so it stays on after reload.
