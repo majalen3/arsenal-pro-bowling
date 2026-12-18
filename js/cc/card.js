@@ -416,3 +416,51 @@ export function pwEvaluate(stats, store, now = Date.now(), badges = ACH_BADGES) 
 export function pwActiveSet(progress, max = ACH_ACTIVE_MAX) {
   return progress.filter(p => !p.badge.secret && !p.done).sort((a, b) => b.pct - a.pct || (a.badge.id < b.badge.id ? -1 : 1)).slice(0, Math.max(0, Math.min(max, ACH_ACTIVE_MAX)));
 }
+
+// ---- v127 (BA-30): post-night recap, shown only after End night (this card). Research #1 retention mechanic: personal-best
+// proximity ("Series 612, 18 pins off your best") plus ONE next target from the private trophy case. Private: nothing shared or ranked.
+// Pure. Returns null when the night has no complete games (the old line is kept).
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+export function nightRecap(P, id) {
+  const all = sessionsOf(P), me = all.find(x => x.id === id); if (!me) return null;
+  const scoresOf = s => { const pin = new Set(s.games.filter(g => g.complete && g.score != null).map(g => g.game));
+    return [...s.games.filter(g => g.complete && g.score != null).map(g => g.score), ...s.scores.filter(x => Number.isFinite(+x.score) && !pin.has(x.game)).map(x => +x.score)]; };
+  const mine = scoresOf(me); if (!mine.length) return null;
+  const total = mine.reduce((a, b) => a + b, 0), n = mine.length, best = Math.max(...mine);
+  // earlier nights only: sessions dated before this one (same date: earlier timestamp), never later nights
+  const key = s => (s.date || '') + '#' + String(s.ts || 0).padStart(16, '0');
+  const earlier = all.filter(x => x.id !== id && key(x) < key(me)).map(scoresOf).filter(a => a.length);
+  const prevHigh = earlier.length ? Math.max(...earlier.flat()) : null;
+  const seriesOf = a => { let b = 0; for (let i = 0; i + 3 <= a.length; i++) b = Math.max(b, a[i] + a[i + 1] + a[i + 2]); return b; };
+  const prevSeries = earlier.map(seriesOf).filter(Boolean), bestSeries = prevSeries.length ? Math.max(...prevSeries) : null;
+  const isSeries = n >= 3, series3 = isSeries ? seriesOf(mine) : 0;
+  let pb = null;
+  if (isSeries && bestSeries) { const d = series3 - bestSeries;
+    pb = { kind: 'series', value: series3, best: bestSeries, gap: -d, record: d > 0,
+      text: d > 0 ? `New best series: ${series3}, ${plural(d, 'pin')} over your previous best (${bestSeries}).` : d === 0 ? `Series ${series3}, tying your best series.` : `Series ${series3}, ${plural(-d, 'pin')} off your best series (${bestSeries}).` }; }
+  else if (prevHigh != null) { const d = best - prevHigh;
+    pb = { kind: 'game', value: best, best: prevHigh, gap: -d, record: d > 0,
+      text: d > 0 ? `New high game: ${best}, ${plural(d, 'pin')} over your previous best (${prevHigh}).` : d === 0 ? `High game ${best}, tying your best.` : `High game ${best}, ${plural(-d, 'pin')} off your best (${prevHigh}).` }; }
+  else pb = { kind: 'first', value: best, best: null, gap: null, record: false, text: 'Your first logged night: this sets the best to beat next time.' };
+  // highlights from pin-scored games: strikes, spares made, clean games
+  const pinGames = me.games.filter(g => g.complete && g.score != null), hi = [];
+  if (pinGames.length) { const t = throwStats(pinGames); hi.push(`${plural(t.strikes, 'strike')} on ${plural(t.first, 'first ball')}`, `${t.spareMade} of ${plural(t.spare, 'spare chance')} made`);
+    const clean = pinGames.filter(g => { const x = throwStats([g]); return x.frames === 10 && x.opens === 0; }).length; if (clean) hi.push(plural(clean, 'clean game')); }
+  const avg = earlier.length ? Math.round(earlier.flat().reduce((a, b) => a + b, 0) / earlier.flat().length) : null;
+  const vsAvg = avg != null ? total - avg * n : null;
+  // one next target: the closest unearned badge in the private trophy case, counting this night
+  // trophies as of this night: drop games logged in later nights
+  const later = new Set(all.filter(x => x.id !== id && key(x) > key(me)).map(x => x.id));
+  const upTo = later.size ? Object.assign({}, P, { shots: (P.shots || []).filter(s => !later.has(s.sessionId)), scores: (P.scores || []).filter(s => !later.has(s.sessionId)) }) : P;
+  const stAll = pwStats(upTo), ev = pwEvaluate(stAll, null), next = pwActiveSet(ev.progress, 1)[0] || null;
+  const target = next ? { id: next.badge.id, name: next.badge.name, text: next.badge.rate ? `Next badge: ${next.badge.name}, now ${Math.round(pwSeasonRate(stAll) * 100)}% of weeks logged; the badge is for 90%.`
+    : next.badge.goal === 1 ? `Next badge: ${next.badge.name} (${next.badge.desc.charAt(0).toLowerCase() + next.badge.desc.slice(1)}).`
+    : `Next badge: ${next.badge.name}, ${Math.floor(next.value)} of ${next.badge.goal}${next.badge.unit ? ' ' + next.badge.unit : ''}.` } : null;
+  // badges this night completed: earned with all history, not earned without this night
+  const without = Object.assign({}, upTo, { shots: (upTo.shots || []).filter(s => s.sessionId !== id), scores: (upTo.scores || []).filter(s => s.sessionId !== id) });
+  const before = new Set(pwEvaluate(pwStats(without), null).earned.map(b => b.id));
+  const earnedTonight = ev.earned.filter(b => !before.has(b.id)).map(b => b.name);
+  return { games: n, scores: mine, total, best, isSeries, hero: isSeries ? series3 || total : n > 1 ? total : mine[0],
+    heroLabel: isSeries ? 'series' : n > 1 ? `total over ${n} games` : 'game', pb, highlights: hi, avg, vsAvg, target, earnedTonight, earlierNights: earlier.length,
+    line: `${plural(n, 'game')} \u00b7 ${mine.join(', ')}${n > 1 ? ` \u00b7 ${isSeries ? 'series' : 'total'} ${total}` : ''}` };
+}

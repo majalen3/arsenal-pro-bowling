@@ -1216,3 +1216,15 @@ html[data-brand=wraith][data-theme=dark]{
 .pw-bar::-webkit-progress-bar{background:var(--surface-3);border-radius:99px}
 .pw-bar::-webkit-progress-value{background:var(--accent);border-radius:99px}
 .pw-bar::-moz-progress-bar{background:var(--accent);border-radius:99px}
+
+/* v127 (BA-30) post-night recap inside the "Night saved" card (after End night only). Brand tokens only; one hero number; no gold
+   (a new personal best is a record, shown with the record accent), no inline styles, no blur, no hover lift, no animation. */
+.rc-body{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.rc-body p{margin:0}
+.rc-hero{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rc-num{font-size:2.6rem;font-weight:800;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
+.rc-hero-l{color:var(--text-2);font-weight:600}
+.rc-pb{font-weight:700;color:var(--text)}
+.rc-pb.rc-record{color:var(--accent-ink)}
+.rc-avg,.rc-hi,.rc-badge{color:var(--text-2)}
+.rc-next{color:var(--text);padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2)}
