@@ -1266,3 +1266,11 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .sg-input{min-height:var(--tap)}
 .sg-text{margin:0}
 .sg-err:empty{display:none}
+
+/* v132 (Part B Phase 5) Welcome: three strengths under the value line. Tokens only. */
+.wel-moat{display:grid;gap:var(--s2)}
+.wel-moat-lead{margin:0}
+.wel-moat-list{margin:0;display:grid;gap:6px;font-size:var(--fs-sm);color:var(--text-2)}
+.wel-moat-list li{padding-left:14px;position:relative}
+.wel-moat-list li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.wel-moat-list b{color:var(--text)}

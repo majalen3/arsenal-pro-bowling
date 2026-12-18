@@ -825,3 +825,8 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Season goal:** stored in `ap_prefs.seasonGoal` (local only, not an event). `seasonLeagueGames(P)` walks `sessionsOf(P)` and skips `meta.event === 'practice'`, counting complete scored games and logged scores. Tournament nights count, as they do in the Insights average. The average is rounded, and "pins to go" is goal minus that rounded average. The card is placed above the Trophy case, below the first viewport.
 - **Games since surface care:** `gamesSinceCare(P, own)` in `js/cc/armory.js`. It counts games the same way `healthOf` does (quick-log games that used the ball, logged scores and games-logged entries), matching the owned id and, for a single copy, the catalogue id. The last care time is the latest `P.surface` or `P.service` entry for that ball. The existing Bag "Ball status and care" line (games since refresh / resurface) is unchanged.
 
+## Differentiate on the moat — 18 December 2026 (America/Chicago), v132
+- **Placement:** the three strengths sit inside the existing `#welValue` block, now a `div.wel-moat` holding the unchanged value line plus `ul#welMoat`. The review and older-bag steps still hide it, as before.
+- **Accuracy:** the pattern count is the 709 rows in `data/patterns-index.json`. Length and ratio are on all 709; volume is on 443, hence "where published". The lane-model line says "imported sensor shots" because Predicted vs measured compares the model with imported Ruby sensor shots. It does not claim a check against tagged first-ball hits. Bag reasoning refers to the per-ball reasons and the "Why not the others?" list on the Bag.
+- **Not done:** no competitor comparisons, and no claims about photos, sync or anything unverified.
+
