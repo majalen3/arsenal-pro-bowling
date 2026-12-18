@@ -165,6 +165,7 @@ export function render() {
           h('button', { class:'btn ghost block', id:'enableCodeSync', onclick:() => { if (useCode(deviceId())) { draw(); paintData(); toast('Backup-code sync enabled. Check server acknowledgement.'); } } }, 'Enable backup-code sync'),
           h('form', { class:'stack', onsubmit:e => { e.preventDefault(); if (useCode(codeIn.value)) { code.textContent = deviceId(); codeIn.value = ''; draw(); paintData(); toast('Chosen code set. Waiting for server acknowledgement.'); } else toast('Code not accepted. Account history cannot move to a backup code.', { kind:'bad' }); } },
             h('label', { class:'fld' }, h('span', { text:'Merge / restore with an authorized backup code' }), codeIn), h('button', { class:'btn primary', type:'submit' }, 'Use code and sync'))) : null),
+      installCard(),   // v133: quiet optional Install app row
       h('div', { class:'card', id:'meAbout' }, h('h2', { class:'card-title', text:'About' }),
         h('p', { class:'small muted', id:'aboutSubtitle', text: `${APP_NAME}: ${SHORT_LINE}` }),
         SLOGAN ? h('p', { class:'small muted', id:'aboutSlogan', text: SLOGAN }) : null,
@@ -190,7 +191,7 @@ export function render() {
   const offA = on('account', () => draw());
   const off = on('status', paintStat), offD = on('data', paintData), offS = on('sync', paintData);
   const el = h('section', { class:'screen list-screen' }, h('header', { class:'appbar' }, h('h1', { class:'title' }, 'Me', helpDot('bm-matchup', 'Speed / rev match'))), body);
-  return { el, title:'Me', destroy:() => { offA(); off(); offD(); offS(); } };
+  return { el, title:'Me', destroy:() => { offA(); off(); offD(); offS(); const ic = el.querySelector('#meInstall'); if (ic && ic._cleanup) ic._cleanup(); } };
 }
 
 // Look picker: each option previews its own tokens.
@@ -232,4 +233,17 @@ function privacyCard() {
       segmented('Send crash reports', [['off', 'Off'], ['on', 'On']], st.crash ? 'on' : 'off', v => { fbMod().then(m => { m.setCrash(v === 'on'); toast(v === 'on' ? 'Crash reports on.' : 'Crash reports off.'); }); }, 'wide'),
       h('p', { class:'small muted', text:'When the app hits an error: the error text and where in the code, with links and anything in quotes removed. App version, screen and device kind. At most 5 per visit.' })),
     queued, del, h('a', { class:'small fb-link', href:'privacy.html#feedback', id:'mePrivacyLink' }, 'What is collected'));
+}
+
+// v133 (Part B Phase 7): quiet, optional Install app row on Me (never a popup; reuses protect.js beforeinstallprompt capture).
+function installCard() {
+  const card = h('div', { class: 'card me-install', id: 'meInstall' }); let ok = false;
+  const paint = () => { card.innerHTML = '';
+    card.append(h('h2', { class: 'card-title', text: 'Install app' }), ok || PR.isStandalone() ? h('p', { class: 'small muted', id: 'meInstallState', text: 'Installed on this device.' })
+      : PR.canPrompt() ? h('button', { class: 'btn ghost block me-install-btn', id: 'meInstallBtn', type: 'button', onclick: async () => { ok = await PR.promptInstall(); if (ok) toast('PinWraith installed.'); paint(); } }, 'Install PinWraith')
+      : h('p', { class: 'small muted', id: 'meInstallHow', text: PR.installHow() })); };
+  const ev = ['beforeinstallprompt', 'appinstalled'];
+  paint(); ev.forEach(e => window.addEventListener(e, paint));
+  card._cleanup = () => ev.forEach(e => window.removeEventListener(e, paint));
+  return card;
 }

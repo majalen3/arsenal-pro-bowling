@@ -1274,3 +1274,7 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .wel-moat-list li{padding-left:14px;position:relative}
 .wel-moat-list li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .wel-moat-list b{color:var(--text)}
+
+/* v133 (Part B Phase 7) Me: quiet Install app row. Tokens only. */
+.me-install .me-install-btn{min-height:var(--tap)}
+.me-install p{margin:var(--s1) 0 0}

@@ -830,3 +830,9 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Accuracy:** the pattern count is the 709 rows in `data/patterns-index.json`. Length and ratio are on all 709; volume is on 443, hence "where published". The lane-model line says "imported sensor shots" because Predicted vs measured compares the model with imported Ruby sensor shots. It does not claim a check against tagged first-ball hits. Bag reasoning refers to the per-ball reasons and the "Why not the others?" list on the Bag.
 - **Not done:** no competitor comparisons, and no claims about photos, sync or anything unverified.
 
+## Trust & Reach — 18 December 2026 (America/Chicago), v133
+- **Social card:** one generated PNG (`icons/og-card.png`) rather than the square 512 icon, so link previews show a large 1.91:1 card. Emblem corners are rounded to match the app icon look. Copy reuses only the v132 verified strengths.
+- **Precache:** the card stays out of the service worker precache (139/139); it is only for link previews fetched online.
+- **Install row:** reuses `canPrompt`, `promptInstall`, `isStandalone` and `installHow` from `cc/protect.js`; no second `beforeinstallprompt` capture. After an accepted prompt the row says "Installed on this device." even if the tab does not yet report standalone. The older "Install the app" control inside Your data > Keep it safe is left as is.
+- **Storage wording:** the Me storage copy ("Saved on this phone", "Local only. Backup-code sync is optional and is off until you enable it.") was reviewed and left unchanged; it makes no unverified cloud sync claim.
+- **Budget:** JS limit raised 1,304,500 -> 1,305,500 for the Install row (see `docs/PERF_BUDGET.md`).
