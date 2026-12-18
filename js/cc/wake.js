@@ -21,3 +21,5 @@ export const shouldHold = (gameOpen, pref) => !!gameOpen && pref !== false;
 // Text size: rem-based scale on <html>. Normal 100%, Large 112.5%, Extra large 125% (WCAG 1.4.4 resize text).
 export const TEXT_SIZES = { normal: '100%', large: '112.5%', xl: '125%' };
 export function applyTextSize(v) { const k = TEXT_SIZES[v] ? v : 'normal'; document.documentElement.dataset.text = k; return k; }
+// v128 Alley mode: bigger scoring targets and stronger borders under lane glare. Stored in prefs.alley, applied as <html data-alley="1">.
+export function applyAlley(on) { const el = document.documentElement; if (on === true) el.setAttribute('data-alley', '1'); else el.removeAttribute('data-alley'); return on === true; }

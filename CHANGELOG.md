@@ -1,5 +1,14 @@
 # Changelog
 
+## Alley mode (Part B Phase 1) — 2026-12-18 America/Chicago; offline build v128
+- **Alley mode** in Me > Appearance, right under Text size: Off / On, with the hint "Bigger scoring targets and stronger contrast under lane glare." Off by default.
+- **Saved on this phone** in the same settings as Text size (`ap_prefs.alley`) and applied as `<html data-alley="1">` before first paint (`js/theme-boot.js`), so it stays on after reload.
+- **When on:** pin buttons grow to about 62 px; Strike, Spare, log standing, Missed all, Foul, Undo, ball chip, Leave and the "First ball hit" choices are at least 56 px tall; tabs, header icon buttons and Game summaries at least 56 px. Borders get stronger using existing tokens, score numerals are slightly larger, and focus rings are 3 px.
+- **When off:** nothing changes. Every scoring target is at least 44 px at 360 px, with no sideways scroll.
+- Nothing is added to the scoring screen itself. No new module.
+- **Budget:** CSS 104,900 -> 106,400 (measured 106,276).
+- Cache `arsenal-pro-v128` / BUILD `v128`.
+
 ## Post-night recap (BA-30) — 2026-12-18 America/Chicago; offline build v127
 - **After End night**, the "Night saved" card in the Log book is now a recap. It leads with one hero number (the series for 3+ games, otherwise the game or total).
 - **Personal-best proximity:** "Series 554, 76 pins off your best series (630)", "New best series…" when tonight beats it, or the high game for nights under 3 games. Only earlier nights count, so reopening an old night does not compare it with later ones.

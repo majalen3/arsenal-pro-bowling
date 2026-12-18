@@ -152,6 +152,8 @@ export function render() {
       h('div', { class:'card' }, h('h2', { class:'card-title', text:'Appearance' }), segmented('Mode', [['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']], prefs().theme || (document.documentElement.dataset.brand === 'heritage' ? 'light' : 'dark'), v => { setPrefs({ theme:v }); applyTheme(v); markLook(); }, 'wide'),
         lookPicker(),
         h('div', { class:'fld', id:'textSizeFld' }, h('span', { text:'Text size' }), segmented('Text size', [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']], prefs().textSize || 'normal', v => { setPrefs({ textSize:v }); WK.applyTextSize(v); }, 'wide')),
+        h('div', { class:'fld', id:'alleyFld' }, h('span', { text:'Alley mode' }), segmented('Alley mode', [['off', 'Off'], ['on', 'On']], prefs().alley === true ? 'on' : 'off', v => { setPrefs({ alley: v === 'on' }); WK.applyAlley(v === 'on'); }, 'wide'),
+          h('p', { class:'small muted', id:'alleyNote', text:'Bigger scoring targets and stronger contrast under lane glare.' })),
         h('div', { class:'fld', id:'wakeFld' }, h('span', { text:'Keep the screen on during a game' }), segmented('Keep the screen on during a game', [['on', 'On'], ['off', 'Off']], prefs().wakeLock === false ? 'off' : 'on', v => setPrefs({ wakeLock: v === 'on' }), 'wide'),
           h('p', { class:'small muted', id:'wakeNote', text: WK.supported() ? 'Only while a game is open; off at the last frame or after 10 idle minutes.' : 'This browser can\u2019t keep the screen on; set Auto-Lock in your phone settings instead.' }))),
       h('div', { class:'card' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Sync & backup' }), stat),

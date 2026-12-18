@@ -10,6 +10,7 @@
     el.setAttribute('data-theme', dark ? 'dark' : 'light');
     el.setAttribute('data-brand', BRANDS.indexOf(p.brand) >= 0 ? p.brand : fresh ? 'heritage' : DEFAULT_BRAND);
     el.setAttribute('data-text', TEXT.indexOf(p.textSize) >= 0 ? p.textSize : 'normal');
+    if (p.alley === true) el.setAttribute('data-alley', '1'); else el.removeAttribute('data-alley');   // v128 Alley mode, same prefs store as Text size
     var m = document.querySelector('meta[name=theme-color]'), bg = getComputedStyle(el).getPropertyValue('--bg').trim();
     if (m && bg) m.setAttribute('content', bg);
   } catch (e) { /* storage blocked (private mode) or bad JSON: main.js applies the defaults as before */ }

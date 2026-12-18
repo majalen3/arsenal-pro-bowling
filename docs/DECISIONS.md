@@ -1,3 +1,11 @@
+## Alley mode — 18 December 2026 (America/Chicago), v128
+- **Setting:** there is no "Large text" toggle; the existing control is Me > Appearance > Text size (Normal / Large / Extra large), stored as `ap_prefs.textSize` and applied as `<html data-text>` by `js/theme-boot.js` before first paint. Alley mode follows the same pattern: `ap_prefs.alley` (boolean), `<html data-alley="1">`, `applyAlley()` in `js/cc/wake.js` next to `applyTextSize()`.
+- **Toggle placement:** Me only, under Text size. Nothing was added to the game screen, so active scoring stays clean.
+- **Pack CSS not used:** the pack's Alley Mode (`upgrades.css` §4) scales the whole page 118% and uses 56 px minimums; we kept Text size as the separate control and scoped the 56 px targets to scoring, tabs and main controls.
+- **Sizes at 360 px (Heritage light, touch):** Alley on: pins 62×62, Strike / log standing / Foul / Spare / Missed all / Undo 56 tall, hit choices 56, no sideways scroll (360/360). Alley off: all scoring targets ≥ 44.
+- **Inline styles:** the pin deck and scoring buttons already set grid placement through inline `style` (grid-area / grid-column) before v128; Alley mode adds none.
+- **Test stub:** `tests/data/theme_boot.test.mjs` fake `<html>` gained `removeAttribute`; added an Alley boot test.
+
 ## Post-night recap — 18 December 2026 (America/Chicago), v127
 - **Source:** the handoff names the post-night recap as the next step after achievements ("personal-best proximity + one next target", research rank #1) but ships no recap code. `upgrades.js`/`.css` hold unrelated fixes and visual extras (glass cards, hover lift, confetti), which were not used because they conflict with the design rules. The recap was built on the existing "Night saved" card (`js/cc/nightdone.js`), which already appears only after End night.
 - **Placement:** logic `nightRecap(P, id)` in `js/cc/card.js` (pure, node-testable); rendering in `js/cc/nightdone.js`. No new JS module.

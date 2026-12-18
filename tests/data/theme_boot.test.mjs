@@ -11,7 +11,7 @@ const MAIN = fs.readFileSync(new URL('../../js/main.js', import.meta.url), 'utf8
 
 function run(stored, { systemDark = true, throwStorage = false } = {}) {
   const attrs = {}, meta = { content: '#0B0F0D', setAttribute(k, v) { this[k] = v; } };
-  const el = { setAttribute(k, v) { attrs[k] = v; } };
+  const el = { setAttribute(k, v) { attrs[k] = v; }, removeAttribute(k) { delete attrs[k]; } };
   const ctx = {
     localStorage: { getItem(k) { if (throwStorage) throw new Error('blocked'); return k === 'ap_prefs' ? stored : null; } },
     document: { documentElement: el, querySelector: s => s === 'meta[name=theme-color]' ? meta : null },
@@ -56,4 +56,11 @@ test('wired into index.html right after the stylesheet, and precached', () => {
   assert.match(html, /<link rel="stylesheet" href="css\/app\.css">\n<!--[^\n]*-->\n<script src="js\/theme-boot\.js"><\/script>/);
   assert.ok(!/<script>(?!<)/.test(html.replace(/<script src=[^>]*><\/script>/g, '')), 'no inline script');
   assert.ok(fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8').includes("'js/theme-boot.js'"));
+});
+
+test('v128 Alley mode: saved alley=true sets data-alley=1 before first paint; otherwise absent', () => {
+  assert.equal(run(JSON.stringify({ alley: true })).attrs['data-alley'], '1');
+  assert.equal(run(JSON.stringify({ alley: false })).attrs['data-alley'], undefined);
+  assert.equal(run(JSON.stringify({ alley: 'yes' })).attrs['data-alley'], undefined);
+  assert.equal(run(null).attrs['data-alley'], undefined);
 });

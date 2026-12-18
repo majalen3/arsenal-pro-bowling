@@ -3,7 +3,7 @@ import { route, redirect, start, go, setDecorate } from './router.js';
 import { helpToggle } from './screens/help.js';
 import { $, $$, toast, icon, brandMark, siteFooter } from './ui.js';
 import { listenInstall, isStandalone, askPersist } from './cc/protect.js';
-import { applyTextSize } from './cc/wake.js';
+import { applyTextSize, applyAlley } from './cc/wake.js';
 import * as PERF from './perf.js';
 import * as UX from './cc/ux.js';   // Now item 5: on-device counts only (localStorage ap_ux, never synced)
 export const DEFAULT_BRAND = 'wraith';
@@ -16,7 +16,7 @@ export function applyTheme(t = prefs().theme || 'dark', b = prefs().brand) {
   el.dataset.theme = dark ? 'dark' : 'light'; el.dataset.brand = BRANDS.includes(b) ? b : DEFAULT_BRAND;
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(el).getPropertyValue('--bg').trim() || (dark ? '#0B0F0D' : '#F3F5F8');
 }
-applyTextSize(prefs().textSize); applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
+applyTextSize(prefs().textSize); applyAlley(prefs().alley === true); applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
 restoreState(); deviceId();
 listenInstall(() => UX.count('app.installed')); if (isStandalone()) askPersist();
 route(/^\/lane$/, 'tonight', () => import('./screens/lane.js'));
