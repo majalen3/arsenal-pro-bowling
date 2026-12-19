@@ -1279,3 +1279,31 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .me-install .me-install-btn{min-height:var(--tap)}
 .me-install p{margin:var(--s1) 0 0}
 .arm-tile .pill.ex-badge{display:block;width:max-content;margin:2px auto 0;padding:0 6px}
+
+/* v136 (Owner Brief #3) Leave Analytics on Bowler Card + night recap line. Tokens only, zero inline styles. */
+.lv-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
+.lv-scope,.lv-sort{display:flex;gap:var(--s1);flex-wrap:wrap}
+.btn.lv-seg{min-height:var(--tap);padding:0 var(--s3)}
+.lv-seg[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.lv-mw{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;background:var(--surface-2);border-radius:var(--r-md);padding:var(--s2) var(--s3);margin:var(--s2) 0}
+.lv-mw-eyebrow{font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-2)}
+.lv-mw-name{font-size:var(--fs-lg);font-weight:800;color:var(--text)}
+.lv-mw-stat{font-size:var(--fs-sm);font-weight:600;color:var(--accent-ink)}
+.lv-deck{display:flex;flex-direction:column;align-items:center;gap:6px;margin:var(--s3) 0 var(--s2)}
+.lv-row{display:flex;justify-content:center;gap:8px}
+.lv-pin{min-width:44px;min-height:44px;border-radius:50%;border:2px solid var(--line-2);font-weight:800;font-size:var(--fs-sm);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.lv-h0{background:var(--surface-2);color:var(--text-2);border-color:var(--line)}
+.lv-h1{background:var(--accent-soft);color:var(--text);border-color:var(--line-2)}
+.lv-h2{background:var(--warn-soft);color:var(--text);border-color:var(--warn)}
+.lv-h3{background:var(--bad-soft);color:var(--text);border-color:var(--bad)}
+.lv-h4{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.lv-pin[aria-pressed="true"]{outline:2px solid var(--text);outline-offset:2px}
+.lv-detail{background:var(--surface-2);border-radius:var(--r-md);padding:var(--s2) var(--s3);margin:var(--s2) 0}
+.lv-detail p{margin:2px 0 0}
+.lv-hint,.lv-empty{margin:var(--s1) 0 0}
+.lv-deep{margin-top:var(--s2);padding:0;border:0;background:transparent;box-shadow:none}
+.lv-cuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:var(--s2);margin:var(--s2) 0}
+.lv-cut{display:flex;flex-direction:column;gap:4px}
+.lv-cut select{min-height:44px;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:0 var(--s2);font-size:var(--fs-sm)}
+.lv-tbl{margin:var(--s2) 0}
+.rc-leave{margin:var(--s1) 0 0;color:var(--text);font-weight:600}
