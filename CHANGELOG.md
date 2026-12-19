@@ -1,5 +1,15 @@
 # Changelog
 
+## "Example" badge on example-arsenal data — 2026-12-19 America/Chicago; offline build v135
+- A small "Example" badge now marks data from the opt-in example arsenal ("Look around with an example arsenal") in list views, so it is never mistaken for the bowler's own data.
+- **Arsenal grid** (`#/arsenal`): each example ball tile.
+- **Bag** (`#/bag`): the "Tonight's bag" title when that bag was created by the example arsenal; example balls in the packed rows, "Why not the others?", the pack list, and "Suggested first bag". The Tonight's bag card on `#/tonight` gets the same title and row badges.
+- **Log book** (`#/results`): a night row only if every event that created it is example. The example arsenal seeds no nights or games, so real nights, including ones bowled with example balls, are never badged.
+- Rule: owned balls use their stored provenance (`example: true`, `prov.ref: 'example'`, import id `example-arsenal[-N]` or legacy `seed-owner-2026-10-23`). Bags lose provenance in the projection and later edits rewrite `bag.saved`, so a bag counts as example only when the event that first created it is example. Helpers `isExampleOwned`, `exampleBagIds`, `isExampleNight` live in `js/data/seed.js`. Presentation only: no data model change, no new stored fields.
+- The badge reuses the existing `.pill` style plus one tile-placement rule. Real balls, bags and nights are never badged; removing the example arsenal removes the badges.
+- No new JS module (130/130). Precache 139/139. **Budget:** JS 1,305,500 -> 1,309,000 (measured 1,308,057); CSS unchanged.
+- Cache `arsenal-pro-v135` / BUILD `v135`.
+
 ## Welcome "null", splash coverage, favicon fallbacks — 2026-12-19 America/Chicago; offline build v134
 - **Welcome review state:** `draw()` in `js/screens/welcome.js` passed `null` to `body.replaceChildren(...)` while reviewing selections (or reviewing an older bag), and the browser turned it into a visible text node "null". It now uses a conditional spread, so nothing is inserted in that state. The normal state is unchanged (`#welValue` + `#welMoat`).
 - **iOS launch images:** 10 more `apple-touch-startup-image` sizes derived from the locked `icons/splash-1170x2532.png` by aspect-preserving cover scale + center crop (`tools/brand/make_splash_sizes.py`): 1290x2796, 1179x2556, 1284x2778, 1242x2688, 1125x2436, 750x1334, 1242x2208, 2048x2732, 1668x2388, 1620x2160, each with its device media query in `index.html`. The source splash is unchanged.

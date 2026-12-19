@@ -1278,3 +1278,4 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 /* v133 (Part B Phase 7) Me: quiet Install app row. Tokens only. */
 .me-install .me-install-btn{min-height:var(--tap)}
 .me-install p{margin:var(--s1) 0 0}
+.arm-tile .pill.ex-badge{display:block;width:max-content;margin:2px auto 0;padding:0 6px}

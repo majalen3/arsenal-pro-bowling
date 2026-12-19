@@ -5,7 +5,8 @@ import { go } from '../router.js';
 import { arrowsBoard } from '../cc/geom.js';
 import { PATTERN_LABEL, FINISH_LABEL, fmtBoard } from '../labels.js';
 import { FINISHES } from '../engine.js';
-import { ready, proj } from '../hub.js';
+import { ready, proj, db } from '../hub.js';
+import { isExampleNight } from '../data/seed.js';   // v135: Example badge helpers (presentation only)
 import * as C from '../cc/card.js';
 import { toCSV } from '../data/csv.js';
 import { ballName } from './session.js';
@@ -108,7 +109,7 @@ export async function render({ query } = {}) {
     const rubyCard = list.some(x => x.ruby) ? null : predMeasEmpty('your log book');
     return [stat, ...(rubyCard ? [rubyCard] : []), lastCard,
       h('ul', { class:'plain night-list', id:'nightList' }, ...list.map(x => h('li', {}, h('a', { class:'night-row', href:'#/session/' + encodeURIComponent(x.id), 'data-sid':x.id },
-        h('span', { class:'line-text' }, h('span', { class:'line-name', text:fmt(x.date) }), h('span', { class:'line-meta', text:line(x) })),
+        h('span', { class:'line-text' }, h('span', { class:'line-name', text:fmt(x.date) }), h('span', { class:'line-meta', text:line(x) }), isExampleNight(db ? db.events() : [], x.id) ? h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' }) : null),
         h('span', { class:'pill', text:x.source === 'Scored in PinWraith' || x.source === 'Scored on Tonight' ? 'Scored' : x.source }))))),
       // GAP (c): every game as a spreadsheet file, made on the phone (toCSV quotes per RFC 4180 and guards formulas).
       h('button', { class:'btn ghost block', id:'gamesCsv', onclick:() => { const rows = C.gamesRows(P, id => ballName(P, id) || id);

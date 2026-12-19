@@ -7,7 +7,8 @@ import * as PERF from '../perf.js';
 import * as UX from '../cc/ux.js';
 import { h, toast, segmented, sheet, icon, VALUE_LINE } from '../ui.js';
 import { go } from '../router.js';
-import { ready, proj, add, addMany } from '../hub.js';
+import { ready, proj, add, addMany, db } from '../hub.js';
+import { isExampleOwned, exampleBagIds } from '../data/seed.js';   // v135: Example badge helpers (presentation only)
 import { prefs, setPrefs, deviceId } from '../store.js';
 import { mkEvent } from '../data/events.js';
 import * as G from '../cc/bag.js';
@@ -20,6 +21,9 @@ import { catOf } from '../cc/cats.js';
 import { helpDot } from './help.js';
 import * as ST from '../cc/status.js';
 import { statusButton, openSwapSheet, swapNeedsReady } from './status.js';
+const exBadge = () => h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' });
+const exOwned = id => isExampleOwned((proj().owned || {})[id]);
+const exBag = b => !!b && exampleBagIds(db ? db.events() : []).has(b.id);
 const short = ST.shortName;
 const prov = (p, t) => h('span', { class: 'prov', 'data-prov': p || null, text: t });
 const SRC_PROV = { [R.SRC.assumed]: 'assumed', [R.SRC.usbc]: 'usbc', [R.SRC.tag]: 'catalog', [R.SRC.you]: null };
@@ -83,10 +87,10 @@ export async function render() {
   // Balls and reasoning come from the bag builder (advisor.firstBagSuggestion). One tap packs it exactly as "Pack these N" does.
   function suggestCard(sug) {
     const card = h('div', { class: 'card fb-suggest', id: 'bagSuggest' },
-      h('h2', { class: 'card-title', text: 'Suggested first bag' }),
+      h('h2', { class: 'card-title', text: 'Suggested first bag' }, sug.rows.some(r => exOwned(r.ownedId)) ? exBadge() : null),
       h('p', { class: 'muted small', text: `League night, bring ${sug.bring}. Picked by the bag builder from your Ready balls.` }),
       h('ul', { class: 'plain stack fb-list', id: 'bagSuggestList' }, ...sug.rows.map(r => h('li', { class: 'fb-row', 'data-own': r.ownedId },
-        h('b', { text: r.name }), h('span', { class: 'fb-role small', text: r.label || r.role }), h('span', { class: 'muted small', text: r.line || r.reason || '' })))),
+        h('b', { text: r.name }), exOwned(r.ownedId) ? exBadge() : null, h('span', { class: 'fb-role small', text: r.label || r.role }), h('span', { class: 'muted small', text: r.line || r.reason || '' })))),
       h('button', { class: 'btn primary block', id: 'bagSuggestPack', onclick: async () => {
         await add('bag.saved', ST.TONIGHT_BAG, { name: 'League night', format: BE.formatOfBring(sug.bring), bring: sug.bring, slots: sug.slots, spare: sug.spare, excluded: [], event: 'league', packedTs: Date.now(), source: 'first-bag' });
         setPrefs({ advisor: Object.assign({}, prefs().advisor, { last: 'league', league: Object.assign({}, (prefs().advisor || {}).league, { packedTs: Date.now(), swaps: {} }) }) });
@@ -113,7 +117,7 @@ export async function render() {
     // Pack these N stays docked at the bottom, then Bring N, then the details.
     const lane = `${E.short} \u00b7 ${n0.pat ? n0.pat.name : `House shot (assumed ${R.HOUSE_ASSUMED.ft} ft)`}`;
     const stage = (n0.s && n0.s.stage) || 'fresh';
-    const top = h('div', { class: 'card', id: 'bagTonight' }, h('div', { class: 'card-h' }, h('h2', { class: 'card-title', text: 'Tonight\u2019s bag' }), h('span', { class: 'pill gold', id: 'bagCount', text: `${rows.length} packed` })),
+    const top = h('div', { class: 'card', id: 'bagTonight' }, h('div', { class: 'card-h' }, h('h2', { class: 'card-title', text: 'Tonight\u2019s bag' }, exBag(bag) ? exBadge() : null), h('span', { class: 'pill gold', id: 'bagCount', text: `${rows.length} packed` })),
       h('div', { class: 'row between bag-lane' }, h('p', { id: 'bagWhereLine' }, h('b', { text: 'Oil: ' }), lane),
         h('a', { class: 'btn ghost sm', id: 'bagWhereChange', href: '#/tonight?lanes=1' }, 'Oil & lanes \u203a')),
       h('div', { class: 'fld' }, segmented('Lane condition', [['fresh', 'Fresh'], ['transition', 'Transition'], ['burn', 'Burned']], stage, v => setStage(v), 'wide')));
@@ -126,7 +130,7 @@ export async function render() {
     top.append(h('ul', { class: 'plain stack', id: 'bagRows' }, ...rows.map(r => { const it = itemOf(P, r.ownedId), color = (it && it.cat && it.cat.color) || '#888';
       return h('li', { class: 'bb-row', 'data-own': r.ownedId, 'data-ball': r.ownedId, 'data-role': r.role, style: { '--c': color } },
       keepBtn(r), h('button', { class: 'btn ghost', 'data-swap': r.ownedId, 'aria-haspopup': 'dialog', 'aria-label': `Swap ${r.name}`, type: 'button', onclick: () => swapSheet(proj(), ST.currentBag(proj()), ev, bring, r.ownedId) }, 'Swap'),
-      h('div', { class: 'bb-main' }, h('span', { class: 'ball-orb xs', style: `--c:${color}`, 'aria-hidden': 'true' }), h('span', { class: 'bb-copy' }, h('b', { class: 'bb-name', text: r.name, title: r.line }), h('span', { class: 'bb-role small' }, h('span', { 'data-role-label': '', text: r.label })))),
+      h('div', { class: 'bb-main' }, h('span', { class: 'ball-orb xs', style: `--c:${color}`, 'aria-hidden': 'true' }), h('span', { class: 'bb-copy' }, h('b', { class: 'bb-name', text: r.name, title: r.line }), exOwned(r.ownedId) ? exBadge() : null, h('span', { class: 'bb-role small' }, h('span', { 'data-role-label': '', text: r.label })))),
       r.warning ? h('p', { class: 'small adv-warn', 'data-warn': '' }, '\u26a0 ' + r.warning) : null);})));
     // one short line for what Keep means (owner t121u), shown once when any ball is kept
     if (rows.some(r => locked.includes(r.ownedId))) top.append(h('p', { class: 'small keep-hint', id: 'bagKeepHint', text: ST.KEEP_HINT }));
@@ -179,7 +183,7 @@ export async function render() {
     const left = all.filter(x => !inIds.includes(x.ownedId)).map(x => Object.assign({ x }, ST.whyNotFor(P, x.ownedId, { demand: a.demand ? a.demand.demand : null, bag: { slots: inIds.map(o => ({ owned: o })) } })
       || ST.whyNot(x, { bag: items, demand: a.demand ? a.demand.demand : null, health: P.health, size: rows.length })));
     const leftRow = w => h('li', { class: 'ball-row', 'data-ball': w.x.ownedId, 'data-why-not': w.x.ownedId, 'data-why': w.key },
-      h('div', {}, h('b', { text: w.x.name }), h('p', { class: 'small muted why-not', text: w.text })),
+      h('div', {}, h('b', { text: w.x.name }), exOwned(w.x.ownedId) ? exBadge() : null, h('p', { class: 'small muted why-not', text: w.text })),
       h('div', { class: 'row' }, w.canBring ? h('button', { class: 'btn sm', 'data-bring': w.x.ownedId, 'aria-label': `Bring ${w.x.name}`, onclick: async () => {
         const P2 = proj(), b2 = ST.currentBag(P2), r = BE.bringIn(P2, b2, w.x.ownedId, bring);
         if (r.blocked) return toast(`Set it ${ST.LABEL.inBag} first.`);
@@ -205,7 +209,7 @@ export async function render() {
     const dateIn = h('input', { type: 'date', id: 'bagDate', value: bag.eventDate || '', 'aria-label': 'Event date', onchange: e => { const nb = Object.assign({}, bag, { eventDate: e.target.value || null }); delete nb.id; delete nb.ts; saveBag(bag, nb, ev, bring); } });
     body.append(h('details', { class: 'card tn-more', id: 'bagMore' }, h('summary', { text: `Pack list and event date \u00b7 ${pack.service.length ? pack.service.length + ' service due' : 'no service due'}` }),
       h('div', { id: 'bagPack' }, h('div', { class: 'card-h' }, h('h2', { class: 'card-title', text: 'Pack list' }), helpDot('eq-spareball', 'Spare ball')),
-        h('dl', { class: 'kv' }, ...pack.rows.flatMap(r => [h('dt', { text: r.role }), h('dd', {}, h('b', { text: r.name }), h('div', { class: 'muted small', text: r.why }))])),
+        h('dl', { class: 'kv' }, ...pack.rows.flatMap(r => [h('dt', { text: r.role }), h('dd', {}, h('b', { text: r.name }), exOwned(r.ownedId) ? exBadge() : null, h('div', { class: 'muted small', text: r.why }))])),
         pack.service.length ? h('div', { class: 'warn-box', id: 'bagService' }, h('b', { text: bag.eventDate ? `Service before ${bag.eventDate}` : 'Service due' }),
           ...pack.service.map(s => h('div', {}, `${s.name}: ${s.type} (${s.atLeast ? '\u2265' : ''}${s.n} of ${s.every} games)`, prov(null, s.src))), h('div', { class: 'small', text: 'Before the first ball for score.' })) : null),
       h('label', { class: 'fld', id: 'bagHead' }, h('span', {}, 'Event date ', bag.eventDate ? null : prov('assumed', 'not set')), dateIn)));

@@ -36,3 +36,21 @@ export function seedEvents({ deviceId = null, now = Date.now(), importId = EXAMP
   return out;
 }
 export const exampleEvents = seedEvents;
+
+// v135: "Example" badge helpers, presentation only; read existing provenance, store nothing.
+const exImp = s => /^example-arsenal(-\d+)?$/.test(s || '') || s === LEGACY_SEED_ID;
+const exEvent = e => !!e && ((e.prov && e.prov.ref === 'example') || exImp(e.importId));
+export const isExampleOwned = o => !!o && (o.example === true || !!(o.prov && o.prov.ref === 'example') || exImp(o.importId || (o.prov && o.prov.importId)));
+// Bags lose provenance in the projection and later edits rewrite bag.saved, so a bag is example only if its first bag.saved is.
+export function exampleBagIds(events) {
+  const evs = (events || []).filter(e => e && e.type), vids = new Set(), vimps = new Set(), first = new Map();
+  for (const e of evs) { if (e.type === 'event.voided' && e.data) vids.add(e.data.target); if (e.type === 'import.voided' && e.data) vimps.add(e.data.importId); }
+  for (const e of evs.slice().sort((a, b) => (a.ts - b.ts) || ((a.seq || 0) - (b.seq || 0))))
+    if (e.type === 'bag.saved' && !vids.has(e.id) && !(e.importId && vimps.has(e.importId)) && !first.has(e.entityId)) first.set(e.entityId, exEvent(e));
+  return new Set([...first].filter(([, x]) => x).map(([id]) => id));
+}
+// A night is example only if every event that created it is. The example arsenal seeds no nights.
+export function isExampleNight(events, sid) {
+  const mine = (events || []).filter(e => e && (e.entityId === sid || (e.data && e.data.sessionId === sid)) && /^(session\.created|shot\.logged|game\.logged|sessionAggregate\.created)$/.test(e.type));
+  return mine.length > 0 && mine.every(exEvent);
+}
