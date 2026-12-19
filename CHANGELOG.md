@@ -1,5 +1,16 @@
 # Changelog
 
+## Leave Analytics (Phase B keystone) — 2026-12-19 America/New_York; offline build v136
+- **My Bowler Card** (`#/card`): new **Leaves** section computed entirely on-device from the existing event log (no new data entry, no server).
+  - **Most Wanted** callout at the top naming the most-frequently-left leave and its conversion % (or count only below 3 leaves).
+  - **10-pin shaded diagram**: triangular ten-pin view shaded by standing frequency; tapping any pin shows its single-pin and total-standing numbers inline.
+  - **One tap deeper** ("Full leave table, cuts, splits & trends"): Season vs Career toggle, Ball / Centre / League cuts, full sortable per-leave table (Most left, Lowest %, Highest %, Pins), single-pin summary, Splits section (season/cut aggregate + per-split-type reusing existing `scoring.js` / recorded split data unchanged), and Top-3 leaves trend (first half vs second half of season).
+  - **Minimum display sample = 3** everywhere: below 3 leaves shows count only, never a percentage.
+  - **Example provenance exclusion**: example-arsenal shots and sessions are excluded via `isExampleProv`; brand-new profiles show a single explanatory line with zero sample or fake numbers.
+- **Night recap** (`nightRecap` / `nightDoneCard`): adds one line (e.g. `Left the 10-pin 4 times, converted 1`) only when a leave occurred 3+ times that night.
+- **Performance**: single-pass O(N) throw walk + WeakMap-cached game leave extraction; 1,000-game log computes `leaveAnalytics` in ~16 ms cold / ~6 ms warm and `bowlerCard` in ~55 ms.
+- Cache `arsenal-pro-v136` / BUILD `v136`.
+
 ## "Example" badge on example-arsenal data — 2026-12-19 America/Chicago; offline build v135
 - A small "Example" badge now marks data from the opt-in example arsenal ("Look around with an example arsenal") in list views, so it is never mistaken for the bowler's own data.
 - **Arsenal grid** (`#/arsenal`): each example ball tile.

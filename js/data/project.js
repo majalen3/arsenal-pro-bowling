@@ -34,8 +34,8 @@ export function project(events) {
       case 'ball.serviced': P.service.push(Object.assign({ id: e.id, ts: e.ts }, d)); break;
       case 'ball.gamesLogged': P.gamesLogged.push(Object.assign({ id: e.id, ts: e.ts }, d)); break;
       case 'game.logged': P.scores.push(Object.assign({ id: e.id, ts: e.ts, importId: e.importId || null }, d)); break;
-      case 'shot.logged': (d.who && d.who !== 'me' ? P.teamShots : P.shots).push(Object.assign({ id: e.id, ts: e.ts, importId: e.importId || null }, d)); break;
-      case 'session.created': if (!P.sessions[id]) { P.sessions[id] = { id, ts: e.ts }; st.sessions[id] = {}; } lww(P.sessions[id], st.sessions[id], d, e); break;
+      case 'shot.logged': (d.who && d.who !== 'me' ? P.teamShots : P.shots).push(Object.assign({ id: e.id, ts: e.ts, prov: e.prov || null, importId: e.importId || null }, d)); break;
+      case 'session.created': if (!P.sessions[id]) { P.sessions[id] = { id, ts: e.ts, prov: e.prov || null, importId: e.importId || null }; st.sessions[id] = {}; } lww(P.sessions[id], st.sessions[id], d, e); break;
       case 'session.edited': if (P.sessions[id]) lww(P.sessions[id], st.sessions[id], d.fields, e); break;
       case 'center.created': case 'center.edited': if (!P.centers[id]) { P.centers[id] = { id }; st.centers[id] = {}; } lww(P.centers[id], st.centers[id], d.fields || d, e); break;
       case 'bag.saved': P.bags[id] = Object.assign({ id, ts: e.ts }, d); break;

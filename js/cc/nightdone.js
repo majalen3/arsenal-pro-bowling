@@ -30,6 +30,7 @@ function recapBlock(R) {
     h('p', { class: 'rc-pb' + (R.pb.record ? ' rc-record' : ''), id: 'rcPB', text: R.pb.text }),
     R.vsAvg != null ? h('p', { class: 'small rc-avg', id: 'rcAvg', text: `${R.isSeries ? 'Series' : 'Total'} ${R.total}: ${R.vsAvg === 0 ? 'right on' : plural(Math.abs(R.vsAvg), 'pin') + (R.vsAvg > 0 ? ' over' : ' under')} ${R.avg * R.games} (${R.games} × your ${R.avg} average from earlier nights).` }) : null,
     R.highlights.length ? h('p', { class: 'small rc-hi', id: 'rcHi', text: R.highlights.join(' \u00b7 ') }) : null,
+    R.leaveLine ? h('p', { class: 'small rc-leave', id: 'rcLeave', text: R.leaveLine }) : null,
     R.earnedTonight.length ? h('p', { class: 'small rc-badge', id: 'rcEarned', text: (() => { const E = R.earnedTonight, shown = E.slice(0, 3).join(', ') + (E.length > 3 ? ` and ${E.length - 3} more` : ''); return R.earlierNights ? `Badge${E.length > 1 ? 's' : ''} earned tonight: ${shown}. In your private Trophy case on My Bowler Card.` : `From your logged games: ${shown}${E.length > 1 ? ' badges' : ' badge'}. In your private Trophy case on My Bowler Card.`; })() }) : null,
     R.target ? h('p', { class: 'small rc-next', id: 'rcNext', text: R.target.text }) : null);
 }

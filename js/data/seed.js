@@ -40,7 +40,8 @@ export const exampleEvents = seedEvents;
 // v135: "Example" badge helpers, presentation only; read existing provenance, store nothing.
 const exImp = s => /^example-arsenal(-\d+)?$/.test(s || '') || s === LEGACY_SEED_ID;
 const exEvent = e => !!e && ((e.prov && e.prov.ref === 'example') || exImp(e.importId));
-export const isExampleOwned = o => !!o && (o.example === true || !!(o.prov && o.prov.ref === 'example') || exImp(o.importId || (o.prov && o.prov.importId)));
+export const isExampleProv = e => !!e && (e.example === true || !!(e.prov && e.prov.ref === 'example') || exImp(e.importId || (e.prov && e.prov.importId)));
+export const isExampleOwned = isExampleProv;
 // Bags lose provenance in the projection and later edits rewrite bag.saved, so a bag is example only if its first bag.saved is.
 export function exampleBagIds(events) {
   const evs = (events || []).filter(e => e && e.type), vids = new Set(), vimps = new Set(), first = new Map();

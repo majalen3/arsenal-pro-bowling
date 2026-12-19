@@ -7,7 +7,7 @@ import { on, profile, lsSet, LS, emit, deviceId, prefs, setPrefs } from '../stor
 import { mkEvent } from '../data/events.js';
 import { adjust } from '../ctl.js';
 import * as C from '../cc/card.js';
-import { backBar } from './session.js';
+import { backBar, ballName } from './session.js';
 import { pwText } from '../labels.js';
 import { helpDot, withHelp } from './help.js';
 const FIGHELP = { avg: 'sc-average', single: 'sc-spare', spare: 'sc-spare', carry: 'sc-pocket', strike: 'sc-strike', release: 'bm-revs' };
@@ -73,6 +73,7 @@ export async function render() {
       h('dd', { class: 'bc-n', text: f.n ? `${f.n} ${f.nUnit || ''}`.trim() : f.src })))));
     const sp = spark(c.avgTrend.length >= 2 ? c.avgTrend : c.trend, c.avgTrend.length >= 2 ? 'Average by session' : 'Strike % by session');
     if (sp) body.append(h('div', { class: 'card bc-trend', id: 'bcTrend' }, h('p', { class: 'small muted', text: c.avgTrend.length >= 2 ? `Average by session, last ${c.avgTrend.length}` : `Strike % by session, last ${c.trend.length}` }), sp));
+    body.append(leavesSection(P));
     // ---- Details (behind taps). Empty sections say exactly what to log or import.
     const sec = (id, title, kids, empty) => h('details', { class: 'card bc-more', id }, h('summary', { text: title }), ...(kids && kids.filter(Boolean).length ? kids.filter(Boolean) : [h('p', { class: 'muted small bc-empty', text: empty })]));
     const row = (k, v, meta) => [h('dt', { text: k }), h('dd', {}, v, meta ? h('span', { class: 'bc-n', text: ' ' + meta }) : null)];
@@ -181,4 +182,164 @@ function seasonGoalCard(P) {
   };
   void goal; draw2();
   return card;
+}
+
+// ---- v136 (Owner Brief #3): Leave Analytics section on My Bowler Card.
+// Most Wanted on top, 10-pin shaded diagram (tap a pin for its numbers), one tap deeper: cuts, full sortable table,
+// single-pin summary, splits, and top-3 season-half trend. Minimum display sample = 3 everywhere; zero fake/sample data.
+const DECK_ROWS = [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]];
+const fmtPct = v => (v == null ? '\u2014' : `${v}%`);
+const fmtHalf = x => (!x.n ? '\u2014' : x.pct != null ? `${x.pct}% (${x.made}/${x.n})` : `${x.made}/${x.n}`);
+const fmtDelta = d => (d == null ? '\u2014' : `${d > 0 ? '+' : d < 0 ? '\u2212' : ''}${Math.abs(d)} pts`);
+function leavesSection(P) {
+  const sec = h('section', { class: 'card bc-leaves', id: 'bcLeaves', 'aria-labelledby': 'bcLeavesH' });
+  const nameOf = id => ballName(P, id) || id;
+  const initSeason = C.leaveAnalytics(P, { scope: 'season', nameOf });
+  const state = { scope: !initSeason.total && initSeason.totalCareerLeaves ? 'career' : 'season', ball: 'all', center: 'all', league: 'all', sort: 'most', pin: null, deepOpen: false };
+
+  function render() {
+    sec.innerHTML = '';
+    const L = C.leaveAnalytics(P, { scope: state.scope, ball: state.ball, center: state.center, league: state.league, nameOf });
+    sec.append(h('div', { class: 'lv-hd' },
+      h('h2', { class: 'card-title', id: 'bcLeavesH', text: 'Leaves' }),
+      L.totalCareerLeaves ? h('div', { class: 'lv-scope', role: 'group', 'aria-label': 'Leave timeframe' },
+        h('button', { type: 'button', class: 'btn sm ghost lv-seg', id: 'lvScopeSeason', 'aria-pressed': String(state.scope === 'season'), onclick: () => { state.scope = 'season'; render(); } }, 'This season'),
+        h('button', { type: 'button', class: 'btn sm ghost lv-seg', id: 'lvScopeCareer', 'aria-pressed': String(state.scope === 'career'), onclick: () => { state.scope = 'career'; render(); } }, 'Career')) : null));
+
+    if (!L.totalCareerLeaves) {
+      sec.append(h('p', { class: 'muted small lv-empty', id: 'bcLeavesEmpty', text: 'Score games with pin leaves in Tonight to see your most-left pins, spare percentages, and splits.' }));
+      return;
+    }
+
+    // Most Wanted callout on top
+    const mw = L.mostWanted;
+    if (mw) {
+      const mwStat = mw.pct != null ? `${mw.pct}% (${mw.made} of ${mw.n})` : `${mw.made} of ${mw.n} (count only until ${C.LEAVE_MIN_SAMPLE}+)`;
+      sec.append(h('div', { class: 'lv-mw', id: 'bcMostWanted' },
+        h('span', { class: 'lv-mw-eyebrow', text: 'Most Wanted' }),
+        h('strong', { class: 'lv-mw-name', text: C.leavePinLabel(mw.leave) }),
+        h('span', { class: 'lv-mw-stat', text: mwStat })));
+    } else {
+      sec.append(h('p', { class: 'muted small lv-empty', id: 'bcLeavesCutEmpty', text: 'No leaves in this cut yet. Switch to Career or clear a filter below.' }));
+    }
+
+    // 10-pin shaded diagram (4-3-2-1 triangle, zero inline styles, >=44px tap targets)
+    const deck = h('div', { class: 'lv-deck', id: 'bcPinDeck', role: 'group', 'aria-label': 'Ten-pin leave frequency diagram' });
+    for (const row of DECK_ROWS) {
+      deck.append(h('div', { class: 'lv-row' }, ...row.map(num => {
+        const info = L.pins[num - 1];
+        const sel = state.pin === num;
+        return h('button', {
+          type: 'button',
+          class: `lv-pin lv-h${info.heat}`,
+          'data-lv-pin': String(num),
+          'aria-pressed': String(sel),
+          'aria-label': `Pin ${num}: left standing ${info.standingN} ${info.standingN === 1 ? 'time' : 'times'}`,
+          onclick: () => { state.pin = sel ? null : num; render(); }
+        }, String(num));
+      })));
+    }
+    sec.append(deck);
+
+    // Inline readout for tapped pin
+    const pInfo = state.pin ? L.pins[state.pin - 1] : null;
+    if (pInfo) {
+      const sTxt = !pInfo.singleN ? 'Not left alone in this cut'
+        : pInfo.singlePct != null ? `Single-pin: ${pInfo.singleMade} of ${pInfo.singleN} (${pInfo.singlePct}%)`
+        : `Single-pin: ${pInfo.singleMade} of ${pInfo.singleN} (need ${C.LEAVE_MIN_SAMPLE}+ for %)`;
+      const aTxt = !pInfo.standingN ? 'Not left standing in any leave.'
+        : pInfo.inLeavePct != null ? `Left standing ${pInfo.standingN} ${pInfo.standingN === 1 ? 'time' : 'times'} total · ${pInfo.inLeaveMade} of ${pInfo.inLeaveN} converted (${pInfo.inLeavePct}%)`
+        : `Left standing ${pInfo.standingN} ${pInfo.standingN === 1 ? 'time' : 'times'} total · ${pInfo.inLeaveMade} of ${pInfo.inLeaveN} converted`;
+      sec.append(h('div', { class: 'lv-detail', id: 'bcPinDetail', role: 'status' },
+        h('b', { text: `${pInfo.pin}-pin` }),
+        h('p', { class: 'small', text: sTxt }),
+        h('p', { class: 'small muted', text: aTxt })));
+    } else {
+      sec.append(h('p', { class: 'muted small lv-hint', text: 'Tap any pin for its numbers. Darker shading = left standing more often.' }));
+    }
+
+    // One tap deeper: cuts, full sortable per-leave table, single-pin summary, splits, and top-3 season trend
+    const deep = h('details', { class: 'bc-more lv-deep', id: 'bcLeavesDeep' },
+      h('summary', { text: `Full leave table, cuts, splits & trends (${L.rows.length})` }));
+    if (state.deepOpen) deep.open = true;
+    deep.ontoggle = () => { state.deepOpen = deep.open; };
+
+    // Cuts bar: Ball, Centre, League
+    const mkSel = (id, label, val, opts, allTxt, onCh) => h('label', { class: 'lv-cut' },
+      h('span', { class: 'small muted', text: label }),
+      h('select', { id, 'aria-label': label, onchange: e => { onCh(e.target.value); render(); } },
+        h('option', { value: 'all', selected: val === 'all' ? '' : null, text: allTxt }),
+        ...opts.map(o => h('option', { value: o.id, selected: val === o.id ? '' : null, text: o.name }))));
+    deep.append(h('div', { class: 'lv-cuts', id: 'bcLeaveCuts' },
+      mkSel('lvCutBall', 'Ball', state.ball, L.options.balls, 'All balls', v => { state.ball = v; }),
+      mkSel('lvCutCenter', 'Centre', state.center, L.options.centers, 'All centres', v => { state.center = v; }),
+      mkSel('lvCutLeague', 'League', state.league, L.options.leagues, 'All leagues', v => { state.league = v; })));
+
+    // Sortable per-leave table
+    const sorted = C.sortLeaveRows(L.rows, state.sort);
+    const sortBtns = [['most', 'Most left'], ['low', 'Lowest %'], ['high', 'Highest %'], ['pins', 'Pins']];
+    deep.append(h('h3', { class: 'section-title', text: 'Per-leave table' }),
+      h('div', { class: 'lv-sort', role: 'group', 'aria-label': 'Sort leave table' },
+        ...sortBtns.map(([k, lbl]) => h('button', { type: 'button', class: 'btn sm ghost lv-seg', 'data-lv-sort': k, 'aria-pressed': String(state.sort === k), onclick: () => { state.sort = k; render(); } }, lbl))));
+    if (sorted.length) {
+      deep.append(h('table', { class: 'bc-tbl lv-tbl', id: 'lvTable' },
+        h('thead', {}, h('tr', {}, h('th', { text: 'Leave' }), h('th', { text: 'Left' }), h('th', { text: 'Made' }), h('th', { text: 'Conv %' }))),
+        h('tbody', {}, ...sorted.map(r => h('tr', { 'data-leave': r.leave },
+          h('th', { text: C.leavePinLabel(r.leave) + (r.split ? ' (S)' : '') }),
+          h('td', { text: String(r.n) }),
+          h('td', { text: String(r.made) }),
+          h('td', { text: fmtPct(r.pct) }))))),
+        h('p', { class: 'muted small', text: `Percentages show at ${C.LEAVE_MIN_SAMPLE}+ leaves; below ${C.LEAVE_MIN_SAMPLE} shows count only.` }));
+    } else {
+      deep.append(h('p', { class: 'muted small', text: 'No leaves match the selected cut.' }));
+    }
+
+    // Single-pin summary
+    deep.append(h('h3', { class: 'section-title', text: 'Single-pin summary' }));
+    if (L.singlePins.length) {
+      deep.append(h('table', { class: 'bc-tbl lv-tbl', id: 'lvSingle' },
+        h('thead', {}, h('tr', {}, h('th', { text: 'Pin' }), h('th', { text: 'Left' }), h('th', { text: 'Made' }), h('th', { text: 'Conv %' }))),
+        h('tbody', {}, ...L.singlePins.map(p => h('tr', { 'data-pin-row': String(p.pin) },
+          h('th', { text: `${p.pin}-pin` }),
+          h('td', { text: String(p.singleN) }),
+          h('td', { text: String(p.singleMade) }),
+          h('td', { text: fmtPct(p.singlePct) }))))));
+    } else {
+      deep.append(h('p', { class: 'muted small', text: 'No single-pin leaves in this cut.' }));
+    }
+
+    // Splits section (season/cut aggregate + by type)
+    deep.append(h('h3', { class: 'section-title', text: `Splits (${state.scope === 'season' ? L.season.label : 'career'})` }));
+    if (L.splits.n) {
+      const spSum = L.splits.pct != null ? `${L.splits.made} of ${L.splits.n} converted (${L.splits.pct}%)` : `${L.splits.made} of ${L.splits.n} converted (need ${C.LEAVE_MIN_SAMPLE}+ for %)`;
+      deep.append(h('p', { class: 'small', id: 'lvSplitsSum', text: spSum }),
+        h('table', { class: 'bc-tbl lv-tbl', id: 'lvSplits' },
+          h('thead', {}, h('tr', {}, h('th', { text: 'Split' }), h('th', { text: 'Left' }), h('th', { text: 'Made' }), h('th', { text: 'Conv %' }))),
+          h('tbody', {}, ...L.splits.rows.map(r => h('tr', { 'data-split': r.leave },
+            h('th', { text: r.leave }),
+            h('td', { text: String(r.n) }),
+            h('td', { text: String(r.made) }),
+            h('td', { text: fmtPct(r.pct) }))))));
+    } else {
+      deep.append(h('p', { class: 'muted small', id: 'lvSplitsSum', text: 'No splits recorded in this cut.' }));
+    }
+
+    // Top-3 leaves trend: first half vs second half of season
+    deep.append(h('h3', { class: 'section-title', text: `Top-3 leaves trend (${L.season.label})` }));
+    if (L.trend.rows.length) {
+      deep.append(h('table', { class: 'bc-tbl lv-tbl', id: 'lvTrend' },
+        h('thead', {}, h('tr', {}, h('th', { text: 'Leave' }), h('th', { text: '1st half' }), h('th', { text: '2nd half' }), h('th', { text: 'Change' }))),
+        h('tbody', {}, ...L.trend.rows.map(r => h('tr', { 'data-trend': r.leave },
+          h('th', { text: C.leavePinLabel(r.leave) }),
+          h('td', { text: fmtHalf(r.first) }),
+          h('td', { text: fmtHalf(r.second) }),
+          h('td', { text: fmtDelta(r.delta) }))))));
+    } else {
+      deep.append(h('p', { class: 'muted small', id: 'lvTrendEmpty', text: 'Log at least 2 games this season to compare first half vs second half.' }));
+    }
+
+    sec.append(deep);
+  }
+  render();
+  return sec;
 }

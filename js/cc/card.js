@@ -4,6 +4,7 @@
 // USBC Rule 319a 21-game minimum (search excerpt). Anything else is labelled "app estimate".
 import { stateOf } from './quicklog.js';
 import { playOrder, isSplit } from '../data/scoring.js';
+import { isExampleProv } from '../data/seed.js';
 export const SRC = {
   levels: { label: 'LaneTrax Levels table', how: 'fetched', url: 'https://docs.lanetrax.app/ios/pastsessions/past-sessions' },
   style: { label: 'bowling.com ranges: stroker 200–300, tweener 300–400, cranker 400+ rpm', how: 'search excerpt', url: 'https://www.bowling.com/knowledge-hub/bowling-balls/bowler-types/all' },
@@ -29,14 +30,29 @@ const r1 = v => (v == null ? null : Math.round(v * 10) / 10);
 const dayOf = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const span = ds => { const d = ds.filter(Boolean).sort(); return d.length ? (d[0] === d[d.length - 1] ? d[0] : `${d[0]} – ${d[d.length - 1]}`) : null; };
 // ---- deliveries of one game: each throw with rack/facing/made, via quicklog.stateOf (USBC scoring walk)
+const ALL_PINS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 export function walk(throws) {
   const out = [];
+  let f = 1, roll = 1, standing = ALL_PINS, m0 = null, m1 = null;
   for (let i = 0; i < throws.length; i++) {
-    const st = stateOf(throws.slice(0, i)); if (st.done) break;
-    const fr = st.frames[st.frames.length - 1] || { marks: [] }, pm = fr.marks[fr.marks.length - 1];
-    const rack = st.roll === 1 || (st.frame === 10 && (pm === 'X' || pm === '/'));
-    const t = throws[i], facing = st.standing.slice(), down = t.foul ? 0 : t.down;
-    out.push({ t, frame: st.frame, roll: st.roll, rack, facing, down, strike: rack && !t.foul && down === 10, made: !rack && !t.foul && down === facing.length, leave: (t.leave || []).slice().sort((a, b) => a - b) });
+    if (f > 10) break;
+    const pm = roll === 1 ? null : roll === 2 ? m0 : m1;
+    const rack = roll === 1 || (f === 10 && (pm === 'X' || pm === '/'));
+    const t = throws[i], facing = standing.slice(), down = t.foul ? 0 : t.down;
+    out.push({ t, frame: f, roll, rack, facing, down, strike: rack && !t.foul && down === 10, made: !rack && !t.foul && down === facing.length, leave: (t.leave || []).slice().sort((a, b) => a - b) });
+    const left = t.foul ? (rack ? ALL_PINS : standing) : (t.leave || []).filter(p => standing.includes(p));
+    const mark = t.foul ? 'F' : rack && down === 10 ? 'X' : !rack && down === facing.length ? '/' : down === 0 ? '-' : String(down);
+    if (f < 10) {
+      if (roll === 1 && mark !== 'X') { m0 = mark; roll = 2; standing = t.foul ? ALL_PINS : left; }
+      else { f++; roll = 1; standing = ALL_PINS; m0 = null; m1 = null; }
+    } else {
+      if (roll === 1) { m0 = mark; roll = 2; standing = (mark === 'X' || t.foul) ? ALL_PINS : left; }
+      else if (roll === 2) {
+        m1 = mark;
+        if (!(m0 === 'X' || m1 === '/')) f = 11;
+        else { roll = 3; standing = (m1 === 'X' || m1 === '/' || (m0 === 'X' && t.foul)) ? ALL_PINS : left; }
+      } else f = 11;
+    }
   }
   return out;
 }
@@ -461,7 +477,7 @@ export function nightRecap(P, id) {
   const before = new Set(pwEvaluate(pwStats(without), null).earned.map(b => b.id));
   const earnedTonight = ev.earned.filter(b => !before.has(b.id)).map(b => b.name);
   return { games: n, scores: mine, total, best, isSeries, hero: isSeries ? series3 || total : n > 1 ? total : mine[0],
-    heroLabel: isSeries ? 'series' : n > 1 ? `total over ${n} games` : 'game', pb, highlights: hi, avg, vsAvg, target, earnedTonight, earlierNights: earlier.length,
+    heroLabel: isSeries ? 'series' : n > 1 ? `total over ${n} games` : 'game', pb, highlights: hi, leaveLine: nightLeaveLine(P, id), avg, vsAvg, target, earnedTonight, earlierNights: earlier.length,
     line: `${plural(n, 'game')} \u00b7 ${mine.join(', ')}${n > 1 ? ` \u00b7 ${isSeries ? 'series' : 'total'} ${total}` : ''}` };
 }
 
@@ -486,4 +502,211 @@ export function seasonGoalProgress(P, goal) {
   if (avg >= g) return { goal: g, n, avg, reached: true, text: `Goal reached: ${avg} league average across ${word}.` };
   const togo = g - avg;
   return { goal: g, n, avg, reached: false, text: `Season goal: ${g} league average · currently ${avg} across ${word} (${togo} pin${togo === 1 ? '' : 's'} to go).` };
+}
+
+// ---- v136 (Owner Brief #3): Leave Analytics. All computation on-device from the existing event log;
+// no new data entry; example-arsenal events excluded via provenance; splits reused from existing scoring.
+export const LEAVE_MIN_SAMPLE = 3;
+export const leavePinLabel = k => (String(k).includes('-') ? String(k) : `${k}-pin`);
+const leaveSeasonOf = (now = Date.now()) => {
+  const d = new Date(now), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
+  return { from: `${y}-08-01`, to: `${y + 1}-07-31`, label: `${y}\u2013${String(y + 1).slice(2)} season` };
+};
+const leagueOf = meta => {
+  if (!meta) return { key: null, name: null };
+  const raw = meta.leagueId || meta.league || meta.leagueName;
+  if (raw) return { key: 'lg:' + String(raw), name: String(meta.leagueName || meta.league || raw) };
+  const evMap = { league: 'League', tournament: 'Tournament', sport: 'Sport shot', practice: 'Practice', newCenter: 'New center' };
+  if (meta.event && evMap[meta.event]) return { key: 'ev:' + meta.event, name: evMap[meta.event] };
+  return { key: null, name: null };
+};
+// Single-pass extraction of spare-attempt leaves from one game's ordered throws (USBC frames 1-10).
+export function extractGameLeaves(throws, sessionBallId = null) {
+  const out = [];
+  let f = 1, roll = 1, standing = ALL_PINS, prev = null, m0 = null, m1 = null;
+  for (let i = 0; i < throws.length; i++) {
+    if (f > 10) break;
+    const pm = roll === 1 ? null : roll === 2 ? m0 : m1;
+    const rack = roll === 1 || (f === 10 && (pm === 'X' || pm === '/'));
+    const t = throws[i], down = t.foul ? 0 : t.down;
+    if (!rack && prev && !prev.foul && standing.length > 0) {
+      const pins = standing.slice().sort((a, b) => a - b);
+      const made = !t.foul && down === pins.length;
+      const split = prev.split != null ? !!prev.split : isSplit(pins);
+      out.push({ leave: pins.join('-'), pins, made, split, ballId: prev.ballId || t.ballId || sessionBallId || null, ts: t.ts || prev.ts || 0 });
+    }
+    const left = t.foul ? (rack ? ALL_PINS : standing) : (t.leave || []).filter(p => standing.includes(p));
+    const mark = t.foul ? 'F' : rack && down === 10 ? 'X' : !rack && down === standing.length ? '/' : down === 0 ? '-' : String(down);
+    if (f < 10) {
+      if (roll === 1 && mark !== 'X') { m0 = mark; roll = 2; standing = t.foul ? ALL_PINS : left; prev = t; }
+      else { f++; roll = 1; standing = ALL_PINS; prev = null; m0 = null; m1 = null; }
+    } else {
+      if (roll === 1) { m0 = mark; roll = 2; standing = (mark === 'X' || t.foul) ? ALL_PINS : left; prev = t; }
+      else if (roll === 2) {
+        m1 = mark;
+        if (!(m0 === 'X' || m1 === '/')) { f = 11; prev = null; }
+        else { roll = 3; standing = (m1 === 'X' || m1 === '/' || (m0 === 'X' && t.foul)) ? ALL_PINS : left; prev = t; }
+      } else { f = 11; prev = null; }
+    }
+  }
+  return out;
+}
+const leaveCache = new WeakMap();
+function realLeaveGames(P) {
+  if (P && typeof P === 'object' && leaveCache.has(P)) return leaveCache.get(P);
+  const owned = Object.assign({}, P && P.ownedDeleted, P && P.owned);
+  const byCat = {};
+  for (const [id, o] of Object.entries(owned)) if (o && o.catalogId) byCat[o.catalogId] = o.catalogId in byCat ? null : id;
+  const canon = b => (!b ? null : owned[b] ? b : byCat[b] || b);
+  const sessions = (P && P.sessions) || {}, centers = (P && P.centers) || {};
+  const byGame = new Map();
+  for (const s of (P && P.shots) || []) {
+    if (s.frame == null || !s.sessionId || isExampleProv(s)) continue;
+    const sm = sessions[s.sessionId];
+    if (isExampleProv(sm)) continue;
+    const k = s.sessionId + '#' + (s.game || 1);
+    let g = byGame.get(k);
+    if (!g) { g = { key: k, sessionId: s.sessionId, game: s.game || 1, throws: [], ts: 0 }; byGame.set(k, g); }
+    g.throws.push(s);
+    if ((s.ts || 0) > g.ts) g.ts = s.ts || 0;
+  }
+  const games = [];
+  for (const g of byGame.values()) {
+    const sm = sessions[g.sessionId] || {};
+    const ordered = playOrder(g.throws);
+    const leaves = extractGameLeaves(ordered, sm.ballId || null);
+    for (const lv of leaves) lv.ballId = canon(lv.ballId);
+    const date = sm.date || (g.ts ? dayOf(g.ts) : null);
+    const cid = sm.centerId || (sm.center ? 'name:' + sm.center : null);
+    const cname = (sm.centerId && centers[sm.centerId] && centers[sm.centerId].name) || sm.center || null;
+    const lg = leagueOf(sm);
+    games.push({ key: g.key, sessionId: g.sessionId, game: g.game, date, ts: g.ts, centerId: cid, centerName: cname, leagueKey: lg.key, leagueName: lg.name, leaves });
+  }
+  games.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts - b.ts) || (a.game - b.game));
+  if (P && typeof P === 'object') leaveCache.set(P, games);
+  return games;
+}
+export function sortLeaveRows(rows, sort = 'most') {
+  const arr = rows.slice();
+  if (sort === 'low') return arr.sort((a, b) => ((a.pct == null) - (b.pct == null)) || ((a.pct ?? 999) - (b.pct ?? 999)) || (b.n - a.n) || (a.leave < b.leave ? -1 : 1));
+  if (sort === 'high') return arr.sort((a, b) => ((a.pct == null) - (b.pct == null)) || ((b.pct ?? -1) - (a.pct ?? -1)) || (b.n - a.n) || (a.leave < b.leave ? -1 : 1));
+  if (sort === 'pins') return arr.sort((a, b) => (a.pins.length - b.pins.length) || cmpPins(a.pins, b.pins));
+  return arr.sort((a, b) => (b.n - a.n) || ((a.made / a.n) - (b.made / b.n)) || cmpPins(a.pins, b.pins));
+}
+function cmpPins(a, b) {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return a.length - b.length;
+}
+function aggregateLeaves(leaves) {
+  const byLeave = new Map();
+  const pins = Array.from({ length: 10 }, (_, i) => ({ pin: i + 1, standingN: 0, singleN: 0, singleMade: 0, singlePct: null, inLeaveN: 0, inLeaveMade: 0, inLeavePct: null, heat: 0 }));
+  let total = 0, converted = 0;
+  for (const lv of leaves) {
+    total++; if (lv.made) converted++;
+    let row = byLeave.get(lv.leave);
+    if (!row) { row = { leave: lv.leave, pins: lv.pins, n: 0, made: 0, pct: null, split: lv.split, single: lv.pins.length === 1 }; byLeave.set(lv.leave, row); }
+    row.n++; if (lv.made) row.made++;
+    if (lv.split) row.split = true;
+    if (lv.pins.length === 1) {
+      const p = pins[lv.pins[0] - 1];
+      p.singleN++; if (lv.made) p.singleMade++;
+    }
+    for (const num of lv.pins) {
+      const p = pins[num - 1];
+      p.standingN++; p.inLeaveN++; if (lv.made) p.inLeaveMade++;
+    }
+  }
+  let maxStanding = 0;
+  for (const p of pins) if (p.standingN > maxStanding) maxStanding = p.standingN;
+  for (const p of pins) {
+    p.singlePct = p.singleN >= LEAVE_MIN_SAMPLE ? pct(p.singleMade, p.singleN) : null;
+    p.inLeavePct = p.inLeaveN >= LEAVE_MIN_SAMPLE ? pct(p.inLeaveMade, p.inLeaveN) : null;
+    p.heat = !p.standingN || !maxStanding ? 0 : Math.min(4, Math.ceil((p.standingN / maxStanding) * 4));
+  }
+  const rows = [];
+  for (const row of byLeave.values()) {
+    row.pct = row.n >= LEAVE_MIN_SAMPLE ? pct(row.made, row.n) : null;
+    rows.push(row);
+  }
+  const sorted = sortLeaveRows(rows, 'most');
+  const splitRows = sorted.filter(r => r.split);
+  const splitN = splitRows.reduce((s, r) => s + r.n, 0), splitMade = splitRows.reduce((s, r) => s + r.made, 0);
+  return {
+    total, converted, pct: total >= LEAVE_MIN_SAMPLE ? pct(converted, total) : null,
+    rows: sorted, mostWanted: sorted[0] || null,
+    pins, singlePins: pins.filter(p => p.singleN > 0),
+    splits: { n: splitN, made: splitMade, pct: splitN >= LEAVE_MIN_SAMPLE ? pct(splitMade, splitN) : null, rows: splitRows },
+  };
+}
+export function leaveAnalytics(P, { scope = 'season', ball = 'all', center = 'all', league = 'all', now = Date.now(), season = leaveSeasonOf(now), nameOf = null } = {}) {
+  const allGames = realLeaveGames(P);
+  const owned = Object.assign({}, P && P.ownedDeleted, P && P.owned);
+  const bName = id => (nameOf ? nameOf(id) : null) || (owned[id] && owned[id].name) || id;
+  const ballMap = new Map(), centerMap = new Map(), leagueMap = new Map();
+  let totalCareerLeaves = 0;
+  for (const g of allGames) {
+    totalCareerLeaves += g.leaves.length;
+    if (g.centerId && g.centerName && !centerMap.has(g.centerId)) centerMap.set(g.centerId, g.centerName);
+    if (g.leagueKey && g.leagueName && !leagueMap.has(g.leagueKey)) leagueMap.set(g.leagueKey, g.leagueName);
+    for (const lv of g.leaves) if (lv.ballId && !ballMap.has(lv.ballId)) ballMap.set(lv.ballId, bName(lv.ballId));
+  }
+  const matchMeta = g => (center === 'all' || g.centerId === center) && (league === 'all' || g.leagueKey === league);
+  const inSeason = g => !!(g.date && g.date >= season.from && g.date <= season.to);
+  const pickLeaves = gs => {
+    const out = [];
+    for (const g of gs) for (const lv of g.leaves) if (ball === 'all' || lv.ballId === ball) out.push(lv);
+    return out;
+  };
+  const scopedGames = allGames.filter(g => matchMeta(g) && (scope === 'career' || inSeason(g)));
+  const agg = aggregateLeaves(pickLeaves(scopedGames));
+  // Season trend: conversion % for top-3 leaves of the season, first half vs second half of season games.
+  const seasonGames = allGames.filter(g => matchMeta(g) && inSeason(g) && (ball === 'all' ? g.leaves.length > 0 : g.leaves.some(lv => lv.ballId === ball)));
+  const seasonAgg = scope === 'season' ? agg : aggregateLeaves(pickLeaves(seasonGames));
+  const top3 = seasonAgg.rows.slice(0, 3);
+  let trendRows = [];
+  if (seasonGames.length >= 2 && top3.length) {
+    const mid = Math.floor(seasonGames.length / 2);
+    const firstG = seasonGames.slice(0, mid), secondG = seasonGames.slice(mid);
+    const countIn = (gs, key) => {
+      let n = 0, made = 0;
+      for (const g of gs) for (const lv of g.leaves) if ((ball === 'all' || lv.ballId === ball) && lv.leave === key) { n++; if (lv.made) made++; }
+      return { n, made, pct: n >= LEAVE_MIN_SAMPLE ? pct(made, n) : null };
+    };
+    trendRows = top3.map(r => {
+      const first = countIn(firstG, r.leave), second = countIn(secondG, r.leave);
+      return { leave: r.leave, pins: r.pins, n: r.n, first, second, delta: first.pct != null && second.pct != null ? r1(second.pct - first.pct) : null };
+    });
+  }
+  const sortOpts = m => [...m.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  return Object.assign(agg, {
+    scope, season, totalCareerLeaves, games: scopedGames.length,
+    options: { balls: sortOpts(ballMap), centers: sortOpts(centerMap), leagues: sortOpts(leagueMap) },
+    trend: { games: seasonGames.length, rows: trendRows },
+  });
+}
+// Night recap line (Owner Brief #3 #7): only when a leave occurred 3+ times that night.
+export function nightLeaveLine(P, sid) {
+  if (!P || !sid) return null;
+  const sm = (P.sessions || {})[sid];
+  if (isExampleProv(sm)) return null;
+  const byGame = new Map();
+  for (const s of P.shots || []) {
+    if (s.sessionId !== sid || s.frame == null || isExampleProv(s)) continue;
+    const g = s.game || 1;
+    let arr = byGame.get(g); if (!arr) { arr = []; byGame.set(g, arr); }
+    arr.push(s);
+  }
+  if (!byGame.size) return null;
+  const counts = new Map();
+  for (const arr of byGame.values()) {
+    for (const lv of extractGameLeaves(playOrder(arr), sm && sm.ballId)) {
+      let c = counts.get(lv.leave);
+      if (!c) { c = { leave: lv.leave, pins: lv.pins, n: 0, made: 0 }; counts.set(lv.leave, c); }
+      c.n++; if (lv.made) c.made++;
+    }
+  }
+  const top = [...counts.values()].filter(c => c.n >= LEAVE_MIN_SAMPLE)
+    .sort((a, b) => (b.n - a.n) || ((a.made / a.n) - (b.made / b.n)) || cmpPins(a.pins, b.pins))[0];
+  if (!top) return null;
+  return `Left the ${leavePinLabel(top.leave)} ${top.n} times, converted ${top.made}`;
 }
