@@ -112,12 +112,12 @@ export async function render({ query } = {}) {
       h('div', { class:'btn-grid' }, h('button', { class:'btn ghost', 'data-copy':d.id, onclick:() => { const c = addDraft(d.entry, true); draw(); const f = chosen.querySelector(`[data-nickname="${c.id}"]`); if (f) f.focus(); } }, 'Add another copy'), h('button', { class:'btn ghost', 'data-remove':d.id, onclick:() => { draft.splice(draft.indexOf(d), 1); draw(); } }, 'Remove'))));
   }
   function draw() {
-    body.replaceChildren((!reviewing && !reviewLegacy) ? h('div', { id:'welValue', class:'wel-moat' },
+    body.replaceChildren(...((!reviewing && !reviewLegacy) ? [h('div', { id:'welValue', class:'wel-moat' },
         h('p', { class:'wel-moat-lead', text: VALUE_LINE }),
         h('ul', { class:'plain wel-moat-list', id:'welMoat', 'aria-label':'What PinWraith does differently' },
           h('li', {}, h('b', { text:'709 sourced oil patterns.' }), ' The pattern library, each with its length, volume and ratio where published.'),
           h('li', {}, h('b', { text:'Bag reasoning that explains why.' }), ' Tonight\u2019s bag comes with a reason for each ball, and \u201cWhy not the others?\u201d says why the rest stay home.'),
-          h('li', {}, h('b', { text:'An honest lane model.' }), ' Strike line is a model, not a measurement. It compares with your imported sensor shots and marks specs that are estimated.'))) : null, h('h1', { class:'title xl', text:reviewing ? 'These are mine' : reviewLegacy ? 'Review your older bag' : 'Add your balls' }), h('p', { class:'muted', text: reviewLegacy ? `The older app showed ${CAT_N.reference} catalog models by default. Choose only physical balls you own. Existing saved balls, games and lines stay unchanged.` : 'Your arsenal starts empty. Search the shared catalog, then save only the balls you own. No account needed.' }));
+          h('li', {}, h('b', { text:'An honest lane model.' }), ' Strike line is a model, not a measurement. It compares with your imported sensor shots and marks specs that are estimated.')))] : []), h('h1', { class:'title xl', text:reviewing ? 'These are mine' : reviewLegacy ? 'Review your older bag' : 'Add your balls' }), h('p', { class:'muted', text: reviewLegacy ? `The older app showed ${CAT_N.reference} catalog models by default. Choose only physical balls you own. Existing saved balls, games and lines stay unchanged.` : 'Your arsenal starts empty. Search the shared catalog, then save only the balls you own. No account needed.' }));
     if (reviewing) { drawReview(); body.append(chosen, h('button', { class:'btn ghost block', id:'welBack', onclick:() => { reviewing = false; draw(); } }, 'Keep choosing')); }
     else { body.append(h('label', { class:'fld' }, h('span', { text:'Find a ball' }), q), h('label', { class:'fld' }, h('span', { text:'Brand filter' }), brand), result,
       h('details', { class:'card', id:'welManual' }, h('summary', { text:'Ball not found? Add by name' }), manualForm()),
