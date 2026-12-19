@@ -7,12 +7,14 @@ import { go } from '../router.js';
 import { owned } from './pickers.js';
 import { PATTERN_LABEL } from '../labels.js';
 import { ready, proj, add } from '../hub.js';
+import { isExampleOwned } from '../data/seed.js';   // v135: Example badge helpers (presentation only)
 import * as BE from '../cc/bagedit.js';
 import { catOf, isManualOwned } from '../cc/cats.js';
 import * as A from '../cc/armory.js';
 import * as UX from '../cc/ux.js';
 import { helpDot, withHelp } from './help.js';
 import * as ST from '../cc/status.js';
+const exBadge = () => h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' });
 const st = { q:'', f:'all', picked:[] };
 const PAT_OIL = { house:'medium', cheetah:'medium', sport:'heavy', scorpion:'heavy', shark:'heavy', dry:'light' };
 const short = c => c.split(' / ')[0].replace('Strong ', 'Str. ').replace('Medium ', 'Med. ').replace('Asymmetrical', 'Asym').replace('Symmetrical', 'Sym');
@@ -66,6 +68,7 @@ function mine(P, rerender) {
           h('span', { class:'ball-orb arm-orb', style:{ '--c':it.color || 'var(--text-3)' }, 'aria-hidden':'true' }),
           h('span', { class:'arm-tile-name', text:nm }),
           isManualOwned(P.owned[it.id]) ? h('span', { class:'arm-tile-unv', 'data-unverified':'', text:'Unverified' }) : null,
+          isExampleOwned(P.owned[it.id]) ? exBadge() : null,
           on ? h('span', { class:'arm-tile-keep', 'data-kept':'', 'aria-hidden':'true', html:icon('pin', 'pin-on') }) : null));
     }));
     if (q && !rows.length) grid.append(h('li', { class:'muted small arm-none', text:'No ball by that name or brand.' }));

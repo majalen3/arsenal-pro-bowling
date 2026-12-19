@@ -842,3 +842,10 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Splash sizes:** cover scale + center crop keeps the emblem and wordmark intact and undistorted. On the wider iPad sizes the art is scaled up and cropped top and bottom, where the source is plain background. The locked source `icons/splash-1170x2532.png` was not modified. The derived PNGs are RGB and larger than the palette-mode source; they are not precached.
 - **Favicons:** rendered by headless Chrome from the inline SVG at 4x and downsampled, so small sizes stay clean. Paths: `favicon.ico` at the root (the standard `/favicon.ico` fallback), PNGs in `icons/` beside `echo-stitch.svg`. `icons/echo-stitch.svg` was not modified.
 - **Out of scope, untouched:** legal-page placeholders, split-labelling, PR #21.
+
+## "Example" badge on example-arsenal data — 19 December 2026 (America/Chicago), v135
+- **Production provenance (v134):** the example arsenal writes 10 owned balls and 2 saved bags, all `prov.ref: 'example'`, `importId: 'example-arsenal'` (reloads use `example-arsenal-2`, ...), balls also `example: true`. Same as the v122 snapshot. It seeds no nights or games.
+- **Bags:** the projection keeps no provenance on bags, and Pack/Swap append a new `bag.saved` without the example tag, so bag origin is read from the first non-voided `bag.saved` for that bag id in the event log.
+- **Helper location:** `js/data/seed.js` (PERSISTENCE zone), because it owns the example arsenal and all four screens can import it without a new zone exception. `js/hub.js` was not used because it cannot be imported from node unit tests (`location`).
+- **Style:** the badge reuses `.pill` (tokens only), with one rule to center it under the Arsenal tile name.
+- **GitHub repo social preview:** GitHub exposes only read fields (`openGraphImageUrl`, `usesCustomOpenGraphImage`); neither REST nor GraphQL has an upload, and `gh repo edit` has no such option. The repo still uses GitHub's generated preview. Uploading `icons/og-card.png` must be done by the owner in Settings → Social preview.

@@ -8,6 +8,7 @@ import { fmtHalf } from '../labels.js';
 import { h, icon, toast, segmented, sheet, APP_NAME, brandMark } from '../ui.js';
 import { go, retab } from '../router.js';
 import { ready, proj, add, addMany, loadStarter } from '../hub.js';
+import { isExampleOwned, exampleBagIds } from '../data/seed.js';   // v135: Example badge helpers (presentation only)
 import { on, today, deviceId, prefs, setPrefs, profile, app, saveState } from '../store.js';
 import { balls, specOK } from '../data.js';
 import { mkEvent, voidEvent } from '../data/events.js';
@@ -21,6 +22,8 @@ import { openNight, newNightId, dayKey } from '../cc/night.js';
 import * as PR from '../cc/protect.js';
 import * as WK from '../cc/wake.js';
 import * as hub from '../hub.js';
+const exBadge = () => h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' });
+const exOwned = id => isExampleOwned((hub.proj().owned || {})[id]);
 import { helpDot, withHelp } from './help.js';
 import * as HAND from '../cc/hand.js';
 import * as UX from '../cc/ux.js';   // Now item 5: on-device counts + local flags
@@ -635,10 +638,10 @@ export async function render(o = {}) {
     card.append(startLine(start && start.name ? start : { name: a.A.name, ml: a.line, catalogId: a.A.catalogId }));
     const packed = !!(mine && mine.packedTs);
     // P1.5: the bag itself is its own card under Start bowling (the lanes-first answer stays on top).
-    const bagCard = h('div', { class: 'card adv', id: 'tnBag' }, h('h2', { class: 'card-title', id: 'advBagT', text: (() => { const n = Object.values(P.owned || {}).filter(o => ST.statusOf(o) !== 'retired').length; return `Tonight\u2019s bag \u00b7 Bring ${Math.min(bring, n)} of ${n} owned`; })() }));   // alpha fix 7: never 'Bring 3 of 2'
+    const bagCard = h('div', { class: 'card adv', id: 'tnBag' }, h('h2', { class: 'card-title', id: 'advBagT', text: (() => { const n = Object.values(P.owned || {}).filter(o => ST.statusOf(o) !== 'retired').length; return `Tonight\u2019s bag \u00b7 Bring ${Math.min(bring, n)} of ${n} owned`; })() }, exampleBagIds(hub.db ? hub.db.events() : []).has((ST.currentBag(P) || {}).id) ? exBadge() : null));   // alpha fix 7: never 'Bring 3 of 2'
     const list = h('ul', { class: 'adv-list', id: 'advList' }, ...a.rows.map(r => {
       const li = h('li', { class: 'adv-row', 'data-owned': r.ownedId, 'data-role': r.role },
-        h('div', { class: 'adv-head' }, h('b', { text: r.name }), h('span', { class: 'pill' + (r.role === 'benchmark' ? ' gold' : ''), text: r.label || r.role })),
+        h('div', { class: 'adv-head' }, h('b', { text: r.name }), exOwned(r.ownedId) ? exBadge() : null, h('span', { class: 'pill' + (r.role === 'benchmark' ? ' gold' : ''), text: r.label || r.role })),
         h('p', { class: 'small muted', text: r.reason }),
         r.warning ? h('p', { class: 'small adv-warn', 'data-warn': '' }, '\u26a0 ' + r.warning) : null);
       li.append(h('button', { class: 'btn ghost', 'data-swap': r.ownedId, 'aria-haspopup': 'dialog', 'aria-label': `Swap ${r.name}`, type: 'button', onclick: () => {
