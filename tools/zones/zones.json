@@ -803,7 +803,7 @@
       "owns": [
         "css/**",
         "icon.svg",
-        "icons/**",
+        "favicon.ico", "icons/**",
         "manifest.webmanifest",
         "js/theme*.js",
         "js/brand*.js",
