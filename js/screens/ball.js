@@ -12,6 +12,7 @@ import { helpDot, withHelp } from './help.js';
 import { ballFor, ballKey, isManualOwned } from '../cc/cats.js';
 import { uuid } from '../data/schema.js';
 import { ready, proj, add } from '../hub.js';
+import { isExampleOwned } from '../data/seed.js';
 import { statusField, whyNotLine } from './status.js';
 import { demandOf } from '../cc/rank.js';
 import { aboutAngle, specSource, specProvenance } from '../cc/provenance.js';
@@ -44,7 +45,7 @@ export async function render({ params }) {
   // v96: compact hero, use-when + Strike line, reaction, own data, predicted vs measured, Where is it? at the bottom.
   const el = h('section', { class:'screen detail' }, backBar(b.name, '#/arsenal'),
     h('div', { class:'hero', id:'ballHero', style:{ '--ball': heroColor } }, h('span', { class:'ball-orb xl', style:{ '--c':heroColor }, 'aria-hidden':'true' }),
-      h('div', {}, h('h2', { class:'hero-name', id:'ballHeroName', text:b.name }),
+      h('div', {}, h('h2', { class:'hero-name', id:'ballHeroName', text:b.name }, isExampleOwned(own) ? h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' }) : null),
         h('p', { class:'muted small', id:'ballHeroBrand', text:`${b.brand}${b.year ? ' · ' + b.year : ''}` }),
         isManualOwned(own) ? h('p', { class:'small', id:'ballUnverified' }, h('span', { class:'pill', 'data-unverified':'', text:'Unverified' }), h('span', { class:'muted', text:' Added by name; specs not on file.' })) : null,
         own ? null : (b.role ? h('p', { class:'hero-role', text:b.role }) : null))),

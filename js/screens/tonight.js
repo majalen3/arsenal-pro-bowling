@@ -8,7 +8,7 @@ import { fmtHalf } from '../labels.js';
 import { h, icon, toast, segmented, sheet, APP_NAME, brandMark } from '../ui.js';
 import { go, retab } from '../router.js';
 import { ready, proj, add, addMany, loadStarter } from '../hub.js';
-import { isExampleOwned, exampleBagIds } from '../data/seed.js';   // v135: Example badge helpers (presentation only)
+import { isExampleOwned } from '../data/seed.js';   // v137: Example badge follows present bag contents
 import { on, today, deviceId, prefs, setPrefs, profile, app, saveState } from '../store.js';
 import { balls, specOK } from '../data.js';
 import { mkEvent, voidEvent } from '../data/events.js';
@@ -214,7 +214,7 @@ export async function render(o = {}) {
           ...(ml.kept ? [] : [h('dt', { text: 'Breakpoint' }), h('dd', {}, `board ${ml.bp} at ${ml.bpFt} ft`, provChip('model','model')),
           h('dt', { text: 'Holds' }), h('dd', {}, `${ml.holds} of ${ml.of} small misses (\u00b10.5 mph, \u00b120 rpm, \u00b11 board)`, provChip('model','model'))]));
       pick = h('div', { class: 'card pick', id: 'tnPick' },
-        h('div', { class: 'row between' }, h('span', { class: 'ball-name', id: 'tnPickName', text: cur.name })),
+        h('div', { class: 'row between' }, h('span', { class: 'ball-name', id: 'tnPickName', text: cur.name }, exOwned(cur.id) ? exBadge() : null)),
         stand ? h('p', { class: 'tn-line', id: 'tnStand', text: `Feet ${stand.feet} \u00b7 aim ${fmtHalf(ml.target)} at the arrows` }) : null,
         stand ? h('button', { class: 'btn primary block', id: 'tnFind', onclick: () => go('#/target?find=1&ball=' + encodeURIComponent(cur.id || cur.catalogId || '')) }, 'Strike line \u203a') : null,
         gameOpen ? null : alts,
@@ -638,7 +638,7 @@ export async function render(o = {}) {
     card.append(startLine(start && start.name ? start : { name: a.A.name, ml: a.line, catalogId: a.A.catalogId }));
     const packed = !!(mine && mine.packedTs);
     // P1.5: the bag itself is its own card under Start bowling (the lanes-first answer stays on top).
-    const bagCard = h('div', { class: 'card adv', id: 'tnBag' }, h('h2', { class: 'card-title', id: 'advBagT', text: (() => { const n = Object.values(P.owned || {}).filter(o => ST.statusOf(o) !== 'retired').length; return `Tonight\u2019s bag \u00b7 Bring ${Math.min(bring, n)} of ${n} owned`; })() }, exampleBagIds(hub.db ? hub.db.events() : []).has((ST.currentBag(P) || {}).id) ? exBadge() : null));   // alpha fix 7: never 'Bring 3 of 2'
+    const bagCard = h('div', { class: 'card adv', id: 'tnBag' }, h('h2', { class: 'card-title', id: 'advBagT', text: (() => { const n = Object.values(P.owned || {}).filter(o => ST.statusOf(o) !== 'retired').length; return `Tonight\u2019s bag \u00b7 Bring ${Math.min(bring, n)} of ${n} owned`; })() }, a.rows.some(r => exOwned(r.ownedId)) ? exBadge() : null));   // alpha fix 7: never 'Bring 3 of 2'
     const list = h('ul', { class: 'adv-list', id: 'advList' }, ...a.rows.map(r => {
       const li = h('li', { class: 'adv-row', 'data-owned': r.ownedId, 'data-role': r.role },
         h('div', { class: 'adv-head' }, h('b', { text: r.name }), exOwned(r.ownedId) ? exBadge() : null, h('span', { class: 'pill' + (r.role === 'benchmark' ? ' gold' : ''), text: r.label || r.role })),

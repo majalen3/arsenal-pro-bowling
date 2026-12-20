@@ -2,6 +2,7 @@
 // Shelves come from the owned balls (status is the user's own: inBag = Ready / proShop = Maintenance / retired; the old benched counts as Ready). Milestones come only
 // from games the bowler logged with frames (P.games / P.shots). Nothing is shown until it is earned, and nothing is invented.
 import { playOrder } from '../data/scoring.js';
+import { isExampleProv, isExampleSession } from '../data/seed.js';
 import { APP_NAME } from '../ui.js';
 export const TEAM = APP_NAME;   // app name line (product name; not a bowling team)
 const short = n => String(n || '').replace(/^(Radical|Storm|Hammer|900 Global|Columbia 300|Roto Grip|Motiv|Brunswick|DV8|Ebonite|Track)\s+/, '');
@@ -11,7 +12,7 @@ export function title(P) { const b = (P && P.bowler) || {}, n = b.name && typeof
 // Per owned ball: games it threw the most first balls in (its "games"), best complete game among those.
 export function records(P) {
   const by = {}, games = {};
-  for (const s of (P && P.shots) || []) if (s.frame != null && s.sessionId) (games[s.sessionId + '#' + (s.game || 1)] = games[s.sessionId + '#' + (s.game || 1)] || []).push(s);
+  for (const s of (P && P.shots) || []) if (s.frame != null && s.sessionId && !isExampleProv(s) && !isExampleSession(P, s.sessionId)) (games[s.sessionId + '#' + (s.game || 1)] = games[s.sessionId + '#' + (s.game || 1)] || []).push(s);
   const scoreOf = {}; for (const g of (P && P.games) || []) scoreOf[g.key] = g;
   for (const [k, list] of Object.entries(games)) {
     const n = {}; for (const s of playOrder(list)) if ((s.roll || 1) === 1 && s.ballId) n[s.ballId] = (n[s.ballId] || 0) + 1;
@@ -81,8 +82,8 @@ export function sortBalls(items, key, { level = () => null, created = () => 0 } 
 
 // Starter cards describe actions already taken, never a skill rating. Recomputed after undo/import removal.
 const STARTERS = [
-  { id:'first-ball', title:'First ball added', note:'Your equipment, kept together.', href:'#/bag', has:P => Object.keys(P.owned || {}).length > 0 },
-  { id:'first-night', title:'First night logged', note:'A night to look back on.', href:'#/results', has:P => Object.values(P.sessions || {}).some(s => s.ended && ((P.shots || []).some(x => x.sessionId === s.id) || (P.scores || []).some(x => x.sessionId === s.id))) },
+  { id:'first-ball', title:'First ball added', note:'Your equipment, kept together.', href:'#/bag', has:P => Object.values(P.owned || {}).some(o => !isExampleProv(o)) },
+  { id:'first-night', title:'First night logged', note:'A night to look back on.', href:'#/results', has:P => Object.values(P.sessions || {}).some(s => s.ended && !isExampleSession(P, s.id) && ((P.shots || []).some(x => x.sessionId === s.id && !isExampleProv(x)) || (P.scores || []).some(x => x.sessionId === s.id && !isExampleProv(x)))) },
   { id:'first-line', title:'First line saved', note:'A starting point for next time.', href:'#/lane', has:P => Object.keys(P.lines || {}).length > 0 },
   { id:'first-surface', title:'First surface note', note:'A record of what changed.', href:'#/bag', has:P => (P.surface || []).length > 0 },
 ];

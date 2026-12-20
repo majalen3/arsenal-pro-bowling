@@ -49,3 +49,36 @@ test('v135 example badge: nights are example only if every creating event is exa
   const ex = mkEvent('session.created', 'night-x', { date: '2026-12-19' }, { ts: 5000, prov: { kind: 'user', ref: 'example' }, importId: EXAMPLE_ID });
   assert.equal(isExampleNight([...ev, ex], 'night-x'), true);
 });
+
+import { bagHasExample, isExampleSession } from '../../js/data/seed.js';
+test('v137 Brief A: bag Example badge follows present contents and clears when last example ball leaves', () => {
+  const ev = seedEvents({ now: 1000 });
+  const real1 = mkEvent('ownedBall.created', 'own-real-1', { catalogId: 'hy-road', name: 'Storm Hy-Road', status: 'inBag' }, { ts: 2000, prov: { kind: 'user' } });
+  const real2 = mkEvent('ownedBall.created', 'own-real-2', { catalogId: 'ice-storm', name: 'Storm Ice Storm', status: 'inBag' }, { ts: 2001, prov: { kind: 'user' } });
+  // Example bag starts with example balls -> badge shows
+  const P0 = project([...ev, real1, real2]);
+  assert.equal(bagHasExample(P0, P0.bags['ex-bag-league']), true);
+  // Swap out all example balls for real balls -> badge MUST clear
+  const swapped = mkEvent('bag.saved', 'ex-bag-league', { name: 'League 3', format: 'league3', slots: [{ owned: 'own-real-1', locked: false }, { owned: 'own-real-2', locked: false }], spare: 'own-real-2' }, { ts: 3000, prov: { kind: 'user' } });
+  const P1 = project([...ev, real1, real2, swapped]);
+  assert.equal(bagHasExample(P1, P1.bags['ex-bag-league']), false);
+  // If one example ball remains as spare, badge still shows
+  const oneLeft = mkEvent('bag.saved', 'ex-bag-league', { name: 'League 3', format: 'league3', slots: [{ owned: 'own-real-1', locked: false }], spare: 'ex-ice-storm' }, { ts: 4000, prov: { kind: 'user' } });
+  const P2 = project([...ev, real1, real2, oneLeft]);
+  assert.equal(bagHasExample(P2, P2.bags['ex-bag-league']), true);
+});
+test('v137 Brief A: isExampleSession & isExampleNight recognize example nights reliably and ignore voided events', () => {
+  const EX = { kind: 'user', ref: 'example', importId: EXAMPLE_ID };
+  const sEx = mkEvent('session.created', 'ex-s1', { date: '2026-12-01' }, { ts: 1000, prov: EX, importId: EXAMPLE_ID });
+  const gEx = mkEvent('game.logged', 'ex-s1', { sessionId: 'ex-s1', game: 1, score: 300 }, { ts: 1001, prov: EX, importId: EXAMPLE_ID });
+  const sReal = mkEvent('session.created', 'real-s1', { date: '2026-12-19' }, { ts: 2000, prov: { kind: 'user' } });
+  const gReal = mkEvent('game.logged', 'real-s1', { sessionId: 'real-s1', game: 1, score: 185, ballId: 'ex-bigfoot-hybrid' }, { ts: 2001, prov: { kind: 'user' } });
+  const ev = [sEx, gEx, sReal, gReal];
+  const P = project(ev);
+  assert.equal(isExampleSession(P, 'ex-s1'), true);
+  assert.equal(isExampleNight(ev, 'ex-s1'), true);
+  assert.equal(isExampleSession(P, 'real-s1'), false);
+  assert.equal(isExampleNight(ev, 'real-s1'), false);
+  // Voided example night is no longer flagged
+  assert.equal(isExampleNight([...ev, voidImport(EXAMPLE_ID, { ts: 3000 })], 'ex-s1'), false);
+});
