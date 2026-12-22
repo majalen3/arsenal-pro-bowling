@@ -6,8 +6,8 @@ import { BUILD } from './cc/feedback.js';
 // SHORT_LINE is the store subtitle / short descriptor; static files that cannot import it (manifest description,
 // meta/OG, README) should stay in step when it changes. Keep "Free. Works offline." next to it where that fact is needed.
 export const APP_NAME = 'PinWraith';
-export const SLOGAN = 'Predicted approaches. Known breakpoints.';
-export const SHORT_LINE = 'No Frames Unfinished.';
+export const SLOGAN = 'Quiet approaches. Known angles.';
+export const SHORT_LINE = 'Nothing Unfinished.';
 export const VALUE_LINE = 'A free, offline bowling companion that turns your ball, your lane and your scores into a Strike line, in plain words.';
 // Ball Key Echo (hero, 32px+) is icon.svg. Echo Stitch (29px and below) is icons/echo-stitch.svg.
 export function brandMark({ size = 48, stitch = false, decorative = false } = {}) {
