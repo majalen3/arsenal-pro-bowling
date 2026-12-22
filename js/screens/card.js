@@ -207,7 +207,7 @@ function leavesSection(P) {
         h('button', { type: 'button', class: 'btn sm ghost lv-seg', id: 'lvScopeCareer', 'aria-pressed': String(state.scope === 'career'), onclick: () => { state.scope = 'career'; render(); } }, 'Career')) : null));
 
     if (!L.totalCareerLeaves) {
-      sec.append(h('p', { class: 'muted small lv-empty', id: 'bcLeavesEmpty', text: 'Score games with pin leaves in Tonight to see your most-left pins, spare percentages, and splits.' }));
+      sec.append(h('p', { class: 'muted small lv-empty', id: 'bcLeavesEmpty', text: 'Finish a game with pin leaves in Tonight to see your most-left pins, spare percentages, and splits.' }));
       return;
     }
 

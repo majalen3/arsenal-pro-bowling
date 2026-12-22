@@ -1,5 +1,12 @@
 # Changelog
 
+## Brand lines (Brief D) — 2026-12-22 America/Chicago; offline build v137
+- **Tagline (`SLOGAN`):** "Predicted approaches. Known breakpoints." replaces "Quiet approaches. Known angles." in `js/ui.js` and every surface the constant feeds (share sheet, Me › About, welcome header, kit card, iOS splash), plus the static copies that cannot import it: `index.html` and `about.html` meta / OG / Twitter titles and image alt, the manifest description, and the README.
+- **Signature (`SHORT_LINE`):** "No Frames Unfinished." replaces "Nothing Unfinished." in the same surfaces, and in the press kit, brand guide, launch brand plan and the league-night card.
+- **OG card:** `tools/brand/make_og_card.py` now draws the new tagline. The generated `icons/og-card.png` and the brand lockup SVGs still carry the old lines baked in until the owner-supplied rebuilt artwork lands; they are flagged, not redrawn.
+- **Bowler Card wording:** the thin-data headline no longer tells a bowler with a game under way to score a game ("Strikes and spares appear here when you finish a game."), and the Leaves empty state says the same ("Finish a game with pin leaves in Tonight…").
+- No scoring, data or layout change. Cache `arsenal-pro-v137` / BUILD `v137`.
+
 ## Leave Analytics (Phase B keystone) — 2026-12-19 America/New_York; offline build v136
 - **My Bowler Card** (`#/card`): new **Leaves** section computed entirely on-device from the existing event log (no new data entry, no server).
   - **Most Wanted** callout at the top naming the most-frequently-left leave and its conversion % (or count only below 3 leaves).

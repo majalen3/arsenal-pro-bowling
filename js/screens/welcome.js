@@ -125,7 +125,7 @@ export async function render({ query } = {}) {
       h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', id:'welMaker', href:'#/add-ball' }, 'Maker lookup / typed specs'), h('a', { class:'btn ghost', href:'#/drill-card' }, 'Existing drill-card scan')),
       h('a', { class:'btn ghost block', id:'welImportBackup', href:'#/import' }, 'Import a backup file'),   // v129: straight to the existing file import / restore preview
       h('details', { class:'card', id:'welSample' }, h('summary', { text:'See a sample night' }),
-        h('p', { class:'small', text:'Bag: bring 3 — a strong solid, a pearl, and your spare ball. Strike line: stand 18, aim 10, breakpoint 7 (a model, not a measurement). Game: strike in one tap, spare in two. Recap: 192 average, single-pin spares are the leave to work on. Nothing Unfinished.' }),
+        h('p', { class:'small', text:'Bag: bring 3 — a strong solid, a pearl, and your spare ball. Strike line: stand 18, aim 10, breakpoint 7 (a model, not a measurement). Game: strike in one tap, spare in two. Recap: 192 average, single-pin spares are the leave to work on. No Frames Unfinished.' }),
         h('a', { class:'btn ghost block', href:'about.html' }, 'About, FAQ and privacy in plain words')),
       h('p', { class:'small muted wel-legal', id:'welLegal' }, 'Your data stays on this phone unless you choose otherwise. ', h('a', { href:'privacy.html', id:'welPrivacy' }, 'Privacy'), ' \u00b7 ', h('a', { href:'terms.html', id:'welTerms' }, 'Terms')));
       drawResults(); }

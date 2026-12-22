@@ -1,12 +1,12 @@
 # PinWraith
 
-*Quiet approaches. Known angles.*
+*Predicted approaches. Known breakpoints.*
 
 **Bring the right balls. Start on a known line. Score one-handed. Leave with a plain recap of your night.**
 
 Free bowling arsenal, strike-line, and scoring companion. Works offline. No account. No ads. No tracking.
 
-**Nothing Unfinished.**
+**No Frames Unfinished.**
 
 PinWraith, formerly Arsenal Pro — same app, same saved data. The public URL, the repo name and your saved data keys are unchanged.
 
