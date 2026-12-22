@@ -56,8 +56,8 @@ test('theme-boot and recovery: missing brand -> wraith; explicit pine still allo
 const ui = read('js/ui.js');
 test('product name, tagline and short line are constants; the emblem is one SVG plus a small-size cut', () => {
   assert.match(ui, /export const APP_NAME = 'PinWraith'/);
-  assert.match(ui, /export const SLOGAN = 'Quiet approaches\. Known angles\.'/);
-  assert.match(ui, /export const SHORT_LINE = 'Nothing Unfinished\.'/);
+  assert.match(ui, /export const SLOGAN = 'Predicted approaches\. Known breakpoints\.'/);
+  assert.match(ui, /export const SHORT_LINE = 'No Frames Unfinished\.'/);
   assert.match(read('tools/brand/make_icons.py'), /export const APP_NAME/);
   assert.match(read('tools/brand/make_icons.py'), /tools\/brand\/mark\.svg/);
   assert.match(read('tools/brand/make_icons.py'), /mark-small\.svg/);
