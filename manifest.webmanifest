@@ -1,7 +1,7 @@
 {
   "name": "PinWraith",
   "short_name": "PinWraith",
-  "description": "Quiet approaches. Known angles. Free offline bowling arsenal, strike line and scoring. No account, no ads.",
+  "description": "Predicted approaches. Known breakpoints. Free offline bowling arsenal, strike line and scoring. No account, no ads.",
   "id": "./",
   "start_url": "./#/bag",
   "scope": "./",
