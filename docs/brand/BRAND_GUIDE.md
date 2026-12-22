@@ -14,8 +14,8 @@ The in-app string is `APP_NAME` in `js/ui.js`. Persistence keys (`arsenal-pro`, 
 
 | Use | Line | Where it lives |
 |---|---|---|
-| Tagline | **Predicted approaches. Known breakpoints.** | `SLOGAN` in `js/ui.js` — Me › About, welcome header, kit card, share sheet, iOS splash |
-| Store subtitle / short descriptor | **No Frames Unfinished.** | `SHORT_LINE` in `js/ui.js` — manifest `description`, meta and OG descriptions, README |
+| Tagline | **Quiet approaches. Known angles.** | `SLOGAN` in `js/ui.js` — Me › About, welcome header, kit card, share sheet, iOS splash |
+| Store subtitle / short descriptor | **Nothing Unfinished.** | `SHORT_LINE` in `js/ui.js` — manifest `description`, meta and OG descriptions, README |
 | Supporting fact | **Free. Works offline.** | Kept next to the short line where that fact is needed (manifest, meta, share text, README) |
 
 Do not invent a third line. Do not drop the periods. The capital U in Unfinished is intentional.
