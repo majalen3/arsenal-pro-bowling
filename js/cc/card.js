@@ -236,7 +236,7 @@ export function headline(c) {
   if (c.games > 0) return c.practiceGames > 0 && c.practiceGames === c.games
     ? { text: 'Practice games are logged. Strikes and spares appear here when you score frames; the average counts league and tournament games only.', k: 'logged' }
     : { text: 'Games are logged. Strikes and spares appear here when you score frames.', k: 'logged' };
-  return { text: 'Strikes and spares appear here when you finish a game.', k: 'thin' };
+  return { text: 'Score a game from Strike line to see your strikes and spares here.', k: 'thin' };
 }
 // F08: the one leave to work on, from every scored throw on the card (same rule as the recap's next focus): the leave seen
 // at least twice with the lowest make rate. Informational, non-evaluative: names the leave and the count, nothing else.
