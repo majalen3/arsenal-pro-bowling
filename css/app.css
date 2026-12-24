@@ -1,12 +1,12 @@
-/* THEME TOKENS BEGIN (v80: folded in from css/theme.css so first paint waits on one stylesheet, not two) */
-/* Themes: tokens here; data-theme=dark|light, data-brand=wraith|pine|maple|night|heritage. Contrast: tests/brand/contrast.mjs. */
+
+
 :root,[data-theme=dark],[data-theme=light]{
   --accent-soft:color-mix(in srgb,var(--accent) 14%,transparent); --good-soft:color-mix(in srgb,var(--good) 13%,transparent); --warn-soft:color-mix(in srgb,var(--warn) 13%,transparent);
   --bad-soft:color-mix(in srgb,var(--bad) 13%,transparent); --info-soft:color-mix(in srgb,var(--info) 13%,transparent);
   --line:color-mix(in srgb,var(--text) 10%,transparent); --line-2:color-mix(in srgb,var(--text) 17%,transparent);
   --gold:var(--accent); --primary:var(--accent); --on-primary:var(--on-accent);
 }
-/* ---- PinWraith (default). Field #0B0F0D, mint #3FE0B0 family, bone pin. */
+
 :root,[data-theme=dark],[data-brand=wraith][data-theme=dark]{
   --bg:#0B0F0D; --surface:#1A221F; --surface-2:#222B28; --surface-3:#252E2B;
   --text:#F2F3F8; --text-2:#B7BCCE; --text-3:#9196AC;
@@ -29,7 +29,7 @@
   color-scheme:light;
 }
 [data-brand=wraith]{--lane-mark:#3FE0B0; --brand:#10241C; --brand-2:#16332C; --brand-hi:#3FE0B0}
-/* ---- Pine & Brass (former default, v79–v83 tokens, unchanged when this look is selected). */
+
 [data-brand=pine][data-theme=dark]{
   --bg:#0B0F0D; --surface:#131916; --surface-2:#1A221E; --surface-3:#232D28;
   --text:#EEF2EF; --text-2:#A9B5AE; --text-3:#7F8C85;
@@ -51,7 +51,7 @@
   color-scheme:light;
 }
 [data-brand=pine]{--lane-mark:#DAAF37; --brand:#0F4D34; --brand-2:#17694A; --brand-hi:#DAAF37}
-/* ---- Maple & Copper: warm wood, ink and a copper highlight. */
+
 [data-brand=maple][data-theme=dark]{
   --bg:#15110D; --surface:#1E1913; --surface-2:#28211A; --surface-3:#342B22;
   --text:#F5EFE6; --text-2:#C2B6A6; --text-3:#9A8F81;
@@ -67,7 +67,7 @@
   --lane-top:#4A3019; --lane-bottom:#6E4A24; --lane-approach:#36230F; --lane-gutter:#231810;
 }
 [data-brand=maple]{--lane-mark:#FFC27A; --brand:#3B2615; --brand-2:#8A5A2B; --brand-hi:#F28C45}
-/* ---- Night Pocket: cool navy, ice-blue highlight, pin white. */
+
 [data-brand=night][data-theme=dark]{
   --bg:#080D18; --surface:#0F1626; --surface-2:#172034; --surface-3:#212C45;
   --text:#EAF0FA; --text-2:#A4B1C8; --text-3:#7C8AA6;
@@ -108,7 +108,7 @@
   --r-sm:10px; --r-md:14px; --r-lg:20px; --r-pill:999px;
   --tap:44px; --tab-h:64px; --ease:cubic-bezier(.2,.8,.2,1); --t-fast:120ms; --t-med:220ms;
 }
-/* Colors: the THEME TOKENS block at the top of this file (tokens only; v79). */
+
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html{font-size:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;background:var(--bg)}
@@ -116,7 +116,7 @@ body{margin:0;font:400 var(--fs-md)/1.45 var(--font);color:var(--text);backgroun
 h1,h2,h3,p,ul,ol{margin:0} ul,ol{padding-left:1.2em}
 a{color:var(--accent-ink)} a:hover{text-decoration-thickness:2px}
 button,input,select,textarea{font:inherit;color:inherit}
-/* v95: iOS double-tap zoom off; pinch-zoom stays. Lane canvas keeps touch-action:none for drag. */
+
 button,.btn,.chip,.seg-opt,.icon-btn,.pill,.tg-btn,.miss-btn,.ql-pad button,.ql-btns .btn,.qball,[role=button],.brow-main,.brow-way{touch-action:manipulation}
 button{cursor:pointer;border:0;background:none;padding:0}
 input,select,textarea{background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-sm);min-height:var(--tap);padding:0 var(--s3);width:100%;font-size:max(1rem,16px)}textarea{padding:var(--s2) var(--s3);resize:vertical}
@@ -131,7 +131,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .pad{padding:var(--s4)} .pad-x{padding:0 var(--s4)}
 .skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--primary);color:var(--on-primary);padding:10px 14px;border-radius:10px}
 .skip:focus{left:8px}
-/* ---- shell: content + bottom tab bar (phone) / side rail (desktop) */
+
 #app{min-height:100dvh}
 #view{padding-bottom:calc(var(--tab-h) + var(--sab) + var(--s4));max-width:1180px;margin:0 auto}
 #view:has(.lane-screen){padding-bottom:calc(var(--tab-h) + var(--sab))}
@@ -141,10 +141,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .tab[aria-current=page]{color:var(--accent-ink)}
 .tab[aria-current=page]::before{content:"";position:absolute;top:6px;width:52px;height:30px;border-radius:var(--r-pill);background:var(--accent-soft);z-index:-1}
 body[data-tab=none] .tabbar,body[data-tab=bowl] .tabbar{display:none}
-/* HOME_GAME_FLOW: the game page is its own place: no tab bar or rail, a Leave button in its bar, the pad gets the room. */
+
 body[data-tab=bowl] #view{padding-bottom:var(--s4)}
 @media (min-width:900px){body[data-tab=bowl] #app{padding-left:0}}
-/* v70: Lane/Target opened from the game: same focused chrome (no tab bar or rail); docks drop to the bottom edge. */
+
 body[data-ingame]{--tab-h:0px}
 body[data-ingame] .tabbar{display:none}
 @media (min-width:900px){body[data-ingame] #app{padding-left:0}}
@@ -154,7 +154,7 @@ body[data-ingame] .tabbar{display:none}
 .bld-line,#bagExplain{margin:0 var(--s4) var(--s2)}
 .bld-strip .btn-grid{grid-template-columns:repeat(3,1fr)}
 #tnLeave,#tnStartBowl,.bld-strip .btn{min-height:44px}
-body:has(.ps-screen) .tabbar{background:var(--surface)}   /* C10: opaque over the white sheet so tab labels keep 4.5:1 (v71: the bar is opaque everywhere; content under it, e.g. a gold button, cut label contrast) */
+body:has(.ps-screen) .tabbar{background:var(--surface)}   
 body[data-tab=none] #view{padding-bottom:var(--s4)}
 /* No help bubbles during scoring. */
 body[data-tab=bowl] #tnLog .help-dot,body[data-tab=bowl] #tnNow .help-dot{display:none}
@@ -173,7 +173,7 @@ body[data-tab=bowl] #tnLog .help-dot,body[data-tab=bowl] #tnNow .help-dot{displa
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .appbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:var(--s2);min-height:60px;padding:calc(var(--s2) + var(--sat)) var(--s4) var(--s2);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .appbar .title{font-size:var(--fs-xl);font-weight:800;letter-spacing:-.01em;flex:1;min-width:0;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
-/* Ball names identify a physical copy: never ellipsize the only full heading. Back stays a 44px target. */
+
 .screen.detail{overflow-wrap:break-word}
 .detail #ballCopies .btn{white-space:normal;overflow-wrap:anywhere}
 .detail .appbar .title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}
@@ -206,7 +206,7 @@ body[data-tab=bowl] #tnLog .help-dot,body[data-tab=bowl] #tnNow .help-dot{displa
 .ball-orb{--c:#888;width:56px;height:56px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--c) 55%,#fff) 0,var(--c) 38%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 6px 16px rgba(0,0,0,.35);position:relative}
 .ball-orb::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.55);top:30%;left:46%;box-shadow:7px 3px 0 rgba(0,0,0,.55),3px 9px 0 rgba(0,0,0,.55)}
 .ball-orb.sm{width:40px;height:40px}.ball-orb.sm::after{width:4px;height:4px;box-shadow:5px 2px 0 rgba(0,0,0,.55),2px 6px 0 rgba(0,0,0,.55)}
-.ball-orb.xl{width:44px;height:44px}  /* v73 (owner t126u): was 96px; no big decorative ball eating the top of the page */
+.ball-orb.xl{width:44px;height:44px}  
 .ball-orb.xl::after{width:5px;height:5px;box-shadow:6px 3px 0 rgba(0,0,0,.55),3px 8px 0 rgba(0,0,0,.55)}
 /* ---- chips + segmented */
 .chips{display:flex;gap:var(--s2);flex-wrap:wrap}
@@ -242,7 +242,7 @@ details.card summary{cursor:pointer;font-weight:800;min-height:var(--tap);displa
 .ball-btn-text{display:flex;flex-direction:column;min-width:0}
 .ball-btn-name{font-size:var(--fs-xl);font-weight:800;letter-spacing:-.01em;line-height:1.15;overflow-wrap:break-word}   /* F12: wrap, never clip the ball name */
 .ball-btn-sub{font-size:var(--fs-xs);color:var(--text-2);overflow-wrap:break-word}
-/* F12: on Lane the ball button takes the first row, the tools wrap to a right-aligned second row, so the name is never clipped */
+
 .appbar:has(#ballBtn){flex-wrap:wrap;row-gap:0} .appbar #ballBtn{flex:1 1 100%} .appbar:has(#ballBtn) > :not(#ballBtn):first-of-type{margin-left:auto}
 .ball-btn .chev{width:20px;height:20px;color:var(--text-2)}
 .sync-dot{width:10px;height:10px;border-radius:50%;background:var(--text-3);margin:0 6px}
@@ -497,7 +497,7 @@ noscript p{padding:24px}
 .sheet-root:not(.open) .sheet{transform:translateY(24px);opacity:0;transition:transform var(--t-med),opacity var(--t-med)}
 @media (min-width:700px){.sheet-root:not(.open) .sheet{transform:translate(-50%,-48%);opacity:0}}
 .sheet-root:not(.open) .scrim{opacity:0;transition:opacity var(--t-med)}
-/* ---- pin-deck close-up: phone = full-width strip above the lane; desktop = top of the read column */
+
 .lane-grid{grid-template-areas:"deck deck" "lane read"}
 .lane-col{grid-area:lane} .read-col{grid-area:read} .deck-card{grid-area:deck}
 .deck-card{--tone:var(--text-2);display:grid;grid-template-columns:minmax(0,54%) 1fr;gap:var(--s3);align-items:center;background:var(--surface);border:1px solid color-mix(in srgb,var(--tone) 45%,var(--line));border-radius:var(--r-lg);padding:var(--s2)}
@@ -522,7 +522,7 @@ noscript p{padding:24px}
   .deck-card{grid-template-columns:minmax(220px,300px) 1fr;align-self:start}
 }
 .sugg-ball,.line-row{position:relative}
-/* ---- cycle 4: 1-tap ball switch strip + back-to-saved chip */
+
 .qball-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 var(--s4) var(--s2)}
 .qball-row::-webkit-scrollbar{display:none}
 .qball{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:var(--tap);padding:0 12px 0 6px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);font-size:var(--fs-sm);font-weight:600;color:var(--text)}
@@ -544,17 +544,17 @@ noscript p{padding:24px}
   .ctl-bar .qball-row{flex:1 1 auto;min-width:0;padding-bottom:0;padding-right:0}
   .ctl-bar .cond-row{flex:0 0 auto;padding-bottom:0;padding-left:0}
 }
-/* compare: on wide screens the numbers sit beside the lanes (no scroll to read the table) */
+
 @media (min-width:1100px){
   .cmp-body.n2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;padding-right:var(--s4)}
   .cmp-body.n2 .table-wrap{margin:0}
   .cmp-body.n2 .mini-lane{height:380px}
 }
-/* lane (phone): toasts under the app bar; v139 phone toasts dock top */
+
 @media (max-width:899px){#toast#toast#toast{top:calc(var(--sat) + 8px);bottom:auto}body[data-tab=lane] #toast#toast#toast{top:calc(var(--sat) + 64px)}body.toast-open{padding-top:var(--toast-h,64px)}body.toast-open .appbar{top:var(--toast-h,64px)}}
 @media (min-width:900px){body[data-tab=lane] #toast{top:12px;bottom:auto}}
 .toast-act{min-height:44px}
-/* cycle 5: pin-action caption link (44px target without breaking the line) */
+
 .deck-cap a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin:-14px 0;color:var(--gold)}
 /* ---- data system + Command Center (D0–CC2) */
 .warn-box{background:var(--warn-soft);border:1px solid var(--warn);border-radius:var(--r-md);padding:var(--s3);font-size:var(--fs-sm);display:flex;flex-direction:column;gap:6px}
@@ -592,7 +592,7 @@ noscript p{padding:24px}
 .checks .st.ok{color:var(--good)} .checks .st.warn{color:var(--warn)} .checks .st.na{color:var(--text-3)}
 .slot{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap)}
 .slot .grow{min-width:0;overflow:hidden;text-overflow:ellipsis}
-/* Add a ball (#/add-ball): phase bars + comparison table + grid tags. Tokens only. */
+
 .phrow{display:grid;grid-template-columns:minmax(0,7.5em) 1fr;gap:var(--s2);align-items:center;margin:4px 0}
 .phrow>.small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--surface-3)}
@@ -650,7 +650,7 @@ noscript p{padding:24px}
 .adv-row p{margin:0}.adv-row .chips .btn{min-height:var(--tap)}
 .adv-warn{color:var(--warn)}
 .adv-pack summary{font-weight:700;min-height:var(--tap);display:flex;align-items:center;cursor:pointer}
-/* ---- BC: Bowler Card + session results (one headline, few figures, details behind a tap) */
+
 .bc-headline{font-size:var(--fs-lg);font-weight:800;line-height:1.3;margin:0}
 .bc-focus{margin:var(--s2) 0 0;font-weight:700;color:var(--accent-ink)}
 .bc-sub{margin:0}
@@ -678,7 +678,7 @@ noscript p{padding:24px}
 .night-row{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:var(--s2) var(--s3);background:var(--surface);border-radius:var(--r-md);color:inherit;text-decoration:none}
 .night-row .line-text{flex:1;min-width:0;display:flex;flex-direction:column}
 .bc-src a{display:inline-flex;align-items:center;min-height:var(--tap);min-width:var(--tap)}
-/* Tonight: game-open layout, offline chip, focus, recap (sim bugs 4, 6, 7) */
+
 .net-chip{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);margin-left:auto;white-space:nowrap}
 .net-chip[hidden]{display:none}
 .tn-line{font-weight:800;margin:var(--s2) 0}
@@ -688,13 +688,13 @@ noscript p{padding:24px}
 .tn-focus{background:var(--info-soft);border-radius:12px;padding:0 0 0 var(--s3);gap:var(--s2)}
 .tn-focus p{margin:0}
 .tn-recap{display:grid;gap:var(--s2);margin:var(--s2) 0}
-/* Scoring fix 1: the pad sits within thumb reach while a game is open; a quiet Saved line confirms each write. */
+
 #tonightBody .tn-now ~ #tnLog .ql-pad{position:sticky;bottom:calc(var(--tab-h) + var(--sab) + var(--s2));z-index:2;background:var(--surface);padding-top:var(--s2);display:grid;gap:var(--s2)}
 .ql-pad{display:grid;gap:var(--s2)}
 .ql-saved{margin:0;min-height:1.2em;color:var(--text-2);min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ql-saved.ql-flash{animation:qlFlash 2.6s step-end forwards}
 .ql-saved.ql-quiet{visibility:hidden}
-/* Earned 300 — after the game only, never on the pad. Quiet mint card; reduced-motion keeps the type, drops motion. */
+
 #ql300{margin-top:var(--s3);padding:var(--s4);border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));text-align:center}
 #ql300 .perfect-score{margin:0;font-size:2.2rem;font-weight:900;color:var(--accent);letter-spacing:.04em;line-height:1}
 #ql300 .perfect-line{margin:6px 0 var(--s3);color:var(--text-2)}
@@ -709,7 +709,7 @@ noscript p{padding:24px}
 .fix-pick{display:grid;gap:var(--s1)}
 .fix-pick p{margin:0}
 .fix-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2)}
-/* sim2 #3/#5: whose frame (league rows); Undo / Fix and the spare hint inside the pad, so they sit in thumb reach */
+
 .fix-row{display:grid;gap:var(--s1)}
 .fix-grid .btn{min-height:var(--tap)}
 .ql-btns{grid-template-columns:repeat(6,1fr)}
@@ -722,16 +722,16 @@ noscript p{padding:24px}
 .ql-sub .ql-ball{max-width:60%;overflow:hidden;text-overflow:ellipsis}
 .ql-ballpick{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .ql-ballpick .ql-rule{grid-column:1/-1}
-/* Scoring fix 4: league team setup rows (name · average · remove), status segmented below. Tokens only. */
+
 .lg-mate{border-top:1px solid var(--line);padding-top:var(--s2);margin-top:var(--s2);display:grid;gap:var(--s2)}
 .lg-row{display:grid;grid-template-columns:1fr 5.5rem auto;gap:var(--s2);align-items:end}
 .lg-row .fld{margin:0}
 #qlBoardTbl tr.tot th,#qlBoardTbl tr.tot td{font-weight:800}
-/* GAP (d): user text size (More → Appearance). Everything is rem-based, so this scales the scoring surface and recap. */
+
 html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .lane-tools{gap:var(--s2);align-items:center;margin-top:var(--s2)}
 #tgOvBtn{margin-top:var(--s2)}
-/* Armory (owner brief 2026-10-24): lit shelves, gold nameplates, Old Friends shelf. Tokens only. */
+
 .arm-titles{display:flex;flex-direction:column;flex:1 0 auto;min-width:0;max-width:100%}
 .arm-head{flex-wrap:wrap}
 .arm-team{font-size:var(--fs-xs);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-ink)}
@@ -747,7 +747,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .plate{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;width:100%;padding:var(--s2);background:var(--surface-2);border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:var(--r-sm)}
 .plate-name{font-weight:800;color:var(--accent-ink);font-size:var(--fs-sm)}
 .plate-role,.plate-spec,.plate-why{font-size:var(--fs-xs);color:var(--text-2)}
-.plate{position:relative}   /* C10: keeps the sr-only spec line inside its scrolling shelf */
+.plate{position:relative}   
 .plate-why{display:block;margin-top:2px;line-height:1.3}
 .why-not{margin:4px 0 0}
 .ball-row+.ball-row{border-top:1px solid var(--line);padding-top:8px}
@@ -756,7 +756,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .ped-empty{align-items:center;min-height:var(--tap)}.ped-empty .plate{border-top-style:dashed}
 .arm-fold summary{display:flex;justify-content:space-between;align-items:center;min-height:var(--tap);cursor:pointer;font-weight:700}
 .ped-link:focus-visible,.ped-empty:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-/* Help bubbles + glossary (HELP_BUBBLES_V1). Off by default; one "?" per card. */
+
 .help-dot{display:inline-grid;place-items:center;width:var(--tap);height:var(--tap);margin:-11px -8px -11px -6px;flex:none;padding:0;border:0;background:transparent;vertical-align:middle;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .help-i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:800;font-size:13px;line-height:1;letter-spacing:0;text-transform:none}
 .help-dot:focus-visible{outline:2px solid var(--gold);outline-offset:-6px;border-radius:var(--r-pill)}
@@ -769,13 +769,13 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .gl-src{display:flex;flex-direction:column;gap:0;padding-left:0;list-style:none;margin:var(--s1) 0 0}
 .gl-src li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
 .gl-src a{display:inline-flex;align-items:center;min-height:var(--tap);line-height:1.3}
-/* Explicit handedness (P1.6): one-time question + quiet "Right-handed · change" line */
+
 .hand-ask p{margin:0 0 var(--s2)}
 .btn-grid.three{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 .hand-line{display:flex;align-items:center;flex-wrap:wrap;gap:2px;margin:0}
 .linkish{min-height:var(--tap);min-width:var(--tap);padding:0 6px;border:0;background:none;color:var(--text);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .linkish:focus-visible{outline:2px solid var(--gold);outline-offset:-4px;border-radius:var(--r-sm,6px)}
-/* P1.4 bag builder (wireframe 03): role rows, ladder, sticky Pack these N */
+
 .bb-row{display:grid;gap:4px;padding:var(--s2) 0;border-bottom:1px solid var(--line)}
 .bb-row:last-child{border-bottom:0}
 #bagLeft .ball-row{display:grid;gap:4px;padding:var(--s2) 0;border-bottom:1px solid var(--line)}
@@ -786,12 +786,12 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .gt-row { gap: 12px; flex-wrap: nowrap; }
 .gt-row > .fld { flex: 1 1 0; min-width: 0; }
 .gt-row input { width: 100%; }
-/* Item 3: corner-pin insight (recap, Insights). Tap targets 44px. */
+
 .corner-ins { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
 .corner-ins summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .corner-ins ol { padding-left: 20px; margin: 4px 0; }
 .corner-src a { display: inline-flex; align-items: center; min-height: 44px; }
-/* ---- Export my arsenal (item E): options sheet, the Arsenal sheet (paper on screen, pro-shop spec sheet in print) */
+
 .arm-export{display:flex;justify-content:flex-end;margin:0 var(--s4) var(--s2)}.arm-export .btn{min-height:44px}
 .exp-opt{justify-content:flex-start;text-align:left;white-space:normal;border-radius:var(--r-md);min-height:60px;padding:var(--s2) var(--s4)}
 .exp-l{display:flex;flex-direction:column;gap:2px}.exp-l small{font-weight:500;font-size:var(--fs-xs)}
@@ -838,18 +838,18 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
   .ps-head{margin:0;border-radius:0;padding:12px 14px 10px}.ps-facts{margin:0 0 12px;padding:6px 14px}
   .ps-group{break-before:auto}
 }
-/* Learn links wrap their note under the title on narrow or wide-font phones (no sideways scroll at 360). */
+
 .ln-link,#abMaker{white-space:normal;flex-wrap:wrap;text-align:center;line-height:1.3;padding-top:8px;padding-bottom:8px}
 .fld-err{color:var(--bad);min-height:0}.fld-err:empty{display:none}
 #recKey{display:block;font-size:var(--fs-lg);line-height:1.4;text-align:center}
 .gl-tree>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;list-style:none}.gl-tree>summary::-webkit-details-marker{display:none}.gl-tree>summary .group-h{margin:0}
-/* My Team (2026-10-31): seven league-night buttons wrap at 44 px; teammate cards stay plain (no ranks, no colours by number). */
+
 .tm .seg.wrap{display:flex;flex-wrap:wrap;border-radius:var(--r-md,16px)}.tm .seg.wrap .seg-opt{flex:1 1 22%;min-height:var(--tap);padding:0 6px}
 .tm-card .tm-tags{margin:var(--s1) 0}.tm-balls li{padding:var(--s1) 0;border-top:1px solid var(--line)}.tm-balls li:first-child{border-top:0}
 .tm-note{padding:var(--s2) 0;border-top:1px solid var(--line)}.tm-note:first-child{border-top:0}
 .tm .btn,.tm .seg-opt,.tm-sheet .btn{min-height:var(--tap)}
 .wr-card,.kit-card{width:100%;height:auto;border-radius:var(--r-sm);display:block}
-/* Pro shop kit (2026-10-31): white paper sheet on screen and in print; 3 codes a row on A4/Letter, 2 on a phone. */
+
 .kit-sheet{background:#fff;color:#000;border-radius:var(--r-md,16px);padding:var(--s3)}
 .kit-head h2{margin:0 0 4px;font-size:1.25rem;color:#000}.kit-head p{margin:0 0 var(--s3);font-size:.9375rem;color:#222}
 .kit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3)}
@@ -859,7 +859,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .kit-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--tap);border-top:1px solid var(--line)}.kit-row:first-child{border-top:0}
 .kit-row .btn{min-height:var(--tap)}
 @media print{#kit .kit-sheet{padding:0;border-radius:0}#kit .kit-grid{grid-template-columns:repeat(3,1fr);gap:10px}#kit{padding:0!important}}
-/* Drill card import (queue item 6): the photo stays in view (sticky) while the bowler checks the form below it. */
+
 .dc-photo{position:sticky;top:calc(60px + var(--sat));z-index:3;display:flex;gap:var(--s2);align-items:flex-end;background:var(--bg);padding:4px 0}
 .dc-photo[hidden]{display:none}
 .dc-img{display:block;flex:1;min-width:0;max-height:24vh;object-fit:contain;object-position:left;border-radius:var(--r-md, 10px)}
@@ -877,14 +877,14 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .dc-review{margin:0;padding-left:18px;max-height:44vh;overflow:auto}
 .dc-check{min-height:44px;align-items:center}
 .dc-check input{width:44px;height:44px;flex:0 0 44px}
-/* ---- Now item 5: Me > Tests and usage (counts on this phone only) */
+
 .ux-fold summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer;font-weight:700}
 .ux-pre{white-space:pre-wrap;word-break:break-word;background:var(--surface-2,rgba(127,127,127,.08));padding:var(--s2);border-radius:8px;max-height:50vh;overflow:auto}
-/* ---- Now item 4: Lane path summary + provenance chips (S1 'summary' variant) */
+
 .path-sum{margin:0 0 var(--s2);font-size:var(--fs-sm);line-height:1.4}
 .tile-label .prov{display:block;width:fit-content;margin:2px 0 0;padding:0 6px;font-size:.625rem;text-transform:none;letter-spacing:0;font-weight:600}
 .more-fold summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer;font-size:var(--fs-sm);color:var(--text-2)}
-/* Now 2 / 6: quiet earned cards and next-ball preview, never on the scoring pad. */
+
 .badge-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:var(--s2)}
 .badge-card{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:64px;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none}
 .badge-card b{font-size:var(--fs-sm)}
@@ -892,12 +892,12 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .step-ladder .alt{min-height:44px;white-space:normal;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .step-name{font-size:var(--fs-sm);text-align:left}
 .step-hint{margin:4px 0 0}
-/* Source labels must wrap within the narrow one-handed Lane column. */
+
 .line-sum{flex-wrap:wrap;min-width:0;row-gap:6px}
 #tAngle .tile-val{font-size:var(--fs-lg);overflow-wrap:anywhere}
-/* A wrapped title is preferable to clipping the season name on a phone. */
+
 #wrapped .appbar .title,#prep .appbar .title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
-/* Phase1 search-first onboarding: reachable confirmation, no overflow at360px/large text. */
+
 #welcomeSearch .wel-foot{position:sticky;bottom:0;z-index:3;background:var(--bg);display:flex;flex-direction:column;align-items:stretch;padding:12px 0 calc(12px + var(--sab));margin-top:16px}
 #welcomeSearch .wel-foot p{margin:0}
 @media (max-width:899px){#welcomeSearch .wel-foot{position:static}}
@@ -906,12 +906,12 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 #welcomeSearch input,#welcomeSearch select{max-width:100%;min-height:44px}
 #welcomeSearch .wel-top .brand{font-size:1rem}
 @media(max-width:480px){.welcome .btn-grid{grid-template-columns:minmax(0,1fr)}}
-/* Local recovery conflicts: each labeled choice is a full 44px touch target. */
+
 .recovery-choice{display:flex;align-items:center;gap:12px;min-height:44px;overflow-wrap:anywhere;padding:8px 0}
 .recovery-choice input{flex:0 0 44px;width:44px;height:44px}
 .recovery-choice span{min-width:0}
-.tn-strike .btn{min-height:var(--tap)}   /* v76: one wide primary button (was Find my strike line + Lane view) */
-/* v73 Bag first: Keep in bag toggle (owner t120/t121). OFF = outlined dim pin, ON = filled gold pin + "Kept". */
+.tn-strike .btn{min-height:var(--tap)}   
+
 .keep-btn{min-height:44px;min-width:88px;gap:6px;display:inline-flex;align-items:center;justify-content:center}
 .keep-btn .ic{width:20px;height:20px}
 .keep-btn .pin-off{opacity:.6}
@@ -926,9 +926,9 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 #bagShuffleRow{margin-top:10px;grid-template-columns:1fr 1fr}
 #bagShake,#bagFill{min-width:0;flex-direction:column;align-items:center;justify-content:center;white-space:normal;height:auto;gap:2px;padding:8px var(--s2);text-align:center;overflow:visible}
 #bagShake .btn-sub,#bagFill .btn-sub{display:block;white-space:nowrap;overflow:visible;text-overflow:clip}
-/* v73 Arsenal: one compact row per ball (no big ball emblems at the top: owner t126u) */
+
 #armMine{display:grid;gap:var(--s2)}
-/* v74 (owner t129u): My balls = 3-across grid of tiles, picture + name only; Keep is a corner badge */
+
 .arm-find-row{display:flex;gap:var(--s2);align-items:center}.arm-find-row .search{flex:1;min-width:0}
 .arm-sort{min-height:44px;flex:0 1 auto;max-width:48%;font:inherit;color:var(--text);background:var(--surface-2,var(--bg-2));border:1px solid var(--line);border-radius:var(--r-md,10px);padding:0 8px}
 .arm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
@@ -946,7 +946,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .ball-facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0}.ball-facts dt{color:var(--text-3)}.ball-facts dd{margin:0;overflow-wrap:anywhere}
 .ball-orb.sm{width:22px;height:22px;flex:none}
 .ball-orb.sm::after{display:none}
-/* v73 #/strike: lane picture + four tiles, no paragraphs (owner t124u) */
+
 .sl-top select{width:100%;min-height:44px}
 .sl-grid{display:grid;grid-template-columns:120px 1fr;gap:var(--s3);align-items:stretch;margin-top:var(--s2)}
 .sl-pic{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:4px;display:flex}
@@ -972,7 +972,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 .lb-stat{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .lb-tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;display:flex;flex-direction:column}
 .lb-tile b{font-size:32px;line-height:1.1}
-/* v73 Bag rows: one line per ball (name + role, Swap, Keep) so tonight's bag, oil, Bring and Pack fit one screen (owner t127u) */
+
 #bagRows .bb-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 #bagRows .bb-row:last-child{border-bottom:0}
 .bb-main{min-width:0;display:flex;flex-direction:column}
@@ -984,7 +984,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 #bagTonight .fld{margin:6px 0}
 #bagTonight .card-h{margin-bottom:4px}
 
-/* v95: Tonight's bag stands off the field (option A: mint tint + left accent). B/C comparison CSS removed after a simulated panel. */
+
 #bagTonight{background:color-mix(in srgb,var(--accent) 9%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-left:4px solid var(--accent);box-shadow:var(--shadow-2)}
 #bagTonight .muted,#bagTonight .small,#bagTonight .bb-role{color:var(--text-2)}
 #bagTonight .card-title,#bagTonight .bb-name{color:var(--text)}
@@ -993,7 +993,7 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 #bagRows .bb-main{flex-direction:row;align-items:center;gap:10px;min-width:0}
 #bagRows .bb-main .ball-orb{flex:none}
 #bagRows .bb-copy{min-width:0;display:flex;flex-direction:column}
-/* v95: owned-ball detail — headings and chips read clearly, hero is the identity card. */
+
 .detail .hero{background:color-mix(in srgb,var(--accent) 9%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-left:4px solid var(--accent);border-radius:var(--r-lg);padding:var(--s3) var(--s4);box-shadow:var(--shadow-1)}
 .detail .hero-role,.detail .hero-status,#ballStatusLine,.detail .card-title,.detail .card h2,.detail .card h3,.detail .spec-v{color:var(--text)}
 .detail .hero .muted,.detail .hero .small{color:var(--text-2)}
@@ -1008,13 +1008,13 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 
 #bagWhereLine{font-size:var(--fs-sm)}
 .bag-bring .seg{margin-top:2px}
-/* v73 Score page fits one screen (owner t127u): no tab bar here, so no tab-bar padding; tighter ball line and details row */
+
 body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab) + 8px)}
 .game-screen #tnNow{padding:8px 12px}
 .game-screen #tnNow .tn-line{margin:0}
 .game-screen #tnMore:not([open]){padding-top:2px;padding-bottom:2px}
 .game-screen #tnLog{padding-top:10px;padding-bottom:10px}
-/* t123u: the lookup miss is a card; Retry and the maker link are full 44 px buttons side by side */
+
 .ab-miss .btn-grid{margin-top:var(--s2)}
 .ab-miss #abStatus{margin:0}
 /* Lane = strike page; rest behind Details. */
@@ -1074,7 +1074,7 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
   #optimize,.opt-row #optUndo{min-height:52px}
 }
 .hand-ask.compact{flex-direction:row!important;text-align:left}
-/* v78: the pin-deck picture lives in Details (full-size, readable); the card on the lane page keeps the call and one line of words */
+
 .deck-card{grid-template-columns:1fr}
 .deck-fig-detail{max-width:230px;width:100%;justify-self:center}
 .deck-card .deck-side{gap:2px}
@@ -1082,7 +1082,7 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 .lane-more>*{min-width:0}
 .lane-more .qball-row{overflow-x:auto;max-width:100%}
 .call-row{display:flex;align-items:center;gap:var(--s2)}
-/* v79 look picker (Me > Appearance): each option wears its own tokens. A tick, not only a color, marks the chosen one. */
+
 .theme-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
 .theme-opt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:84px;padding:10px;border-radius:var(--r-md);background:var(--bg);color:var(--text);border:2px solid var(--line-2);text-align:left;font-weight:700;font-size:var(--fs-sm);line-height:1.2}
 .theme-opt small{font-weight:500;font-size:var(--fs-xs);color:var(--text-2)}
@@ -1094,7 +1094,7 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 
 #bag .status-btn,#bag [data-bring],#bagCare .seg-opt,#bagCare .btn,#bagLeft .btn{scroll-margin-top:calc(68px + var(--sat));scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 88px)}
 
-/* v89: predicted vs measured (log book, session, owned ball). Read-only comparison. */
+
 .pm-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .pm-tbl th,.pm-tbl td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line);vertical-align:baseline}
 .pm-tbl th:first-child,.pm-tbl td:first-child{text-align:left;font-weight:600;color:var(--text-2)}
@@ -1107,8 +1107,8 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 .prep-check{display:flex;align-items:center;gap:var(--s3);min-height:var(--tap)}
 .prep-check input{width:var(--tap);height:var(--tap);margin:0;flex:none;accent-color:var(--accent)}
 .prep-check label{flex:1;font-weight:600}
-/* v91 brand and UI/UX polish: shared rules in one place (docs/DECISIONS.md, v91). Tokens only, no new colours. */
-.arm-head > .brand-mark + .arm-titles .arm-team{display:none}   /* the emblem is the brand cue; the text eyebrow only shows when the emblem does not fit */
+
+.arm-head > .brand-mark + .arm-titles .arm-team{display:none}   
 .empty-state .card-title{margin:0 0 var(--s2)}
 .empty-state p{margin:0 0 var(--s4)}
 
@@ -1120,7 +1120,7 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 #optRow:has(#optimize[hidden]){margin:0;min-height:0}
 @media (max-height:840px){.read-col{gap:4px}.opt-out{font-size:.75rem}}
 
-/* v97 Lit night (Wraith dark only; Pine, Maple, Night unchanged). */
+
 html[data-brand=wraith][data-theme=dark]{
   --surface:#1C2622;--surface-2:#24302B;--surface-3:#2C3934;
   --edge-hi:inset 0 1px 0 rgba(255,255,255,.10);
@@ -1154,7 +1154,7 @@ html[data-brand=wraith][data-theme=dark]{
 /* Swap sheet rows; head pinned. */
 .swap-cand{grid-template-columns:auto 1fr;align-items:center;column-gap:10px}.swap-cand .swap-txt{display:grid;gap:2px;min-width:0}
 
-/* v103 P0-2: small "Unverified" tag on balls added by name (Arsenal tile, ball page). Neutral, not gold. */
+
 .arm-tile-unv{font-size:var(--fs-xs);font-weight:600;color:var(--text-2);border:1px solid var(--line-2);border-radius:var(--r-pill);padding:0 6px;line-height:1.5}
 #ballUnverified{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 0}
 #abManual{scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 16px)} #abManual input,#abManual button{scroll-margin-bottom:calc(var(--tab-h) + var(--sab) + 16px)}
@@ -1243,19 +1243,19 @@ html[data-alley="1"] .card{border-width:2px;border-color:var(--line-2)}
 html[data-alley="1"] #qlFrames .frames,html[data-alley="1"] #qlFrames{font-size:1.08em}
 html[data-alley="1"] :focus-visible{outline-width:3px}
 
-/* v129 (Part B Phase 2) Suggested first bag on the Bag screen. Brand tokens only; no inline styles, no blur, no hover lift. */
+
 .fb-suggest .fb-list{margin:0;gap:8px}
 .fb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2)}
 .fb-row b{color:var(--text)}
 .fb-row .fb-role{color:var(--text-2);font-weight:700;text-align:right}
 .fb-row .muted{grid-column:1/-1;color:var(--text-2)}
 
-/* v130 (Part B Phase 3) logged-shot feedback inside Strike line Details. Tokens only. */
+
 .lane-hits{margin:var(--s2) 0 0;padding-top:var(--s2);border-top:1px solid var(--line)}
 .lane-hits p{margin:0}
 .lane-hits p + p{margin-top:2px}
 
-/* v131 (Part B Phase 4) Pattern of the week, Season goal. Tokens only; no inline styles, blur or hover lift. */
+
 .pat-week{display:grid;gap:2px;margin:0 var(--s4) var(--s3);min-height:var(--tap);text-decoration:none;color:var(--text)}
 .pat-week-k{color:var(--text-2);font-weight:700}
 .pat-week-name{font-weight:800;font-size:var(--fs-lg)}
@@ -1266,7 +1266,7 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .sg-text{margin:0}
 .sg-err:empty{display:none}
 
-/* v132 (Part B Phase 5) Welcome: three strengths under the value line. Tokens only. */
+
 .wel-moat{display:grid;gap:var(--s2)}
 .wel-moat-lead{margin:0}
 .wel-moat-list{margin:0;display:grid;gap:6px;font-size:var(--fs-sm);color:var(--text-2)}
@@ -1274,12 +1274,12 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .wel-moat-list li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .wel-moat-list b{color:var(--text)}
 
-/* v133 (Part B Phase 7) Me: quiet Install app row. Tokens only. */
+
 .me-install .me-install-btn{min-height:var(--tap)}
 .me-install p{margin:var(--s1) 0 0}
 .arm-tile .pill.ex-badge{display:block;width:max-content;margin:2px auto 0;padding:0 6px}
 
-/* v136 (Owner Brief #3) Leave Analytics on Bowler Card + night recap line. Tokens only, zero inline styles. */
+
 .lv-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
 .lv-scope,.lv-sort{display:flex;gap:var(--s1);flex-wrap:wrap}
 .btn.lv-seg{min-height:var(--tap);padding:0 var(--s3)}

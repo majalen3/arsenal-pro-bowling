@@ -21,7 +21,7 @@ test('isSplit memo is identical to the uncached rule for every possible leave (1
   assert.ok(splitMemoSize() <= 1024, 'bounded by the number of leaves: ' + splitMemoSize());
 });
 test('isSplit: the textbook leaves', () => {
-  assert.equal(isSplit([7, 10]), true); assert.equal(isSplit([5, 6]), true); assert.equal(isSplit([3, 10]), true); assert.equal(isSplit([2, 4]), false);
+  assert.equal(isSplit([7, 10]), true); assert.equal(isSplit([1, 2, 4, 10]), true); assert.equal(isSplit([9, 10]), false); assert.equal(isSplit([8, 9, 10]), false); assert.equal(isSplit([3, 4]), false); assert.equal(isSplit([3, 10]), true); assert.equal(isSplit([2, 4]), false);
   assert.equal(isSplit([1, 2]), false); assert.equal(isSplit([]), false); assert.equal(isSplit([7]), false);
 });
 

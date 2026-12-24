@@ -3,7 +3,8 @@ import { h, icon, toast, APP_NAME } from '../ui.js';
 import { back } from '../router.js';
 import { ready, addMany, undoImport, proj, hydrateMirror } from '../hub.js';
 import { migrateV0 } from '../data/migrate.js';
-import { deviceId, prefs, rawGet } from '../store.js';
+import { deviceId, prefs, setPrefs, restoreState, rawGet } from '../store.js';
+import { applyTheme } from '../main.js';
 import { LEGACY_KEYS } from '../data/migrate.js';
 import { localRecoveryPanel } from './recovery.js';
 import { saveBackupFile } from '../cc/protect.js';
@@ -35,7 +36,7 @@ handlers.push({
       warnings: issues.map(detail => ({code:r.hashOk ? 'BLOCKED' : 'HASH_MISMATCH',detail})),
       body:()=>h('div',{class:'stack'},restoreHelp(db, support.notes),localRecoveryPanel(db,r)),
       commitLabel: r.counts.new ? `Restore ${r.counts.new} events` : 'Nothing new to restore', canCommit: r.counts.new > 0 && !issues.length,
-      async commit() { const x = await restoreBackup(db, r, restoreSnapshot()); hydrateMirror(); return `${x.added} events restored`; },
+      async commit() { const wasEmpty = db.events().length === 0; const x = await restoreBackup(db, r, restoreSnapshot()); hydrateMirror(); if (wasEmpty && r.backup.prefs && typeof r.backup.prefs === 'object') { setPrefs(Object.assign({}, r.backup.prefs, { onboarded: true })); if (r.backup.prefs.theme) applyTheme(r.backup.prefs.theme); } restoreState(); return `${x.added} events restored`; },
     };
   },
 });

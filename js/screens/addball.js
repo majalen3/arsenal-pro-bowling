@@ -133,7 +133,7 @@ export async function render() {
     if (n) n.value = e ? e.name : st.q.trim();
     if (b && e && e.brand && !b.value) b.value = e.brand;
     manualFold.scrollIntoView({ block: 'nearest' });
-    toast((why === 'cancel' ? 'Lookup cancelled. ' : 'Live lookup did not finish. ') + 'No catalogue specs are on file for this ball, so add it by name; blank specs stay blank.');
+    toast((why === 'cancel' ? 'Lookup cancelled. ' : 'Live lookup did not finish. ') + (e && e.id ? 'Verified specs are not on file for this catalogue ball yet, so add it by name; blank specs stay blank.' : 'No catalogue specs are on file for this ball, so add it by name; blank specs stay blank.'));
   }
   function cancelLookup() { if (st.ctl) st.ctl.abort('user'); }
   // Open the manual form when a search returns no catalogue match. It stays open after that (the bowler closes it), so a fold never snaps shut.
@@ -177,7 +177,12 @@ export async function render() {
       else if (res.status === 'usbc-only') { st.look = res; st.lookState = 'miss'; st.missSearch = res.searchUrl || null;
         st.lookMsg = `No maker page or saved copy lists specs for this ball. The USBC list approves it (${res.usbc.v}).` + (e.src === 'maker' ? '' : ' Showing catalogue values.'); }
       else if (res.status === 'unsupported' && !(res.chain || []).some(x => x.outcome === 'found')) { st.lookState = 'skip'; st.lookMsg = A.UNSUPPORTED[e.brand] || res.why || `No maker lookup for ${e.brand} yet; showing catalogue values.`; }
-      else if (res.status === 'candidates') { st.makerCands = res.candidates || []; st.lookState = 'cands'; st.lookMsg = `${st.makerCands.length} pages on the ${e.brand} site could be this ball. Pick one.`; }
+      else if (res.status === 'candidates') {
+        const reqMods = (e.name || '').toLowerCase().match(/\b(pearl|solid|hybrid|urethane|plastic|max|se|pro|raw|tour|nu|x|40|ii|iii|iv)\b/g) || [];
+        const cands = (res.candidates || []).filter(c => { const hay = ((c.label || '') + ' ' + (c.url || '')).toLowerCase(); return reqMods.every(m => new RegExp('\\b' + m + '\\b').test(hay.replace(/[^a-z0-9]+/g, ' '))); });
+        if (cands.length) { st.makerCands = cands; st.lookState = 'cands'; st.lookMsg = `${cands.length} page${cands.length === 1 ? '' : 's'} on the ${e.brand} site could be this ball. Pick one.`; }
+        else { st.lookState = 'miss'; st.missSearch = res.searchUrl || null; st.lookMsg = 'No maker page found for this exact model.' + (e.src === 'maker' ? '' : ' Showing catalogue values.'); }
+      }
       else { st.lookState = 'miss'; st.missSource = res.source && res.source.url || null; st.missSearch = res.searchUrl || null;
         st.lookMsg = (res.noSpecs || (res.source && res.source.url) ? 'Found the maker page, but it lists no RG or differential for this ball.' : res.why || 'No maker page found.') + (e.src === 'maker' ? '' : ' Showing catalogue values.'); }
     } catch (err) {

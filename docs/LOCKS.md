@@ -38,3 +38,4 @@ The newest row for a file is the one that counts.
 | `tests/engine_equivalence.mjs` | Baseline: initial lock when the zones were drawn | 2026-11-13 | `84749c886dab` |
 | `tests/fixtures/engine-inputs.v64.json` | Baseline: initial lock when the zones were drawn | 2026-11-13 | `b78c27e81df2` |
 | `tests/legacy/app.v1.js` | Baseline: initial lock when the zones were drawn | 2026-11-13 | `8249ad9bd7c7` |
+| `js/data/scoring.js` | Fix isSplit for launch Gate 1.2: 9-10, 8-9-10, 3-4 not splits; 1-2-4-10 washout is a split | 2026-12-24 | `dcd52898f1ff` |

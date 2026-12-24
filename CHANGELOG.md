@@ -1,5 +1,12 @@
 # Changelog
 
+## Launch Ready Gate (Loop 1) — 2026-12-24 America/New_York; offline build v140
+
+- **Gate 1 (Truth in numbers):** excluded example-tagged balls, nights, and shots from advisor evidence, provenance hit counts, games-since-care, ball health, center visits, and Me › What's saved; fixed `isSplit` in `js/data/scoring.js` (unlocked and re-pinned via `tools/zones/locks.mjs`) so `9-10`, `8-9-10`, and `4-3` are not splits and `1-2-4-10` / `1-3-6-7` washouts are splits, and updated `data/glossary.json`.
+- **Gate 2 (Fresh-profile walk):** filtered mismatched variant candidates in Add Ball (`Storm Hy-Road Pearl` no longer suggests Original Hy-Road) and clarified catalogue fallback copy; added in-app **Clear all data** with confirmation sheet under Me › Your data; restoring a backup onto an empty profile now also restores saved prefs/state for an exact round-trip.
+- **Gate 3 (Legal pages):** replaced all draft banners and placeholders on `privacy.html` and `terms.html` with owner-approved fills (PinWraith, pinwraithbowling@gmail.com, Alabama, Effective December 24, 2026).
+- **Gate 4 (Identity & SW):** regenerated `icons/og-card.png` and all 11 `icons/splash-*.png` with "Predicted approaches. Known breakpoints." and bumped cache to `arsenal-pro-v140` / `BUILD = 'v140'`.
+
 ## Polish pass (Owner Brief C) — 2026-12-24 America/New_York; offline build v139
 - **PAP fractions:** `parseFrac` (`js/cc/drillcard.js`) reads a glued mixed number as the mixed number it is ("51/2" = 5 1/2, also 43/4, 51/4, 51/8); proper fractions such as 41/64 stay as written. A new `formatPapText` shows PAP notes with the space restored on Me › Bowler profile (summary and editor), the Bowler Card release row, the drill card (profile PAP offer, ball-page summary, pin to PAP) and the arsenal export. Stored text is not rewritten.
 - **Count grammar:** a count of 1 uses the singular noun: Log book stat tile ("1 game tonight", "1 game last night", "1 game last time"), Log book LaneTrax night line, Me › Your data counts, ball detail and Bag "1 game logged", Tonight pack list, Team regular badge, Hall of retired balls, import previews, bag advisor confidence, Bowler Card sample labels ("1 game", "1 first ball").

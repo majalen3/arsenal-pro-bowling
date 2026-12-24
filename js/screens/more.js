@@ -1,4 +1,5 @@
 import { formatPapText } from '../cc/drillcard.js';
+import { isExampleOwned, isExampleProv, isExampleSession } from '../data/seed.js';
 const PL = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;   // v139 Brief C: "1 game", never "1 games"
 import { profile, setProfile, prefs, setPrefs, deviceId, useCode, status, on, rawGet, rawSet, memMode } from '../store.js';
 import { SYNC_LOCAL } from '../cc/protect.js';   // v107 P1-1
@@ -70,7 +71,11 @@ export function render() {
     const legacy = !m.backupDownloadedAt && db.meta.legacySnapshot;
     dataInfo.textContent = (db.backend.kind === 'memory' || memMode ? 'Storage is unavailable: some changes last only until this tab closes. Download a backup now. ' : '') + syncLine(m.sync, unsynced) + (legacy ? ' Your data from the older app version is also kept here until you download a backup file.' : '');
     lastBk.textContent = PR.lastBackupText(PR.lastBackupAt(m));
-    dataCounts.textContent = `On this phone: ${PL(Object.keys(P.owned).length, 'ball')}, ${PL(P.games.length, 'game')}, ${PL(P.aggregates.length, 'LaneTrax report')} (${PL(db.events().length, 'saved change')}).`;
+    const realOwned = Object.values(P.owned).filter(o => !isExampleOwned(o)).length;
+    const realGames = P.games.filter(g => !isExampleSession(P, g.sessionId)).length;
+    const realAggs = P.aggregates.filter(a => !isExampleProv(a) && !isExampleSession(P, a.sessionId)).length;
+    const realEvs = db.events().filter(e => !isExampleProv(e) && !isExampleSession(P, e.entityId) && !(e.data && isExampleSession(P, e.data.sessionId))).length;
+    dataCounts.textContent = `On this phone: ${PL(realOwned, 'ball')}, ${PL(realGames, 'game')}, ${PL(realAggs, 'LaneTrax report')} (${PL(realEvs, 'saved change')}).`;
   }
   // Server sync of the event log (D3). The quota message comes from the server; the phone keeps everything regardless.
   function syncLine(st, unsynced) {
@@ -150,7 +155,14 @@ export function render() {
         h('details', { class:'tn-more', id:'protMore' }, h('summary', { text:'Keep it safe' }), protBody),
         h('details', { class:'tn-more', id:'dataMore' }, h('summary', { text:'What\u2019s saved' }), dataCounts),
         h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/import', id:'goImport' }, 'Import a file'), h('a', { class:'btn ghost', href:'#/import?kind=ruby', id:'goRuby' }, 'Import Ruby CSV'), h('a', { class:'btn ghost', href:'#/import?kind=lanetrax', id:'goLaneTrax' }, 'LaneTrax report'), h('a', { class:'btn ghost', href:'#/card', id:'goCardMore' }, 'My Bowler Card'), h('a', { class:'btn ghost', href:'#/results', id:'goNights' }, 'Log book'), h('a', { class:'btn ghost', href:'#/prep', id:'goPrep' }, 'Tournament prep'), h('button', { class:'btn ghost', id:'moreExport', onclick:async () => (await import('./export.js')).openExport() }, 'Export my arsenal')),
-        gameTotalMod ? gameTotalMod.gameTotalButton('moreAddTotal', { onDone: sid => go('#/session/' + encodeURIComponent(sid)) }) : null),
+        gameTotalMod ? gameTotalMod.gameTotalButton('moreAddTotal', { onDone: sid => go('#/session/' + encodeURIComponent(sid)) }) : null,
+        h('button', { class:'btn ghost block', id:'clearAllData', type:'button', onclick:() => {
+          const sh = sheet('Clear all data?', h('div', { class:'stack' },
+            h('p', { class:'small', text:'This removes all balls, bags, games, lines, notes and settings saved on this device. Download a backup first if you want to keep them.' }),
+            h('div', { class:'row gap' },
+              h('button', { class:'btn ghost grow', id:'cancelClearAllData', type:'button', onclick:() => sh.close() }, 'Cancel'),
+              h('button', { class:'btn primary grow', id:'confirmClearAllData', type:'button', onclick:async () => { sh.close(); await hub.clearAllData(); toast('All local data cleared.'); go('#/welcome', { replace:true }); } }, 'Clear all data'))));
+        } }, 'Clear all data')),
       h('div', { class:'card' }, h('h2', { class:'card-title', text:'Appearance' }), segmented('Mode', [['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']], prefs().theme || (document.documentElement.dataset.brand === 'heritage' ? 'light' : 'dark'), v => { setPrefs({ theme:v }); applyTheme(v); markLook(); }, 'wide'),
         lookPicker(),
         h('div', { class:'fld', id:'textSizeFld' }, h('span', { text:'Text size' }), segmented('Text size', [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']], prefs().textSize || 'normal', v => { setPrefs({ textSize:v }); WK.applyTextSize(v); }, 'wide')),

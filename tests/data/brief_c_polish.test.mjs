@@ -24,7 +24,7 @@ test('C2 grammar: a count of 1 never takes a plural noun', () => {
   assert.match(lb, /one \? 'game' : 'games'/);
   assert.match(lb, /\$\{g\} tonight/);
   assert.doesNotMatch(read('js/screens/more.js'), /length\} balls, \$\{P\.games\.length\} games/);
-  assert.match(read('js/screens/more.js'), /PL\(P\.games\.length, 'game'\)/);
+  assert.match(read('js/screens/more.js'), /PL\((?:P\.games\.length|realGames), 'game'\)/);
   assert.match(read('js/screens/ball.js'), /rec\.games === 1 \? '' : 's'\} logged/);
   assert.match(read('js/screens/bag.js'), /hl\.games === 1 \? '' : 's'\} logged/);
   assert.match(read('js/screens/tonight.js'), /pl\.rows\.length === 1 \? '' : 's'/);
