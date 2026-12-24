@@ -136,7 +136,7 @@ const routePreloads = { __proto__:null,
   '/bag':['screens/bag','screens/status','cc/status','cc/bag','cc/rank','patdata','cc/night','cc/quicklog','cc/bagedit','cc/advisor'],
   '/lane':['screens/lane','lane','deck','ctl','labels','screens/pickers'],
   '/target':['screens/target','lane','cc/target'],
-  '/results':['screens/sessions','cc/nightdone','screens/session','cc/hand','screens/corner','cc/corner','cc/card','cc/quicklog','cc/rank','screens/gametotal','cc/night','cc/status','cc/bag','cc/gametotal','cc/drill','cc/center','screens/fixgame','cc/fix','data/csv','data/validate','labels','cc/nightsheet','cc/league'],
+  '/results':['screens/sessions','cc/nightdone','cc/card','cc/quicklog','cc/rank','data/csv','data/validate','labels','cc/nightsheet','cc/league'],
   '/learn':['screens/learn'],
   '/team':['screens/team','cc/drillcard','data/team','cc/community','cc/card','cc/quicklog','cc/rank','cc/export','cc/status','cc/bag','cc/armory','screens/account','data/account','account']
 };

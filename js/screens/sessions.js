@@ -8,8 +8,6 @@ import { FINISHES } from '../engine.js';
 import { ready, proj, db } from '../hub.js';
 import { isExampleNight } from '../data/seed.js';   // v135: Example badge helpers (presentation only)
 import * as C from '../cc/card.js';
-import { toCSV } from '../data/csv.js';
-import { ballName } from './session.js';
 import { helpDot, withHelp } from './help.js';
 import { nightDoneCard } from '../cc/nightdone.js';
 import { SYNC_LOCAL } from '../cc/protect.js';   // v107 P1-1: one sync statement
@@ -129,7 +127,7 @@ export async function render({ query } = {}) {
     return [stat, ...(rubyCard ? [rubyCard] : []), lastCard,
       nightListEl,
       // GAP (c): every game as a spreadsheet file, made on the phone (toCSV quotes per RFC 4180 and guards formulas).
-      h('button', { class:'btn ghost block', id:'gamesCsv', onclick:() => { const rows = C.gamesRows(P, id => ballName(P, id) || id);
+      h('button', { class:'btn ghost block', id:'gamesCsv', onclick:async () => { const [{ ballName }, { toCSV }] = await Promise.all([import('./session.js'), import('../data/csv.js')]); const rows = C.gamesRows(P, id => ballName(P, id) || id);
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + toCSV(rows)], { type:'text/csv' })); a.download = `pinwraith-games-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         toast(`Saved ${rows.length - 1} game${rows.length === 2 ? '' : 's'} as CSV`); } }, 'Export games (CSV)')].reduce((acc, x, i, arr) => i === arr.length - 1 ? acc.concat([h('details', { class:'card tn-more', id:'lbMore' }, h('summary', { text:'More: Bowler Card, Season Wrapped, CSV' }), h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/card', id:'goCard' }, 'My Bowler Card'), h('a', { class:'btn ghost', href:'#/wrapped', id:'goWrapped2' }, 'Season Wrapped')), x)]) : acc.concat([x]), []);
   }
