@@ -1054,7 +1054,7 @@ async def j19_tags_regular(j):
         cid = await j.ev("() => import('./js/hub.js').then(async m => { await m.ready(); return Object.keys(m.proj().centers || {})[0] })")
         await j.select('#homeCenter', value=cid); await j.settle(300)
         line = await j.text('#regularLine'); s.check('badge shows at 4' in line and not await j.visible('#regularBadge'), f'3 nights: {line}')
-        await j.ev("async () => { const m = await import('./js/hub.js'); await m.ready(); await m.add('session.created', 'qa-night-4th', { kind: 'tonight', date: '2026-09-24', centerId: 'center-qa-sunset-lanes', ended: true, event: 'league' }); }")
+        await j.ev("async () => { const m = await import('./js/hub.js'); await m.ready(); await m.add('session.created', 'qa-night-4th', { kind: 'tonight', date: new Date(Date.now() - 3*86400e3).toLocaleDateString('en-CA'), centerId: 'center-qa-sunset-lanes', ended: true, event: 'league' }); }")
         await j.page.reload(); await j.settle(500); await j.nav('/me'); await j.settle(400)
         if await j.page.locator('#regularBadge').count():
             s.check(re.search(r'Regular at', await j.text('#regularBadge')), 'Regular at <center> badge')
