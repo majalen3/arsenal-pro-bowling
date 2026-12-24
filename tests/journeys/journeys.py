@@ -1136,13 +1136,13 @@ V114_SEED = """async ([frames, event]) => { const [hb, e] = await Promise.all([i
   await hb.addMany(evs); }"""
 async def j22_model_truth(j):
     await boot(j, 'righty')
-    async with j.step('v114: one complete league game (192) shows in Insights: 1 game, 192 average, strikes 7 of 12, spares 3 of 5') as s:
+    async with j.step('v114: one complete league game (192) shows in Insights: 1 game, 192 average, strikes 5 of 10, spares 3 of 5') as s:
         await j.ev(V114_SEED, [V114_FRAMES, 'league'])
         await j.goto('/arsenal/insights'); await j.page.reload(); await j.wait('#insLast'); await j.settle(600)
         t = await j.text('#insLast')
         s.check('Last 1 game' in t, f'games: "{t[:40]}"')
         s.check('192 average' in t, 'average 192')
-        s.check('7 of 12' in t, 'first-ball strikes 7 of 12')
+        s.check('5 of 10' in t, 'first-ball strikes 5 of 10 (true first balls, v138 Brief A)')
         s.check('3 of 5' in t, 'spares made 3 of 5')
     async with j.step('v114 P1-7: the Optimize pocket % survives navigating away and a reload') as s:
         p = j.page
