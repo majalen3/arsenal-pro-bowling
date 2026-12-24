@@ -157,11 +157,11 @@ export function render() {
         h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/import', id:'goImport' }, 'Import a file'), h('a', { class:'btn ghost', href:'#/import?kind=ruby', id:'goRuby' }, 'Import Ruby CSV'), h('a', { class:'btn ghost', href:'#/import?kind=lanetrax', id:'goLaneTrax' }, 'LaneTrax report'), h('a', { class:'btn ghost', href:'#/card', id:'goCardMore' }, 'My Bowler Card'), h('a', { class:'btn ghost', href:'#/results', id:'goNights' }, 'Log book'), h('a', { class:'btn ghost', href:'#/prep', id:'goPrep' }, 'Tournament prep'), h('button', { class:'btn ghost', id:'moreExport', onclick:async () => (await import('./export.js')).openExport() }, 'Export my arsenal')),
         gameTotalMod ? gameTotalMod.gameTotalButton('moreAddTotal', { onDone: sid => go('#/session/' + encodeURIComponent(sid)) }) : null,
         h('button', { class:'btn ghost block', id:'clearAllData', type:'button', onclick:() => {
-          const sh = sheet('Clear all data?', h('div', { class:'stack' },
+          const sh = sheet({ title:'Clear all data?', id:'clearAllSheet', body:h('div', { class:'stack' },
             h('p', { class:'small', text:'This removes all balls, bags, games, lines, notes and settings saved on this device. Download a backup first if you want to keep them.' }),
             h('div', { class:'row gap' },
               h('button', { class:'btn ghost grow', id:'cancelClearAllData', type:'button', onclick:() => sh.close() }, 'Cancel'),
-              h('button', { class:'btn primary grow', id:'confirmClearAllData', type:'button', onclick:async () => { sh.close(); await hub.clearAllData(); toast('All local data cleared.'); go('#/welcome', { replace:true }); } }, 'Clear all data'))));
+              h('button', { class:'btn primary grow', id:'confirmClearAllData', type:'button', onclick:async () => { sh.close(); await hub.clearAllData(); toast('All local data cleared.'); go('#/welcome', { replace:true }); } }, 'Clear all data'))) });
         } }, 'Clear all data')),
       h('div', { class:'card' }, h('h2', { class:'card-title', text:'Appearance' }), segmented('Mode', [['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']], prefs().theme || (document.documentElement.dataset.brand === 'heritage' ? 'light' : 'dark'), v => { setPrefs({ theme:v }); applyTheme(v); markLook(); }, 'wide'),
         lookPicker(),

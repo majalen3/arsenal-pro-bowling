@@ -177,3 +177,29 @@ test('Gate 2.3: backup export -> wipe -> import exact match', async () => {
   assert.equal(db.events().length, beforeCount);
   assert.equal(projectionHash(db.projection()), beforeHash);
 });
+
+test('Gate 1.1 (v141): Log book excludes example-only nights from headline/stats and keeps real nights separate', async () => {
+  const fs = await import('node:fs');
+  const { isExampleNight, exampleEvents } = await import('../../js/data/seed.js');
+  const evs = [
+    ...exampleEvents({ deviceId: 'test-dev', now: Date.now() }),
+    mkEvent('session.created', 's-ex-dec9', { kind: 'tonight', date: '2026-12-09', ended: true, example: true }, { ts: 1000, prov: { kind: 'seed', ref: 'example', importId: 'example-arsenal' } }),
+    mkEvent('game.logged', 'g-ex-300', { sessionId: 's-ex-dec9', score: 300, example: true }, { ts: 1001, prov: { kind: 'seed', ref: 'example', importId: 'example-arsenal' } }),
+    mkEvent('game.logged', 'g-ex-190', { sessionId: 's-ex-dec9', score: 190, example: true }, { ts: 1002, prov: { kind: 'seed', ref: 'example', importId: 'example-arsenal' } }),
+  ];
+  const P = project(evs);
+  const allSessions = sessionsOf(P, { includeExample: true });
+  assert.ok(allSessions.length >= 1, 'Starter includes at least one example night');
+  const realSessions = allSessions.filter(x => !x.example && !isExampleNight(evs, x.id));
+  assert.equal(realSessions.length, 0, 'No real nights exist when only starter/example nights are seeded');
+
+  const sessCode = fs.readFileSync(new URL('../../js/screens/sessions.js', import.meta.url), 'utf8');
+  assert.ok(!sessCode.includes('realList[0] || list[0]'), 'sessions.js must never fall back to example list[0] for headline/stats');
+  assert.ok(sessCode.includes('if (!realList.length)'), 'sessions.js handles example-only state without counting sample games');
+
+  const moreCode = fs.readFileSync(new URL('../../js/screens/more.js', import.meta.url), 'utf8');
+  assert.ok(moreCode.includes("sheet({ title:'Clear all data?'"), 'more.js passes options object to sheet() for Clear all data confirm');
+
+  const tonightCode = fs.readFileSync(new URL('../../js/screens/tonight.js', import.meta.url), 'utf8');
+  assert.ok(tonightCode.includes('id: a.A.ownedId'), 'tonight.js passes ownedId into startLine fallback so Example badge renders');
+});
