@@ -97,3 +97,13 @@ export async function undoOwnershipReview() {
   setOwnedMirror(original.owned || [], original.ownedVersion);
   await db.setMeta('ownershipReview', { ...r, needed:true, confirmed:false, undoneAt:Date.now() });
 }
+
+// v140 (Gate 2.2): in-app Clear all data — wipes IndexedDB event log + app localStorage keys and resets in-memory mirrors.
+export async function clearAllData() {
+  await ready();
+  await db.wipe();
+  registered = null;
+  try { for (const k of Object.keys(localStorage)) if (/^(ap_|pw_)/.test(k)) localStorage.removeItem(k); } catch (_) {}
+  try { for (const k of Object.keys(sessionStorage)) if (/^(ap_|pw_)/.test(k)) sessionStorage.removeItem(k); } catch (_) {}
+  emit('profile'); emit('state'); emit('data');
+}

@@ -173,7 +173,7 @@
     }
    ],
    "level_why": "Beginners and intermediates are often surprised that a 2-8 isn't a split.",
-   "evidence": "The app uses the USBC Rule 2h reading (DECISIONS.md #22). PBA (F) lists the baby splits (2-7, 3-10), defines a sleeper (2-8, 3-9), and treats a washout (headpin standing) as not a split.",
+   "evidence": "The app uses the USBC Rule 2h reading (DECISIONS.md #22). PBA (F) lists the baby splits (2-7, 3-10), defines a sleeper (2-8, 3-9), and defines a washout (headpin standing, such as 1-2-4-10); PinWraith counts the 1-2-4-10 / 1-3-6-7 washouts in its Splits table.",
    "weak_evidence": false,
    "v1_rank": null
   },
@@ -3231,7 +3231,7 @@
    "term": "Common leave names",
    "level": "Beginner",
    "bubble": null,
-   "glossary": "Baby split: 2-7 or 3-10. Big Four: 4-6-7-10. Sleeper: a pin hidden behind another, like the 2-8. Washout: a leave with the headpin standing plus other pins, like 1-2-10. It isn't a split.",
+   "glossary": "Baby split: 2-7 or 3-10. Big Four: 4-6-7-10. Sleeper: a pin hidden behind another, like the 2-8. Washout: a leave with the headpin standing plus wide corner pins, like 1-2-4-10 (counted as a split in PinWraith's Splits table).",
    "placement": "Glossary only",
    "priority": "Medium",
    "sources": [

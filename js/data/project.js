@@ -30,9 +30,9 @@ export function project(events) {
       case 'line.created': case 'line.edited': P.lines[id] = Object.assign({}, P.lines[id], d, { key: id, ts: e.ts }); break;
       case 'line.deleted': delete P.lines[id]; break;
       case 'patternNote.created': P.notes.push(Object.assign({ id: e.id, ts: e.ts }, d)); break;
-      case 'ball.surfaceLogged': P.surface.push(Object.assign({ id: e.id, ts: e.ts }, d)); break;
-      case 'ball.serviced': P.service.push(Object.assign({ id: e.id, ts: e.ts }, d)); break;
-      case 'ball.gamesLogged': P.gamesLogged.push(Object.assign({ id: e.id, ts: e.ts }, d)); break;
+      case 'ball.surfaceLogged': P.surface.push(Object.assign({ id: e.id, ts: e.ts, prov: e.prov || null, importId: e.importId || null }, d)); break;
+      case 'ball.serviced': P.service.push(Object.assign({ id: e.id, ts: e.ts, prov: e.prov || null, importId: e.importId || null }, d)); break;
+      case 'ball.gamesLogged': P.gamesLogged.push(Object.assign({ id: e.id, ts: e.ts, prov: e.prov || null, importId: e.importId || null }, d)); break;
       case 'game.logged': P.scores.push(Object.assign({ id: e.id, ts: e.ts, prov: e.prov || null, importId: e.importId || null }, d)); break;
       case 'shot.logged': (d.who && d.who !== 'me' ? P.teamShots : P.shots).push(Object.assign({ id: e.id, ts: e.ts, prov: e.prov || null, importId: e.importId || null }, d)); break;
       case 'session.created': if (!P.sessions[id]) { P.sessions[id] = { id, ts: e.ts, prov: e.prov || null, importId: e.importId || null }; st.sessions[id] = {}; } lww(P.sessions[id], st.sessions[id], d, e); break;
@@ -71,6 +71,16 @@ export function gamesOf(shots) {
 // Ball health: games since last service of each type = fold(events). Never typed by the user.
 export function healthOf(P) {
   const out = {};
+  const exImp = s => /^example-arsenal(-\d+)?$/.test(s || '') || s === 'seed-owner-2026-10-23';
+  const isExampleProv = e => !!e && (e.example === true || !!(e.prov && e.prov.ref === 'example') || exImp(e.importId || (e.prov && e.prov.importId)));
+  const exSess = new Set(), seenSess = new Map();
+  const markSess = (sid, ex) => { if (!sid) return; seenSess.set(sid, seenSess.has(sid) ? (seenSess.get(sid) && ex) : ex); };
+  for (const [id, sm] of Object.entries(P.sessions || {})) if (isExampleProv(sm)) exSess.add(id);
+  for (const s of P.shots || []) markSess(s.sessionId, isExampleProv(s));
+  for (const sc of P.scores || []) markSess(sc.sessionId, isExampleProv(sc));
+  for (const a of P.aggregates || []) markSess(a.sessionId, isExampleProv(a));
+  for (const [sid, allEx] of seenSess) if (allEx) exSess.add(sid);
+  const isExampleSession = (_P, sid) => !!sid && exSess.has(sid);
   // Clutter audit #4: a game can name a ball by its owned id or its catalog id. Count both under one key (the owned
   // ball), so Tonight and Bag read the same games; the record is also reachable by the catalog id.
   const owned = P.owned || {}, byCat = {};
@@ -78,13 +88,14 @@ export function healthOf(P) {
   const canon = b => (owned[b] ? b : byCat[b] || b);
   const used = {};   // canonical ballId → [ts of each game]
   const use = (b, ts) => { const k = canon(b); (used[k] = used[k] || []).push(ts); };
-  for (const g of P.games) for (const b of g.balls) use(b, g.ts);
-  for (const x of P.scores) if (x.ballId) use(x.ballId, x.ts);
-  for (const x of P.gamesLogged) if (x.ballId) for (let i = 0; i < (x.games | 0); i++) use(x.ballId, x.ts);
-  const ids = new Set([...Object.keys(used), ...P.service.map(s => s.ballId).filter(Boolean).map(canon)]);
+  for (const g of P.games) if (!isExampleSession(P, g.sessionId)) for (const b of g.balls) use(b, g.ts);
+  for (const x of P.scores) if (x.ballId && !isExampleProv(x) && !isExampleSession(P, x.sessionId)) use(x.ballId, x.ts);
+  for (const x of P.gamesLogged) if (x.ballId && !isExampleProv(x) && !isExampleSession(P, x.sessionId)) for (let i = 0; i < (x.games | 0); i++) use(x.ballId, x.ts);
+  const realService = P.service.filter(s => !isExampleProv(s));
+  const ids = new Set([...Object.keys(used), ...realService.map(s => s.ballId).filter(Boolean).map(canon)]);
   for (const b of ids) {
     const ts = used[b] || [], last = {};
-    for (const s of P.service) if (s.ballId && canon(s.ballId) === b) last[s.type] = Math.max(last[s.type] || 0, s.ts);
+    for (const s of realService) if (s.ballId && canon(s.ballId) === b) last[s.type] = Math.max(last[s.type] || 0, s.ts);
     const since = {}; for (const t of ['refresh', 'resurface', 'detox']) since[t] = last[t] ? ts.filter(x => x > last[t]).length : null;
     out[b] = { games: ts.length, since };
   }

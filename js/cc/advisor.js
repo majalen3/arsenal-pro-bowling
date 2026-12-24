@@ -4,6 +4,7 @@ import * as ST from './status.js';
 import { rank, demandOf, benchFirstReason, levelOf, SRC, HOUSE_ASSUMED } from './rank.js';
 import { fill, dueOf, overlaps, SIZE, isSpareBall } from './bag.js';
 import { catOf } from './cats.js';
+import { isExampleProv, isExampleSession } from '../data/seed.js';
 // Event → bag size (balls besides the spare). Sizes: league 3 / tournament 6 / practice 2–3 (owner spec); sport and
 // new center are app choices, labelled as such.
 export const EVENTS = {
@@ -47,12 +48,13 @@ const short = n => String(n || '').replace(/^(Radical|Storm|Hammer|900 Global|Co
 export function evidenceOf(P, ownedId, catalogId) {
   const uniqueModel = Object.values(P.owned || {}).filter(o => o.catalogId === catalogId).length <= 1;
   const mine = x => x.ballId === ownedId || (uniqueModel && catalogId && x.ballId === catalogId);
-  const firsts = (P.shots || []).filter(x => mine(x) && x.frame != null && x.roll === 1);
+  const real = x => !isExampleProv(x) && !isExampleSession(P, x.sessionId);
+  const firsts = (P.shots || []).filter(x => mine(x) && real(x) && x.frame != null && x.roll === 1);
   const strikes = firsts.filter(x => x.down === 10).length, tagged = firsts.filter(x => x.down === 10 || x.miss === 'pocket' || x.miss === 'high' || x.miss === 'light');
   const pocket = tagged.filter(x => x.down === 10 || x.miss === 'pocket').length, pocketNonStrike = tagged.filter(x => x.down !== 10 && x.miss === 'pocket').length;
-  const games = new Set((P.games || []).filter(g => (g.balls || []).includes(ownedId)).map(g => g.key));
-  const scores = (P.scores || []).filter(mine);
-  const aggs = (P.aggregates || []).filter(mine);
+  const games = new Set((P.games || []).filter(g => !isExampleSession(P, g.sessionId) && (g.balls || []).includes(ownedId)).map(g => g.key));
+  const scores = (P.scores || []).filter(x => mine(x) && real(x));
+  const aggs = (P.aggregates || []).filter(x => mine(x) && real(x));
   const sessions = new Set([...firsts.map(x => x.sessionId), ...scores.map(x => x.sessionId), ...aggs.map(x => x.sessionId)].filter(Boolean));
   const leaves = {}; for (const x of firsts) if (x.down !== 10 && Array.isArray(x.leave) && x.leave.length) { const k = x.leave.slice().sort((a, b) => a - b).join('-'); leaves[k] = (leaves[k] || 0) + 1; }
   const topLeave = Object.entries(leaves).sort((a, b) => b[1] - a[1])[0] || null;

@@ -239,15 +239,16 @@ test('v126 active set is at most 9, unearned and closest first; catalogue is 9 a
   const src = readFileSync(new URL('../../js/screens/card.js', import.meta.url), 'utf8');
   assert.ok(!/share|leaderboard|points/i.test(src.slice(src.indexOf('function trophyCase'))), 'trophy case is private: no share, rank or points');
 });
-test('v126 split rule (USBC 2h): head pin down and a pin down between or immediately ahead of standing pins; [6,10] never counts, [9,10] is a split', async () => {
+test('v140 split rule (Gate 1.2): 9-10, 8-9-10, 4-3 and [6,10] are not splits; 1-2-4-10 washout and true gaps are splits', async () => {
   const { isSplit } = await import('../../js/data/scoring.js');
-  for (const l of [[6, 10], [2, 4, 5, 8], [1, 2, 10], [10], [3, 6, 10]]) assert.equal(isSplit(l), false, l.join('-') + ' is not a split');
-  for (const l of [[7, 10], [8, 10], [9, 10], [5, 6], [4, 5], [3, 10]]) assert.equal(isSplit(l), true, l.join('-') + ' is a split');
+  for (const l of [[6, 10], [9, 10], [8, 9, 10], [3, 4], [2, 4, 5, 8], [1, 2, 10], [10], [3, 6, 10]]) assert.equal(isSplit(l), false, l.join('-') + ' is not a split');
+  for (const l of [[7, 10], [8, 10], [3, 10], [2, 7], [4, 6], [1, 2, 4, 10], [1, 3, 6, 7]]) assert.equal(isSplit(l), true, l.join('-') + ' is a split');
   const count = (leaves, second) => { const ev = [mkEvent('session.created', 'sp', { kind: 'tonight', date: '2026-11-02' }, { ts: 1 })];
     achGame(ev, 'sp', 1, [leaves.ch, '9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/', '9/9'], 10, { 1: leaves.pins }); return C.pwStats(project(ev)).splitConversions; };
   assert.equal(count({ ch: '8/', pins: [6, 10] }), 0, 'converted 6-10 is a spare, not a split conversion');
   assert.equal(count({ ch: '8-', pins: [6, 10] }), 0);
-  assert.equal(count({ ch: '8/', pins: [9, 10] }), 1, 'converted 9-10 (pin 6 down, ahead of both) is a split conversion');
+  assert.equal(count({ ch: '8/', pins: [9, 10] }), 0, 'converted 9-10 is not a split conversion');
+  assert.equal(count({ ch: '6/', pins: [1, 2, 4, 10] }), 1, 'converted 1-2-4-10 washout counts as a split conversion');
   assert.equal(count({ ch: '8/', pins: [8, 10] }), 1);
   assert.equal(count({ ch: '8-', pins: [8, 10] }), 0, 'a missed split is not a conversion');
 });

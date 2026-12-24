@@ -41,8 +41,8 @@ test('Q15 stateOf foul: first-ball foul respots; 10 on the next ball is a spare 
   assert.deepEqual(s.frames[0].marks, ['F', '/']); assert.equal(s.frame, 2);
 });
 test('Q16 splits per USBC Rule 2h', () => {
-  for (const L of [[7, 10], [4, 6], [7, 9], [3, 10], [2, 7], [5, 6], [4, 7, 10], [2, 10], [6, 7, 10]]) assert.equal(isSplit(L), true, L.join('-'));
-  for (const L of [[1, 2, 10], [2, 8], [3, 6, 10], [10], [2, 4, 5, 8], [1, 7, 10], [3, 6], [2, 4]]) assert.equal(isSplit(L), false, L.join('-'));
+  for (const L of [[7, 10], [4, 6], [7, 9], [3, 10], [2, 7], [1, 2, 4, 10], [4, 7, 10], [2, 10], [6, 7, 10]]) assert.equal(isSplit(L), true, L.join('-'));
+  for (const L of [[1, 2, 10], [9, 10], [8, 9, 10], [3, 4], [2, 8], [3, 6, 10], [10], [2, 4, 5, 8], [1, 7, 10], [3, 6], [2, 4]]) assert.equal(isSplit(L), false, L.join('-'));
   assert.equal(Q.stateOf([Q.throwOf('leave', Q.ALL, { leave: [7, 10] })]).frames[0].split, true);
   assert.equal(Q.stateOf([Q.throwOf('leave', Q.ALL, { leave: [3, 6, 10] })]).frames[0].split, false);
 });

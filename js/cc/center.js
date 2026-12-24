@@ -2,6 +2,7 @@
 // Shown before a game (never during scoring); practice nights are listed but never averaged (USBC averages are certified play).
 // Pure (node --test); no new tables, so /api/me export and delete already cover it (session.* and center.* events).
 import { sessionsOf } from './card.js';
+import { isExampleProv, isExampleSession } from '../data/seed.js';
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${MON[+m[2] - 1]} ${+m[3]}` : d || ''; };
 export const cleanPair = v => { const s = String(v == null ? '' : v).trim().replace(/\s*[-–&/]\s*/g, '-').slice(0, 9); return /^\d{1,3}(-\d{1,3})?$/.test(s) ? s : null; };
@@ -9,8 +10,8 @@ export const cleanPair = v => { const s = String(v == null ? '' : v).trim().repl
 export function visitsOf(P, centerId, excludeSid = null) {
   if (!P || !centerId) return [];
   const stats = Object.fromEntries(sessionsOf(P).map(x => [x.id, x.stats])), byBall = {};
-  for (const s of P.shots || []) if (s.sessionId && s.ballId && !s.who) { const k = s.sessionId; (byBall[k] = byBall[k] || {})[s.ballId] = (byBall[k][s.ballId] || 0) + 1; }
-  return Object.values(P.sessions || {}).filter(s => s.centerId === centerId && s.id !== excludeSid)
+  for (const s of P.shots || []) if (s.sessionId && s.ballId && !s.who && !isExampleProv(s) && !isExampleSession(P, s.sessionId)) { const k = s.sessionId; (byBall[k] = byBall[k] || {})[s.ballId] = (byBall[k][s.ballId] || 0) + 1; }
+  return Object.values(P.sessions || {}).filter(s => s.centerId === centerId && s.id !== excludeSid && !isExampleSession(P, s.id))
     .map(s => { const st = stats[s.id] || {}, bb = byBall[s.id] || {}, top = Object.entries(bb).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
       const practice = s.event === 'practice';
       return { id: s.id, date: s.date || null, ts: s.editTs || s.ts || 0, lanePair: cleanPair(s.lanePair), practice,

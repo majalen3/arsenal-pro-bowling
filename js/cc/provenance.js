@@ -1,3 +1,4 @@
+import { isExampleProv, isExampleSession } from '../data/seed.js';
 // Display-only physics provenance. A device release input NEVER makes the simulated path measured.
 export function releaseSource(field, value) {
   if (field && field.v != null && +field.v === +value) {
@@ -64,6 +65,7 @@ export function loggedHits(P, ball) {
   const copies = ownId ? Object.values(P.owned || {}).concat(Object.values(P.ownedDeleted || {})).filter(o => o.catalogId === catOfOwn).length : 0;
   let pocket = 0, high = 0, light = 0;
   for (const s of (P.shots || [])) {
+    if (isExampleProv(s) || isExampleSession(P, s.sessionId)) continue;
     if (s.roll != null && s.roll !== 1) continue;
     const m = s.miss; if (m !== 'pocket' && m !== 'high' && m !== 'light') continue;
     const mine = ownId ? (s.ballId === ownId || (copies <= 1 && !String(s.ballId || '').startsWith('own-') && (s.ballId === catId || s.catalogId === catId)))

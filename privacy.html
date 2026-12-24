@@ -18,10 +18,7 @@ a{color:var(--accent)}
 h1{font-size:1.6rem;line-height:1.2;margin:.4em 0 .2em}
 h2{font-size:1.15rem;margin:1.6em 0 .3em}
 p,li{margin:.5em 0}ul{padding-left:1.2em}
-.draft{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin:12px 0}
-.draft b{color:var(--accent)}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px 8px;margin:14px 0}
-.ph{background:var(--ph-bg);color:var(--ph-fg);padding:0 .3em;border-radius:4px;font-weight:600}
 .muted{color:var(--mut);font-size:.9rem}
 table{border-collapse:collapse;width:100%;font-size:.92rem;margin:.6em 0}
 th,td{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;vertical-align:top}
@@ -31,7 +28,7 @@ th,td{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;ver
 <main>
 <a class="back" href="./#/me">&larr; Back to PinWraith</a>
 <h1>Privacy</h1>
-<div class="draft" id="draft"><b>Draft, not legal advice. Have an attorney review before launch.</b> This page was written from what the app and its server actually do on <mark class="ph">[EFFECTIVE DATE]</mark>. The yellow parts are blanks the owner must fill in.</div>
+<p class="muted" id="effective">Effective December 24, 2026.</p>
 
 <div class="sum" id="summary">
 <h2 style="margin-top:.6em">The short version</h2>
@@ -40,7 +37,7 @@ th,td{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;ver
 <li>Nothing is sent to our server unless you turn on an account, an optional backup code, My Team, look up a ball's specs, or send us feedback.</li>
 <li>Usage counts and crash reports are <b>off</b> until you turn them on in Me &rsaquo; Privacy. The app offers this once (after your first packed bag, or after a 4 or 5 on the post-game question) and never asks again. They go only to our own server, with no name or id.</li>
 <li>No ads, no analytics services, no tracking, no third-party scripts, and the app sets no cookies.</li>
-<li>You can export or delete an account and its server copy in the app. You can delete everything on your phone by clearing the site's data.</li>
+<li>You can export or delete an account and its server copy in the app. You can delete everything on your phone in Me &rsaquo; Your data (&ldquo;Clear all data&rdquo;) or by clearing the site's data.</li>
 </ul>
 </div>
 
@@ -78,7 +75,7 @@ th,td{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;ver
 <tr><td>Anonymous usage counts</td><td><b>Off unless you turn it on</b> in Me &rsaquo; Privacy. At most twice a day.</td><td>Totals since the last send for: bags built, balls added, Optimize taps, games logged, feedback sent, survey answers, app installs and taps on Share the app, and how often the Bag, Arsenal, Lane, Log book, My Team, Me and Add a ball screens were opened. Also, once each: that counts were turned on, and the first bag packed, first ball added, first Optimize and first finished game after that (so we can see where new bowlers get stuck). Our server adds them into one total per day, per item and per app version and does not keep the individual send, so the totals cannot be traced back to a phone. Counting starts when you turn it on; earlier counts are never sent.</td></tr>
 <tr><td>Crash reports</td><td><b>Off unless you turn it on</b> in Me &rsaquo; Privacy. At most 5 per visit, each error once.</td><td>The error message and the lines of the app's code where it happened, after the app removes web links, anything in quotes (which can be text you typed or a ball's name) and long numbers. Also the app version, the screen path and the kind of device. Our server groups identical errors into one count per day.</td></tr>
 </table>
-<p>When you send feedback or a survey answer our server gives your phone a random receipt. Only a scrambled form of it is stored with your note, so nobody can look up who sent what. To delete what you sent, tap <b>Delete feedback I sent</b> in Me &rsaquo; Privacy; the receipts on your phone let our server find and delete those notes, answers and screenshots. Usage counts and crash reports cannot be deleted one by one because they are only stored as combined totals with nothing to identify you. Turning a switch off stops sending at once. The owner reads feedback through a protected page on our server. <mark class="ph">[OWNER/ATTORNEY: decide how long feedback, screenshots, survey answers, usage totals and crash reports are kept]</mark></p>
+<p>When you send feedback or a survey answer our server gives your phone a random receipt. Only a scrambled form of it is stored with your note, so nobody can look up who sent what. To delete what you sent, tap <b>Delete feedback I sent</b> in Me &rsaquo; Privacy; the receipts on your phone let our server find and delete those notes, answers and screenshots. Usage counts and crash reports cannot be deleted one by one because they are only stored as combined totals with nothing to identify you. Turning a switch off stops sending at once. The owner reads feedback through a protected page on our server.</p>
 <p>Everything else, including the whole app without an account, works without any of this. Team moderation: the team's secretary can see reports about members and notes, and can hide or remove content. Hiding keeps the content; removing deletes it.</p>
 
 <h2>4. Who else is involved</h2>
@@ -92,27 +89,27 @@ th,td{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;ver
 
 <h2>5. Keeping, exporting and deleting your data</h2>
 <ul>
-<li><b>On your phone:</b> "Download backup" in Me saves everything as a file. To delete it all, clear this site's data in your browser settings (or remove the installed app). We cannot do that for you.</li>
+<li><b>On your phone:</b> "Download backup" in Me saves everything as a file. To delete it all, tap &ldquo;Clear all data&rdquo; in Me &rsaquo; Your data, or clear this site's data in your browser settings (or remove the installed app). We cannot do that for you.</li>
 <li><b>Account:</b> in Me, "Export my data" downloads your account copy and team footprint; "Delete account and server data" deletes your account, every sign-in and the server copy. Your phone keeps its own data.</li>
 <li><b>Feedback:</b> "Delete feedback I sent" in Me &rsaquo; Privacy removes your feedback notes, screenshots and survey answers from our server (section 3a). Anything still waiting on your phone is dropped and never sent.</li>
 <li><b>Teams:</b> leaving a team removes what you shared and your notes. Deleting your account does the same on every team. If the secretary leaves, the longest-standing member takes over.</li>
-<li><b>Backup-code copy:</b> the app has no delete button for this yet. Ask us to delete it using the contact above and give us the code. <mark class="ph">[OWNER: decide whether to add an in-app delete button before launch]</mark></li>
-<li><b>Backups and retention:</b> the database host may keep routine backups for a while after deletion. A server copy is not a promise of permanent storage; keep your own backup file. <mark class="ph">[ATTORNEY/OWNER: confirm backup retention period]</mark></li>
+<li><b>Backup-code copy:</b> the app has no delete button for this yet. Ask us to delete it at <a href="mailto:pinwraithbowling@gmail.com">pinwraithbowling@gmail.com</a> and give us the code.</li>
+<li><b>Backups and retention:</b> the database host may keep routine backups for a while after deletion. A server copy is not a promise of permanent storage; keep your own backup file.</li>
 </ul>
 
 <h2>6. Children</h2>
-<p>PinWraith does not ask your age and is not aimed at children under 13. Accounts and My Team are for people <mark class="ph">[ATTORNEY: confirm age rule, e.g. 13+]</mark> and over. We do not knowingly collect personal information from children. If you think a child has made an account, contact us and we will delete it.</p>
+<p>PinWraith does not ask your age and is not aimed at children under 13. Accounts and My Team are for people 13 and over. We do not knowingly collect personal information from children. If you think a child has made an account, contact us and we will delete it.</p>
 
 <h2>7. Your rights and choices</h2>
-<p>Depending on where you live you may have rights to see, correct, delete or move your data. The export and delete tools above cover the data we hold for an account; for anything else use the contact above. <mark class="ph">[ATTORNEY: add region-specific rights and legal bases if required]</mark></p>
+<p>Depending on where you live you may have rights to see, correct, delete or move your data. The export and delete tools above cover the data we hold for an account; for anything else use the contact above.</p>
 
 <h2>8. Security</h2>
 <p>Traffic to our server uses HTTPS. Passwords and recovery keys are stored only as one-way hashes, and session tokens only as keyed hashes. No system is perfectly secure, and we cannot promise it. If you lose your password and recovery key we cannot restore the account.</p>
 
 <h2>9. Changes</h2>
-<p>If we change what the app collects we will update this page and the date above. <mark class="ph">[OWNER: how you will tell people about material changes]</mark></p>
+<p>If we change what the app collects we will update this page and the date above.</p>
 
-<p class="muted">See also: <a href="terms.html">Terms of use</a>. Operator: <mark class="ph">[OPERATOR NAME]</mark>. Contact: <mark class="ph">[CONTACT EMAIL]</mark>.</p>
+<p class="muted">See also: <a href="terms.html">Terms of use</a>. Operator: PinWraith. Contact: <a href="mailto:pinwraithbowling@gmail.com">pinwraithbowling@gmail.com</a>.</p>
 </main>
 </body>
 </html>

@@ -63,13 +63,16 @@ export function isSplit(standing) {
 }
 export function isSplitRaw(standing) {
   const s = new Set(standing.map(Number));
-  if (s.has(1) || s.size < 2) return false;
+  if (s.size < 2) return false;
+  // v140 (Gate 1.2): 1-2-4-10 washout (and lefty mirror 1-3-6-7) IS a split; other head-pin leaves are not.
+  if (s.has(1)) return s.size === 4 && ((s.has(2) && s.has(4) && s.has(10)) || (s.has(3) && s.has(6) && s.has(7)));
+  // v140 (Gate 1.2): 9-10, 8-9-10, adjacent same-row leaves, and 4-3 are NOT splits.
+  if (s.size === 2 && s.has(3) && s.has(4)) return false;
   const down = Object.keys(PIN).map(Number).filter(p => !s.has(p)), st = [...s];
   for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) {
     const [ax, ay] = PIN[st[i]], [bx, by] = PIN[st[j]], lo = Math.min(ax, bx), hi = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
     if (down.some(p => { const [x, y] = PIN[p]; return x > lo && x < hi && y >= y0 && y <= y1; })) return true;
   }
-  for (const p of down) { const [x, y] = PIN[p]; const back = Object.keys(PIN).map(Number).filter(q => PIN[q][1] === y + 1 && Math.abs(PIN[q][0] - x) === 1); if (back.length === 2 && back.every(q => s.has(q))) return true; }
   return false;
 }
 // Play order of one game's quick-log throws: by frame, then ball, then time. An edited frame's replacement shots are written

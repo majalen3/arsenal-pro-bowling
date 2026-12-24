@@ -107,12 +107,13 @@ export function gamesSinceCare(P, own) {
   const canon = b => (owned[b] ? b : byCat[b] || b);
   const ts = [];
   const use = (b, t, n = 1) => { if (b && (keys.has(b) || canon(b) === own.id)) for (let i = 0; i < n; i++) ts.push(t || 0); };
-  for (const g of P.games || []) for (const b of g.balls || []) use(b, g.ts);
-  for (const x of P.scores || []) if (x.ballId) use(x.ballId, x.ts);
-  for (const x of P.gamesLogged || []) if (x.ballId) use(x.ballId, x.ts, x.games | 0);
+  if (isExampleProv(own)) return null;
+  for (const g of P.games || []) if (!isExampleSession(P, g.sessionId)) for (const b of g.balls || []) use(b, g.ts);
+  for (const x of P.scores || []) if (x.ballId && !isExampleProv(x) && !isExampleSession(P, x.sessionId)) use(x.ballId, x.ts);
+  for (const x of P.gamesLogged || []) if (x.ballId && !isExampleProv(x) && !isExampleSession(P, x.sessionId)) use(x.ballId, x.ts, x.games | 0);
   const care = [];
-  for (const s of P.surface || []) if (s.ballId && keys.has(s.ballId)) care.push(s.ts || 0);
-  for (const s of P.service || []) if (s.ballId && keys.has(s.ballId)) care.push(s.ts || 0);
+  for (const s of P.surface || []) if (s.ballId && !isExampleProv(s) && keys.has(s.ballId)) care.push(s.ts || 0);
+  for (const s of P.service || []) if (s.ballId && !isExampleProv(s) && keys.has(s.ballId)) care.push(s.ts || 0);
   const total = ts.length;
   if (!care.length) {
     if (!total) return null;
