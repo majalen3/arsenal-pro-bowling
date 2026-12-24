@@ -60,7 +60,7 @@ test('C5 empty headings: "Use when" / "Leave in the bag" are not drawn without a
 
 test('C6 phone layout: toasts dock at the top with reserved room; Welcome footer does not stick over content', () => {
   const css = read('css/app.css');
-  assert.match(css, /body\.toast-open\{padding-top:var\(--toast-h, 64px\)\}/);
+  assert.match(css, /body\.toast-open\{padding-top:var\(--toast-h, ?64px\)\}/);
   assert.match(css, /@media \(max-width:899px\)\{#welcomeSearch \.wel-foot\{position:static\}\}/);
   assert.match(read('js/ui.js'), /reserveToastRoom\(host\)/);
 });

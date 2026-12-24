@@ -550,15 +550,8 @@ noscript p{padding:24px}
   .cmp-body.n2 .table-wrap{margin:0}
   .cmp-body.n2 .mini-lane{height:380px}
 }
-/* v139 (Brief C): on phones a toast docks at the top and the page makes room for it (body.toast-open padding),
-   so it never sits over the Welcome search, the Bowl pin deck / Hit buttons, Bag buttons or summary rows. */
-@media (max-width:899px){
-  #toast,body[data-tab=none] #toast,body:has(.bag-dock) #toast,body:has(.tg-dock) #toast,body:has(.tray) #toast,body:has(.wel-foot) #toast,body[data-tab=lane] #toast{top:calc(var(--sat) + 8px);bottom:auto}
-  body.toast-open{padding-top:var(--toast-h, 64px)}
-  body.toast-open .appbar{top:var(--toast-h, 64px)}
-}
-/* lane (phone): toasts sit under the app bar so they never cover the miss buttons right after a save/miss */
-@media (max-width:899px){body[data-tab=lane] #toast{top:calc(var(--sat) + 64px);bottom:auto}}
+/* lane (phone): toasts under the app bar; v139 phone toasts dock top */
+@media (max-width:899px){#toast#toast#toast{top:calc(var(--sat) + 8px);bottom:auto}body[data-tab=lane] #toast#toast#toast{top:calc(var(--sat) + 64px)}body.toast-open{padding-top:var(--toast-h,64px)}body.toast-open .appbar{top:var(--toast-h,64px)}}
 @media (min-width:900px){body[data-tab=lane] #toast{top:12px;bottom:auto}}
 .toast-act{min-height:44px}
 /* cycle 5: pin-action caption link (44px target without breaking the line) */
@@ -907,7 +900,6 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 /* Phase1 search-first onboarding: reachable confirmation, no overflow at360px/large text. */
 #welcomeSearch .wel-foot{position:sticky;bottom:0;z-index:3;background:var(--bg);display:flex;flex-direction:column;align-items:stretch;padding:12px 0 calc(12px + var(--sab));margin-top:16px}
 #welcomeSearch .wel-foot p{margin:0}
-/* v139 (Brief C): on phones the Welcome footer (count + Review selections) sits in the page flow instead of sticking over the search, hand question and ball list. */
 @media (max-width:899px){#welcomeSearch .wel-foot{position:static}}
 #welcomeSearch .brow-main{width:100%;flex:none;min-height:60px}
 #welcomeSearch .brow-text{overflow-wrap:anywhere}
@@ -1202,7 +1194,7 @@ html[data-brand=wraith][data-theme=dark]{
 /* v125 BA-26: Sport pattern search inside Lane conditions */
 .sport-pick{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s2) 0}.sport-pick .prow{width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;cursor:pointer;min-height:var(--tap)}.sport-pick .plist{padding:0;max-height:46vh;overflow:auto}
 
-/* v126 (BA-29) private trophy case on My Bowler Card. Brand tokens only; no gold (gold stays for strikes/records and one primary action), no inline styles, no blur, no hover lift. */
+/* v126 trophy case */
 .pw-case>summary .pw-count{margin-left:auto;font-weight:600;color:var(--text-2)}
 .pw-private{margin:var(--s2) 0}
 .pw-rate{margin:var(--s2) 0;color:var(--text-2)}
@@ -1226,8 +1218,7 @@ html[data-brand=wraith][data-theme=dark]{
 .pw-bar::-webkit-progress-value{background:var(--accent);border-radius:99px}
 .pw-bar::-moz-progress-bar{background:var(--accent);border-radius:99px}
 
-/* v127 (BA-30) post-night recap inside the "Night saved" card (after End night only). Brand tokens only; one hero number; no gold
-   (a new personal best is a record, shown with the record accent), no inline styles, no blur, no hover lift, no animation. */
+/* v127 post-night recap */
 .rc-body{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
 .rc-body p{margin:0}
 .rc-hero{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -1238,8 +1229,7 @@ html[data-brand=wraith][data-theme=dark]{
 .rc-avg,.rc-hi,.rc-badge{color:var(--text-2)}
 .rc-next{color:var(--text);padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2)}
 
-/* v128 Part B Phase 1: Alley mode (Me > Appearance, <html data-alley="1">). Bigger scoring and main targets (56 px), stronger borders from existing tokens.
-   Brand tokens only; no inline styles, no hardcoded colours, no blur, no hover lift. Off by default, so the normal look is unchanged. */
+/* v128 Alley mode */
 html[data-alley="1"] .ql-pad .btn,html[data-alley="1"] .ql-btns .btn,html[data-alley="1"] #qlEnd,html[data-alley="1"] #qlNext,html[data-alley="1"] #qlBall,html[data-alley="1"] #tnLeave,html[data-alley="1"] #tnStartBowl,html[data-alley="1"] .ql-ballpick .btn{min-height:56px}
 html[data-alley="1"] .ql-pad .seg-opt,html[data-alley="1"] .ql-hit .seg-opt{min-height:56px}
 html[data-alley="1"] .pins{max-width:264px;gap:6px}
