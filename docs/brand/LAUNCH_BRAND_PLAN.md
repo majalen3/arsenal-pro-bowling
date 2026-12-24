@@ -7,8 +7,8 @@ Draft, 29 November 2026 (America/Chicago). Nothing here is posted or submitted t
 | Field | Copy |
 |---|---|
 | Title | **PinWraith** |
-| Subtitle | **Nothing Unfinished.** |
-| Short description | **Nothing Unfinished. Free. Works offline.** |
+| Subtitle | **No Frames Unfinished.** |
+| Short description | **No Frames Unfinished. Free. Works offline.** |
 
 Long description (draft, for when a store asks for one; not shipped in the app):
 

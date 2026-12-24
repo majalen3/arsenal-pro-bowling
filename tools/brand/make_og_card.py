@@ -19,7 +19,7 @@ mask = Image.new('L', icon.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 
 icon.putalpha(Image.composite(icon.getchannel('A'), Image.new('L', icon.size, 0), mask))
 im.paste(icon, (84, 80), icon)
 d.text((280, 92), 'PinWraith', font=font(84, 'Bold'), fill=TEXT)
-d.text((282, 196), 'Quiet approaches. Known angles.', font=font(40, 'Medium'), fill=ACCENT)
+d.text((282, 196), 'Predicted approaches. Known breakpoints.', font=font(40, 'Medium'), fill=ACCENT)
 d.line((84, 290, W - 84, 290), fill=LINE, width=3)
 items = [
     ('709 sourced oil patterns', 'The pattern library, with length, volume and ratio where published.'),

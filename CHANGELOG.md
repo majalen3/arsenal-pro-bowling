@@ -1,12 +1,19 @@
 # Changelog
 
-## Truth in numbers (Owner Brief A) — 2026-12-19 America/New_York; offline build v137
+## Truth in numbers (Owner Brief A) — 2026-12-19 America/New_York; offline build v138 (v137 is Brief D brand lines, merged 2026-12-22)
 - **Step 0 verified:** On a truly fresh profile (clean storage, first run), neither the example arsenal nor any sample night seeds automatically; the Example arsenal loads only on opt-in (`#loadStarter`, 10 balls + 2 bags, 0 nights).
 - **True first-ball denominator:** `throwStats` and `byBall` in `js/cc/card.js` now count first-ball strikes and first-ball average pins strictly on true first balls (`roll === 1`, 10 per complete game — frames 1–9 roll 1 plus frame 10 roll 1), fixing both the Bowler Card and in-game / post-night recap lines. 10th-frame extra balls still count toward score and `totalStrikes` (trophies and CSV `strikes` column), never toward first-ball stats. Verified with the 7-game golden test (41 of 70 = 58.6% vs 45 of 80 = 56.3% under the old denominator).
 - **One rule for example data, everywhere:** `sessionsOf(P)` excludes example-provenance sessions, shots, scores, aggregates, and measurements by default (`isExampleSession` / `isExampleProv`, WeakMap-cached so 1,000-game Bowler Card stays ~67 ms). `bowlerCard`, `nightRecap`, `recapOf`, `compare`, `pwStats` (trophies — also excluding example balls and example-only bags from `bagsPacked`), `seasonLeagueGames`, `lastGames`, and `armory` (`records`, `starterBadges`) now all share the same exclusion rule. `project.js` now preserves `prov` on `game.logged` and `bag.saved`.
 - **Example badges follow the present:** Bag (`#/bag`) and Tonight (`#/tonight`) show the `Example` badge on "Tonight's bag" iff at least one example ball is currently in the bag (`bagHasExample`), clearing immediately when the last example ball is swapped out. Closed the remaining badge gaps on Armory pedestals (including Retired / Old Friends balls), ball detail (`#/ball/:id`), Bag ladder, Tonight start-ball pick, Log book Latest night, and example nights in Log book (`#/results`) and single-night view (`#/session/:id`).
 - **Budget:** JS 1,335,000 -> 1,338,000 B (measured 1,335,252 B); CSS 110,683 / 111,500 B; modules 130/130; precache 139/139.
-- Cache `arsenal-pro-v137` / BUILD `v137`.
+- Cache `arsenal-pro-v138` / BUILD `v138` (bumped from v137 because Brief D already shipped v137).
+
+## Brand lines (Brief D) — 2026-12-22 America/Chicago; offline build v137
+- **Tagline (`SLOGAN`):** "Predicted approaches. Known breakpoints." replaces "Quiet approaches. Known angles." in `js/ui.js` and every surface the constant feeds (share sheet, Me › About, welcome header, kit card, iOS splash), plus the static copies that cannot import it: `index.html` and `about.html` meta / OG / Twitter titles and image alt, the manifest description, and the README.
+- **Signature (`SHORT_LINE`):** "No Frames Unfinished." replaces "Nothing Unfinished." in the same surfaces, and in the press kit, brand guide, launch brand plan and the league-night card.
+- **OG card:** `tools/brand/make_og_card.py` now draws the new tagline. The generated `icons/og-card.png` and the brand lockup SVGs still carry the old lines baked in until the owner-supplied rebuilt artwork lands; they are flagged, not redrawn.
+- **Bowler Card wording:** the thin-data headline no longer tells a bowler with a game under way to score a game ("Strikes and spares appear here when you finish a game."), and the Leaves empty state says the same ("Finish a game with pin leaves in Tonight…").
+- No scoring, data or layout change. Cache `arsenal-pro-v137` / BUILD `v137`.
 
 ## Leave Analytics (Phase B keystone) — 2026-12-19 America/New_York; offline build v136
 - **My Bowler Card** (`#/card`): new **Leaves** section computed entirely on-device from the existing event log (no new data entry, no server).
