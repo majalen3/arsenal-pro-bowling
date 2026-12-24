@@ -1,6 +1,7 @@
 // My Bowler Card (BC). Leads with one takeaway + next drill, then ≤6 headline figures league bowlers check
 // (average, single-pin spares, first-ball average, carry, strikes, speed·revs). Everything else is behind a tap.
 // Numbers come from js/cc/card.js with source, n and dates; measured values replace typed ones only after you confirm.
+import { formatPapText } from '../cc/drillcard.js';   // v139 Brief C
 import { h, toast, confirmSheet, APP_NAME } from '../ui.js';
 import { ready, proj, addMany } from '../hub.js';
 import { on, profile, lsSet, LS, emit, deviceId, prefs, setPrefs } from '../store.js';
@@ -86,7 +87,7 @@ export async function render() {
     if (c.style) { rel.push(h('p', { id: 'bcStyle', text: `${c.style.k[0].toUpperCase() + c.style.k.slice(1)} rev range (${c.style.from} ${Math.round((c.rev.measured || c.rev.typed).v)} rpm)${c.style.note ? ', ' + c.style.note : ''}${c.match ? '; ' + MATCH[c.match.k] + ` (balanced at this speed: ${c.match.lo}\u2013${c.match.hi} rpm)` : ''}.` }),
       h('p', { class: 'muted small', text: `${C.SRC.style.label} (${C.SRC.style.how}). ${C.SRC.usbcStyle.label}. ${c.match ? C.SRC.match.label + ' (' + C.SRC.match.how + ').' : ''} No style is better than another.` }));
       if (c.rev.measured && c.rev.measured.enough && c.style.typed !== c.style.k && c.style.typed !== 'two') rel.push(h('button', { class: 'btn sm', 'data-use': 'style', onclick: () => useMeasured('style', c.style.k, P) }, `Use ${c.style.k}`)); }
-    const tr = c.release; const trk = [['Tilt', tr.tilt], ['Rotation', tr.rotation], ['PAP', tr.pap]].filter(([, v]) => v);
+    const tr = c.release; const trk = [['Tilt', tr.tilt], ['Rotation', tr.rotation], ['PAP', tr.pap && { ...tr.pap, v: formatPapText(tr.pap.v) }]].filter(([, v]) => v);
     if (trk.length) rel.push(h('dl', { class: 'kv' }, ...trk.flatMap(([k, v]) => row(k, `${v.v}${v.unit === '°' ? '\u00b0' : ' ' + (v.unit || '')}`, 'you reported'))));
     else rel.push(h('p', { class: 'muted small', text: 'Tilt, rotation and PAP: type them in Me \u203a Bowler profile. LaneTrax does not measure them.' }));
     const cons = c.consistency, lvRow = (k, x, what) => x ? row(k, `Level ${x.level} of 5`, `${what} ${x.v} ${x.unit} \u00b7 ${x.n} shots \u00b7 ${x.date}`) : [];

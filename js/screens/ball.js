@@ -21,6 +21,7 @@ import * as KP from '../cc/keep.js';
 import * as ARM from '../cc/armory.js';
 import * as ST from '../cc/status.js';
 import { loadNotes } from '../cc/nightsheet.js';
+const hasText = v => v != null && String(v).trim() !== '';   // v139 Brief C
 export function backBar(title, fallback) {
   return h('header', { class:'appbar' }, h('button', { class:'icon-btn', 'aria-label':'Back', html:icon('back'), onclick:() => back(fallback) }), h('h1', { class:'title', text:title }));
 }
@@ -51,8 +52,8 @@ export async function render({ params }) {
         own ? null : (b.role ? h('p', { class:'hero-role', text:b.role }) : null))),
     h('div', { class:'card', id:'ballUse' },
       oilFit ? h('p', { class:'oil-fit', text:'Fits ' + oilFit }) : null,
-      h('div', { class:'use-when tone-good' }, withHelp(h('h3', { text:'Use when' }), 'ap-use-when', 'Use when'), h('p', { text:b.when })),
-      h('div', { class:'leave-bag tone-warn' }, withHelp(h('h3', { text:'Leave in the bag' }), 'ap-use-when', 'Leave in the bag'), h('p', { text:b.whenNot })),
+      hasText(b.when) ? h('div', { class:'use-when tone-good' }, withHelp(h('h3', { text:'Use when' }), 'ap-use-when', 'Use when'), h('p', { text:b.when })) : null,   // v139 Brief C: no heading without a body
+      hasText(b.whenNot) ? h('div', { class:'leave-bag tone-warn' }, withHelp(h('h3', { text:'Leave in the bag' }), 'ap-use-when', 'Leave in the bag'), h('p', { text:b.whenNot })) : null,
       h('div', { class:'stack', id:'ballGoLine' },
         onLane ? h('span', { class:'pill gold', text:'Strike line' }) : h('button', { class:'btn primary block', id:'putOnLane', onclick:() => { setBall(b); go('#/lane?ball=' + encodeURIComponent(b.ownedId || b.id)); } }, 'Strike line'),
         onLane ? null : h('a', { class:'btn ghost block', id:'cmpOnLane', href:`#/compare?ids=${app.ball.id},${b.id}` }, h('span', { html:icon('compare') }), `Compare with ${app.ball.name}`),
@@ -65,7 +66,7 @@ export async function render({ params }) {
     own ? h('div', { class:'card', id:'ballOwnData' },
       h('h2', { class:'card-title', text:'Your data' }),
       keepToggle(P, own, b),
-      (function () { const rec = ARM.records(P)[own.id]; return h('p', { class:'small', id:'ballFactGames', text: rec ? `${rec.games} games logged${rec.best != null ? ` \u00b7 best ${rec.best}` : ''}` : 'No games logged yet' }); })(),
+      (function () { const rec = ARM.records(P)[own.id]; return h('p', { class:'small', id:'ballFactGames', text: rec ? `${rec.games} game${rec.games === 1 ? '' : 's'} logged${rec.best != null ? ` \u00b7 best ${rec.best}` : ''}` : 'No games logged yet' }); })(),
       adjNotes.length ? h('div', { class:'adj-notes' }, h('h3', { class:'card-title', text:'Adjustment notes' }), ...adjNotes.slice(-6).map(n => h('p', { class:'small', text:n.text }))) : null,
       instanceEditor(own),
       h('div', { class:'row between gap', id:'ballDrill' }, h('span', { class:'small' + (own.drill ? '' : ' muted'), id:'ballDrillSum', text: own.drill ? 'Drill card: ' + drillSummary(own.drill) : 'No drill card saved.' }),

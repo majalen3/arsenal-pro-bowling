@@ -11,7 +11,7 @@ import { catOf, ballFor, ballKey } from '../cc/cats.js';
 import { createLane } from '../lane.js';
 import { createDeck, describe } from '../deck.js';
 import { HOUSE_ASSUMED, rule31 } from '../cc/rank.js';
-import { lineFor, keptLine, keepLine } from '../cc/line.js';
+import { lineFor, keptLine, keepLine, standOf } from '../cc/line.js';
 import { openNight } from '../cc/night.js';
 import { arrowsBoard } from '../cc/geom.js';
 import * as T from '../cc/target.js';
@@ -81,6 +81,14 @@ export async function render({ query } = {}) {
   let foundAt = null;
   const showRecheck = () => { findBtn.hidden = !(foundAt && (foundAt.ball !== ballKey(cat) || foundAt.ft !== ft || foundAt.feet !== t.feet || foundAt.eyes !== t.eyes)); };
   const findBtn = h('button', { class: 'btn ghost sm', id: 'tgFind', type: 'button', html: icon('target') + '<span>Re-check</span>', hidden: true, onclick: () => runFind(true) });
+  // v139 (Brief C): one voice. This check searches from the model line, so when the bowler kept their own line and it differs,
+  // say which line Tonight and the Strike line show, and why this recommendation can differ. tgFindLine itself is unchanged.
+  function keptNote(st0, w) {
+    if (!st0 || !st0.kept) return null;
+    const ks = standOf(st0.feet).feet, ka = fmtHalf(st0.target);
+    if (String(ks) === String(w.feet) && ka === fmtHalf(w.eye)) return null;
+    return h('p', { class: 'small', id: 'tgKeptNote', text: `Your saved line is stand ${ks}, aim ${ka}, and Tonight and the Strike line show it. This model check searches from the model's own starting line, so its recommendation can differ from the line you set.` });
+  }
   function runFind(apply) {
     if (!specOK(cat)) { const miss = []; if (cat.rg == null) miss.push('RG'); if (cat.diff == null) miss.push('differential');
       const why = miss.length ? `${cat.name}: ${miss.join(' and ')} ${miss.length === 1 ? 'isn\u2019t' : 'aren\u2019t'} published, so there\u2019s no model line to search.` : `${cat.name}: a published spec is missing, so there\u2019s no model line to search.`;
@@ -95,6 +103,7 @@ export async function render({ query } = {}) {
       const sp = relSrc('speed'), rv = relSrc('rev'), S2 = res.spread;
       findOut.replaceChildren(h('div', { class: 'card tg-find', id: 'tgFindCard' },
         h('p', { class: 'coach', id: 'tgFindLine', text: `Your strike line: stand ${w.feet}, aim ${fmtHalf(w.eye)}` }),
+        keptNote(st0, w),
         h('p', { class: 'small', id: 'tgFindWhy', text: w.why }),
         h('p', { class: 'muted small', id: 'tgFindLimit', text: T.bookLineFor((profile() || {}).style || b.style) }),
         h('div', { class: 'row', hidden: true }, h('button', { class: 'btn primary', id: 'tgFindApply', onclick: use(res.best, w.feet, w.eye, 'Strike line') }, `Use stand ${w.feet}, aim ${fmtHalf(w.eye)}`)),

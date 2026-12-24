@@ -14,7 +14,7 @@ export function parseFrac(s) {
   const sm = t.match(/^([+-])\s*/); if (sm) { sign = sm[1] === '-' ? -1 : 1; t = t.slice(sm[0].length); }
   let v = null, m;
   if ((m = t.match(/^(\d+)\s+(\d+)\/(\d+)$/))) { if (+m[3]) v = +m[1] + +m[2] / +m[3]; }
-  else if ((m = t.match(/^(\d+)\/(\d+)$/))) { if (+m[2]) v = +m[1] / +m[2]; }
+  else if ((m = t.match(/^(\d+)\/(\d+)$/))) { const fixed = repairGlued(t); if (fixed) { t = fixed; const mm = t.match(/^(\d+)\s+(\d+)\/(\d+)$/); v = +mm[1] + +mm[2] / +mm[3]; } else if (+m[2]) v = +m[1] / +m[2]; }
   else if ((m = t.match(/^(\d*\.\d+|\d+(?:\.\d+)?)$/))) v = +m[1];
   if (v == null || !Number.isFinite(v)) return null;
   return { v: Math.round(sign * v * 1e6) / 1e6, txt: (sign < 0 ? '-' : sm && sm[1] === '+' ? '+' : '') + t + (plus ? '+' : ''), plus };
@@ -45,7 +45,7 @@ const in8 = v => { const n = Math.round(Math.abs(v) * 64); if (!n) return '0'; c
 export function papCompare(profileText, card) {
   const a = papFromText(profileText);
   if (!card) return null;
-  if (!a) return { same: false, lines: [`This card: ${papText(card)}.`, profileText ? `Your profile PAP ("${profileText}") is not in a form the app can compare.` : 'No PAP saved on Me yet.'] };
+  if (!a) return { same: false, lines: [`This card: ${papText(card)}.`, profileText ? `Your profile PAP ("${formatPapText(profileText)}") is not in a form the app can compare.` : 'No PAP saved on Me yet.'] };
   const dO = card.over - a.over, dU = card.up - a.up;
   const same = Math.abs(dO) < 1 / 128 && Math.abs(dU) < 1 / 128;
   return { same, dOver: dO, dUp: dU, lines: [`Your profile: ${papText(a)}. This card: ${papText(card)}.`,
@@ -101,6 +101,18 @@ export function repairMixed(t) {
   const m = String(t).match(/^([+-]?)(\d{2,3})\/(\d+)(\+?)$/); if (!m || !DEN.has(+m[3]) || +m[2] < +m[3]) return null;
   for (let i = 1; i < m[2].length; i++) { const w = m[2].slice(0, i), n = m[2].slice(i); if (n[0] !== '0' && +n < +m[3]) return `${m[1]}${w} ${n}/${m[3]}${m[4]}`; }
   return null;
+}
+// v139 (Brief C): "51/2" is a mixed number whose space was lost ("5 1/2"). A glued mixed number is never a real
+// fraction here: split it when the result is a proper fraction over an inch denominator (2, 4, 8, 16, 32, 64).
+export function repairGlued(t) {
+  const m = String(t == null ? '' : t).trim().match(/^([+-]?)(\d{2,3})\/(\d+)(\+?)$/); if (!m || !DEN.has(+m[3]) || +m[2] < +m[3]) return null;
+  for (let i = 1; i < m[2].length; i++) { const w = m[2].slice(0, i), n = m[2].slice(i); if (n[0] !== '0' && +n < +m[3]) return `${m[1]}${w} ${n}/${m[3]}${m[4]}`; }
+  return null;
+}
+// Display form of a PAP note: every glued mixed number gets its space back ("51/2 over" -> "5 1/2 over"). Stored text is not changed.
+export function formatPapText(s) {
+  if (s == null) return '';
+  return String(s).replace(/(^|[^\d\/.])(\d{2,3}\/\d+)(?![\d\/])/g, (all, pre, tok) => pre + (repairGlued(tok) || tok));
 }
 // Join "5" "1/8" (same line, close) into one value token; keep a "+" or "-" just before.
 function valueTokens(words) {

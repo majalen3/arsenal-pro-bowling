@@ -66,13 +66,20 @@ export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matc
 
 // ---- toast
 let toastT = null;
+// v139 (Brief C): while a toast shows on a phone, pad the top of the page by the toast's height (see css .toast-open).
+function reserveToastRoom(host) {
+  const b = document.body, on = !!host.querySelector('.toast');
+  if (on) b.style.setProperty('--toast-h', (Math.ceil(host.getBoundingClientRect().height) + 16) + 'px');
+  b.classList.toggle('toast-open', on);
+}
 export function toast(msg, opts={}) {
   const host = $('#toast'); host.innerHTML = '';
   const t = h('div', { class:'toast ' + (opts.kind || '') , role:'status' }, h('span', { class:'toast-msg', text:msg }));
   const acts = opts.actions || (opts.action ? [opts.action] : []);
   for (const a of acts) t.append(h('button', { class:'toast-act', type:'button', onclick:() => { hide(); a.run(); } }, a.label));
   host.append(t); requestAnimationFrame(() => t.classList.add('in'));
-  clearTimeout(toastT); const hide = () => { t.classList.remove('in'); setTimeout(() => t.remove(), 220); };
+  reserveToastRoom(host);   // v139 Brief C: phones dock the toast at the top; the page makes room so it covers nothing
+  clearTimeout(toastT); const hide = () => { t.classList.remove('in'); setTimeout(() => { t.remove(); reserveToastRoom(host); }, 220); };
   toastT = setTimeout(hide, opts.ms || (acts.length ? 8000 : 2600));
 }
 

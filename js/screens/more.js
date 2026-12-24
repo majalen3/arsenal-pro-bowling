@@ -1,3 +1,5 @@
+import { formatPapText } from '../cc/drillcard.js';
+const PL = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;   // v139 Brief C: "1 game", never "1 games"
 import { profile, setProfile, prefs, setPrefs, deviceId, useCode, status, on, rawGet, rawSet, memMode } from '../store.js';
 import { SYNC_LOCAL } from '../cc/protect.js';   // v107 P1-1
 import * as hub from '../hub.js';
@@ -68,7 +70,7 @@ export function render() {
     const legacy = !m.backupDownloadedAt && db.meta.legacySnapshot;
     dataInfo.textContent = (db.backend.kind === 'memory' || memMode ? 'Storage is unavailable: some changes last only until this tab closes. Download a backup now. ' : '') + syncLine(m.sync, unsynced) + (legacy ? ' Your data from the older app version is also kept here until you download a backup file.' : '');
     lastBk.textContent = PR.lastBackupText(PR.lastBackupAt(m));
-    dataCounts.textContent = `On this phone: ${Object.keys(P.owned).length} balls, ${P.games.length} games, ${P.aggregates.length} LaneTrax reports (${db.events().length} saved changes).`;
+    dataCounts.textContent = `On this phone: ${PL(Object.keys(P.owned).length, 'ball')}, ${PL(P.games.length, 'game')}, ${PL(P.aggregates.length, 'LaneTrax report')} (${PL(db.events().length, 'saved change')}).`;
   }
   // Server sync of the event log (D3). The quota message comes from the server; the phone keeps everything regardless.
   function syncLine(st, unsynced) {
@@ -128,7 +130,7 @@ export function render() {
         h('form', { role:'search', id:'meSearchForm', onsubmit:e => { e.preventDefault(); const q = lq.value.trim(); go('#/glossary' + (q ? '?q=' + encodeURIComponent(q) : '')); } }, lq),
         h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/learn', id:'meLearnLink' }, 'Learn'), h('a', { class:'btn ghost', href:'#/glossary', id:'meGlossary' }, 'Glossary'), h('a', { class:'btn ghost', href:'#/learn/patterns', id:'mePatterns' }, 'Oil patterns'))),
       h('div', { class:'card' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Bowler profile' }), h('button', { class:'btn sm ghost', id:'editProfile', onclick:editProfile }, h('span', { html:icon('edit') }), 'Edit')),
-        pr ? h('p', { text:`${HAND.handOfProfile(pr) ? HAND.HAND_LABEL[HAND.handOfProfile(pr)] : 'Hand not set'}, ${pr.style === 'two' ? 'two-hander' : (pr.style || 'style not set')}, ${pr.speed != null && pr.speed !== '' ? (+pr.speed).toFixed(1) + ' mph' : 'speed not set'}, ${pr.rev != null && pr.rev !== '' ? pr.rev + ' rpm' : 'revs not set'}${pr.pap ? ', PAP ' + pr.pap : ''}${pr.tilt ? ', tilt ' + pr.tilt : ''}.` }) : h('p', { class:'muted', text:`Not set. The lane uses mid-range starting values (${S.speed} mph, ${S.rev} rpm) until you enter yours.` }),
+        pr ? h('p', { text:`${HAND.handOfProfile(pr) ? HAND.HAND_LABEL[HAND.handOfProfile(pr)] : 'Hand not set'}, ${pr.style === 'two' ? 'two-hander' : (pr.style || 'style not set')}, ${pr.speed != null && pr.speed !== '' ? (+pr.speed).toFixed(1) + ' mph' : 'speed not set'}, ${pr.rev != null && pr.rev !== '' ? pr.rev + ' rpm' : 'revs not set'}${pr.pap ? ', PAP ' + formatPapText(pr.pap) : ''}${pr.tilt ? ', tilt ' + pr.tilt : ''}.` }) : h('p', { class:'muted', text:`Not set. The lane uses mid-range starting values (${S.speed} mph, ${S.rev} rpm) until you enter yours.` }),
         h('div', { class:'row between' }, h('span', { text:`Owned arsenal: ${hub.db ? Object.keys(hub.db.projection().owned).length : 0} physical balls` }), h('button', { class:'btn sm ghost', id:'editBag', onclick:editBag }, hub.db?.meta.ownershipReview?.needed ? 'Review older bag' : 'Add balls')),
         h('div', { class:'row between' }, h('span', { class:'small muted', text:'PAP from your drill card' }), h('a', { class:'btn sm ghost', id:'meDrillScan', href:'#/me/drill-card' }, 'Scan a drill card')),
         rubyProfileBlock()),

@@ -1,3 +1,5 @@
+import * as HAND from '../cc/hand.js';
+import { formatPapText } from '../cc/drillcard.js';   // v139 Brief C
 import { balls } from '../data.js';
 import { S, RANGES } from '../engine.js';
 import { profile, setOwnedMirror, setPrefs } from '../store.js';
@@ -17,7 +19,7 @@ export function profileForm(p, onChange) {
     style: h('div', { class:'fld' }, h('span', { class:'label', text:'Style' }), segmented('Style', STYLES, p.style, v => set('style', v), 'wide')),
     speed: unknownStepper('speed', p, set, { id:'pSpeed', label:'Ball speed', unit:'mph', min:RANGES.speed[0], max:RANGES.speed[1], step:RANGES.speed[2], value:p.speed, fmt:v => (+v).toFixed(1), onChange:v => set('speed', v), hint:'Typical league bowler: 15\u201317 mph' }),
     rev: revField(p, set, bad),
-    pap: h('label', { class:'fld' }, h('span', { class:'label', text:'PAP (optional note)' }), h('input', { id:'pPap', value:p.pap || '', placeholder:'e.g. 4 3/4 \u00d7 1/2 up', autocomplete:'off', oninput:e => set('pap', e.target.value.slice(0, 40)) }),
+    pap: h('label', { class:'fld' }, h('span', { class:'label', text:'PAP (optional note)' }), h('input', { id:'pPap', value:p.pap ? formatPapText(p.pap) : '', placeholder:'e.g. 4 3/4 \u00d7 1/2 up', autocomplete:'off', oninput:e => set('pap', e.target.value.slice(0, 40)), onchange:e => { const f = formatPapText(e.target.value.slice(0, 40)); if (f !== e.target.value) { e.target.value = f; set('pap', f); } } }),
       h('span', { class:'small muted', id:'pPapHint', text:'Saved as a note for you and your pro shop. The lane model does not use it.' })),
     tilt: tiltField(p, set, bad),
     invalid: () => Object.values(bad).find(Boolean) || null,
@@ -65,9 +67,15 @@ export async function render({ query } = {}) {
   const result = h('div', { class:'blist', id:'welResults', 'aria-live':'polite' }), chosen = h('div', { class:'stack', id:'welChosen' });
   const q = h('input', { type:'search', class:'search', id:'welSearch', placeholder:'Brand or ball name', 'aria-label':'Brand or ball name', autocomplete:'off' });
   const brand = h('select', { id:'welBrand', 'aria-label':'Filter catalog by brand' }, h('option', { value:'', text:'All brands' }), ...[...new Set(A.catalog().map(e => e.brand))].sort().map(b => h('option', { value:b, text:b })));
+  // v139 (Brief C): handedness is asked once, here in first-run setup, never preselected. Leaving setup marks it asked,
+  // so the later screens do not ask again; an unanswered hand stays unset ("Hand not set") and can be set in Me.
+  const handNow = HAND.handOfProfile(profile());
+  const handPick = h('div', { class:'fld', id:'welHand' }, h('span', { class:'label', text:'Which hand do you bowl with?' }),
+    segmented('Bowling hand', [['right', 'Right-handed'], ['left', 'Left-handed']], handNow, v => HAND.setHand(v), 'wide'),
+    h('span', { class:'small muted', text:'Strike line and spare moves follow it. You can change it any time in Me.' }));
   const next = h('button', { class:'btn primary block', id:'welNext', onclick:() => { if (reviewing) save(); else { reviewing = true; draw(); } } });
   const body = h('div', { class:'wel-body' }), count = h('p', { class:'small', id:'welCount', role:'status' });
-  const finish = (skip = false) => { setPrefs({ onboarded:true }); go('#/bag', { replace:true }); };   // PRODUCT_SPINE: land on the front door, tonight's bag
+  const finish = (skip = false) => { setPrefs({ onboarded:true, handAsked:true }); go('#/bag', { replace:true }); };   // PRODUCT_SPINE: land on the front door, tonight's bag
   const addDraft = (e, near = false) => { const id = 'own-' + uuid(), base = `${e.brand} ${e.name}`.trim(), same = draft.filter(d => d.entry.id === e.id).length;
     const row = { id, entry:e, name:same ? `${base} #${same + 1}` : base, copyOf:same ? e.id : null, weight:null };
     if (near && same) { let at = -1; draft.forEach((d, i) => { if (d.entry.id === e.id) at = i; }); draft.splice(at + 1, 0, row); } else draft.push(row); return row; };
@@ -150,7 +158,7 @@ export async function render({ query } = {}) {
   const words = h('div', { class:'wel-words' }, h('span', { class:'brand', text: APP_NAME }));
   const tagRow = h('div', { class:'stack', id:'welTagRow' }, h('span', { class:'wel-slogan', id:'welSubtitle', text: SLOGAN }), h('span', { class:'wel-slogan muted small', text: SHORT_LINE }));
   const ident = h('div', { class:'wel-id', id:'welIdent' }, mark, words);
-  const el = h('section', { class:'screen welcome', id:'welcomeSearch' }, h('header', { class:'wel-top' }, ident, h('button', { class:'btn ghost sm', id:'welSkip', onclick:() => finish(true) }, reviewLegacy ? 'Keep older view' : 'Skip for now')), tagRow, body, h('footer', { class:'wel-foot' }, count, next));
+  const el = h('section', { class:'screen welcome', id:'welcomeSearch' }, h('header', { class:'wel-top' }, ident, h('button', { class:'btn ghost sm', id:'welSkip', onclick:() => finish(true) }, reviewLegacy ? 'Keep older view' : 'Skip for now')), tagRow, reviewLegacy ? null : handPick, body, h('footer', { class:'wel-foot' }, count, next));
 
   return { el, title:'Add your balls' };
 }

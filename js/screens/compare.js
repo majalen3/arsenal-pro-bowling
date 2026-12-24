@@ -50,6 +50,7 @@ export function render({ query }) {
   const table = h('table', { class:'cmp-table' }, h('caption', { class:'sr-only', text:'Ball comparison' }),
     h('thead', {}, h('tr', {}, h('th', { scope:'col' }, h('span', { class:'sr-only', text:'Spec' })), ...ps.map(b => h('th', { scope:'col', text:b.name })))),
     h('tbody', {}, ...rows.map(([k, fn, score]) => { const vals = ps.map((b, i) => fn(b, i)); const sc = score ? ps.map((b, i) => score(b, i)) : null; const min = sc ? Math.min(...sc) : null; const diff = new Set(vals).size > 1;
+      if (['Use when', 'Leave in bag'].includes(k) && vals.every(v => v == null || String(v).trim() === '')) return null;   // v139 Brief C: no heading without a body
       return h('tr', { class:diff ? 'differs' : 'same' }, h('th', { scope:'row' }, k.replace(' · model',''), k.endsWith(' · model') ? h('span', { class:'prov', 'data-prov':'model', text:'model' }) : ['RG','Differential'].includes(k) ? h('span', { class:'prov', 'data-prov':'manufacturer', text:'maker / see ball' }) : null), ...vals.map((v, i) => h('td', { class:sc && sc[i] === min && diff ? 'best' : '' , text:v }))); })));
   // v113: what actually differs, first. Pictures stay pocket-fitted (v73 decision), so the lane-line difference is the same-line numbers.
   const diff = compareDiff(ps, res, { specOK, modelOK, coverKind, callLabel: c => CALL_LABEL[c] });

@@ -73,7 +73,7 @@ export function evidenceText(name, ev) {
   const base = `${name}: ${parts.join(', ') || 'results logged'} over ${ev.sessions} session${ev.sessions === 1 ? '' : 's'} (n=${ev.n || ev.games}${ev.n ? ' first balls' : ' games'})`;
   return base + (ev.topLeave ? `; most left: ${ev.topLeave.leave} (${ev.topLeave.n}×)` : '');
 }
-export const confidenceOf = ev => ev.none ? { key: 'spec', label: 'specs only' } : ev.enough ? { key: 'measured', label: `your results (${ev.games} games)` } : { key: 'estimate', label: `app estimate (${ev.games} of ${MIN_GAMES} games)` };
+export const confidenceOf = ev => ev.none ? { key: 'spec', label: 'specs only' } : ev.enough ? { key: 'measured', label: `your results (${ev.games} game${ev.games === 1 ? '' : 's'})` } : { key: 'estimate', label: `app estimate (${ev.games} of ${MIN_GAMES} games)` };
 // One warning per ball at most: service due first, then overlap.
 function warningFor(item, all, health) {
   const d = dueOf(item.cat, health && health[item.ownedId || item.catalogId], 0);
