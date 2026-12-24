@@ -1,5 +1,11 @@
 # Changelog
 
+## Launch Ready Gate (Loop 2) — 2026-12-24 America/New_York; offline build v141
+
+- **Gate 1 (Log book & Tonight Example badge):** Log book headline, average, game count, and stat tiles now exclude example nights even when no real games exist yet (example nights remain badged `Example` in the list below); Tonight's Start line card passes `ownedId` so example starter balls show the `Example` badge on `#tnPickName` as well as `#tnBag` and `#advList`.
+- **Gate 2 (Clear all data confirm sheet):** fixed `sheet()` options-object invocation in `js/screens/more.js` so the Clear all data confirmation dialog renders its title, warning copy, Cancel button, and `#confirmClearAllData` button cleanly.
+- **Version:** bumped service worker cache to `arsenal-pro-v141` and `BUILD = 'v141'`.
+
 ## Launch Ready Gate (Loop 1) — 2026-12-24 America/New_York; offline build v140
 
 - **Gate 1 (Truth in numbers):** excluded example-tagged balls, nights, and shots from advisor evidence, provenance hit counts, games-since-care, ball health, center visits, and Me › What's saved; fixed `isSplit` in `js/data/scoring.js` (unlocked and re-pinned via `tools/zones/locks.mjs`) so `9-10`, `8-9-10`, and `4-3` are not splits and `1-2-4-10` / `1-3-6-7` washouts are splits, and updated `data/glossary.json`.

@@ -8,8 +8,6 @@ import { FINISHES } from '../engine.js';
 import { ready, proj, db } from '../hub.js';
 import { isExampleNight } from '../data/seed.js';   // v135: Example badge helpers (presentation only)
 import * as C from '../cc/card.js';
-import { toCSV } from '../data/csv.js';
-import { ballName } from './session.js';
 import { helpDot, withHelp } from './help.js';
 import { nightDoneCard } from '../cc/nightdone.js';
 import { SYNC_LOCAL } from '../cc/protect.js';   // v107 P1-1: one sync statement
@@ -97,24 +95,39 @@ export async function render({ query } = {}) {
       const open = (x.games || []).filter(g => !g.complete && g.throws && g.throws.length), rt = open.map(g => { const c = (g.frames || []).map(f => f.cum).filter(v => v != null); return c.length ? c[c.length - 1] : null; }).filter(v => v != null).pop();
       return `In progress \u00b7 ${t.strikes} strike${t.strikes === 1 ? '' : 's'} on ${t.first} first ball${t.first === 1 ? '' : 's'}${rt != null ? ` \u00b7 ${rt}\u00a0so\u00a0far` : ''}`; };
     // IA P2: Results opens on the last night's recap (same headline as the night view), with Fix a frame one tap away.
-    // v137 (Brief A): real nights drive the headline and stat tiles; example nights stay badged and never pollute real comparisons.
+    // v141 (Ready Gate Loop 2): real nights ONLY drive the headline, average, game count, and stat tiles.
+    // Example nights never appear in Log book stats even when no real games exist yet; they stay badged in #nightList below.
     const realList = list.filter(x => !x.example && !isExampleNight(db ? db.events() : [], x.id));
-    const last = realList[0] || list[0], lastEx = !!(last.example || isExampleNight(db ? db.events() : [], last.id)), ls = last.stats || {}, tn = today(), yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, isTonight = last.date === tn;
+    const nightListEl = h('ul', { class:'plain night-list', id:'nightList' }, ...list.map(x => h('li', {}, h('a', { class:'night-row', href:'#/session/' + encodeURIComponent(x.id), 'data-sid':x.id },
+      h('span', { class:'line-text' }, h('span', { class:'line-name', text:fmt(x.date) }), h('span', { class:'line-meta', text:line(x) }), (x.example || isExampleNight(db ? db.events() : [], x.id)) ? h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' }) : null),
+      h('span', { class:'pill', text:x.source === 'Scored in PinWraith' || x.source === 'Scored on Tonight' ? 'Scored' : x.source })))));
+    const rubyCard = list.some(x => x.ruby) ? null : predMeasEmpty('your log book');
+    if (!realList.length) {
+      return [
+        h('div', { class:'card empty-state', id:'lbStat' },
+          h('h2', { class:'card-title', text:'No games logged yet' }),
+          h('p', { class:'muted', text:'Example nights below are for trying the app and never count toward your stats. Score a game to log your first real night.' }),
+          h('a', { class:'btn primary block', id:'lbScore', href:'#/tonight' }, 'Score a game')),
+        ...(rubyCard ? [rubyCard] : []),
+        nightListEl,
+        h('details', { class:'card tn-more', id:'lbMore' },
+          h('summary', { text:'More: Bowler Card, Season Wrapped, CSV' }),
+          h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/card', id:'goCard' }, 'My Bowler Card'), h('a', { class:'btn ghost', href:'#/wrapped', id:'goWrapped2' }, 'Season Wrapped')))
+      ];
+    }
+    const last = realList[0], ls = last.stats || {}, tn = today(), yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, isTonight = last.date === tn;
     const stat = h('div', { class:'lb-stat', id:'lbStat' }, statTile('games', String(ls.games || (ls.ltx ? 1 : 0)), (() => { const one = (ls.games || (ls.ltx ? 1 : 0)) === 1, g = one ? 'game' : 'games'; return isTonight ? `${g} tonight` : last.date === yday() ? `${g} last night` : last.date ? `${g} on ${fmt(last.date)}` : `${g} last time`; })()),
       ls.avg != null ? statTile('avg', String(ls.avg), 'average') : ls.ltx ? statTile('strikes', String(ls.ltx.strikes), 'strikes') : statTile('avg', '\u2014', 'average'));
-    const r = C.recapOf(lastEx ? [last] : realList, last.id, { myAvg: !lastEx && (P.sessions[last.id] || {}).event === 'league' ? (prefs().league || {}).myAvg : null });
+    const r = C.recapOf(realList, last.id, { myAvg: (P.sessions[last.id] || {}).event === 'league' ? (prefs().league || {}).myAvg : null });
     const fixable = last.games.some(g => g.throws && g.throws.length);
-    const lastCard = h('div', { class:'card', id:'resLast' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Latest night' }, lastEx ? h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' }) : null), h('span', { class:'muted small', id:'resLastWhen', text:fmt(last.date) })),
+    const lastCard = h('div', { class:'card', id:'resLast' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Latest night' }), h('span', { class:'muted small', id:'resLastWhen', text:fmt(last.date) })),
       h('p', { class:'bc-headline', id:'resLastHead', text:r ? r.head : line(last) }),
       h('div', { class:'btn-grid' }, h('a', { class:'btn primary', id:'resRecap', href:'#/session/' + encodeURIComponent(last.id) }, 'Full recap \u203a'),
         fixable ? h('a', { class:'btn ghost', id:'resFix', href:'#/session/' + encodeURIComponent(last.id) + '?fix=1' }, 'Fix a frame') : null));
-    const rubyCard = list.some(x => x.ruby) ? null : predMeasEmpty('your log book');
     return [stat, ...(rubyCard ? [rubyCard] : []), lastCard,
-      h('ul', { class:'plain night-list', id:'nightList' }, ...list.map(x => h('li', {}, h('a', { class:'night-row', href:'#/session/' + encodeURIComponent(x.id), 'data-sid':x.id },
-        h('span', { class:'line-text' }, h('span', { class:'line-name', text:fmt(x.date) }), h('span', { class:'line-meta', text:line(x) }), (x.example || isExampleNight(db ? db.events() : [], x.id)) ? h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' }) : null),
-        h('span', { class:'pill', text:x.source === 'Scored in PinWraith' || x.source === 'Scored on Tonight' ? 'Scored' : x.source }))))),
+      nightListEl,
       // GAP (c): every game as a spreadsheet file, made on the phone (toCSV quotes per RFC 4180 and guards formulas).
-      h('button', { class:'btn ghost block', id:'gamesCsv', onclick:() => { const rows = C.gamesRows(P, id => ballName(P, id) || id);
+      h('button', { class:'btn ghost block', id:'gamesCsv', onclick:async () => { const [{ ballName }, { toCSV }] = await Promise.all([import('./session.js'), import('../data/csv.js')]); const rows = C.gamesRows(P, id => ballName(P, id) || id);
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + toCSV(rows)], { type:'text/csv' })); a.download = `pinwraith-games-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         toast(`Saved ${rows.length - 1} game${rows.length === 2 ? '' : 's'} as CSV`); } }, 'Export games (CSV)')].reduce((acc, x, i, arr) => i === arr.length - 1 ? acc.concat([h('details', { class:'card tn-more', id:'lbMore' }, h('summary', { text:'More: Bowler Card, Season Wrapped, CSV' }), h('div', { class:'btn-grid' }, h('a', { class:'btn ghost', href:'#/card', id:'goCard' }, 'My Bowler Card'), h('a', { class:'btn ghost', href:'#/wrapped', id:'goWrapped2' }, 'Season Wrapped')), x)]) : acc.concat([x]), []);
   }

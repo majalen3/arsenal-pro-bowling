@@ -635,7 +635,7 @@ export async function render(o = {}) {
     // P1.1/P1.2: when the saved bag is for this event, Tonight shows exactly that bag (its Bring N); else a fresh suggestion.
     const { mem, mine, bring, a } = adv;
     if (a.none) { card.append(h('p', { class: 'muted', text: a.reason }), h('button', { class: 'btn block', onclick: () => go('#/arsenal') }, 'Open Arsenal \u203a')); return [card]; }
-    card.append(startLine(start && start.name ? start : { name: a.A.name, ml: a.line, catalogId: a.A.catalogId }));
+    card.append(startLine(start && start.name ? start : { id: a.A.ownedId, name: a.A.name, ml: a.line, catalogId: a.A.catalogId }));
     const packed = !!(mine && mine.packedTs);
     // P1.5: the bag itself is its own card under Start bowling (the lanes-first answer stays on top).
     const bagCard = h('div', { class: 'card adv', id: 'tnBag' }, h('h2', { class: 'card-title', id: 'advBagT', text: (() => { const n = Object.values(P.owned || {}).filter(o => ST.statusOf(o) !== 'retired').length; return `Tonight\u2019s bag \u00b7 Bring ${Math.min(bring, n)} of ${n} owned`; })() }, a.rows.some(r => exOwned(r.ownedId)) ? exBadge() : null));   // alpha fix 7: never 'Bring 3 of 2'
