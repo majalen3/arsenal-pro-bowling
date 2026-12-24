@@ -78,13 +78,13 @@ export async function render({ params, query }) {
   const fx = fixState();   // sim2 #4: fix a frame of any game on this night
   // IA P2: Results > "Fix a frame" (?fix=1) opens straight on the frame picker of the night's last scored game.
   let fixFirst = !!(query && query.get('fix'));
-  if (fixFirst) { const P0 = proj(), s0 = P0 && C.sessionsOf(P0).find(x => x.id === id), g0 = s0 && [...s0.games].reverse().find(g => g.throws && g.throws.length);
+  if (fixFirst) { const P0 = proj(), s0 = P0 && C.sessionsOf(P0, { includeExample: true }).find(x => x.id === id), g0 = s0 && [...s0.games].reverse().find(g => g.throws && g.throws.length);
     if (g0) { Object.assign(fx, { game: g0.game, pick: g0.game, f: null, throws: [] }); fx.leave && fx.leave.clear(); fx.foul = false; } else fixFirst = false; }
   function draw() {
-    const P = proj(), list = C.sessionsOf(P), s = list.find(x => x.id === id); body.innerHTML = '';
+    const P = proj(), list = C.sessionsOf(P, { includeExample: true }), s = list.find(x => x.id === id); body.innerHTML = '';
     if (!s) { body.append(emptyState('Session not found', 'It may have been undone. Your nights are listed in the Log book.', { label: 'Open the Log book', run: () => go('#/results') })); return; }
-    const r = C.recapOf(list, id, { myAvg: (P.sessions[id] || {}).event === 'league' ? (prefs().league || {}).myAvg : null }), st = s.stats;   // sim2 #8, same as Tonight's recap
-    body.append(h('p', { class: 'bc-sub muted', id: 'sessWhen', text: `${fmtDate(s.date)} \u00b7 ${s.source}${s.ballId ? ' \u00b7 ' + ballName(P, s.ballId) : ''}` }),
+    const r = C.recapOf(s.example ? [s] : list.filter(x => !x.example), id, { myAvg: !s.example && (P.sessions[id] || {}).event === 'league' ? (prefs().league || {}).myAvg : null }), st = s.stats;   // sim2 #8, same as Tonight's recap
+    body.append(h('p', { class: 'bc-sub muted', id: 'sessWhen', text: `${fmtDate(s.date)} \u00b7 ${s.source}${s.ballId ? ' \u00b7 ' + ballName(P, s.ballId) : ''}` }, s.example ? h('span', { class: 'pill ex-badge', 'data-example': '', text: 'Example' }) : null),
       h('div', { class: 'card bc-head', id: 'sessRecap' }, h('p', { class: 'bc-headline', id: 'sessHead', text: r.head }),
         r.support.length ? h('dl', { class: 'bc-figs' }, ...r.support.map(x => h('div', { class: 'bc-fig', 'data-k': x.k }, h('dt', { text: x.label }), h('dd', { text: x.text })))) : null,
         (() => { const gr = DR.goalResult(P, id, (P.sessions[id] || {}).goal); return gr ? h('p', { class: 'small', id: 'sessGoal', text: 'Your goal: ' + gr.text }) : null; })(),

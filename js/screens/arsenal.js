@@ -33,13 +33,13 @@ export function tile(b, { onCompareToggle, picked }) {
 }
 // Armory (owner brief 2026-10-24): owned balls on lit shelves with gold nameplates; retired balls on the Old Friends shelf (owner, 2026-10-31).
 // One takeaway: what is in your bag. Maintenance and Old Friends sit behind a tap; the full catalog stays below.
-function pedestal(it, why) {
+function pedestal(it, why, P) {
   const c = it.cat, onLane = it.id === app.ball.ownedId;
   const specs = c && c.rg != null ? `RG ${rgTxt(c)} \u00b7 Diff ${diffTxt(c)}` : 'Specs not entered';
   return h('article', { class:'ped' + (onLane ? ' onlane' : ''), 'data-own':it.id },
     h('a', { class:'ped-link', href:`#/ball/${it.id}` },
       h('span', { class:'ped-lit', 'aria-hidden':'true' }, h('span', { class:'ball-orb', style:{ '--c':it.color || 'var(--text-3)' } })),
-      h('span', { class:'plate' }, h('span', { class:'plate-name', text:(it.benchmark ? '\u2605 ' : '') + it.name }),
+      h('span', { class:'plate' }, h('span', { class:'plate-name', text:(it.benchmark ? '\u2605 ' : '') + it.name }), P && isExampleOwned((P.owned || {})[it.id]) ? exBadge() : null,
         it.status !== 'inBag' ? h('span', { class:'plate-role', 'data-status':it.status, text:ST.LABEL[it.status] || it.status }) : it.role ? h('span', { class:'plate-role', text:it.role }) : null, h('span', { class:'plate-spec num sr-only', text:specs }), why && it.status !== 'retired' ? h('span', { class:'plate-why', 'data-why-not':it.id, 'data-why':why.key, text:'Why not: ' + why.text }) : null, onLane ? h('span', { class:'sr-only', text:'on lane' }) : null)),
     it.earned.length || onLane ? h('div', { class:'ped-marks' }, onLane ? h('span', { class:'pill gold', text:'Strike line' }) : null, ...it.earned.map(m => h('span', { class:'pill', 'data-m':m.id, text:m.text }))) : null);
 }
@@ -87,7 +87,7 @@ function armory(P) {
   if (next) UX.count('nextup.view');
   // P1.3: the same "why not" as the ball page and the builder, for any ball not in tonight's bag (status.js).
   const why = it => ST.whyNotFor(P, it.id);
-  const shelf = (items, id, label, extra) => h('div', { class:'shelf', id, role:'list', 'aria-label':label }, ...items.map(it => h('div', { role:'listitem' }, pedestal(it, why(it)))), extra || null);
+  const shelf = (items, id, label, extra) => h('div', { class:'shelf', id, role:'list', 'aria-label':label }, ...items.map(it => h('div', { role:'listitem' }, pedestal(it, why(it), P))), extra || null);
   const empty = h('div', { role:'listitem' }, h('a', { class:'ped ped-empty', id:'armEmpty', href:'#/add-ball' }, h('span', { class:'ped-lit', 'aria-hidden':'true' }, h('span', { class:'ped-slot' })), h('span', { class:'plate' }, h('span', { class:'plate-name', text:'Add ball' }), h('span', { class:'plate-role', text:'Empty pedestal' }))));
   const fold = (id, label, n, body) => h('details', { class:'card arm-fold', id, open:id === 'armBench' && !sh.bag.length }, h('summary', {}, h('span', { text:label }), h('span', { class:'pill', text:String(n) })), body);
   return h('section', { class:'armory', id:'armory', 'aria-labelledby':'armBagH' },

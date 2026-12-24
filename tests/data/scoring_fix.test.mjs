@@ -46,7 +46,7 @@ const night = () => { const out = []; let ts = 1;
 test('byBall: strikes on first balls and spares made, per ball', () => {
   const games = [{ game: 1, throws: night() }];
   const b = byBall(games), big = b.find(x => x.ballId === 'big'), sp = b.find(x => x.ballId === 'spare');
-  assert.equal(big.first, 12); assert.equal(big.strikes, 3); assert.equal(big.spare, 0);
+  assert.equal(big.first, 10); assert.equal(big.strikes, 1); assert.equal(big.spare, 0);
   assert.equal(sp.spare, 9); assert.equal(sp.spareMade, 9); assert.equal(sp.first, 0);
 });
 test('gamesRows: one row per game, formula-looking names neutralised by toCSV', () => {

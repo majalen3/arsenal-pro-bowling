@@ -1054,7 +1054,7 @@ async def j19_tags_regular(j):
         cid = await j.ev("() => import('./js/hub.js').then(async m => { await m.ready(); return Object.keys(m.proj().centers || {})[0] })")
         await j.select('#homeCenter', value=cid); await j.settle(300)
         line = await j.text('#regularLine'); s.check('badge shows at 4' in line and not await j.visible('#regularBadge'), f'3 nights: {line}')
-        await j.ev("async () => { const m = await import('./js/hub.js'); await m.ready(); await m.add('session.created', 'qa-night-4th', { kind: 'tonight', date: '2026-09-24', centerId: 'center-qa-sunset-lanes', ended: true, event: 'league' }); }")
+        await j.ev("async () => { const m = await import('./js/hub.js'); await m.ready(); await m.add('session.created', 'qa-night-4th', { kind: 'tonight', date: new Date(Date.now() - 3*86400e3).toLocaleDateString('en-CA'), centerId: 'center-qa-sunset-lanes', ended: true, event: 'league' }); }")
         await j.page.reload(); await j.settle(500); await j.nav('/me'); await j.settle(400)
         if await j.page.locator('#regularBadge').count():
             s.check(re.search(r'Regular at', await j.text('#regularBadge')), 'Regular at <center> badge')
@@ -1136,13 +1136,13 @@ V114_SEED = """async ([frames, event]) => { const [hb, e] = await Promise.all([i
   await hb.addMany(evs); }"""
 async def j22_model_truth(j):
     await boot(j, 'righty')
-    async with j.step('v114: one complete league game (192) shows in Insights: 1 game, 192 average, strikes 7 of 12, spares 3 of 5') as s:
+    async with j.step('v114: one complete league game (192) shows in Insights: 1 game, 192 average, strikes 5 of 10, spares 3 of 5') as s:
         await j.ev(V114_SEED, [V114_FRAMES, 'league'])
         await j.goto('/arsenal/insights'); await j.page.reload(); await j.wait('#insLast'); await j.settle(600)
         t = await j.text('#insLast')
         s.check('Last 1 game' in t, f'games: "{t[:40]}"')
         s.check('192 average' in t, 'average 192')
-        s.check('7 of 12' in t, 'first-ball strikes 7 of 12')
+        s.check('5 of 10' in t, 'first-ball strikes 5 of 10 (true first balls, v138 Brief A)')
         s.check('3 of 5' in t, 'spares made 3 of 5')
     async with j.step('v114 P1-7: the Optimize pocket % survives navigating away and a reload') as s:
         p = j.page

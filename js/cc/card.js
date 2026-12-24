@@ -4,7 +4,7 @@
 // USBC Rule 319a 21-game minimum (search excerpt). Anything else is labelled "app estimate".
 import { stateOf } from './quicklog.js';
 import { playOrder, isSplit } from '../data/scoring.js';
-import { isExampleProv } from '../data/seed.js';
+import { isExampleProv, isExampleSession } from '../data/seed.js';
 export const SRC = {
   levels: { label: 'LaneTrax Levels table', how: 'fetched', url: 'https://docs.lanetrax.app/ios/pastsessions/past-sessions' },
   style: { label: 'bowling.com ranges: stroker 200–300, tweener 300–400, cranker 400+ rpm', how: 'search excerpt', url: 'https://www.bowling.com/knowledge-hub/bowling-balls/bowler-types/all' },
@@ -58,14 +58,17 @@ export function walk(throws) {
 }
 // ---- per-throw-set stats: strikes, spares (single vs multi), opens, per-leave conversion, pocket
 export function throwStats(games) {
-  let first = 0, firstPins = 0, pocketNS = 0, strikes = 0, single = 0, singleMade = 0, multi = 0, multiMade = 0, frames = 0, opens = 0, tagged = 0, pocket = 0, leftUp = 0;
+  let first = 0, firstPins = 0, pocketNS = 0, strikes = 0, totalStrikes = 0, single = 0, singleMade = 0, multi = 0, multiMade = 0, frames = 0, opens = 0, tagged = 0, pocket = 0, leftUp = 0;
   const byLeave = {};
   for (const g of games) {
     const d = walk(g.throws);
     for (const x of d) {
-      if (x.rack) { first++; firstPins += x.down; if (x.strike) strikes++;
+      if (x.strike) totalStrikes++;
+      // v137 (Brief A): true first balls only (frames 1-9 roll 1 + frame 10 roll 1 = 10 per complete game).
+      // 10th-frame extra balls still count toward score and totalStrikes, never toward first-ball stats.
+      if (x.roll === 1) { first++; firstPins += x.down; if (x.strike) strikes++;
         const m = x.t.miss; if (x.strike || m === 'pocket' || m === 'high' || m === 'light') { tagged++; if (x.strike || m === 'pocket') pocket++; if (!x.strike && m === 'pocket') pocketNS++; } }
-      else if (x.facing.length) {
+      else if (!x.rack && x.facing.length) {
         const k = x.facing.join('-'); const L = byLeave[k] = byLeave[k] || { leave: k, n: 0, made: 0 }; L.n++; if (x.made) L.made++; else leftUp += x.facing.length - (x.t.foul ? 0 : Math.min(x.down, x.facing.length));
         if (x.facing.length === 1) { single++; if (x.made) singleMade++; } else { multi++; if (x.made) multiMade++; }
       }
@@ -74,20 +77,20 @@ export function throwStats(games) {
     for (const f of st.frames) { if (!f.marks.length) continue; const closed = st.done || f.f < st.frame; if (!closed) continue; frames++; if (!f.marks.some(m => m === 'X' || m === '/')) opens++; }
   }
   const spare = single + multi, spareMade = singleMade + multiMade;
-  return { first, strikes, strikePct: pct(strikes, first), firstAvg: first ? r1(firstPins / first) : null, carryN: strikes + pocketNS, carryPct: pocket && tagged > strikes ? pct(strikes, strikes + pocketNS) : null, spare, spareMade, sparePct: pct(spareMade, spare), single, singleMade, singlePct: pct(singleMade, single),
+  return { first, strikes, totalStrikes, strikePct: pct(strikes, first), firstAvg: first ? r1(firstPins / first) : null, carryN: strikes + pocketNS, carryPct: pocket && tagged > strikes ? pct(strikes, strikes + pocketNS) : null, spare, spareMade, sparePct: pct(spareMade, spare), single, singleMade, singlePct: pct(singleMade, single),
     multi, multiMade, multiPct: pct(multiMade, multi), leftUp, frames, opens, openPct: pct(opens, frames), tagged, pocket, pocketPct: pct(pocket, tagged),
     leaves: Object.values(byLeave).sort((a, b) => b.n - a.n || (a.leave < b.leave ? -1 : 1)) };
 }
 // ---- sessions: quick-log/CSV games and LaneTrax aggregates, one row per session id
-export function sessionsOf(P) {
-  const S = {};
+export function sessionsOf(P, { includeExample = false } = {}) {
+  const S = {}, exS = id => isExampleSession(P, id), skip = (item, sid) => !includeExample && (isExampleProv(item) || exS(sid));
   const get = id => (S[id] = S[id] || { id, games: [], scores: [], agg: null, ts: 0, date: null, meta: (P.sessions || {})[id] || {} });
   const byGame = {};
-  for (const s of P.shots || []) if (s.frame != null && s.sessionId) { const k = s.sessionId + '#' + (s.game || 1); (byGame[k] = byGame[k] || { sessionId: s.sessionId, game: s.game || 1, throws: [], balls: new Set(), ts: 0 }); byGame[k].throws.push(s); if (s.ballId) byGame[k].balls.add(s.ballId); byGame[k].ts = Math.max(byGame[k].ts, s.ts); }
+  for (const s of P.shots || []) if (s.frame != null && s.sessionId && !skip(s, s.sessionId)) { const k = s.sessionId + '#' + (s.game || 1); (byGame[k] = byGame[k] || { sessionId: s.sessionId, game: s.game || 1, throws: [], balls: new Set(), ts: 0 }); byGame[k].throws.push(s); if (s.ballId) byGame[k].balls.add(s.ballId); byGame[k].ts = Math.max(byGame[k].ts, s.ts); }
   for (const g of Object.values(byGame)) { g.throws = playOrder(g.throws); const x = get(g.sessionId); const st = stateOf(g.throws); x.games.push({ game: g.game, throws: g.throws, balls: [...g.balls].sort(), score: st.ok ? st.total : null, complete: !!(st.ok && st.complete), frames: st.frames, ts: g.ts }); x.ts = Math.max(x.ts, g.ts); }
-  for (const sc of P.scores || []) if (sc.sessionId) { const x = get(sc.sessionId); x.scores.push(sc); x.ts = Math.max(x.ts, sc.ts); if (sc.date) x.date = x.date || sc.date; }
-  for (const a of P.aggregates || []) if (a.sessionId) { const x = get(a.sessionId); x.agg = a; x.ts = Math.max(x.ts, a.ts); x.date = a.date || x.date; }
-  for (const m of P.measurements || []) if (m.sessionId && m.source === 'ruby') {
+  for (const sc of P.scores || []) if (sc.sessionId && !skip(sc, sc.sessionId)) { const x = get(sc.sessionId); x.scores.push(sc); x.ts = Math.max(x.ts, sc.ts); if (sc.date) x.date = x.date || sc.date; }
+  for (const a of P.aggregates || []) if (a.sessionId && !skip(a, a.sessionId)) { const x = get(a.sessionId); x.agg = a; x.ts = Math.max(x.ts, a.ts); x.date = a.date || x.date; }
+  for (const m of P.measurements || []) if (m.sessionId && m.source === 'ruby' && !skip(m, m.sessionId)) {
     const x = get(m.sessionId);
     x.ruby = (x.ruby || 0) + 1;
     x.ts = Math.max(x.ts, m.ts || 0);
@@ -99,6 +102,7 @@ export function sessionsOf(P) {
     x.date = x.meta.date || x.date || (x.ts ? dayOf(x.ts) : null);
     x.source = x.agg ? 'LaneTrax' : (x.meta.source === 'Ruby' || x.ruby) && !x.games.length && !x.scores.length ? 'Ruby' : x.games.length ? 'Scored in PinWraith' : x.scores.some(s => s.importId) ? 'CSV import' : 'Logged scores';
     x.ballId = x.ballId || x.meta.ballId || (x.agg && x.agg.ballId) || null;
+    x.example = exS(x.id);
     x.stats = statsOf(x);
     return x;
   }).filter(x => x.games.length || x.scores.length || x.agg || x.ruby).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts);
@@ -130,10 +134,10 @@ export function countOf(st, k) {
 }
 export function compare(list, id) {
   const i = list.findIndex(x => x.id === id); if (i < 0) return [];
-  const me = list[i], older = list.slice(i + 1);
+  const me = list[i], older = list.slice(i + 1).filter(x => !x.example);
   return METRICS.map(([k, label, unit]) => {
     const v = me.stats[k]; if (v == null) return null;
-    const prev = older.find(x => x.stats[k] != null), all = list.filter(x => x.stats[k] != null);
+    const prev = older.find(x => x.stats[k] != null), all = list.filter(x => (x.id === id || !x.example) && x.stats[k] != null);
     const mean = all.length > 1 ? r1(all.reduce((s, x) => s + x.stats[k], 0) / all.length) : null;
     // Clutter audit C2: each rate carries its count; `small` = fewer than MIN_SHOTS chances tonight or last time (show counts, no deltas).
     const c = countOf(me.stats, k), pc = prev ? countOf(prev.stats, k) : null, small = unit === '%' && (!c || c.n < MIN_SHOTS || (pc && pc.n < MIN_SHOTS));
@@ -160,7 +164,7 @@ function wmean(aggs, pick) {
 const fv = f => (f == null ? null : typeof f === 'object' ? (f.v == null || f.v === '' ? null : +f.v) : +f);
 // ---- the card
 export function bowlerCard(P, opts = {}) {
-  const list = opts.sessions || sessionsOf(P), aggs = (P.aggregates || []).filter(a => a.source === 'LaneTrax');
+  const list = (opts.sessions || sessionsOf(P)).filter(x => !x.example), aggs = (P.aggregates || []).filter(a => a.source === 'LaneTrax' && !isExampleProv(a) && !isExampleSession(P, a.sessionId));
   const b = Object.assign({}, opts.profile || {}, P.bowler || {}), typed = (k, u) => fv(b[k]) == null ? null : { v: fv(b[k]), unit: u, src: b[k] && b[k].prov && b[k].prov.kind === 'device' ? { label: b[k].prov.label || 'device', how: 'measured, accepted by you' } : b[k] && b[k].prov && b[k].prov.ref === 'default' ? { label: 'default (not entered)', how: 'default' } : { label: 'you reported', how: 'typed' }, n: null, dates: null };
   const S = k => a => a.summary && a.summary[k] && (a.summary[k].unit === 'mph' || a.summary[k].unit === 'board' || a.summary[k].unit === 'ft' || a.summary[k].unit === '°') ? a.summary[k].mean : null;
   const KPI = k => a => { const x = (a.kpis || []).find(z => z.key === k); return x ? x.value : null; };
@@ -279,7 +283,7 @@ export function recapOf(list, id, { myAvg = null } = {}) {
   const a = by('avg');
   // Sim bug 7: lead with the series against the bowler's average (other sessions), the number league bowlers check first.
   const done = me.games.filter(g => g.complete && g.score != null);
-  const oth = list.filter(x => x.id !== id && x.stats.avg != null && x.stats.games), og = oth.reduce((n, x) => n + x.stats.games, 0);
+  const oth = list.filter(x => x.id !== id && !x.example && x.stats.avg != null && x.stats.games), og = oth.reduce((n, x) => n + x.stats.games, 0);
   if (done.length && og) { const ser = done.reduce((x, g) => x + g.score, 0), base = Math.round(oth.reduce((n, x) => n + x.stats.avg * x.stats.games, 0) / og), d = ser - base * done.length;
     head = done.length === 1 ? `${ser} game: ${d === 0 ? 'right on' : Math.abs(d) + ' pins ' + (d > 0 ? 'over' : 'under')} your ${base} average.`
       : `${ser} series over ${done.length} games: ${d === 0 ? 'right on' : Math.abs(d) + ' pins ' + (d > 0 ? 'over' : 'under')} your ${base} average (${base * done.length}).`; }
@@ -326,7 +330,7 @@ export function byBall(games) {
   for (const g of games) for (const x of walk(g.throws)) {
     const k = x.t.ballId || '', b = B[k] = B[k] || { ballId: x.t.ballId || null, first: 0, strikes: 0, spare: 0, spareMade: 0, games: new Set() };
     b.games.add(g.game);
-    if (x.rack) { b.first++; if (x.strike) b.strikes++; } else if (x.facing.length) { b.spare++; if (x.made) b.spareMade++; }
+    if (x.roll === 1) { b.first++; if (x.strike) b.strikes++; } else if (!x.rack && x.facing.length) { b.spare++; if (x.made) b.spareMade++; }
   }
   return Object.values(B).map(b => Object.assign(b, { games: b.games.size })).sort((a, b) => (b.first + b.spare) - (a.first + a.spare));
 }
@@ -336,7 +340,7 @@ export function gamesRows(P, nameOf = id => id) {
   const rows = [GAMES_CSV_HEAD];
   for (const s of sessionsOf(P).slice().reverse()) {
     for (const g of s.games) { const t = throwStats([g]);
-      rows.push([s.date || '', s.id, s.source, g.game, g.score != null ? g.score : '', g.complete ? 'yes' : 'no', g.balls.map(nameOf).join(' | '), t.strikes, t.first, t.spareMade, t.spare, t.opens, g.frames.map(f => f.marks.join('')).join(' ')]); }
+      rows.push([s.date || '', s.id, s.source, g.game, g.score != null ? g.score : '', g.complete ? 'yes' : 'no', g.balls.map(nameOf).join(' | '), t.totalStrikes, t.first, t.spareMade, t.spare, t.opens, g.frames.map(f => f.marks.join('')).join(' ')]); }
     for (const x of s.scores) rows.push([s.date || '', s.id, s.source, x.game || '', x.score, 'yes', x.ballId ? nameOf(x.ballId) : '', '', '', '', '', '', '']);
   }
   return rows;
@@ -381,7 +385,7 @@ export function pwStats(P, today = dayOf(Date.now())) {
   let totalStrikes = 0, totalSpares = 0, cleanGames = 0, splitConversions = 0, turkeyCount = 0, has710Split = false;
   for (const x of list) if (x.game) {
     const d = walk(x.game.throws), st = stateOf(x.game.throws), t = throwStats([x.game]);
-    totalStrikes += t.strikes; totalSpares += t.spareMade;
+    totalStrikes += t.totalStrikes; totalSpares += t.spareMade;
     if (st.done && t.frames === 10 && t.opens === 0) cleanGames++;
     // splits: a first ball (fresh rack) that left a split; converted when the next delivery cleared it
     for (let i = 0; i < d.length; i++) {
@@ -405,12 +409,13 @@ export function pwStats(P, today = dayOf(Date.now())) {
   const seasonWeeksElapsed = first ? Math.max(weeks.size, weekIdx(mondayOf(today)) - weekIdx(first) + 1) : 0;
   const centers = new Set(), patterns = new Set();
   for (const s of S) { const m = s.meta || {}; if (m.centerId) centers.add(m.centerId); const p = m.patternSlug || (m.ft != null ? 'ft' + m.ft : null); if (p) patterns.add(p); }
-  const owned = Object.values(P.owned || {});
+  const owned = Object.values(P.owned || {}).filter(o => !isExampleProv(o));
+  const realBag = b => !isExampleProv(b) && (b.slots || []).some(sl => sl && sl.owned && !isExampleProv((P.owned || {})[sl.owned]));
   return { games, highGame: games ? Math.max(...scores) : 0, highSeries, totalStrikes, totalSpares, cleanGames, splitConversions, has710Split, turkeyCount,
     bestPinsOverAvg: games ? Math.max(0, Math.round(Math.max(...scores) - avg)) : 0,
     leagueWeeksLogged: weeks.size, seasonWeeksElapsed, byeWeeks: 0,
     centersVisited: centers.size, distinctPatterns: patterns.size, ballsOwned: owned.length,
-    bagsPacked: Object.values(P.bags || {}).filter(b => (b.slots || []).length).length, surfaceLogs: (P.surface || []).length };
+    bagsPacked: Object.values(P.bags || {}).filter(realBag).length, surfaceLogs: (P.surface || []).length };
 }
 // Evaluate the whole history. store: the saved record ({ first: ts, ids: {...} }) or null when never evaluated.
 // First evaluation (store null): everything already earned is recorded and newlyEarned stays empty (silent first install).

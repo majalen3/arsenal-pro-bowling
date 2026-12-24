@@ -59,8 +59,8 @@ test('compare: vs previous session and vs mean (test data)', () => {
   for (const [id, d] of [['test-sess-1', '2026-01-01'], ['test-sess-2', '2026-01-08']]) P.sessions[id] = { id, date: d };
   const list = C.sessionsOf(P); assert.equal(list[0].id, 'test-sess-2');
   const cmp = C.compare(list, 'test-sess-2'), st = cmp.find(x => x.k === 'strikePct');
-  assert.equal(st.v, 54.5); assert.equal(st.prev, 18.2); assert.equal(st.dPrev, 36.3);   // 10th-frame fill ball is a rack: 11 first balls
-  assert.deepEqual(st.count, { made: 6, n: 11, what: 'first balls' }); assert.equal(st.small, true);   // C2: 11 < MIN_SHOTS -> counts, no delta
+  assert.equal(st.v, 60); assert.equal(st.prev, 20); assert.equal(st.dPrev, 40);   // v137: 10 true first balls per game (10th-frame fill ball excluded)
+  assert.deepEqual(st.count, { made: 6, n: 10, what: 'first balls' }); assert.equal(st.small, true);   // C2: 10 < MIN_SHOTS -> counts, no delta
   const r = C.recapOf(list, 'test-sess-2'); if (r && r.head) assert.doesNotMatch(r.head, /points from last session/);
   const all = list.filter(x => x.stats.strikePct != null); assert.equal(st.mean, Math.round(all.reduce((s, x) => s + x.stats.strikePct, 0) / all.length * 10) / 10);
 });
@@ -137,7 +137,7 @@ test('v114 league-game Insights verification: one complete league game (192) sho
   const L = C.lastGames(project(base().concat(mk('test-sess-lg114', 'league'))));
   assert.ok(L, 'league game appears in the recent-games view');
   assert.equal(L.n, 1); assert.equal(L.avg, 192); assert.equal(L.high, 192);
-  assert.equal(L.scored.strikes, 7); assert.equal(L.scored.first, 12);
+  assert.equal(L.scored.strikes, 5); assert.equal(L.scored.first, 10); assert.equal(L.scored.totalStrikes, 7);
   assert.equal(L.scored.spareMade, 3); assert.equal(L.scored.spare, 5);
   const Pr = C.lastGames(project(base().concat(mk('test-sess-pr114', 'practice'))));
   assert.equal(Pr, null, 'the same game as practice stays out of Insights');
@@ -290,4 +290,123 @@ test('v131 games since surface note: total before any note, since last note/care
   P.service.push({ ballId: 'own-a', ts: 45, type: 'refresh' });
   assert.equal(ARM.gamesSinceCare(P, own).text, '0 games logged since last surface note.');
   assert.equal(ARM.gamesSinceCare({ owned: {}, games: [], surface: [], service: [] }, own), null);
+});
+
+// ---- v137 (Owner Brief A — Truth in numbers): golden first-ball test + unified example-data exclusion
+import { exampleEvents, EXAMPLE_ID } from '../../js/data/seed.js';
+
+test('v137 Brief A golden first-ball test: 7 games, 41/70 true first-ball strikes = 58.6% (10th-frame extras excluded from first-ball stats, kept in score & totalStrikes)', () => {
+  // 7 complete games with 41 true first-ball strikes out of 70 true first balls (= 58.6%)
+  // and 10 extra 10th-frame full-rack fill balls (4 strikes + 6 non-strikes = 45 total strikes across 80 full racks -> 56.3% under the old bug).
+  const spec = [
+    // [f1..f9, f10]  (each game has 10 true first balls)
+    ['X','X','X','X','X','X','9/','9/','9/','XXX'],   // 7 first-ball X, +2 extra racks (2 X) = 9 total X
+    ['X','X','X','X','X','9/','9/','9/','9/','XX9'],   // 6 first-ball X, +2 extra racks (1 X, 1 9) = 7 total X
+    ['X','X','X','X','X','9/','9/','9/','9/','X9/'],   // 6 first-ball X, +1 extra rack (0 X, 9) = 6 total X
+    ['X','X','X','X','X','9/','9/','9/','9/','9/X'],   // 5 first-ball X, +1 extra rack (1 X) = 6 total X
+    ['X','X','X','X','X','9/','9/','9/','9/','9/8'],   // 5 first-ball X, +1 extra rack (0 X, 8) = 5 total X
+    ['X','X','X','X','X','X','9/','9/','9/','9/7'],    // 6 first-ball X, +1 extra rack (0 X, 7) = 6 total X
+    ['X','X','X','X','X','X','9/','9/','9/','X81'],    // 6 first-ball X, +1 extra rack (0 X, 8) = 6 total X
+  ];
+  // Check: game 1 has +2 extra racks (f10r2, f10r3); game 2 has +2 (f10r2, f10r3); game 3 has +1 (f10r2); game 4 has +1 (f10r3); game 5 has +1 (f10r3); game 6 has +1 (f10r3); game 7 has +1 (f10r2) -> 9 extra racks.
+  // Make game 3 'X9-' -> wait, let's make game 7 'X8/'? No, if f10 is 'XX8', that's +2 extra racks -> total 10 extra racks!
+  // Let's adjust game 7 f10 to '9/8' (+1) and game 3 f10 to 'X9/' (+1), game 1 'XXX' (+2), game 2 'XX9' (+2), game 4 '9/X' (+1), game 5 '9/8' (+1), game 6 'XX7' (+2) -> total 10 extra racks!
+  // Wait: if game 6 is 5 strikes in f1..9 + 'XX7' -> 6 first-ball X, +2 extra racks (1 X, 7). Let's keep exact 41 first-ball X and 45 total X across 80 racks!
+  const games7 = [
+    ['X','X','X','X','X','X','9/','9/','9/','XXX'],    // 7 fb X, 9 total X, 12 racks (f10r2=10, f10r3=10)
+    ['X','X','X','X','X','9/','9/','9/','9/','XX8'],   // 6 fb X, 7 total X, 12 racks (f10r2=10, f10r3=8)
+    ['X','X','X','X','X','9/','9/','9/','9/','X9/'],   // 6 fb X, 6 total X, 11 racks (f10r2=9)
+    ['X','X','X','X','X','9/','9/','9/','9/','9/X'],   // 5 fb X, 6 total X, 11 racks (f10r3=10)
+    ['X','X','X','X','X','9/','9/','9/','9/','9/8'],   // 5 fb X, 5 total X, 11 racks (f10r3=8)
+    ['X','X','X','X','X','9/','9/','9/','9/','X81'],   // 6 fb X, 6 total X, 11 racks (f10r2=8)
+    ['X','X','X','X','X','9/','9/','9/','9/','X72'],   // 6 fb X, 6 total X, 11 racks? Wait: 12+12+11+11+11+11+11 = 79. Make game 6 'XX7' -> 80 racks, 46 total X; make game 4 '9/9' -> 45 total X!
+  ];
+  games7[3] = ['X','X','X','X','X','9/','9/','9/','9/','9/9'];  // 5 fb X, 5 total X, 11 racks (f10r3=9)
+  games7[5] = ['X','X','X','X','X','9/','9/','9/','9/','XX7'];  // 6 fb X, 7 total X, 12 racks (f10r2=10, f10r3=7)
+  // Verify hand totals:
+  // First-ball X: 7 + 6 + 6 + 5 + 5 + 6 + 6 = 41 / 70 = 58.6%
+  // Total X:      9 + 7 + 6 + 5 + 5 + 7 + 6 = 45 (old buggy denominator 80 racks => 45/80 = 56.3%)
+  // True first-ball pins: 41 * 10 + 29 * 9 = 410 + 261 = 671 -> 671 / 70 = 9.5857 -> 9.6 pins
+  // (Old buggy first-ball pins over 80 racks: 671 + 10+10+10+8+9+9+8+10+7+7 = 759 / 80 = 9.5)
+  const ev = [mkEvent('session.created', 'gold-s1', { kind: 'tonight', date: '2026-12-19', event: 'league', ended: true }, { ts: 1000 })];
+  games7.forEach((fr, idx) => achGame(ev, 'gold-s1', idx + 1, fr, 2000 + idx * 100));
+  const P = project(ev);
+  const sess = C.sessionsOf(P).find(s => s.id === 'gold-s1');
+  const t = C.throwStats(sess.games);
+  assert.equal(t.first, 70);
+  assert.equal(t.strikes, 41);
+  assert.equal(t.strikePct, 58.6);
+  assert.equal(t.totalStrikes, 45);
+  assert.equal(t.firstAvg, 9.6);
+  // Bowler Card + figures match exact corrected definition
+  const card = C.bowlerCard(P);
+  assert.equal(card.strike.games.v, 58.6);
+  assert.equal(card.strike.games.n, 70);
+  const figs = C.figures(card);
+  assert.equal(figs.find(f => f.k === 'strike').v, 58.6);
+  assert.equal(figs.find(f => f.k === 'strike').n, 70);
+  assert.equal(figs.find(f => f.k === 'firstAvg').v, 9.6);
+  assert.equal(figs.find(f => f.k === 'firstAvg').n, 70);
+  // Post-night recap and in-game recapOf match exact corrected definition
+  const nr = C.nightRecap(P, 'gold-s1');
+  assert.ok(nr.highlights.includes('41 strikes on 70 first balls'), nr.highlights.join(' | '));
+  const rc = C.recapOf(C.sessionsOf(P), 'gold-s1');
+  assert.match(rc.head + ' ' + rc.support.map(x => x.text).join(' '), /41 strikes on 70 first balls|41 of 70/);
+  // Total strikes in pwStats keeps 10th-frame extra strikes (45)
+  assert.equal(C.pwStats(P, '2026-12-19').totalStrikes, 45);
+});
+
+test('v137 Brief A: example balls, bags and nights (including a sample 300) never enter averages, trophies, night recaps or comparisons', () => {
+  const exEv = exampleEvents({ now: 1000 });
+  // Add an example night with a perfect 300 game (prov.ref: 'example')
+  const EX = { kind: 'user', ref: 'example', importId: EXAMPLE_ID };
+  exEv.push(mkEvent('session.created', 'ex-night-300', { kind: 'tonight', date: '2026-12-01', event: 'league', ended: true }, { ts: 1500, prov: EX, importId: EXAMPLE_ID }));
+  const perfect = ['X','X','X','X','X','X','X','X','X','XXX'];
+  achGame(exEv, 'ex-night-300', 1, perfect, 1600);
+  // Tag all shots of ex-night-300 as example provenance
+  for (const e of exEv) if (e.type === 'shot.logged' && e.data.sessionId === 'ex-night-300') { e.prov = EX; e.importId = EXAMPLE_ID; }
+  // Now add a real night with a 190 game
+  const realEv = [
+    mkEvent('ownedBall.created', 'own-real-1', { catalogId: 'hy-road', name: 'Storm Hy-Road', status: 'inBag' }, { ts: 5000, prov: { kind: 'user' } }),
+    mkEvent('session.created', 'real-night-1', { kind: 'tonight', date: '2026-12-19', event: 'league', ended: true }, { ts: 6000, prov: { kind: 'user' } }),
+  ];
+  achGame(realEv, 'real-night-1', 1, ['9/','9/','9/','9/','9/','9/','9/','9/','9/','9/9'], 6100); // 190 clean? Wait: make 1 open so Clean Machine doesn't fire from real night!
+  // Replace frame 1 with 8- (open) so score < 200 and NOT clean
+  const realEv2 = [
+    mkEvent('ownedBall.created', 'own-real-1', { catalogId: 'hy-road', name: 'Storm Hy-Road', status: 'inBag' }, { ts: 5000, prov: { kind: 'user' } }),
+    mkEvent('session.created', 'real-night-1', { kind: 'tonight', date: '2026-12-19', event: 'league', ended: true }, { ts: 6000, prov: { kind: 'user' } }),
+  ];
+  achGame(realEv2, 'real-night-1', 1, ['8-','9/','9/','9/','9/','9/','9/','9/','9/','9/9'], 6100); // score 179, not clean
+  const P = project([...exEv, ...realEv2]);
+  // 1. Default sessionsOf excludes example night; includeExample includes it and marks example: true
+  assert.deepEqual(C.sessionsOf(P).map(s => s.id), ['real-night-1']);
+  const allS = C.sessionsOf(P, { includeExample: true });
+  assert.equal(allS.length, 2);
+  assert.equal(allS.find(s => s.id === 'ex-night-300').example, true);
+  assert.equal(allS.find(s => s.id === 'real-night-1').example, false);
+  // 2. Bowler Card excludes sample 300
+  const card = C.bowlerCard(P);
+  assert.equal(card.games, 1);
+  assert.equal(card.avgTrend[0].v, 179);
+  // 3. nightRecap on real night NEVER compares against sample 300, treats it as first real night, and NEVER fires 200 Club / Clean Machine / First Bag Packed
+  const nr = C.nightRecap(P, 'real-night-1');
+  assert.ok(nr);
+  assert.equal(nr.pb.kind, 'first');
+  assert.doesNotMatch(nr.pb.text, /300|off your best/);
+  assert.equal(nr.vsAvg, null);
+  assert.ok(!nr.earnedTonight.includes('200 Club') && !nr.earnedTonight.includes('Clean Machine') && !nr.earnedTonight.includes('First Bag Packed'), nr.earnedTonight.join(', '));
+  // nightRecap on example night returns null
+  assert.equal(C.nightRecap(P, 'ex-night-300'), null);
+  // 4. pwStats excludes sample 300, example balls, and example bags
+  const st = C.pwStats(P, '2026-12-19');
+  assert.equal(st.games, 1);
+  assert.equal(st.highGame, 179);
+  assert.equal(st.cleanGames, 0);
+  assert.equal(st.ballsOwned, 1);
+  assert.equal(st.bagsPacked, 0);
+  const evAch = C.pwEvaluate(st, null);
+  assert.ok(!evAch.earned.some(b => ['game-200','clean-1','bag-first','turkey-10'].includes(b.id)), evAch.earned.map(b => b.id).join(', '));
+  // 5. recapOf & compare exclude example nights even when list includes them
+  const cmp = C.compare(allS, 'real-night-1');
+  assert.ok(cmp.every(m => m.prev === null && m.mean === null));
 });

@@ -25,7 +25,7 @@ const predMeasEmpty = (scope) => h('div', { class:'card', id:'predMeas' },
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : new Date(t).toLocaleDateString(); };
 export async function render({ query } = {}) {
   await ready();
-  if (!st.tab) { const P = proj(); st.tab = P && C.sessionsOf(P).length ? 'nights' : allLines().length ? 'lines' : 'nights'; }
+  if (!st.tab) { const P = proj(); st.tab = P && C.sessionsOf(P, { includeExample: true }).length ? 'nights' : allLines().length ? 'lines' : 'nights'; }
   const body = h('div', { class:'stack', id:'sessBody' });
   const seg = segmented('Session view', [['nights', 'Nights'], ['lines', 'Lines'], ['shots', 'Lane taps'], ['notes', 'Notes']], st.tab, v => { st.tab = v; draw(); }, 'wide');
   function lines() {
@@ -80,7 +80,7 @@ export async function render({ query } = {}) {
   }
   // Nights (BC): every scored or imported session, newest first. One line each: what you'd check first (average or strikes).
   function nights() {
-    const P = proj(), list = P ? C.sessionsOf(P) : [];
+    const P = proj(), list = P ? C.sessionsOf(P, { includeExample: true }) : [];
     // v73 30-second test: one key stat first (big number), the rest one tap down (docs/CUTS_V73.md).
     const statTile = (k, v, sub) => h('div', { class:'lb-tile', 'data-stat':k }, h('b', { class:'num', text:v }), h('span', { class:'small muted', text:sub }));
     // v91: a real empty state (what lands here, then the one next step) instead of two zero tiles; the sensor card waits below the primary action.
@@ -97,19 +97,21 @@ export async function render({ query } = {}) {
       const open = (x.games || []).filter(g => !g.complete && g.throws && g.throws.length), rt = open.map(g => { const c = (g.frames || []).map(f => f.cum).filter(v => v != null); return c.length ? c[c.length - 1] : null; }).filter(v => v != null).pop();
       return `In progress \u00b7 ${t.strikes} strike${t.strikes === 1 ? '' : 's'} on ${t.first} first ball${t.first === 1 ? '' : 's'}${rt != null ? ` \u00b7 ${rt}\u00a0so\u00a0far` : ''}`; };
     // IA P2: Results opens on the last night's recap (same headline as the night view), with Fix a frame one tap away.
-    const last = list[0], ls = last.stats || {}, tn = today(), yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, isTonight = last.date === tn;
+    // v137 (Brief A): real nights drive the headline and stat tiles; example nights stay badged and never pollute real comparisons.
+    const realList = list.filter(x => !x.example && !isExampleNight(db ? db.events() : [], x.id));
+    const last = realList[0] || list[0], lastEx = !!(last.example || isExampleNight(db ? db.events() : [], last.id)), ls = last.stats || {}, tn = today(), yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, isTonight = last.date === tn;
     const stat = h('div', { class:'lb-stat', id:'lbStat' }, statTile('games', String(ls.games || (ls.ltx ? 1 : 0)), isTonight ? 'games tonight' : last.date === yday() ? 'games last night' : last.date ? `games on ${fmt(last.date)}` : 'games last time'),
       ls.avg != null ? statTile('avg', String(ls.avg), 'average') : ls.ltx ? statTile('strikes', String(ls.ltx.strikes), 'strikes') : statTile('avg', '\u2014', 'average'));
-    const r = C.recapOf(list, last.id, { myAvg: (P.sessions[last.id] || {}).event === 'league' ? (prefs().league || {}).myAvg : null });
+    const r = C.recapOf(lastEx ? [last] : realList, last.id, { myAvg: !lastEx && (P.sessions[last.id] || {}).event === 'league' ? (prefs().league || {}).myAvg : null });
     const fixable = last.games.some(g => g.throws && g.throws.length);
-    const lastCard = h('div', { class:'card', id:'resLast' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Latest night' }), h('span', { class:'muted small', id:'resLastWhen', text:fmt(last.date) })),
+    const lastCard = h('div', { class:'card', id:'resLast' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Latest night' }, lastEx ? h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' }) : null), h('span', { class:'muted small', id:'resLastWhen', text:fmt(last.date) })),
       h('p', { class:'bc-headline', id:'resLastHead', text:r ? r.head : line(last) }),
       h('div', { class:'btn-grid' }, h('a', { class:'btn primary', id:'resRecap', href:'#/session/' + encodeURIComponent(last.id) }, 'Full recap \u203a'),
         fixable ? h('a', { class:'btn ghost', id:'resFix', href:'#/session/' + encodeURIComponent(last.id) + '?fix=1' }, 'Fix a frame') : null));
     const rubyCard = list.some(x => x.ruby) ? null : predMeasEmpty('your log book');
     return [stat, ...(rubyCard ? [rubyCard] : []), lastCard,
       h('ul', { class:'plain night-list', id:'nightList' }, ...list.map(x => h('li', {}, h('a', { class:'night-row', href:'#/session/' + encodeURIComponent(x.id), 'data-sid':x.id },
-        h('span', { class:'line-text' }, h('span', { class:'line-name', text:fmt(x.date) }), h('span', { class:'line-meta', text:line(x) }), isExampleNight(db ? db.events() : [], x.id) ? h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' }) : null),
+        h('span', { class:'line-text' }, h('span', { class:'line-name', text:fmt(x.date) }), h('span', { class:'line-meta', text:line(x) }), (x.example || isExampleNight(db ? db.events() : [], x.id)) ? h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' }) : null),
         h('span', { class:'pill', text:x.source === 'Scored in PinWraith' || x.source === 'Scored on Tonight' ? 'Scored' : x.source }))))),
       // GAP (c): every game as a spreadsheet file, made on the phone (toCSV quotes per RFC 4180 and guards formulas).
       h('button', { class:'btn ghost block', id:'gamesCsv', onclick:() => { const rows = C.gamesRows(P, id => ballName(P, id) || id);

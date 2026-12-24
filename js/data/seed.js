@@ -39,10 +39,17 @@ export const exampleEvents = seedEvents;
 
 // v135: "Example" badge helpers, presentation only; read existing provenance, store nothing.
 const exImp = s => /^example-arsenal(-\d+)?$/.test(s || '') || s === LEGACY_SEED_ID;
-const exEvent = e => !!e && ((e.prov && e.prov.ref === 'example') || exImp(e.importId));
+const exEvent = e => !!e && ((e.prov && e.prov.ref === 'example') || exImp(e.importId) || !!(e.data && e.data.example === true));
 export const isExampleProv = e => !!e && (e.example === true || !!(e.prov && e.prov.ref === 'example') || exImp(e.importId || (e.prov && e.prov.importId)));
 export const isExampleOwned = isExampleProv;
-// Bags lose provenance in the projection and later edits rewrite bag.saved, so a bag is example only if its first bag.saved is.
+// v137 (Brief A): a bag shows the Example badge iff it currently contains at least one example owned ball (clears when the last example ball leaves).
+export function bagHasExample(P, bag) {
+  if (!P || !bag) return false;
+  const owned = P.owned || {}, ids = (bag.slots || []).map(s => s && s.owned).filter(Boolean);
+  if (bag.spare) ids.push(bag.spare);
+  return ids.some(id => isExampleOwned(owned[id]));
+}
+// Legacy helper kept for provenance inspection: a bag's first non-voided bag.saved event carries example provenance.
 export function exampleBagIds(events) {
   const evs = (events || []).filter(e => e && e.type), vids = new Set(), vimps = new Set(), first = new Map();
   for (const e of evs) { if (e.type === 'event.voided' && e.data) vids.add(e.data.target); if (e.type === 'import.voided' && e.data) vimps.add(e.data.importId); }
@@ -50,8 +57,34 @@ export function exampleBagIds(events) {
     if (e.type === 'bag.saved' && !vids.has(e.id) && !(e.importId && vimps.has(e.importId)) && !first.has(e.entityId)) first.set(e.entityId, exEvent(e));
   return new Set([...first].filter(([, x]) => x).map(([id]) => id));
 }
-// A night is example only if every event that created it is. The example arsenal seeds no nights.
+// v137 (Brief A): one provenance rule for sessions/nights across Card, recaps, trophies and Log book.
+const exSessCache = new WeakMap();
+function exampleSessionSet(P) {
+  let set = exSessCache.get(P);
+  if (set) return set;
+  set = new Set();
+  const seen = new Map(); // sid -> allExample boolean
+  const mark = (sid, ex) => { if (!sid) return; seen.set(sid, seen.has(sid) ? (seen.get(sid) && ex) : ex); };
+  for (const [id, sm] of Object.entries(P.sessions || {})) if (isExampleProv(sm)) set.add(id);
+  for (const s of P.shots || []) mark(s.sessionId, isExampleProv(s));
+  for (const sc of P.scores || []) mark(sc.sessionId, isExampleProv(sc));
+  for (const a of P.aggregates || []) mark(a.sessionId, isExampleProv(a));
+  for (const m of P.measurements || []) mark(m.sessionId, isExampleProv(m));
+  for (const [sid, allEx] of seen) if (allEx) set.add(sid);
+  exSessCache.set(P, set);
+  return set;
+}
+export function isExampleSession(P, sid) {
+  if (!P || !sid) return false;
+  return exampleSessionSet(P).has(sid);
+}
+// A night is example if its creating session.created event is example or every non-voided event that created it is.
 export function isExampleNight(events, sid) {
-  const mine = (events || []).filter(e => e && (e.entityId === sid || (e.data && e.data.sessionId === sid)) && /^(session\.created|shot\.logged|game\.logged|sessionAggregate\.created)$/.test(e.type));
-  return mine.length > 0 && mine.every(exEvent);
+  const evs = (events || []).filter(e => e && e.type), vids = new Set(), vimps = new Set();
+  for (const e of evs) { if (e.type === 'event.voided' && e.data) vids.add(e.data.target); if (e.type === 'import.voided' && e.data) vimps.add(e.data.importId); }
+  const mine = evs.filter(e => !vids.has(e.id) && !(e.importId && vimps.has(e.importId)) && (e.entityId === sid || (e.data && e.data.sessionId === sid)) && /^(session\.created|shot\.logged|game\.logged|sessionAggregate\.created|releaseMeasurement\.created)$/.test(e.type));
+  if (!mine.length) return false;
+  const sc = mine.find(e => e.type === 'session.created');
+  if (sc && exEvent(sc)) return true;
+  return mine.every(exEvent);
 }

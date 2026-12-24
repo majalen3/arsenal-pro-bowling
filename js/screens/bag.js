@@ -8,7 +8,7 @@ import * as UX from '../cc/ux.js';
 import { h, toast, segmented, sheet, icon, VALUE_LINE } from '../ui.js';
 import { go } from '../router.js';
 import { ready, proj, add, addMany, db } from '../hub.js';
-import { isExampleOwned, exampleBagIds } from '../data/seed.js';   // v135: Example badge helpers (presentation only)
+import { isExampleOwned, bagHasExample } from '../data/seed.js';   // v137: Example badge follows present bag contents
 import { prefs, setPrefs, deviceId } from '../store.js';
 import { mkEvent } from '../data/events.js';
 import * as G from '../cc/bag.js';
@@ -23,7 +23,7 @@ import * as ST from '../cc/status.js';
 import { statusButton, openSwapSheet, swapNeedsReady } from './status.js';
 const exBadge = () => h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' });
 const exOwned = id => isExampleOwned((proj().owned || {})[id]);
-const exBag = b => !!b && exampleBagIds(db ? db.events() : []).has(b.id);
+const exBag = (P, b, rows) => bagHasExample(P, b) || (rows || []).some(r => exOwned(r.ownedId));
 const short = ST.shortName;
 const prov = (p, t) => h('span', { class: 'prov', 'data-prov': p || null, text: t });
 const SRC_PROV = { [R.SRC.assumed]: 'assumed', [R.SRC.usbc]: 'usbc', [R.SRC.tag]: 'catalog', [R.SRC.you]: null };
@@ -117,7 +117,7 @@ export async function render() {
     // Pack these N stays docked at the bottom, then Bring N, then the details.
     const lane = `${E.short} \u00b7 ${n0.pat ? n0.pat.name : `House shot (assumed ${R.HOUSE_ASSUMED.ft} ft)`}`;
     const stage = (n0.s && n0.s.stage) || 'fresh';
-    const top = h('div', { class: 'card', id: 'bagTonight' }, h('div', { class: 'card-h' }, h('h2', { class: 'card-title', text: 'Tonight\u2019s bag' }, exBag(bag) ? exBadge() : null), h('span', { class: 'pill gold', id: 'bagCount', text: `${rows.length} packed` })),
+    const top = h('div', { class: 'card', id: 'bagTonight' }, h('div', { class: 'card-h' }, h('h2', { class: 'card-title', text: 'Tonight\u2019s bag' }, exBag(P, bag, rows) ? exBadge() : null), h('span', { class: 'pill gold', id: 'bagCount', text: `${rows.length} packed` })),
       h('div', { class: 'row between bag-lane' }, h('p', { id: 'bagWhereLine' }, h('b', { text: 'Oil: ' }), lane),
         h('a', { class: 'btn ghost sm', id: 'bagWhereChange', href: '#/tonight?lanes=1' }, 'Oil & lanes \u203a')),
       h('div', { class: 'fld' }, segmented('Lane condition', [['fresh', 'Fresh'], ['transition', 'Transition'], ['burn', 'Burned']], stage, v => setStage(v), 'wide')));
@@ -175,7 +175,7 @@ export async function render() {
     const ch = G.checks(items, spare, ctx), warnN = ch.filter(c => c.warn).length;
     const lad = items.map(x => Object.assign({}, x, G.cellOf(x.catalogId))).sort((x, y) => (x.tbd ? 9 : x.level) - (y.tbd ? 9 : y.level) || (x.name < y.name ? -1 : 1));
     body.append(h('details', { class: 'card tn-more', id: 'bagDetailsCard' }, h('summary', { text: warnN ? `Strength and checks \u00b7 \u26a0 ${warnN}` : 'Strength and checks' }), h('details', { class: 'tn-more', id: 'bagLadder' }, h('summary', { text: 'Weaker \u2194 stronger \u203a' }),
-      h('ol', { class: 'ladder small', 'aria-label': 'Weaker to stronger' }, ...lad.map(x => h('li', { 'data-ladder': x.ownedId }, h('b', { text: x.tbd ? '\u2013' : `L${x.level}` }), ` ${x.name}`, x.tbd ? ' \u00b7 specs not published' : ` \u00b7 ${x.shape}`))),
+      h('ol', { class: 'ladder small', 'aria-label': 'Weaker to stronger' }, ...lad.map(x => h('li', { 'data-ladder': x.ownedId }, h('b', { text: x.tbd ? '\u2013' : `L${x.level}` }), ` ${x.name}`, exOwned(x.ownedId) ? exBadge() : null, x.tbd ? ' \u00b7 specs not published' : ` \u00b7 ${x.shape}`))),
       h('p', { class: 'muted small' }, 'Strength 5 (heavy oil) to 1 (dry) from the app oil tag; shape is an estimate. ', prov('catalog', 'app tag'), prov('assumed', 'shape (estimate)'))),
       h('details', { class: 'tn-more', id: 'bagChecksD' }, h('summary', { id: 'bagChecksSum', text: warnN ? `\u26a0 ${warnN} thing${warnN === 1 ? '' : 's'} to check \u203a` : '\u2713 Nothing to check \u203a' }),
         h('ul', { class: 'why', id: 'bagChecks' }, ...ch.map(c => h('li', { 'data-check': c.n, 'data-warn': String(c.warn) }, h('b', { text: c.warn ? '\u26a0 ' : '\u2713 ' }), c.text, prov(SRC_PROV[c.src] || null, c.src)))))));
