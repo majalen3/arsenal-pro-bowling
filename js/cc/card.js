@@ -168,7 +168,7 @@ export function bowlerCard(P, opts = {}) {
   const b = Object.assign({}, opts.profile || {}, P.bowler || {}), typed = (k, u) => fv(b[k]) == null ? null : { v: fv(b[k]), unit: u, src: b[k] && b[k].prov && b[k].prov.kind === 'device' ? { label: b[k].prov.label || 'device', how: 'measured, accepted by you' } : b[k] && b[k].prov && b[k].prov.ref === 'default' ? { label: 'default (not entered)', how: 'default' } : { label: 'you reported', how: 'typed' }, n: null, dates: null };
   const S = k => a => a.summary && a.summary[k] && (a.summary[k].unit === 'mph' || a.summary[k].unit === 'board' || a.summary[k].unit === 'ft' || a.summary[k].unit === '°') ? a.summary[k].mean : null;
   const KPI = k => a => { const x = (a.kpis || []).find(z => z.key === k); return x ? x.value : null; };
-  const mk = (m, unit, src) => m ? { v: m.v, unit, src, n: m.n, nLabel: `${m.n} shots, ${m.sessions} session${m.sessions === 1 ? '' : 's'}`, dates: m.dates, enough: m.n >= MIN_SHOTS } : null;
+  const mk = (m, unit, src) => m ? { v: m.v, unit, src, n: m.n, nLabel: `${m.n} shot${m.n === 1 ? '' : 's'}, ${m.sessions} session${m.sessions === 1 ? '' : 's'}`, dates: m.dates, enough: m.n >= MIN_SHOTS } : null;
   const ltxSrc = { label: 'LaneTrax session report', how: 'imported' };
   const speedM = mk(wmean(aggs, S('launchSpeed')) || wmean(aggs, S('averageSpeed')), 'mph', Object.assign({ at: wmean(aggs, S('launchSpeed')) ? 'launch' : 'average' }, ltxSrc));
   const revM = mk(wmean(aggs, KPI('revRate')), 'rpm', ltxSrc);
@@ -219,7 +219,7 @@ const NAME = { conversion: 'Spare conversion', speed: 'Speed control', rpm: 'Rev
 export function takeaways(c) {
   const cand = [];
   const conv = c.spare.single || c.spare.multi ? (() => { const n = (c.spare.single ? c.spare.single.n : 0) + (c.spare.multi ? c.spare.multi.n : 0), m = (c.spare.single ? c.spare.single.made : 0) + (c.spare.multi ? c.spare.multi.made : 0); return { v: pct(m, n), n, made: m }; })() : c.spare.ltx;
-  if (conv && conv.n) cand.push({ k: 'conversion', level: levelOf('conversion', conv.v), text: `${conv.made} of ${conv.n} spares made, ${Math.round(conv.v)}%` });   // C5: no nested parentheses, whole percent
+  if (conv && conv.n) cand.push({ k: 'conversion', level: levelOf('conversion', conv.v), text: `${conv.made} of ${conv.n} spare${conv.n === 1 ? '' : 's'} made, ${Math.round(conv.v)}%` });   // C5: no nested parentheses, whole percent
   if (c.consistency) for (const [k, key] of [['speed', 'speed'], ['rpm', 'rpm'], ['arrows', 'arrows']]) { const x = c.consistency[key]; if (x && x.level) cand.push({ k, level: x.level, text: `${x.metric ? x.metric.toLowerCase() + ' ' : ''}${x.v} ${x.unit}, LaneTrax ${x.date}` }); }
   if (!cand.length) return null;
   const sorted = cand.slice().sort((a, b) => b.level - a.level || a.k.localeCompare(b.k));
@@ -253,12 +253,12 @@ export function leaveFocus(c) {
 // each passes usability (plain bowling words) + applicability (changes a decision). Speed/rev feed ball choice. Max 6.
 export function figures(c) {
   const out = [], T = c.throws;
-  if (c.avgTrend.length) { const avg = Math.round(c.avgTrend.reduce((s, x) => s + x.v, 0) / c.avgTrend.length); out.push({ k: 'avg', label: 'Average', v: avg, unit: '', n: c.avgGames != null ? c.avgGames : c.games, nUnit: 'games', src: c.practiceGames ? 'your games, practice left out' : 'your games', why: 'league average, handicap' }); }
+  if (c.avgTrend.length) { const avg = Math.round(c.avgTrend.reduce((s, x) => s + x.v, 0) / c.avgTrend.length); out.push({ k: 'avg', label: 'Average', v: avg, unit: '', n: c.avgGames != null ? c.avgGames : c.games, nUnit: (c.avgGames != null ? c.avgGames : c.games) === 1 ? 'game' : 'games', src: c.practiceGames ? 'your games, practice left out' : 'your games', why: 'league average, handicap' }); }
   if (c.spare.single) out.push({ k: 'single', label: 'Single-pin spares', v: c.spare.single.v, unit: '%', n: c.spare.single.n, nUnit: 'chances', src: c.spare.single.src.label, why: 'spare approach' });
   else if (c.spare.ltx) out.push({ k: 'spare', label: 'Spares made', v: c.spare.ltx.v, unit: '%', n: c.spare.ltx.n, nUnit: 'chances', src: c.spare.ltx.src.label, why: 'spare approach' });
-  if (T && T.firstAvg != null) out.push({ k: 'firstAvg', label: 'First-ball average', v: T.firstAvg, unit: 'pins', n: T.first, nUnit: 'first balls', src: 'your scored games', why: 'line and ball choice' });
+  if (T && T.firstAvg != null) out.push({ k: 'firstAvg', label: 'First-ball average', v: T.firstAvg, unit: 'pins', n: T.first, nUnit: T && T.first === 1 ? 'first ball' : 'first balls', src: 'your scored games', why: 'line and ball choice' });
   if (T && T.carryPct != null && T.carryN >= 5) out.push({ k: 'carry', label: 'Carry', v: T.carryPct, unit: '%', n: T.carryN, nUnit: 'pocket hits', src: 'strikes ÷ pocket hits you tagged', why: 'ball change vs line change' });
-  const st = c.strike.games || c.strike.ltx; if (st) out.push({ k: 'strike', label: 'Strikes', v: st.v, unit: '%', n: st.n, nUnit: 'first balls', src: st.src.label, why: 'scoring pace' });
+  const st = c.strike.games || c.strike.ltx; if (st) out.push({ k: 'strike', label: 'Strikes', v: st.v, unit: '%', n: st.n, nUnit: st.n === 1 ? 'first ball' : 'first balls', src: st.src.label, why: 'scoring pace' });
   const rv = c.rev.measured || c.rev.typed, sp = c.speed.measured || c.speed.typed;
   if (sp && rv) out.push({ k: 'release', label: 'Speed · revs', v: `${sp.v} mph · ${Math.round(rv.v)}`, unit: 'rpm', n: (c.rev.measured || {}).n || null, nUnit: 'shots', src: c.rev.measured ? 'LaneTrax' : [c.speed.typed, c.rev.typed].some(x => x && x.src.how === 'default') ? 'default (not entered)' : 'you reported', why: 'ball choice' });
   for (const f of out) if (f.n === 1 && f.nUnit) f.nUnit = f.nUnit.replace(/s$/, '');

@@ -864,3 +864,10 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - **Minimum display sample = 3:** enforced uniformly across the per-leave table, single-pin summary, Most Wanted, splits, all cuts (ball, centre, league, season/career), season-half trend, and the night recap line.
 - **Performance (1,000-game log):** replaced the O(N²) `walk(throws)` in `js/cc/card.js` with a single-pass O(N) USBC frame walk and cached extracted real games per projection in a `WeakMap`. Measured ~16 ms cold / ~6 ms warm for `leaveAnalytics` and ~55 ms for `bowlerCard` over 1,000 games.
 - **Pin-deck accessibility & tokens:** 4-3-2-1 flex triangle with zero inline styles, 44px+ circular buttons, and 5 discrete heat tiers (`.lv-h0`–`.lv-h4`) built exclusively from verified contrast tokens (470/470 pass across 5 brands × 2 modes).
+
+
+## v139 — Owner Brief C polish pass (2026-12-24)
+- PAP notes are shown through `formatPapText`; glued mixed numbers ("51/2") are read and shown as "5 1/2". Stored profile text is left as typed.
+- Handedness is asked on Welcome, once, never preselected. Leaving Welcome sets `handAsked`, so later screens do not ask again; unanswered stays "Hand not set". The later one-time card remains only for profiles that never went through this Welcome (for example older installs).
+- Targeting keeps its model-search headline and adds a note when the bowler's saved line differs, rather than changing the headline numbers that other checks read.
+- On phones, toasts dock at the top with reserved space instead of floating over bottom controls; the Welcome footer is in flow on phones.

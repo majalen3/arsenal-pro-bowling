@@ -1,6 +1,7 @@
 // "Export my arsenal" (owner item E, 2026-10-30): one model behind the printed Arsenal sheet, the bag share card and
 // the arsenal CSV. Pure, no DOM. Only what is on file is shown: catalogue specs (or the specs the bowler typed in),
 // the bowler's own Status, the saved bag, and games the bowler logged with frames. Nothing is estimated or filled in.
+import { formatPapText } from './drillcard.js';   // v139 Brief C
 import { records, milestones, TEAM } from './armory.js';
 import * as ST from './status.js';
 const GROUPS = ST.STATUS;   // Ready, Maintenance, Retired (the three bowler words)
@@ -32,7 +33,7 @@ export function sheetModel(P, prof, { catOf, now = Date.now(), version = '' } = 
   if (hand) facts.push(['Hand', hand]);
   if (has('speed') && Number.isFinite(+p.speed) && p.speed !== '' && p.speed != null) facts.push(['Speed', `${(+p.speed).toFixed(1)} mph`]);
   if (has('rev') && Number.isFinite(+p.rev) && p.rev !== '' && p.rev != null) facts.push(['Rev rate', `${Math.round(+p.rev)} rpm`]);
-  if (p.pap) facts.push(['PAP', String(p.pap)]);
+  if (p.pap) facts.push(['PAP', formatPapText(String(p.pap))]);
   const rec = records(P), rows = Object.entries((P && P.owned) || {}).map(([id, o]) => ballRow(P, id, o, catOf, rec))
     .sort((a, b) => (b.benchmark - a.benchmark) || a.name.localeCompare(b.name));
   const bag = ST.currentBag(P), packed = ST.packedIds(P, bag);

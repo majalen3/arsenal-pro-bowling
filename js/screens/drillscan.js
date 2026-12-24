@@ -102,7 +102,7 @@ export async function render({ query }) {
     const pick = !own && owned.length ? h('label', { class: 'fld' }, h('span', { text: 'Save the card to a ball (optional)' }),
       h('select', { id: 'dcBall', onchange: ev => { target = ev.target.value; } }, h('option', { value: '', text: forMe ? 'No ball, just my PAP' : 'Choose a ball' }), ...owned.map(o => h('option', { value: o.id, text: ballName(o) })))) : null;
     const papBox = rec.pap ? h('label', { class: 'row gap dc-check' }, h('input', { type: 'checkbox', id: 'dcSetPap', checked: alsoPap, onchange: ev => { alsoPap = ev.target.checked; } }),
-      h('span', { text: `Set my profile PAP to ${rec.pap.text}` })) : null;
+      h('span', { text: `Set my profile PAP to ${D.formatPapText(rec.pap.text)}` })) : null;
     const list = h('ul', { class: 'dc-review', id: 'dcReview', tabindex:'0', 'aria-label':'Fields to save' }, ...D.FIELDS.filter(f => rec.fields[f.k]).map(f => h('li', {}, h('span', { text: `${GROUP_OF[f.k] ? GROUP_OF[f.k] + ', ' : ''}${GROUP_OF[f.k] ? f.label.toLowerCase() : f.label}: ` }), h('b', { text: rec.fields[f.k].v }), h('span', { class: 'muted small', text: ` (${D.provLabel(rec.fields[f.k].src)})` }))));
     const s = sheet({ title: 'Check and save', id: 'dcSheet', body: h('div', { class: 'stack' },
       h('p', { class: 'small', text: 'Check these against your card. Saved values keep where they came from.' }),
@@ -126,8 +126,8 @@ export function drillSummary(d) {
   if (!d || !d.fields) return '';
   const f = d.fields, bits = [];
   if (f['lf.actual'] || f['rf.actual']) bits.push(`spans ${[f['lf.actual'], f['rf.actual']].map(x => (x ? x.v : '\u2014')).join(' / ')}`);
-  if (d.pap) bits.push(`PAP ${d.pap.text}`);
-  if (f['lay.pinPap']) bits.push(`pin to PAP ${f['lay.pinPap'].v}`);
+  if (d.pap) bits.push(`PAP ${D.formatPapText(d.pap.text)}`);
+  if (f['lay.pinPap']) bits.push(`pin to PAP ${D.formatPapText(f['lay.pinPap'].v)}`);
   const n = Object.keys(f).length, card = Object.values(f).filter(x => x.src === 'card').length;
   return `${bits.join(', ') || n + ' values'} (${card === n ? 'read from card' : card ? `${card} read from card, ${n - card} typed` : 'typed'}, checked by you)`;
 }

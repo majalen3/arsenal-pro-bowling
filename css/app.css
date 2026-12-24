@@ -550,6 +550,13 @@ noscript p{padding:24px}
   .cmp-body.n2 .table-wrap{margin:0}
   .cmp-body.n2 .mini-lane{height:380px}
 }
+/* v139 (Brief C): on phones a toast docks at the top and the page makes room for it (body.toast-open padding),
+   so it never sits over the Welcome search, the Bowl pin deck / Hit buttons, Bag buttons or summary rows. */
+@media (max-width:899px){
+  #toast,body[data-tab=none] #toast,body:has(.bag-dock) #toast,body:has(.tg-dock) #toast,body:has(.tray) #toast,body:has(.wel-foot) #toast,body[data-tab=lane] #toast{top:calc(var(--sat) + 8px);bottom:auto}
+  body.toast-open{padding-top:var(--toast-h, 64px)}
+  body.toast-open .appbar{top:var(--toast-h, 64px)}
+}
 /* lane (phone): toasts sit under the app bar so they never cover the miss buttons right after a save/miss */
 @media (max-width:899px){body[data-tab=lane] #toast{top:calc(var(--sat) + 64px);bottom:auto}}
 @media (min-width:900px){body[data-tab=lane] #toast{top:12px;bottom:auto}}
@@ -900,6 +907,8 @@ html[data-text=large]{font-size:112.5%} html[data-text=xl]{font-size:125%}
 /* Phase1 search-first onboarding: reachable confirmation, no overflow at360px/large text. */
 #welcomeSearch .wel-foot{position:sticky;bottom:0;z-index:3;background:var(--bg);display:flex;flex-direction:column;align-items:stretch;padding:12px 0 calc(12px + var(--sab));margin-top:16px}
 #welcomeSearch .wel-foot p{margin:0}
+/* v139 (Brief C): on phones the Welcome footer (count + Review selections) sits in the page flow instead of sticking over the search, hand question and ball list. */
+@media (max-width:899px){#welcomeSearch .wel-foot{position:static}}
 #welcomeSearch .brow-main{width:100%;flex:none;min-height:60px}
 #welcomeSearch .brow-text{overflow-wrap:anywhere}
 #welcomeSearch input,#welcomeSearch select{max-width:100%;min-height:44px}

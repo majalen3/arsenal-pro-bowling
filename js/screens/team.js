@@ -185,7 +185,7 @@ export async function render({ query }) {
       const data = mine[k], prev = k === 'bag' && data ? data.balls.map(b => [b.name, b.role, b.why].filter(Boolean).join(' \u00b7 ')).join('; ')
         : k === 'stats' && data ? data.items.map(i => `${i.label}: ${i.value}`).join('; ')
         : k === 'tags' && data ? data.tags.map(x => C.TAG_LABEL[x]).join(', ')
-        : k === 'regular' && data ? `${data.center}: ${data.nights} nights in 90 days` : null;
+        : k === 'regular' && data ? `${data.center}: ${data.nights} night${data.nights === 1 ? '' : 's'} in 90 days` : null;
       const none = { bag: 'Pack tonight\u2019s bag first (Bag tab).', stats: 'No games logged this season yet.', tags: 'Pick your tags on Me.', regular: 'Set your home center on Me.' }[k];
       return h('div', { class: 'fld', 'data-share': k }, h('span', { text: KIND_LABEL[k] }), h('p', { class: 'small muted', text: prev || none }),
         segmented(KIND_LABEL[k], [['off', 'Not shared'], ['on', 'Shared']], shareOn(t, k) && data ? 'on' : 'off', async val => {

@@ -223,7 +223,7 @@ export async function render() {
     body.append(h('details', { class: 'card tn-more', id: 'bagCare', open: OPEN.care ? '' : null, ontoggle: e => { OPEN.care = e.target.open; } },
       h('summary', {}, h('span', { class: 'card-title', text: 'Ball status and care' })), h('div', { class: 'row' }, helpDot('ap-status', 'Ball status'), helpDot('eq-cleaning', 'Cleaning')),
       h('label', { class: 'fld' }, h('span', { text: 'Ball' }), sel),
-      h('p', { class: 'small', id: 'bagHealth' }, hl ? `${hl.games} games logged. Since refresh: ${hl.since.refresh ?? 'not logged'}; resurface: ${hl.since.resurface ?? 'not logged'}.` : 'No games logged with this ball yet.', prov(null, 'from your log')),
+      h('p', { class: 'small', id: 'bagHealth' }, hl ? `${hl.games} game${hl.games === 1 ? '' : 's'} logged. Since refresh: ${hl.since.refresh ?? 'not logged'}; resurface: ${hl.since.resurface ?? 'not logged'}.` : 'No games logged with this ball yet.', prov(null, 'from your log')),
       h('p', { class: 'muted small' }, `Targets (${care.family === 'none' ? 'no brand guidance' : care.family}): ${SVC.filter(([t]) => care[t]).map(([t, l]) => `${l.toLowerCase()} ${care[t]}`).join(', ')} games.`, prov(null, care.src)),
       h('div', { class: 'fld' }, h('span', { text: 'Status' }), segmented('Status', ST.STATUS, cx.status, async v => { await add('ownedBall.edited', careId, { fields: { status: v } }); draw(); }, 'wide')),
       h('div', { class: 'btn-grid' }, ...SVC.map(([t, l]) => h('button', { class: 'btn', 'data-svc': t, onclick: async () => { await add('ball.serviced', 'svc-' + careId + '-' + Date.now(), { ballId: careId, type: t }); toast(`${cx.name}: ${l.toLowerCase()} logged.`); draw(); } }, 'Log ' + l.toLowerCase()))),

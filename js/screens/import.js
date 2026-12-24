@@ -76,7 +76,7 @@ handlers.push({
       if (plan.unconfirmed.length) warns.push({ code: 'BALL_CONFIRM', text: `Confirm ${plan.unconfirmed.length} ball name${plan.unconfirmed.length > 1 ? 's' : ''} below.` });
       Object.assign(pv, {
         summary: plan.mode === 'release' ? [`${c.rows} rows \u00b7 ${c.accepted} ready \u00b7 ${c.rejected} with errors (skipped)`, 'Release numbers stay as measurements until you accept them on Tonight.']
-          : [`${SHAPES[plan.shape] || plan.shape}`, `${c.games} games in ${c.sessions} session${c.sessions === 1 ? '' : 's'} \u00b7 ${c.rejected} row${c.rejected === 1 ? '' : 's'} skipped`],
+          : [`${SHAPES[plan.shape] || plan.shape}`, `${c.games} game${c.games === 1 ? '' : 's'} in ${c.sessions} session${c.sessions === 1 ? '' : 's'} \u00b7 ${c.rejected} row${c.rejected === 1 ? '' : 's'} skipped`],
         warnings: warns, canCommit: plan.canCommit, importId: plan.importId,
         commitLabel: plan.dup ? 'Already imported' : plan.canCommit ? `Import ${plan.mode === 'release' ? c.accepted + ' rows' : c.games + ' games'}` : 'Finish the checks above',
         async commit() { const a = await addMany(plan.events); return `${a.length - 1} records imported from ${f.name}`; },
@@ -216,7 +216,7 @@ handlers.push({
       const warns = rec.warnings.map(w => ({ code: w.code, text: LTX_TEXT[w.code] ? LTX_TEXT[w.code](w.detail) : w.detail }));
       if (plan.dup) warns.unshift({ code: 'DUPLICATE', text: `Already imported on ${new Date(plan.dup.import.ts).toLocaleDateString()}.` });
       Object.assign(pv, { plan, importId: plan.importId, warnings: warns, canCommit: plan.canCommit,
-        summary: [`Session ${rec.date} \u00b7 ${rec.totalShots} shots`, o.strikes ? `${o.strikes.n} strikes \u00b7 ${o.leaves.n} leaves \u00b7 ${o.madeSpares.n} made spares \u00b7 ${o.missedSpares.n} missed spares` : '', 'Session averages only. The per-shot charts in the PDF are pictures and are not read.'].filter(Boolean),
+        summary: [`Session ${rec.date} \u00b7 ${rec.totalShots} shot${rec.totalShots === 1 ? '' : 's'}`, o.strikes ? `${o.strikes.n} strike${o.strikes.n === 1 ? '' : 's'} \u00b7 ${o.leaves.n} leave${o.leaves.n === 1 ? '' : 's'} \u00b7 ${o.madeSpares.n} made spare${o.madeSpares.n === 1 ? '' : 's'} \u00b7 ${o.missedSpares.n} missed spare${o.missedSpares.n === 1 ? '' : 's'}` : '', 'Session averages only. The per-shot charts in the PDF are pictures and are not read.'].filter(Boolean),
         commitLabel: plan.dup ? 'Already imported' : 'Import session averages',
         async commit() { await addMany(plan.events); return `LaneTrax session ${rec.date} imported (${plan.measurements.length} measurements waiting for you on Tonight)`; } });
     };

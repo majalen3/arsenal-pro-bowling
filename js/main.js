@@ -129,8 +129,8 @@ const fbErr = (kind, err, msg) => { if (fbRaw().includes('"crash":true')) import
 addEventListener('error', e => fbErr('error', e.error, e.message));
 addEventListener('unhandledrejection', e => fbErr('rejection', e.reason));
 const routePreloads = { __proto__:null,
-  '/me':['screens/more','account','data/team','data/account','screens/account','cc/hand','ctl'],
-  '/welcome':['screens/welcome','cc/ownership','cc/addball','cc/bag','cc/rank','cc/model','data/match','data/spec_catalog','ctl','cc/hand'],
+  '/me':['screens/more','cc/drillcard','account','data/team','data/account','screens/account','cc/hand','ctl'],
+  '/welcome':['screens/welcome','cc/drillcard','cc/ownership','cc/addball','cc/bag','cc/rank','cc/model','data/match','data/spec_catalog','ctl','cc/hand'],
   '/tonight':['screens/tonight','cc/hand','cc/line','cc/model','cc/night','cc/quicklog','cc/rank','cc/scoreui','cc/target','labels','patdata'],
   '/arsenal':['screens/arsenal','cc/keep','cc/status','cc/bag','cc/rank','cc/bagedit','cc/armory','labels','screens/pickers','cc/provenance','ctl','cc/hand','cc/model','cc/night','cc/quicklog','patdata'],
   '/bag':['screens/bag','screens/status','cc/status','cc/bag','cc/rank','patdata','cc/night','cc/quicklog','cc/bagedit','cc/advisor'],
@@ -138,7 +138,7 @@ const routePreloads = { __proto__:null,
   '/target':['screens/target','lane','cc/target'],
   '/results':['screens/sessions','cc/nightdone','screens/session','cc/hand','screens/corner','cc/corner','cc/card','cc/quicklog','cc/rank','screens/gametotal','cc/night','cc/status','cc/bag','cc/gametotal','cc/drill','cc/center','screens/fixgame','cc/fix','data/csv','data/validate','labels','cc/nightsheet','cc/league'],
   '/learn':['screens/learn'],
-  '/team':['screens/team','data/team','cc/community','cc/card','cc/quicklog','cc/rank','cc/export','cc/status','cc/bag','cc/armory','screens/account','data/account','account']
+  '/team':['screens/team','cc/drillcard','data/team','cc/community','cc/card','cc/quicklog','cc/rank','cc/export','cc/status','cc/bag','cc/armory','screens/account','data/account','account']
 };
 const lazyPreloads = Object.assign(Object.create(null), { '/tonight': ['cc/nightdone','screens/hand','screens/status','screens/gametotal','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/advisor','cc/fix'] });
 const BOOT_REST = ['hub', 'data/db', 'data/idb', 'data/seed', 'data/migrate', 'data/schema', 'data/scoring', 'data/project', 'data/foundation', 'data/events', 'data/privacy'];

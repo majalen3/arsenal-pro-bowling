@@ -90,7 +90,7 @@ export async function render({ query } = {}) {
       predMeasEmpty('your log book')];
     const fmt = d => { if (!d) return 'Undated'; const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' }); };
     const line = x => { const s = x.stats; if (s.avg != null) return `${s.games} game${s.games === 1 ? '' : 's'} \u00b7 ${s.avg} avg${s.games > 1 ? ' \u00b7 ' + s.series + ' series' : ''}`;
-      if (s.ltx) return `${s.ltx.shots} shots \u00b7 ${s.ltx.strikes} strikes \u00b7 ${s.ltx.spareMade}/${s.ltx.spare} spares`;
+      if (s.ltx) return `${s.ltx.shots} shot${s.ltx.shots === 1 ? '' : 's'} \u00b7 ${s.ltx.strikes} strike${s.ltx.strikes === 1 ? '' : 's'} \u00b7 ${s.ltx.spareMade}/${s.ltx.spare} spare${s.ltx.spare === 1 ? '' : 's'}`;
       if (x.ruby) return `${x.ruby} Ruby shot${x.ruby === 1 ? '' : 's'} \u00b7 predicted vs measured`;
       const t = s.throws; if (!t) return 'Saved';
       // v112: an in-progress game shows its current running total (last scored frame from scoreGame); pending strike/spare frames stay blank.
@@ -100,7 +100,7 @@ export async function render({ query } = {}) {
     // v137 (Brief A): real nights drive the headline and stat tiles; example nights stay badged and never pollute real comparisons.
     const realList = list.filter(x => !x.example && !isExampleNight(db ? db.events() : [], x.id));
     const last = realList[0] || list[0], lastEx = !!(last.example || isExampleNight(db ? db.events() : [], last.id)), ls = last.stats || {}, tn = today(), yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, isTonight = last.date === tn;
-    const stat = h('div', { class:'lb-stat', id:'lbStat' }, statTile('games', String(ls.games || (ls.ltx ? 1 : 0)), isTonight ? 'games tonight' : last.date === yday() ? 'games last night' : last.date ? `games on ${fmt(last.date)}` : 'games last time'),
+    const stat = h('div', { class:'lb-stat', id:'lbStat' }, statTile('games', String(ls.games || (ls.ltx ? 1 : 0)), (() => { const one = (ls.games || (ls.ltx ? 1 : 0)) === 1, g = one ? 'game' : 'games'; return isTonight ? `${g} tonight` : last.date === yday() ? `${g} last night` : last.date ? `${g} on ${fmt(last.date)}` : `${g} last time`; })()),
       ls.avg != null ? statTile('avg', String(ls.avg), 'average') : ls.ltx ? statTile('strikes', String(ls.ltx.strikes), 'strikes') : statTile('avg', '\u2014', 'average'));
     const r = C.recapOf(lastEx ? [last] : realList, last.id, { myAvg: !lastEx && (P.sessions[last.id] || {}).event === 'league' ? (prefs().league || {}).myAvg : null });
     const fixable = last.games.some(g => g.throws && g.throws.length);
