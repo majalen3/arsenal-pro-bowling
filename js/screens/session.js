@@ -185,9 +185,31 @@ export async function render({ params, query }) {
           h('div', { class: 'row between' },
             h('h2', { class: 'card-title', text: act.label }),
             h('span', { class: 'pill', text: 'Estimate' })),
-          h('p', { class: 'small', id: 'sessFitStats', text: `~${act.minutes} min est. · ${act.deliveries} deliveries${act.deliveriesEstimated ? ' (est.)' : ''} · ~${act.estKcal} kcal est.${act.warmupDone ? ' · Warm-up done' : ''}` }),
+          (() => {
+            const statsP = h('p', { class: 'small', id: 'sessFitStats', text: `~${act.minutes} min est. · ${act.deliveries} deliveries${act.deliveriesEstimated ? ' (est.)' : ''} · ~${act.estKcal} kcal (estimate)${act.warmupDone ? ' · Warm-up done' : ''}` });
+            const hkBox = h('div', { class: 'fit-sub', id: 'sessHkBox', hidden: true });
+            const pNow = prefs();
+            if (WK.isHealthBridgeAvailable(pNow) && WK.healthPrefsOf(pNow).enabled) {
+              const tw = WK.sessionTimeWindow(P, id, act.minutes);
+              if (tw) WK.readHealthWindow(tw.startIso, tw.endIso, pNow).then(hk => {
+                if (!hkBox.isConnected) return;
+                const fmt = WK.formatHealthLines(hk, act.estKcal);
+                if (fmt.caloriesSource === 'apple_health') statsP.textContent = `~${act.minutes} min est. · ${act.deliveries} deliveries${act.deliveriesEstimated ? ' (est.)' : ''} · ${fmt.caloriesText}${act.warmupDone ? ' · Warm-up done' : ''}`;
+                hkBox.innerHTML = '';
+                hkBox.hidden = false;
+                if (fmt.empty) hkBox.append(h('p', { class: 'small muted', id: 'sessHkEmpty', text: fmt.emptyText }));
+                else {
+                  if (fmt.stepsText) hkBox.append(h('p', { class: 'small', id: 'sessHkSteps', text: fmt.stepsText }));
+                  if (fmt.heartRateText) hkBox.append(h('p', { class: 'small', id: 'sessHkHr', text: fmt.heartRateText }));
+                }
+                const mBox = document.getElementById('sessManualStepsBox');
+                if (mBox) mBox.hidden = !WK.shouldShowManualSteps(hk);
+              }).catch(() => {});
+            }
+            return h('div', {}, statsP, hkBox);
+          })(),
           act.manualSteps ? h('p', { class: 'small muted', id: 'sessFitStepsVal', text: `Steps logged by you: ${act.manualSteps.toLocaleString()}` }) : null,
-          h('div', { class: 'fit-sub' },
+          h('div', { class: 'fit-sub', id: 'sessManualStepsBox' },
             h('span', { class: 'small muted', text: 'Optional 1-tap steps (your count):' }),
             h('div', { class: 'fit-chips' }, ...C.STEP_PRESETS.map(n => h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-step-preset': String(n), 'aria-pressed': String(act.manualSteps === n), onclick: () => saveSteps(n) }, n.toLocaleString()))),
             h('div', { class: 'row gap fit-steps-row' }, stepIn, h('button', { class: 'btn ghost', id: 'fitStepsSave', type: 'button', onclick: () => saveSteps(stepIn.value) }, 'Save steps'))),

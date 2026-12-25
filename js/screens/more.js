@@ -170,6 +170,27 @@ export function render() {
           h('p', { class:'small muted', id:'wakeNote', text: WK.supported() ? 'Only while a game is open; off at the last frame or after 10 idle minutes.' : 'This browser can\u2019t keep the screen on; set Auto-Lock in your phone settings instead.' })),
         h('div', { class:'fld', id:'fitnessFld' }, h('span', { text:'Lane-ready fitness' }), segmented('Lane-ready fitness', [['on', 'On'], ['off', 'Off']], WK.isFitnessOn(prefs()) ? 'on' : 'off', v => { setPrefs({ fitness: v === 'on' }); toast(v === 'on' ? 'Lane-ready fitness on.' : 'Lane-ready fitness off. Scoring and stats are unchanged.'); }, 'wide'),
           h('p', { class:'small muted', id:'fitnessNote', text:'Warm-up cards, between-games reset, estimated activity, and warm-up badges. Turning this off leaves scoring and stats untouched.' }))),
+      WK.isHealthBridgeAvailable(prefs()) ? (() => {
+        const hp = WK.healthPrefsOf(prefs());
+        const saveHk = async (next, ask = false) => {
+          setPrefs({ appleHealth: next });
+          if (ask && next.enabled) await WK.requestHealthPermissions(next);
+          draw();
+        };
+        const toggleRow = (id, label, on, onChange) => h('div', { class:'fld', id }, h('span', { text: label }), segmented(label, [['off', 'Off'], ['on', 'On']], on ? 'on' : 'off', v => onChange(v === 'on'), 'wide'));
+        return h('div', { class:'card', id:'appleHealthCard' },
+          h('h2', { class:'card-title', text:'Apple Health' }),
+          h('p', { class:'small muted', text:'Optional on-device sync on iPhone. Health data stays on this device and is never sent to PinWraith servers.' }),
+          toggleRow('hkEnabledFld', 'Apple Health sync', hp.enabled, on => saveHk(Object.assign({}, hp, { enabled: on }), on)),
+          hp.enabled ? h('div', { class:'stack', id:'hkTypeToggles' },
+            toggleRow('hkCalFld', 'Read active calories', hp.read.activeCalories, on => saveHk(Object.assign({}, hp, { read: Object.assign({}, hp.read, { activeCalories: on }) }), on)),
+            toggleRow('hkHrFld', 'Read heart rate', hp.read.heartRate, on => saveHk(Object.assign({}, hp, { read: Object.assign({}, hp.read, { heartRate: on }) }), on)),
+            toggleRow('hkStepsFld', 'Read steps', hp.read.steps, on => saveHk(Object.assign({}, hp, { read: Object.assign({}, hp.read, { steps: on }) }), on)),
+            toggleRow('hkWorkoutsFld', 'Read existing workouts (skip duplicates)', hp.read.workouts, on => saveHk(Object.assign({}, hp, { read: Object.assign({}, hp.read, { workouts: on }) }), on)),
+            toggleRow('hkWriteFld', 'Save finished nights as Bowling workouts', hp.write, on => saveHk(Object.assign({}, hp, { write: on }), on)),
+            h('button', { class:'btn ghost block', id:'hkReqBtn', type:'button', onclick: async () => { await WK.requestHealthPermissions(hp); toast('Apple Health permissions updated.'); } }, 'Update Apple Health permissions'),
+            h('p', { class:'small muted', text:'If a type was declined earlier, you can enable it anytime in iOS Settings › Health › PinWraith.' })) : null);
+      })() : null,
       h('div', { class:'card' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Sync & backup' }), stat),
         h('p', { class:'small', id:'codeNote', text: account.active() ? 'Chosen target: your account. Signing out pauses sync; it never switches to a backup code.' : hub.db?.meta.accountBinding ? 'Account sync paused. This private history stays local until you sign in to its original account. Backup-code copying and another account are blocked.' : rawGet('ap_backup_sync') === 'true' ? 'Chosen target: backup code. Anyone with that private code can access its copy. Download a file too.' : 'Local only. Backup-code sync is optional and is OFF until you enable it. Anyone with a code can access its copy.' }),
         h('button', { class:'btn ghost block', id:'dlBackup', onclick:downloadBackup }, 'Download backup'),
