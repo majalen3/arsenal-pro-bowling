@@ -164,7 +164,28 @@ function fitnessSummaryCard(P) {
       h('span', { class: 'pill', text: 'Estimate' })),
     h('p', { class: 'small', id: 'bcFitLine', text: `~${f.totalMinutes} min est. · ${f.totalDeliveries} deliveries · ~${f.totalEstKcal.toLocaleString()} kcal est. across ${f.sessionsCount} real session${f.sessionsCount === 1 ? '' : 's'}` }),
     f.manualStepsTotal != null ? h('p', { class: 'small muted', id: 'bcFitSteps', text: `Logged manual steps: ${f.manualStepsTotal.toLocaleString()} across ${f.manualStepsSessions} session${f.manualStepsSessions === 1 ? '' : 's'}` }) : null,
-    h('p', { class: 'small muted', id: 'bcFitStreak', text: f.streak.statusText }));
+    h('p', { class: 'small muted', id: 'bcFitStreak', text: f.streak.statusText }),
+    (() => {
+      const pNow = prefs();
+      if (!WK.isHealthBridgeAvailable(pNow) || !WK.healthPrefsOf(pNow).enabled) return null;
+      const latest = C.sessionsOf(P)[0];
+      const tw = latest && WK.sessionTimeWindow(P, latest.id, (C.sessionActivitySummary(P, latest.id) || {}).minutes);
+      if (!tw) return null;
+      const box = h('div', { class: 'fit-sub', id: 'bcHkBox', hidden: true });
+      const act0 = C.sessionActivitySummary(P, latest.id);
+      WK.readHealthWindow(tw.startIso, tw.endIso, pNow).then(hk => {
+        if (!box.isConnected) return;
+        const fmt = WK.formatHealthLines(hk, act0 ? act0.estKcal : null);
+        box.innerHTML = '';
+        box.hidden = false;
+        if (fmt.empty) box.append(h('p', { class: 'small muted', id: 'bcHkEmpty', text: fmt.emptyText }));
+        else {
+          const bits = [fmt.caloriesText, fmt.stepsText, fmt.heartRateText].filter(Boolean);
+          box.append(h('p', { class: 'small', id: 'bcHkLine', text: `Last session · ${bits.join(' · ')}` }));
+        }
+      }).catch(() => {});
+      return box;
+    })());
 }
 
 // ---- v131 (Part B Phase 4): optional Season Goal. One target league average; progress from logged non-practice games. Inline edit, no modal.

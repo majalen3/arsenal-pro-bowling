@@ -1,5 +1,12 @@
 # Changelog
 
+## v144 — 2026-12-24 (Brief F First Floor: iOS Apple HealthKit Bridge)
+- **Opt-in iOS Apple HealthKit bridge (`js/cc/wake.js`, `more.js`, `session.js`, `card.js`, `tonight.js`):** Surfaces `Me › Apple Health` only inside the iOS wrapper (`window.Capacitor?.Plugins?.PinWraithHealth`) — completely invisible on regular Web/PWA browsers and cleanly gated by the `FITNESS_ENABLED` kill switch.
+- **Per-type optional READ + graceful no-Watch / denied handling:** Separate toggles for active calories, heart rate, steps, and workouts; heart-rate line is omitted completely when no Watch data is present (never `0 bpm` or `—`), denied or empty reads render cleanly as `"No Apple Health data"` with zero errors and zero re-prompt loops, and calories use Watch data (`"Apple Health"`) when present or fall back to the labelled session estimate.
+- **Duplicate-safe WRITE:** Saves finished non-example bowling nights as Bowling workouts on `End night`, skipping the write whenever an existing Watch Bowling workout is already recorded for that session window.
+- **Privacy policy (`privacy.html`):** Added Section 1a covering optional on-device Apple HealthKit read/write (never sent to servers, never used for ads or analytics, aligned with Apple Guideline 5.1.3).
+- **Guardrails:** 0 new JS modules (`130/130`), `scoring.js` and `engine.js` untouched.
+
 ## v143 — 2026-12-24 (Brief F: Fitness Ground Floor)
 - **Kill switch:** Added first-class `FITNESS_ENABLED` / `Me › Appearance › Lane-ready fitness` toggle (default On); turning it off disables all fitness UI, prompts, and warm-up badges with zero effect on scoring, non-fitness badges, backup/export, or sync.
 - **(a) Lane-Ready Warm-Up:** 2-minute dynamic tap-through routine (jog in place, torso twists, leg swings, arm swings, shadow approach) on Game 1 before the first ball, 1-tap skippable, logging a non-scoring `fitness.warmupCompleted` event; looseness and first-ball feel copy only.

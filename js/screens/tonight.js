@@ -28,10 +28,10 @@ import { TAP_GUARD_MS, tapIgnoredMessage } from '../cc/scoreui.js';
 // v101 (speed): what only the full page needs (the bag, advice, the swap sheet, recap, drills, league) loads after the empty-state
 // check, so a first visit ("Your arsenal is empty") does not fetch ~20 modules it never runs. render() awaits heavy() before the first
 // full draw; draw() re-checks, so loading an example arsenal from the empty page works too. main.js warms these for returning users.
-let FX, A, packList, isSpareBall, sessionsOf, recapOf, warmupStepsFor, RESET_STEPS, RESET_MAX_SECS, realFitnessEvents, LG, CM, OP, DR, ST, openSwapSheet, swapNeedsReady, BE, gameTotalButton, handAsk, handLine, ND, HEAVY = null, heavyDone = false;
+let FX, A, packList, isSpareBall, sessionsOf, recapOf, warmupStepsFor, RESET_STEPS, RESET_MAX_SECS, realFitnessEvents, sessionActivitySummary, LG, CM, OP, DR, ST, openSwapSheet, swapNeedsReady, BE, gameTotalButton, handAsk, handLine, ND, HEAVY = null, heavyDone = false;
 const heavy = () => HEAVY || (HEAVY = Promise.all([import('../cc/fix.js'), import('../cc/advisor.js'), import('../cc/bag.js'), import('../cc/card.js'), import('../cc/league.js'), import('../cc/center.js'), import('../cc/ownpat.js'),
   import('../cc/drill.js'), import('../cc/status.js'), import('./status.js'), import('../cc/bagedit.js'), import('./gametotal.js'), import('./hand.js'), import('../cc/nightdone.js')])
-  .then(([fx, a, bag, card, lg, cm, op, dr, st, sw, be, gt, hd, nd]) => { FX = fx; A = a; ({ packList, isSpareBall } = bag); ({ sessionsOf, recapOf, warmupStepsFor, RESET_STEPS, RESET_MAX_SECS, realFitnessEvents } = card); LG = lg; CM = cm; OP = op; DR = dr; ST = st;
+  .then(([fx, a, bag, card, lg, cm, op, dr, st, sw, be, gt, hd, nd]) => { FX = fx; A = a; ({ packList, isSpareBall } = bag); ({ sessionsOf, recapOf, warmupStepsFor, RESET_STEPS, RESET_MAX_SECS, realFitnessEvents, sessionActivitySummary } = card); LG = lg; CM = cm; OP = op; DR = dr; ST = st;
     ({ openSwapSheet, swapNeedsReady } = sw); BE = be; ({ gameTotalButton } = gt); ({ handAsk, handLine } = hd); ND = nd; heavyDone = true; }));
 export { TAP_GUARD_MS, tapIgnoredMessage };
 export { standOf };
@@ -487,7 +487,7 @@ export async function render(o = {}) {
       if (rc) card.append(rc);
       const rs = resetCard(P, sid, game); if (rs) card.append(rs);
       card.append(h('button', { class: 'btn primary block', id: 'qlNext', onclick: () => { stopResetTimer(); resetKey = null; save({ game: game + 1 }); } }, `Start game ${game + 1}`),
-        h('button', { class: 'btn ghost block', id: 'qlEnd', onclick: async () => { await save({ ended: true, endedTs: Date.now() }); import('../feedback.js').then(m => m.gamesFinished(game)).catch(() => {}); toast('Night saved in your Log book.'); go('#/results?night=' + encodeURIComponent(sid)); } }, 'End night'));
+        h('button', { class: 'btn ghost block', id: 'qlEnd', onclick: async () => { const endedTs = Date.now(); await save({ ended: true, endedTs }); const pNow = prefs(); if (WK.isHealthBridgeAvailable(pNow) && WK.healthPrefsOf(pNow).write && sessionActivitySummary) { const P2 = proj(), act2 = sessionActivitySummary(P2, sid), tw = act2 && WK.sessionTimeWindow(P2, sid, act2.minutes); if (tw) WK.writeHealthWorkout({ startIso: tw.startIso, endIso: tw.endIso, estKcal: act2.estKcal }, pNow).catch(() => {}); } import('../feedback.js').then(m => m.gamesFinished(game)).catch(() => {}); toast('Night saved in your Log book.'); go('#/results?night=' + encodeURIComponent(sid)); } }, 'End night'));
       const pn = protectNudge(P); if (pn) card.append(pn);
     } else {
       const pins = h('div', { class: 'pins', id: 'qlPins', role: 'group', 'aria-label': facingLeave ? 'Tap the pins still standing' : 'Tap the pins left standing' },
@@ -750,7 +750,7 @@ export async function render(o = {}) {
         resetLeft = Math.max(0, resetLeft - 1);
         const tEl = document.getElementById('fitResetClock');
         if (tEl) tEl.textContent = `${resetLeft}s left (60s cap)`;
-        if (resetLeft <= 0) { stopResetTimer(); }
+        if (resetLeft <= 0) { finish(); }
       }, 1000);
       draw();
     };
