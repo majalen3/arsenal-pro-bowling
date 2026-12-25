@@ -149,12 +149,12 @@ body[data-ingame]{--tab-h:0px}
 body[data-ingame] .tabbar{display:none}
 @media (min-width:900px){body[data-ingame] #app{padding-left:0}}
 .game-back{min-height:44px;min-width:44px;flex:none;border-color:var(--accent)}
-.game-bar{border-bottom:2px solid var(--accent)}
+.game-bar{border-bottom:2px solid var(--accent)}.game-bar .title{white-space:nowrap;overflow-wrap:normal;font-size:var(--fs-lg)}.game-bar .appbar-actions{gap:4px;flex-shrink:0}
 .game-pill{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
 .bld-line,#bagExplain{margin:0 var(--s4) var(--s2)}
 .bld-strip .btn-grid{grid-template-columns:repeat(3,1fr)}
 #tnLeave,#tnWraith,#tnStartBowl,.bld-strip .btn{min-height:44px}
-.wraith-toggle{min-width:44px}
+.wraith-toggle{min-width:44px;white-space:nowrap;padding-inline:10px}
 .wraith-toggle[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
 body:has(.ps-screen) .tabbar{background:var(--surface)}   
 body[data-tab=none] #view{padding-bottom:var(--s4)}
@@ -1308,3 +1308,17 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .lv-cut select{min-height:44px;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:0 var(--s2);font-size:var(--fs-sm)}
 .lv-tbl{margin:var(--s2) 0}
 .rc-leave{margin:var(--s1) 0 0;color:var(--text);font-weight:600}
+
+/* v143 Brief F: Fitness Ground Floor */
+.fit-card{display:flex;flex-direction:column;gap:var(--s2)}
+.fit-step-title{font-weight:700;font-size:var(--fs-md);margin:0}
+.fit-focus{padding:var(--s2);border-radius:var(--r-sm);background:var(--accent-soft);color:var(--ink)}
+.fit-actions{margin-top:var(--s1)}
+.fit-reset{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg-2);margin-bottom:var(--s2)}
+.fit-reset-list{margin:0;padding-left:0;display:flex;flex-direction:column;gap:4px}
+.fit-sub{display:flex;flex-direction:column;gap:var(--s2);padding-top:var(--s2);border-top:1px solid var(--line)}
+.fit-chips{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.fit-chip{min-height:44px;min-width:44px}
+.fit-chip[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+.fit-steps-row{align-items:center}
+.fit-steps-row input{flex:1;min-width:0}

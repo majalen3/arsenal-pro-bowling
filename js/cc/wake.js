@@ -30,3 +30,7 @@ export function toggleWraithPrefs(p = {}) {
   const b = c.brand || 'heritage', t = c.theme || (b === 'heritage' ? 'light' : 'dark');
   return { brand: 'wraith', theme: 'dark', wraithPrev: { brand: b, theme: t } };
 }
+
+// v143 Brief F (Fitness Ground Floor): first-class kill switch. Off disables all fitness UI/prompts/badges with zero effect on scoring, non-fitness badges, or sync.
+export const FITNESS_ENABLED = true;
+export const isFitnessOn = (p = {}, enabled = FITNESS_ENABLED) => !!enabled && (!p || p.fitness !== false);

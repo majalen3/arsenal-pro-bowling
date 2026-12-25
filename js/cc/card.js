@@ -420,7 +420,7 @@ export function pwStats(P, today = dayOf(Date.now())) {
     bestPinsOverAvg: games ? Math.max(0, Math.round(Math.max(...scores) - avg)) : 0,
     leagueWeeksLogged: weeks.size, seasonWeeksElapsed, byeWeeks: 0,
     centersVisited: centers.size, distinctPatterns: patterns.size, ballsOwned: owned.length,
-    bagsPacked: Object.values(P.bags || {}).filter(realBag).length, surfaceLogs: (P.surface || []).length };
+    bagsPacked: Object.values(P.bags || {}).filter(realBag).length, surfaceLogs: (P.surface || []).length, ...(() => { const fs = fitnessStreak(P); return { warmupsTotal: fs.warmupsTotal, warmupStreak: fs.streak, resetsTotal: fs.resetsTotal }; })() };
 }
 // Evaluate the whole history. store: the saved record ({ first: ts, ids: {...} }) or null when never evaluated.
 // First evaluation (store null): everything already earned is recorded and newlyEarned stays empty (silent first install).
@@ -719,4 +719,155 @@ export function nightLeaveLine(P, sid) {
     .sort((a, b) => (b.n - a.n) || ((a.made / a.n) - (b.made / b.n)) || cmpPins(a.pins, b.pins))[0];
   if (!top) return null;
   return `Left the ${leavePinLabel(top.leave)} ${top.n} times, converted ${top.made}`;
+}
+
+// ---- v143 Brief F (Fitness Ground Floor): pure, DOM-free helpers. Non-scoring events only; example sessions excluded;
+// dynamic warm-up/reset only (looseness & first-ball feel, never injury claims); session streaks (never days, totals never
+// reset, auto-freeze on a miss, zero guilt); every activity figure labelled an estimate; never publishes steps-per-game.
+export const WARMUP_STEPS = [
+  { id: 'jog', title: 'Jog in place', secs: 25, cue: 'Light bounce on your toes to get blood moving and wake up your legs.', spots: ['knee', 'hip'] },
+  { id: 'torso', title: 'Torso twists', secs: 25, cue: 'Easy side-to-side turns to open your upper back for a free, unhurried swing.', spots: ['back'] },
+  { id: 'legs', title: 'Leg swings', secs: 25, cue: 'Smooth front-to-back swings each side to loosen your hips for an easy slide.', spots: ['hip', 'knee'] },
+  { id: 'arms', title: 'Arm swings', secs: 20, cue: 'Loose forward-and-back pendulum swings so your shoulder feels free on ball one.', spots: ['shoulder', 'forearm', 'wrist'] },
+  { id: 'shadow', title: 'Shadow approach', secs: 25, cue: 'Two or three smooth dry steps to dial in timing and first-ball feel.', spots: ['wrist', 'forearm', 'shoulder', 'back', 'hip', 'knee'] },
+];
+export const RESET_MAX_SECS = 60;
+export const RESET_STEPS = [
+  { id: 'shake', title: 'Shake out hands & shoulders', secs: 20, cue: 'Drop your arms and shake out your fingers and wrists so your grip stays loose.' },
+  { id: 'breath', title: 'Slow breath & sip water', secs: 20, cue: 'Two slow breaths and a sip of water to reset your tempo before frame 1.' },
+  { id: 'swing', title: 'Loose shadow swing', secs: 20, cue: 'One easy pendulum swing so the first ball of the next game feels smooth.' },
+];
+export const SORE_SPOTS = [
+  { id: 'none', label: 'Felt great' },
+  { id: 'wrist', label: 'Wrist' },
+  { id: 'forearm', label: 'Forearm' },
+  { id: 'shoulder', label: 'Shoulder' },
+  { id: 'back', label: 'Back' },
+  { id: 'hip', label: 'Hip' },
+  { id: 'knee', label: 'Knee' },
+];
+export const SORE_SPOT_NOTE = 'For your own bowling log only — not medical advice.';
+export const STEP_PRESETS = [1500, 2500, 3500];
+export const FITNESS_BADGES = [
+  { id: 'fit-warmup-1', fam: 'Readiness', name: 'Lane-Ready', desc: 'Completed a lane-ready warm-up', metric: s => s.warmupsTotal || 0, goal: 1, unit: 'warm-ups', fitness: true },
+  { id: 'fit-streak-3', fam: 'Readiness', name: 'Loose & Ready', desc: 'Warmed up across 3 sessions', metric: s => s.warmupStreak || 0, goal: 3, unit: 'sessions', fitness: true },
+  { id: 'fit-warmup-10', fam: 'Readiness', name: '10 Warm-Ups', desc: 'Completed 10 lane-ready warm-ups', metric: s => s.warmupsTotal || 0, goal: 10, unit: 'warm-ups', fitness: true },
+];
+export const badgesFor = (fitnessOn = true) => fitnessOn ? [...ACH_BADGES, ...FITNESS_BADGES] : ACH_BADGES;
+
+export function realFitnessEvents(P) {
+  return ((P && P.fitness) || []).filter(e => e && !isExampleProv(e) && !(e.sessionId && isExampleSession(P, e.sessionId)));
+}
+export function lastSoreSpot(P, excludeSid = null) {
+  const evs = realFitnessEvents(P).filter(e => e.type === 'fitness.soreSpotLogged' && (!excludeSid || e.sessionId !== excludeSid));
+  if (!evs.length) return null;
+  const last = evs[evs.length - 1];
+  if (!last.spot || last.spot === 'none') return null;
+  const meta = SORE_SPOTS.find(x => x.id === last.spot);
+  return { spot: last.spot, label: last.label || (meta ? meta.label : last.spot), ts: last.ts, sessionId: last.sessionId };
+}
+export function warmupStepsFor(P, sid = null) {
+  const sore = lastSoreSpot(P, sid);
+  return WARMUP_STEPS.map(st => {
+    const match = sore && st.spots.includes(sore.spot);
+    return Object.assign({}, st, {
+      focusNote: match ? `From last session (${sore.label}): keep this movement extra easy and smooth for looseness. ${SORE_SPOT_NOTE}` : null,
+      soreSpot: match ? sore.label : null,
+    });
+  });
+}
+// Session streaks: counted in SESSIONS never days; totals never reset; auto-freeze on a missed warm-up; zero guilt.
+export function fitnessStreak(P) {
+  const evs = realFitnessEvents(P);
+  const warmBySid = new Map();
+  let resetsTotal = 0;
+  for (const e of evs) {
+    if (e.type === 'fitness.warmupCompleted' && e.sessionId) warmBySid.set(e.sessionId, e.ts || 0);
+    else if (e.type === 'fitness.resetCompleted') resetsTotal++;
+  }
+  const realS = sessionsOf(P).slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.ts - b.ts);
+  const seen = new Set(realS.map(s => s.id));
+  const timeline = realS.map(s => ({ id: s.id, ts: s.ts || 0, date: s.date || '' }));
+  for (const [sid, ts] of warmBySid.entries()) if (!seen.has(sid)) timeline.push({ id: sid, ts, date: dayOf(ts) });
+  timeline.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.ts - b.ts);
+  let streak = 0, frozen = false;
+  for (const s of timeline) {
+    if (warmBySid.has(s.id)) { streak++; frozen = false; }
+    else if (streak > 0) frozen = true;   // auto-freeze on a miss: streak never resets to 0
+  }
+  const warmupsTotal = warmBySid.size;
+  return {
+    unit: 'sessions',
+    streak,
+    frozen,
+    warmupsTotal,
+    resetsTotal,
+    activeSessionsTotal: timeline.length,
+    statusText: warmupsTotal === 0
+      ? 'No warm-ups logged yet. Counts by session — never by days.'
+      : frozen
+        ? `Warm-up streak: ${plural(streak, 'session')} (paused on your last session — resumes on your next warm-up). Lifetime total: ${plural(warmupsTotal, 'warm-up')}.`
+        : `Warm-up streak: ${plural(streak, 'session')} · Lifetime total: ${plural(warmupsTotal, 'warm-up')}.`,
+  };
+}
+export function sessionActivitySummary(P, sid) {
+  if (!sid || isExampleSession(P, sid)) return null;
+  const s = sessionsOf(P).find(x => x.id === sid);
+  const evs = realFitnessEvents(P).filter(e => e.sessionId === sid);
+  const rawSess = (P.sessions || {})[sid] || {};
+  const shots = (P.shots || []).filter(x => x.sessionId === sid && !isExampleProv(x));
+  const gamesCount = s ? Math.max(s.games.length, s.scores.length) : 0;
+  const deliveries = shots.length || (gamesCount * 17);
+  if (!deliveries && !evs.length) return null;
+  let minutes = 0;
+  if (rawSess.startedTs && rawSess.endedTs && rawSess.endedTs > rawSess.startedTs) {
+    minutes = Math.round((rawSess.endedTs - rawSess.startedTs) / 60000);
+  } else if (shots.length >= 2) {
+    const ts = shots.map(x => x.ts || 0).filter(Boolean);
+    if (ts.length >= 2) minutes = Math.round((Math.max(...ts) - Math.min(...ts)) / 60000);
+  }
+  if (!Number.isFinite(minutes) || minutes < Math.max(5, gamesCount * 8)) minutes = Math.max(10, gamesCount * 18 || Math.round(deliveries * 1.1));
+  minutes = Math.min(360, Math.max(1, minutes));
+  const estKcal = Math.max(15, Math.round(minutes * 3.8 + deliveries * 1.2));
+  const stepsEv = evs.filter(e => e.type === 'fitness.stepsLogged' && Number.isFinite(+e.steps) && +e.steps > 0);
+  const manualSteps = stepsEv.length ? Math.round(+stepsEv[stepsEv.length - 1].steps) : null;
+  const soreEv = evs.filter(e => e.type === 'fitness.soreSpotLogged');
+  const soreSpot = soreEv.length ? { spot: soreEv[soreEv.length - 1].spot, label: soreEv[soreEv.length - 1].label } : null;
+  return {
+    sessionId: sid,
+    isEstimate: true,
+    label: 'Estimated activity',
+    minutes,
+    deliveries,
+    deliveriesEstimated: shots.length === 0 && deliveries > 0,
+    estKcal,
+    manualSteps,
+    warmupDone: evs.some(e => e.type === 'fitness.warmupCompleted'),
+    resetsDone: evs.filter(e => e.type === 'fitness.resetCompleted').length,
+    soreSpot,
+  };
+}
+export function bowlerFitnessSummary(P) {
+  const realS = sessionsOf(P);
+  let totalDeliveries = 0, totalMinutes = 0, totalEstKcal = 0, manualStepsTotal = 0, manualStepsSessions = 0;
+  for (const s of realS) {
+    const a = sessionActivitySummary(P, s.id);
+    if (!a) continue;
+    totalDeliveries += a.deliveries;
+    totalMinutes += a.minutes;
+    totalEstKcal += a.estKcal;
+    if (a.manualSteps != null) { manualStepsTotal += a.manualSteps; manualStepsSessions++; }
+  }
+  return {
+    isEstimate: true,
+    label: 'Estimated activity',
+    sessionsCount: realS.length,
+    totalDeliveries,
+    totalMinutes,
+    totalEstKcal,
+    manualStepsTotal: manualStepsSessions ? manualStepsTotal : null,
+    manualStepsSessions,
+    streak: fitnessStreak(P),
+    lastSore: lastSoreSpot(P),
+  };
 }

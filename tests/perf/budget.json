@@ -1,14 +1,14 @@
 {
   "_doc": "Limits for tests/perf_budget.py. Changelog in docs/PERF_BUDGET.md. Times: measured after the v75 pass at 4x CPU on this box x ~1.6. Bytes/counts: measured + small headroom.",
   "static": {
-    "js_bytes_max": 1347000,
+    "js_bytes_max": 1368000,
     "css_bytes_max": 111500,
     "modules_max": 130,
     "sw_shell_max": 139
   },
   "replay": {
     "project_large_ms_max": 12,
-    "project_small_ms_max": 1.0
+    "project_small_ms_max": 1
   },
   "browser": {
     "cold_js_bytes_max": {

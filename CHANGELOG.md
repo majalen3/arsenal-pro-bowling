@@ -1,5 +1,14 @@
 # Changelog
 
+## v143 — 2026-12-24 (Brief F: Fitness Ground Floor)
+- **Kill switch:** Added first-class `FITNESS_ENABLED` / `Me › Appearance › Lane-ready fitness` toggle (default On); turning it off disables all fitness UI, prompts, and warm-up badges with zero effect on scoring, non-fitness badges, backup/export, or sync.
+- **(a) Lane-Ready Warm-Up:** 2-minute dynamic tap-through routine (jog in place, torso twists, leg swings, arm swings, shadow approach) on Game 1 before the first ball, 1-tap skippable, logging a non-scoring `fitness.warmupCompleted` event; looseness and first-ball feel copy only.
+- **(b) Session streaks & warm-up badges:** Integrated into the private Trophy Case / Marks system (`Lane-Ready`, `Loose & Ready`, `10 Warm-Ups`); streaks counted in sessions never days, lifetime totals never reset, auto-freeze on a miss, zero guilt copy.
+- **(c) League-Night Activity Summary:** Estimated active minutes, deliveries, and estimated kcal on Night Recap and Bowler Card (all labelled estimates, excluding example sessions), plus optional 1-tap manual step entry; never publishes a steps-per-game figure.
+- **(d) 60-Second Between-Games Reset:** Optional, 1-tap skippable, 60-second capped reset between finished games logging `fitness.resetCompleted`.
+- **(e) Sore-Spot 1-Tap Log:** 1-tap post-session chips logging `fitness.soreSpotLogged`, feeding gentle looseness cues into the next session's warm-up cards with plain not-medical-advice copy.
+- **Header polish:** Kept `Game` title in `header.appbar.game-bar` single-line (`white-space: nowrap`) on 390px phones when `Wraith on` is active.
+
 ## v142 — Doors, Branding & Pre-Launch Blocker Fixes (2026-12-24)
 
 - **Wraith Mode (one-tap game header door):** Added a one-tap **Wraith** / **Wraith on** toggle button (`#tnWraith`, ≥44px tap target, `aria-pressed`) to the current-game header on `#/bowl`. Tapping ON saves the bowler's prior look/mode preference and immediately switches into Wraith dark mode (`#0B0F0D` + mint `#3FE0B0`), persisting across reloads; tapping OFF restores the saved prior theme in one tap (or Heritage light when none was saved). Pure transition logic lives in `js/cc/wake.js` (`isWraithMode`, `toggleWraithPrefs`).
