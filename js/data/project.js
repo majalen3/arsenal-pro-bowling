@@ -18,7 +18,7 @@ function lww(target, stamps, fields, e) {
 export function project(events) {
   const evs = events.filter(e => e && e.type).slice().sort(order);
   const { ids: voided, imps } = voidedSet(evs);
-  const P = { bowler: {}, owned: {}, lines: {}, notes: [], surface: [], service: [], shots: [], teamShots: [], sessions: {}, centers: {}, bags: {}, aggregates: [], measurements: [], imports: {}, gamesLogged: [], scores: [] };
+  const P = { bowler: {}, owned: {}, lines: {}, notes: [], surface: [], service: [], shots: [], teamShots: [], sessions: {}, centers: {}, bags: {}, aggregates: [], measurements: [], imports: {}, gamesLogged: [], scores: [], fitness: [] };
   const st = { bowler: {}, owned: {}, sessions: {}, centers: {}, bags: {} }, accepted = new Map();
   for (const e of evs) {
     if (voided.has(e.id) || e.type === 'event.voided' || e.type === 'import.voided') continue;
@@ -44,6 +44,7 @@ export function project(events) {
       case 'releaseMeasurement.created': P.measurements.push(Object.assign({ id: e.id, ts: e.ts, prov: e.prov || null, importId: e.importId || null }, d)); break;
       case 'releaseMeasurement.accepted': accepted.set(d.measurementId, { ts: e.ts, fields: d.fields || null }); break;
       case 'import.created': P.imports[id] = Object.assign({ id, ts: e.ts, undone: false }, d); break;
+      case 'fitness.warmupCompleted': case 'fitness.resetCompleted': case 'fitness.soreSpotLogged': case 'fitness.stepsLogged': P.fitness.push(Object.assign({ id: e.id, ts: e.ts, type: e.type, sessionId: id, prov: e.prov || null, importId: e.importId || null }, d)); break;
       default: break;   // unknown types are kept in the log, ignored here (forward compatible)
     }
   }

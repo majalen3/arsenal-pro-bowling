@@ -8,6 +8,7 @@ import { on, profile, lsSet, LS, emit, deviceId, prefs, setPrefs } from '../stor
 import { mkEvent } from '../data/events.js';
 import { adjust } from '../ctl.js';
 import * as C from '../cc/card.js';
+import * as WK from '../cc/wake.js';
 import { backBar, ballName } from './session.js';
 import { pwText } from '../labels.js';
 import { helpDot, withHelp } from './help.js';
@@ -110,7 +111,8 @@ export async function render() {
       sec('bcAcc', 'Accuracy and breakpoint', acc, 'Import a LaneTrax report for arrows, breakpoint and entry. Tag "First ball hit" in the game for pocket %.'),
       sec('bcSrc', 'Sources and thresholds', [figs.length ? h('ul', { class: 'plain small bc-src', id: 'bcFigSrc' }, ...figs.map(f => h('li', { text: `${f.label}: ${[f.src, f.n ? `${f.n} ${f.nUnit || ''}`.trim() : null].filter(Boolean).join(' \u00b7 ')}` }))) : null, h('ul', { class: 'plain small bc-src' }, ...Object.values(C.SRC).map(s => h('li', {}, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.label) : s.label, ` (${s.how})`)))], '')].filter(Boolean));   // Element.append(null) would print "null"
     body.append(seasonGoalCard(P));   // v131 (Part B Phase 4): optional season goal
-    body.append(trophyCase(P));   // v126 (BA-29): private trophy case, evaluated from all history, silent on first install
+    body.append(trophyCase(P));
+    if (WK.isFitnessOn(prefs())) { const fc = fitnessSummaryCard(P); if (fc) body.append(fc); }   // v126 (BA-29): private trophy case, evaluated from all history, silent on first install
     body.append(h('div', { class: 'btn-grid' }, h('a', { class: 'btn ghost', href: '#/results', id: 'bcToSessions' }, 'Log book'),
       figs.length ? h('button', { class: 'btn ghost', id: 'bcShare', onclick: () => sharePng(c, head, figs) }, 'Share as image') : h('a', { class: 'btn ghost', href: '#/import?kind=lanetrax', id: 'bcImport' }, 'Import LaneTrax')));
   }
@@ -127,7 +129,8 @@ function achSave(v) { try { localStorage.setItem(C.ACH_KEY, JSON.stringify(v)); 
 const achDate = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
 const BUCKETS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
 function trophyCase(P) {
-  const stats = C.pwStats(P), r = C.pwEvaluate(stats, achLoad());
+  const fitOn = WK.isFitnessOn(prefs()), stats = C.pwStats(P), r = C.pwEvaluate(stats, achLoad(), Date.now(), C.badgesFor(fitOn));
+  const fitSt = fitOn ? C.fitnessStreak(P) : null;
   achSave(r.store);
   const when = b => (r.store.ids[b.id] || {}).earnedAt;
   const badge = (b, meta, cls) => h('li', { class: 'pw-badge ' + cls, 'data-badge': b.id },
@@ -145,10 +148,23 @@ function trophyCase(P) {
     h('summary', {}, 'Trophy case ', h('span', { class: 'pw-count', id: 'pwCount', text: `${earned.length} earned` })),
     h('p', { class: 'small muted pw-private', id: 'pwPrivate', text: 'Private: only on this device. Past games count too.' }),
     stats.seasonWeeksElapsed ? h('p', { class: 'small pw-rate', id: 'pwRate' }, h('b', { text: `Weekly streak: ${rate}%` }), ` of ${stats.seasonWeeksElapsed} week${stats.seasonWeeksElapsed === 1 ? '' : 's'} this season logged (${stats.leagueWeeksLogged}). A skipped week only lowers the rate.`) : null,
+    fitSt ? h('p', { class: 'small pw-rate', id: 'pwFitStreak', text: fitSt.statusText }) : null,
     earned.length ? h('ul', { class: 'pw-grid', id: 'pwEarned', 'aria-label': 'Earned badges' }, ...earned.map(b => badge(b, h('span', { class: 'pw-badge-when small', text: (r.store.ids[b.id] || {}).retro ? 'From games logged earlier' : `Earned ${achDate(when(b))}` }), 'pw-badge--earned')))
       : h('p', { class: 'small muted pw-empty', text: 'No badges yet. Every game you log counts, including games you logged before.' }),
     next.length ? h('p', { class: 'pw-next', id: 'pwNext' }, h('b', { text: 'Next up: ' }), next.map(p => p.badge.rate ? `${p.badge.name} ${Math.round(C.pwSeasonRate(stats) * 100)}% of weeks` : `${p.badge.name} ${p.pct}%`).join(' \u00b7 ')) : null,
     active.length ? h('ul', { class: 'pw-grid', id: 'pwActive', 'aria-label': 'In progress' }, ...active.map(prog)) : null);
+}
+
+function fitnessSummaryCard(P) {
+  const f = C.bowlerFitnessSummary(P);
+  if (!f.sessionsCount && !f.streak.warmupsTotal) return null;
+  return h('div', { class: 'card fit-card', id: 'bcFitness' },
+    h('div', { class: 'row between' },
+      h('h2', { class: 'card-title', text: f.label }),
+      h('span', { class: 'pill', text: 'Estimate' })),
+    h('p', { class: 'small', id: 'bcFitLine', text: `~${f.totalMinutes} min est. · ${f.totalDeliveries} deliveries · ~${f.totalEstKcal.toLocaleString()} kcal est. across ${f.sessionsCount} real session${f.sessionsCount === 1 ? '' : 's'}` }),
+    f.manualStepsTotal != null ? h('p', { class: 'small muted', id: 'bcFitSteps', text: `Logged manual steps: ${f.manualStepsTotal.toLocaleString()} across ${f.manualStepsSessions} session${f.manualStepsSessions === 1 ? '' : 's'}` }) : null,
+    h('p', { class: 'small muted', id: 'bcFitStreak', text: f.streak.statusText }));
 }
 
 // ---- v131 (Part B Phase 4): optional Season Goal. One target league average; progress from logged non-practice games. Inline edit, no modal.

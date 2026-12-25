@@ -6,6 +6,8 @@ import { ready, proj, add } from '../hub.js';
 import { on, prefs, setPrefs, profile } from '../store.js';
 import { catOf } from '../cc/cats.js';
 import * as C from '../cc/card.js';
+import * as WK from '../cc/wake.js';
+import { isExampleSession } from '../data/seed.js';
 import { fixState, fixPanel } from './fixgame.js';
 import * as CM from '../cc/center.js';
 import * as DR from '../cc/drill.js';
@@ -167,6 +169,34 @@ export async function render({ params, query }) {
       ta.onchange = async () => { await add('center.edited', ctr.id, { fields: { note: CM.cleanNote(ta.value) } }); toast(`Saved. It shows on Strike line next time at ${ctr.name}.`); };
       det.append(h('label', { class: 'fld' }, h('span', { text: `Note for next time at ${ctr.name}` }), ta)); }
     if (det.children.length > 1) body.append(det);
+    if (WK.isFitnessOn(prefs()) && !isExampleSession(P, id)) {
+      const act = C.sessionActivitySummary(P, id);
+      if (act) {
+        const stepIn = h('input', { id: 'fitStepsInput', type: 'number', inputmode: 'numeric', min: '1', max: '100000', placeholder: act.manualSteps ? String(act.manualSteps) : 'Optional steps', 'aria-label': 'Manual steps for this session', value: act.manualSteps ? String(act.manualSteps) : '' });
+        const saveSteps = async n => {
+          const v = Math.round(+n);
+          if (!Number.isFinite(v) || v < 1 || v > 100000) { toast('Enter a step count from 1 to 100,000.', { kind: 'bad' }); return; }
+          await add('fitness.stepsLogged', id, { steps: v });
+          toast(`${v.toLocaleString()} steps saved for this session.`);
+          draw();
+        };
+        const curSpot = act.soreSpot ? act.soreSpot.spot : null;
+        body.append(h('div', { class: 'card fit-card', id: 'sessFitness' },
+          h('div', { class: 'row between' },
+            h('h2', { class: 'card-title', text: act.label }),
+            h('span', { class: 'pill', text: 'Estimate' })),
+          h('p', { class: 'small', id: 'sessFitStats', text: `~${act.minutes} min est. · ${act.deliveries} deliveries${act.deliveriesEstimated ? ' (est.)' : ''} · ~${act.estKcal} kcal est.${act.warmupDone ? ' · Warm-up done' : ''}` }),
+          act.manualSteps ? h('p', { class: 'small muted', id: 'sessFitStepsVal', text: `Steps logged by you: ${act.manualSteps.toLocaleString()}` }) : null,
+          h('div', { class: 'fit-sub' },
+            h('span', { class: 'small muted', text: 'Optional 1-tap steps (your count):' }),
+            h('div', { class: 'fit-chips' }, ...C.STEP_PRESETS.map(n => h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-step-preset': String(n), 'aria-pressed': String(act.manualSteps === n), onclick: () => saveSteps(n) }, n.toLocaleString()))),
+            h('div', { class: 'row gap fit-steps-row' }, stepIn, h('button', { class: 'btn ghost', id: 'fitStepsSave', type: 'button', onclick: () => saveSteps(stepIn.value) }, 'Save steps'))),
+          h('div', { class: 'fit-sub', id: 'sessSoreSpot' },
+            h('span', { class: 'small', text: 'Sore-spot check (feeds next session’s warm-up):' }),
+            h('div', { class: 'fit-chips' }, ...C.SORE_SPOTS.map(sp => h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-sore': sp.id, 'aria-pressed': String(curSpot === sp.id), onclick: async () => { await add('fitness.soreSpotLogged', id, { spot: sp.id, label: sp.label }); toast(sp.id === 'none' ? 'Logged: felt great.' : `Logged: ${sp.label}. Next session’s warm-up will highlight a gentle cue.`); draw(); } }, sp.label))),
+            h('p', { class: 'small muted', id: 'sessSoreNote', text: C.SORE_SPOT_NOTE }))));
+      }
+    }
     body.append(h('a', { class: 'btn ghost block', href: '#/card', id: 'sessToCard' }, 'My Bowler Card'));
   }
   draw();

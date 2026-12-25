@@ -28,10 +28,10 @@ import { TAP_GUARD_MS, tapIgnoredMessage } from '../cc/scoreui.js';
 // v101 (speed): what only the full page needs (the bag, advice, the swap sheet, recap, drills, league) loads after the empty-state
 // check, so a first visit ("Your arsenal is empty") does not fetch ~20 modules it never runs. render() awaits heavy() before the first
 // full draw; draw() re-checks, so loading an example arsenal from the empty page works too. main.js warms these for returning users.
-let FX, A, packList, isSpareBall, sessionsOf, recapOf, LG, CM, OP, DR, ST, openSwapSheet, swapNeedsReady, BE, gameTotalButton, handAsk, handLine, ND, HEAVY = null, heavyDone = false;
+let FX, A, packList, isSpareBall, sessionsOf, recapOf, warmupStepsFor, RESET_STEPS, RESET_MAX_SECS, realFitnessEvents, LG, CM, OP, DR, ST, openSwapSheet, swapNeedsReady, BE, gameTotalButton, handAsk, handLine, ND, HEAVY = null, heavyDone = false;
 const heavy = () => HEAVY || (HEAVY = Promise.all([import('../cc/fix.js'), import('../cc/advisor.js'), import('../cc/bag.js'), import('../cc/card.js'), import('../cc/league.js'), import('../cc/center.js'), import('../cc/ownpat.js'),
   import('../cc/drill.js'), import('../cc/status.js'), import('./status.js'), import('../cc/bagedit.js'), import('./gametotal.js'), import('./hand.js'), import('../cc/nightdone.js')])
-  .then(([fx, a, bag, card, lg, cm, op, dr, st, sw, be, gt, hd, nd]) => { FX = fx; A = a; ({ packList, isSpareBall } = bag); ({ sessionsOf, recapOf } = card); LG = lg; CM = cm; OP = op; DR = dr; ST = st;
+  .then(([fx, a, bag, card, lg, cm, op, dr, st, sw, be, gt, hd, nd]) => { FX = fx; A = a; ({ packList, isSpareBall } = bag); ({ sessionsOf, recapOf, warmupStepsFor, RESET_STEPS, RESET_MAX_SECS, realFitnessEvents } = card); LG = lg; CM = cm; OP = op; DR = dr; ST = st;
     ({ openSwapSheet, swapNeedsReady } = sw); BE = be; ({ gameTotalButton } = gt); ({ handAsk, handLine } = hd); ND = nd; heavyDone = true; }));
 export { TAP_GUARD_MS, tapIgnoredMessage };
 export { standOf };
@@ -237,6 +237,7 @@ export async function render(o = {}) {
       body.append(h('div', { class: 'card tn-now', id: 'tnNow' },
         h('p', { class: 'tn-line', id: 'tnNowLine' }, h('b', { text: hb ? hb.name : 'No ball' }), ' ', aimChip(HL && HL.stand, HL && HL.ml, hb && (hb.id || hb.catalogId))),
         gameOpen ? null : thenLine),   // C3: during a game the ball-change plan sits under details
+        warmupCard(P, s, g),
         quickLog(P, s, cur, b, hand, stand, g, team),   // v73 no-scroll Score page (owner t127u): Weaker/Stronger and the read moved into the one details below (docs/CUTS_V73.md)
         // HOME_GAME_FLOW: mid-game this holds ball, line and lane/scoring details only (no bag advisor or Bag builder link); between games the advisor returns.
         h('details', { class: 'card tn-more', id: 'tnMore', open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, h('summary', { text: 'Ball change, read and details' }), alts || '', reads || '',
@@ -483,7 +484,8 @@ export async function render(o = {}) {
       if (team) card.append(teamBoard(team, game));
       const rc = nightRecap(P, sid, game);
       if (rc) card.append(rc);
-      card.append(h('button', { class: 'btn primary block', id: 'qlNext', onclick: () => save({ game: game + 1 }) }, `Start game ${game + 1}`),
+      const rs = resetCard(P, sid, game); if (rs) card.append(rs);
+      card.append(h('button', { class: 'btn primary block', id: 'qlNext', onclick: () => { stopResetTimer(); resetKey = null; save({ game: game + 1 }); } }, `Start game ${game + 1}`),
         h('button', { class: 'btn ghost block', id: 'qlEnd', onclick: async () => { await save({ ended: true, endedTs: Date.now() }); import('../feedback.js').then(m => m.gamesFinished(game)).catch(() => {}); toast('Night saved in your Log book.'); go('#/results?night=' + encodeURIComponent(sid)); } }, 'End night'));
       const pn = protectNudge(P); if (pn) card.append(pn);
     } else {
@@ -702,6 +704,66 @@ export async function render(o = {}) {
     const prev = pad.previousElementSibling, pb = prev ? prev.getBoundingClientRect().bottom : 0, pt = pad.getBoundingClientRect().top;
     if (pb > pt + 1) window.scrollBy(0, pb - pt);
   }
+  // ---- v143 Brief F: (a) Lane-Ready Warm-Up (2-min dynamic tap-through) & (d) 60s Between-Games Reset (skippable, capped)
+  function warmupCard(P, s, g) {
+    if (!WK.isFitnessOn(prefs()) || !warmupStepsFor || !realFitnessEvents) return null;
+    const sid = curSid();
+    if ((s.game || 1) !== 1 || (g && g.mine && g.mine.length > 0) || warmupSkippedSid === sid) return null;
+    if (realFitnessEvents(P).some(e => e.type === 'fitness.warmupCompleted' && e.sessionId === sid)) return null;
+    const steps = warmupStepsFor(P, sid);
+    const idx = Math.max(0, Math.min(steps.length - 1, warmupStep));
+    const st = steps[idx], last = idx === steps.length - 1;
+    return h('div', { class: 'card fit-card', id: 'fitWarmupCard' },
+      h('div', { class: 'row between' },
+        h('h2', { class: 'card-title', text: 'Lane-ready warm-up' }),
+        h('span', { class: 'pill', id: 'fitWarmupProg', text: `${idx + 1} of ${steps.length} · ~${st.secs}s` })),
+      h('p', { class: 'fit-step-title', id: 'fitWarmupTitle', text: st.title }),
+      h('p', { class: 'small', id: 'fitWarmupCue', text: st.cue }),
+      st.focusNote ? h('p', { class: 'small fit-focus', id: 'fitWarmupFocus', text: st.focusNote }) : null,
+      h('div', { class: 'row gap fit-actions' },
+        h('button', { class: 'btn primary grow', id: 'fitWarmupNext', type: 'button', onclick: async () => {
+          if (!last) { warmupStep = idx + 1; draw(); return; }
+          warmupStep = 0;
+          await add('fitness.warmupCompleted', sid, { steps: steps.length, durationSec: 120 });
+          toast('Warm-up logged — loose and ready for frame 1.');
+          draw();
+        } }, last ? 'Finish warm-up' : 'Next step'),
+        h('button', { class: 'btn ghost', id: 'fitWarmupSkip', type: 'button', onclick: () => { warmupSkippedSid = sid; warmupStep = 0; draw(); } }, 'Skip')));
+  }
+  function resetCard(P, sid, game) {
+    if (!WK.isFitnessOn(prefs()) || !RESET_STEPS || !realFitnessEvents) return null;
+    const k = sid + '#' + game;
+    if (resetSkippedKey === k) return null;
+    if (realFitnessEvents(P).some(e => e.type === 'fitness.resetCompleted' && e.sessionId === sid && e.afterGame === game)) return null;
+    const active = resetKey === k;
+    const finish = async () => {
+      const secs = Math.min(RESET_MAX_SECS, Math.max(1, RESET_MAX_SECS - resetLeft));
+      stopResetTimer(); resetKey = null;
+      await add('fitness.resetCompleted', sid, { afterGame: game, durationSec: secs });
+      toast('60-second reset logged.');
+      draw();
+    };
+    const start = () => {
+      stopResetTimer(); resetKey = k; resetLeft = RESET_MAX_SECS;
+      resetTimer = setInterval(() => {
+        resetLeft = Math.max(0, resetLeft - 1);
+        const tEl = document.getElementById('fitResetClock');
+        if (tEl) tEl.textContent = `${resetLeft}s left (60s cap)`;
+        if (resetLeft <= 0) { stopResetTimer(); }
+      }, 1000);
+      draw();
+    };
+    return h('div', { class: 'fit-reset', id: 'fitResetCard' },
+      h('div', { class: 'row between' },
+        h('b', { text: '60-second between-games reset' }),
+        h('span', { class: 'pill', id: 'fitResetClock', text: active ? `${resetLeft}s left (60s cap)` : 'Optional · 60s max' })),
+      active ? h('ul', { class: 'plain small fit-reset-list' }, ...RESET_STEPS.map(x => h('li', {}, h('b', { text: x.title + ': ' }), x.cue)))
+        : h('p', { class: 'small muted', text: 'Quick shake-out, water, and one loose swing before the next game.' }),
+      h('div', { class: 'row gap fit-actions' },
+        active ? h('button', { class: 'btn primary grow', id: 'fitResetDone', type: 'button', onclick: finish }, 'Done reset')
+          : h('button', { class: 'btn ghost grow', id: 'fitResetStart', type: 'button', onclick: start }, 'Start 60s reset'),
+        h('button', { class: 'btn ghost', id: 'fitResetSkip', type: 'button', onclick: () => { stopResetTimer(); resetKey = null; resetSkippedKey = k; draw(); } }, 'Skip')));
+  }
   function bowlerOf(P) { return P.bowler || {}; }
   function num(f) { const v = f && typeof f === 'object' ? f.v : f; return v === '' || v == null || isNaN(+v) ? null : +v; }
   draw();
@@ -711,5 +773,5 @@ export async function render(o = {}) {
   const offs = [on('data', () => { if (!body.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') draw(); })];
   window.__apTonightMs = Math.round(performance.now() - t0);
   return { el, title: BOWL ? 'Game' : 'Strike line', mounted() { if (document.getElementById('tnNow')) padToThumb(); },
-    destroy() { WK.keepAwake(false); offs.forEach(f => f()); window.removeEventListener('online', setNet); window.removeEventListener('offline', setNet); } };
+    destroy() { stopResetTimer(); WK.keepAwake(false); offs.forEach(f => f()); window.removeEventListener('online', setNet); window.removeEventListener('offline', setNet); } };
 }
