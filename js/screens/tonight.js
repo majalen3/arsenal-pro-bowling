@@ -1,7 +1,3 @@
-// Tonight (CC0): pick a ball for tonight's lanes from YOUR bag, say why, and give a starting line. Decision core is
-// js/cc/rank.js (pure); the line check is the unchanged engine via js/cc/model.js. Every number shows its source.
-// Sim fixes (docs/user-simulations.md): one line source (cc/line.js), nights not days (cc/night.js), the bowler's own hand
-// and stand for spare hints, 400 ms double-tap guard, and a game-open layout that shows only what you need mid-game.
 import { START } from '../engine.js';
 import * as PERF from '../perf.js';
 import { fmtHalf } from '../labels.js';
@@ -21,6 +17,7 @@ import { standOf, lineFor } from '../cc/line.js';
 import { openNight, newNightId, dayKey } from '../cc/night.js';
 import * as PR from '../cc/protect.js';
 import * as WK from '../cc/wake.js';
+import { applyTheme } from '../main.js';
 import * as hub from '../hub.js';
 const exBadge = () => h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' });
 const exOwned = id => isExampleOwned((hub.proj().owned || {})[id]);
@@ -75,7 +72,10 @@ export async function render(o = {}) {
   // Leave button, no tab bar, no Help or Me. Leaving keeps the night open; the Building offers "Back to the game".
   const leave = h('button', { class: 'btn ghost sm', id: 'tnLeave', hidden: !BOWL, 'aria-label': 'Back to Strike line (your night stays open)', onclick: () => { sessionStorage.setItem(LEFT_KEY, '1'); go('#/tonight'); } }, '\u2190 Strike line');
   const gamePill = h('span', { class: 'pill game-pill', id: 'tnGamePill', hidden: !BOWL, text: 'In the game' });
-  const bar = h('header', { class: 'appbar' + (BOWL ? ' game-bar' : '') }, h('h1', { class: 'title', id: 'tnTitle', text: BOWL ? 'Game' : 'Strike line' }), h('div', { class: 'appbar-actions' }, net, gamePill, leave));
+  const wraithBtn = h('button', { class: 'btn ghost sm wraith-toggle', id: 'tnWraith', type: 'button', hidden: !BOWL, onclick: () => { const next = WK.toggleWraithPrefs(prefs()); setPrefs(next); applyTheme(next.theme, next.brand); paintWraith(); } });
+  const paintWraith = () => { const on = WK.isWraithMode(prefs()); wraithBtn.setAttribute('aria-pressed', String(on)); wraithBtn.setAttribute('aria-label', on ? 'Turn Wraith Mode off' : 'Turn Wraith Mode on'); wraithBtn.textContent = on ? 'Wraith on' : 'Wraith'; };
+  paintWraith();
+  const bar = h('header', { class: 'appbar' + (BOWL ? ' game-bar' : '') }, h('h1', { class: 'title', id: 'tnTitle', text: BOWL ? 'Game' : 'Strike line' }), h('div', { class: 'appbar-actions' }, net, gamePill, wraithBtn, leave));
   const el = h('section', { class: 'screen list-screen' + (BOWL ? ' game-screen' : ''), id: 'tonight' }, bar, body);
   if (BOWL) sessionStorage.removeItem(LEFT_KEY);
   const setNet = () => { net.hidden = navigator.onLine; };

@@ -153,7 +153,9 @@ body[data-ingame] .tabbar{display:none}
 .game-pill{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
 .bld-line,#bagExplain{margin:0 var(--s4) var(--s2)}
 .bld-strip .btn-grid{grid-template-columns:repeat(3,1fr)}
-#tnLeave,#tnStartBowl,.bld-strip .btn{min-height:44px}
+#tnLeave,#tnWraith,#tnStartBowl,.bld-strip .btn{min-height:44px}
+.wraith-toggle{min-width:44px}
+.wraith-toggle[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
 body:has(.ps-screen) .tabbar{background:var(--surface)}   
 body[data-tab=none] #view{padding-bottom:var(--s4)}
 /* No help bubbles during scoring. */

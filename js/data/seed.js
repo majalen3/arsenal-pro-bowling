@@ -1,8 +1,3 @@
-// Example arsenal: one tap on Tonight ("Load example arsenal") for a bowler who wants to look around before entering
-// their own balls. It is NOT a real bowler's data: a mix of catalog balls (specs and sources from js/data.js) chosen to
-// span the strength range, with no bowler numbers at all (hand, speed, revs and PAP stay the bowler's own). Every event
-// is provenance ref 'example' (shown as "example (not yours)") and it is one undoable import (Me → Imports → Remove).
-// Loaded only on request, never automatically (de-brand 2026-10-31).
 import { mkEvent } from './events.js';
 export const EXAMPLE_ID = 'example-arsenal';
 // Phones that loaded the earlier starter set carry this import id; it is still recognised so the offer is not repeated.
@@ -63,13 +58,17 @@ function exampleSessionSet(P) {
   let set = exSessCache.get(P);
   if (set) return set;
   set = new Set();
+  const owned = P.owned || {}, isExBall = id => !!id && isExampleOwned(owned[id]);
   const seen = new Map(); // sid -> allExample boolean
   const mark = (sid, ex) => { if (!sid) return; seen.set(sid, seen.has(sid) ? (seen.get(sid) && ex) : ex); };
-  for (const [id, sm] of Object.entries(P.sessions || {})) if (isExampleProv(sm)) set.add(id);
-  for (const s of P.shots || []) mark(s.sessionId, isExampleProv(s));
-  for (const sc of P.scores || []) mark(sc.sessionId, isExampleProv(sc));
-  for (const a of P.aggregates || []) mark(a.sessionId, isExampleProv(a));
-  for (const m of P.measurements || []) mark(m.sessionId, isExampleProv(m));
+  for (const [id, sm] of Object.entries(P.sessions || {})) {
+    if (isExampleProv(sm)) set.add(id);
+    else if (sm && isExBall(sm.ballId)) mark(id, true);
+  }
+  for (const s of P.shots || []) mark(s.sessionId, isExampleProv(s) || isExBall(s.ballId));
+  for (const sc of P.scores || []) mark(sc.sessionId, isExampleProv(sc) || isExBall(sc.ballId));
+  for (const a of P.aggregates || []) mark(a.sessionId, isExampleProv(a) || isExBall(a.ballId));
+  for (const m of P.measurements || []) mark(m.sessionId, isExampleProv(m) || isExBall(m.ballId));
   for (const [sid, allEx] of seen) if (allEx) set.add(sid);
   exSessCache.set(P, set);
   return set;

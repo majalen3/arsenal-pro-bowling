@@ -43,7 +43,7 @@ Scan, add your bag, bowl.
 *Predicted approaches. Known breakpoints.*
 
 ## Social system
-Pillars: Known Angles (one line adjustment explained), Bag Check (which 3 balls tonight and why), Leave to Work On (spare insight), Quiet Approach (league-night notes), No Frames Unfinished (spare conversions and recaps).
+Pillars: Known Breakpoints (one line adjustment explained), Bag Check (which 3 balls tonight and why), Leave to Work On (spare insight), Predicted Approaches (league-night notes), No Frames Unfinished (spare conversions and recaps).
 Cadence: 3 posts/week plus a league-night story. Every post shows a real screen or a real bag. No stock bowling photos, no AI bowler images.
 
 ## Proof pack checklist (owner)

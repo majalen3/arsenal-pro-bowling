@@ -73,12 +73,16 @@ export function healthOf(P) {
   const out = {};
   const exImp = s => /^example-arsenal(-\d+)?$/.test(s || '') || s === 'seed-owner-2026-10-23';
   const isExampleProv = e => !!e && (e.example === true || !!(e.prov && e.prov.ref === 'example') || exImp(e.importId || (e.prov && e.prov.importId)));
+  const isExBall = id => !!id && isExampleProv((P.owned || {})[id]);
   const exSess = new Set(), seenSess = new Map();
   const markSess = (sid, ex) => { if (!sid) return; seenSess.set(sid, seenSess.has(sid) ? (seenSess.get(sid) && ex) : ex); };
-  for (const [id, sm] of Object.entries(P.sessions || {})) if (isExampleProv(sm)) exSess.add(id);
-  for (const s of P.shots || []) markSess(s.sessionId, isExampleProv(s));
-  for (const sc of P.scores || []) markSess(sc.sessionId, isExampleProv(sc));
-  for (const a of P.aggregates || []) markSess(a.sessionId, isExampleProv(a));
+  for (const [id, sm] of Object.entries(P.sessions || {})) {
+    if (isExampleProv(sm)) exSess.add(id);
+    else if (sm && isExBall(sm.ballId)) markSess(id, true);
+  }
+  for (const s of P.shots || []) markSess(s.sessionId, isExampleProv(s) || isExBall(s.ballId));
+  for (const sc of P.scores || []) markSess(sc.sessionId, isExampleProv(sc) || isExBall(sc.ballId));
+  for (const a of P.aggregates || []) markSess(a.sessionId, isExampleProv(a) || isExBall(a.ballId));
   for (const [sid, allEx] of seenSess) if (allEx) exSess.add(sid);
   const isExampleSession = (_P, sid) => !!sid && exSess.has(sid);
   // Clutter audit #4: a game can name a ball by its owned id or its catalog id. Count both under one key (the owned

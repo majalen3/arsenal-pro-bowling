@@ -542,6 +542,7 @@
         "tests/data/leaves.test.mjs",
         "tests/data/brief_c_polish.test.mjs",
         "tests/data/ready_gate_v140.test.mjs",
+        "tests/data/doors_branding_v142.test.mjs",
         "tests/data/guards_v110.test.mjs",
         "tests/data/predmeas.test.mjs",
         "tests/data/center.test.mjs",

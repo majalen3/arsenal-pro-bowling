@@ -1,5 +1,14 @@
 # Changelog
 
+## v142 — Doors, Branding & Pre-Launch Blocker Fixes (2026-12-24)
+
+- **Wraith Mode (one-tap game header door):** Added a one-tap **Wraith** / **Wraith on** toggle button (`#tnWraith`, ≥44px tap target, `aria-pressed`) to the current-game header on `#/bowl`. Tapping ON saves the bowler's prior look/mode preference and immediately switches into Wraith dark mode (`#0B0F0D` + mint `#3FE0B0`), persisting across reloads; tapping OFF restores the saved prior theme in one tap (or Heritage light when none was saved). Pure transition logic lives in `js/cc/wake.js` (`isWraithMode`, `toggleWraithPrefs`).
+- **Branding cleanup (zero old lines):** Updated `docs/brand/svg/pinwraith-lockup.svg` and `pinwraith-lockup-light.svg` to **"No Frames Unfinished."**, regenerated `docs/brand/pinwraith-{welcome,about,splash,store-listing,icons}.png` from live `v142` with **"Predicted approaches. Known breakpoints."** and **"No Frames Unfinished."**, and updated `docs/brand/BRAND_GUIDE.md`, `docs/brand/LAUNCH_BRAND_PLAN.md`, `docs/BRAND_TEAM_FINDINGS.md`, and `docs/PRESS_KIT.md`.
+- **Contiguous leaves are never splits (`js/data/scoring.js`):** Added 10-pin adjacency connected-component check in `isSplitRaw()` so contiguous connected pin leaves such as `6-7-8-9-10`, `4-7-8-9-10`, `3-6-9-10`, and `2-4-7-8` are never misclassified as splits while preserving all Gate 1.2 split rules (`9-10`, `8-9-10`, `4-3` false; `1-2-4-10`/`1-3-6-7` washout true; standard splits true). Re-pinned via `tools/zones/locks.mjs`.
+- **Example sessions & Bowler Card trend exclusion:** Sessions using example arsenal balls or example provenance (completed or in-progress) are now consistently badged **"Example"** in Log book and excluded from every stat surface, and Bowler Card's **"Strike % by session"** chart now uses finished real games / LaneTrax reports only so abandoned 1-ball sessions never plot alongside finished sessions.
+- **Handedness on first run:** Ensured `profileForm` and `#/welcome` use `HAND.handOfProfile()` so Right-handed is never preselected and skipping setup without choosing a hand leaves handedness unset (`"Hand not set"`).
+- **Service worker:** Bumped `BUILD` to `v142` and `CACHE` to `arsenal-pro-v142`.
+
 ## Launch Ready Gate (Loop 2) — 2026-12-24 America/New_York; offline build v141
 
 - **Gate 1 (Log book & Tonight Example badge):** Log book headline, average, game count, and stat tiles now exclude example nights even when no real games exist yet (example nights remain badged `Example` in the list below); Tonight's Start line card passes `ownedId` so example starter balls show the `Example` badge on `#tnPickName` as well as `#tnBag` and `#advList`.

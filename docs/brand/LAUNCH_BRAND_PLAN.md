@@ -29,7 +29,7 @@ Suggested order (five to six frames; names match in-app language):
 3. **Game** — scoring, one-handed, mid-game.
 4. **Arsenal** — the grid of balls you own.
 5. **Log book or Bowler Card** — the night recap / your numbers.
-6. Optional: **Me › About** so the tagline "Quiet approaches. Known angles." is visible (`docs/brand/pinwraith-about.png`).
+6. Optional: **Me › About** so the tagline "Predicted approaches. Known breakpoints." is visible (`docs/brand/pinwraith-about.png`).
 
 Each frame should read in about a second: one job, one primary action, the PinWraith chrome. Caption with what the bowler is doing, not with marketing adjectives. The iOS splash (`docs/brand/pinwraith-splash.png`, from `icons/splash-1170x2532.png`) is a launch image, not a store screenshot.
 

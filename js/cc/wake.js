@@ -1,5 +1,4 @@
-// GAP (d): keep the screen awake only while a game is open (Screen Wake Lock API; Safari incl. iOS Home Screen apps from 18.4,
-// WebKit bug 254545 / MDN). Released at the final frame, when leaving Tonight, or after 10 idle minutes (GAP_REVIEW_1 §5 #4).
+// Screen Wake Lock while a game is open; released at final frame, leaving Tonight, or after 10 idle min.
 export const IDLE_MS = 10 * 60 * 1000;
 let lock = null, wanted = false, timer = null, hooked = false;
 export const supported = () => typeof navigator !== 'undefined' && !!(navigator.wakeLock && navigator.wakeLock.request);
@@ -23,3 +22,11 @@ export const TEXT_SIZES = { normal: '100%', large: '112.5%', xl: '125%' };
 export function applyTextSize(v) { const k = TEXT_SIZES[v] ? v : 'normal'; document.documentElement.dataset.text = k; return k; }
 // v128 Alley mode: bigger scoring targets and stronger borders under lane glare. Stored in prefs.alley, applied as <html data-alley="1">.
 export function applyAlley(on) { const el = document.documentElement; if (on === true) el.setAttribute('data-alley', '1'); else el.removeAttribute('data-alley'); return on === true; }
+
+export const isWraithMode = (p = {}) => !!p && p.brand === 'wraith' && p.theme === 'dark';
+export function toggleWraithPrefs(p = {}) {
+  const c = p && typeof p === 'object' ? p : {};
+  if (isWraithMode(c)) { const pr = c.wraithPrev, ok = pr && pr.brand && pr.theme && !(pr.brand === 'wraith' && pr.theme === 'dark'); return { brand: ok ? pr.brand : 'heritage', theme: ok ? pr.theme : 'light', wraithPrev: null }; }
+  const b = c.brand || 'heritage', t = c.theme || (b === 'heritage' ? 'light' : 'dark');
+  return { brand: 'wraith', theme: 'dark', wraithPrev: { brand: b, theme: t } };
+}

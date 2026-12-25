@@ -61,6 +61,11 @@ export function isSplit(standing) {
   let key = 0; for (const p of standing) key |= 1 << Number(p);   // bitmask of the standing pins: the cheapest stable key
   let r = splitMemo.get(key); if (r === undefined) { r = isSplitRaw(standing); splitMemo.set(key, r); } return r;
 }
+const PIN_ADJ = {
+  1: [2, 3], 2: [1, 3, 4, 5], 3: [1, 2, 5, 6],
+  4: [2, 5, 7, 8], 5: [2, 3, 4, 6, 8, 9], 6: [3, 5, 9, 10],
+  7: [4, 8], 8: [4, 5, 7, 9], 9: [5, 6, 8, 10], 10: [6, 9],
+};
 export function isSplitRaw(standing) {
   const s = new Set(standing.map(Number));
   if (s.size < 2) return false;
@@ -68,7 +73,11 @@ export function isSplitRaw(standing) {
   if (s.has(1)) return s.size === 4 && ((s.has(2) && s.has(4) && s.has(10)) || (s.has(3) && s.has(6) && s.has(7)));
   // v140 (Gate 1.2): 9-10, 8-9-10, adjacent same-row leaves, and 4-3 are NOT splits.
   if (s.size === 2 && s.has(3) && s.has(4)) return false;
-  const down = Object.keys(PIN).map(Number).filter(p => !s.has(p)), st = [...s];
+  // v142: contiguous connected pin leaves (e.g. 6-7-8-9-10, 4-7-8-9-10, 3-6-9-10, 2-4-7-8) are never splits.
+  const st = [...s], seen = new Set([st[0]]), q = [st[0]];
+  while (q.length) { for (const n of PIN_ADJ[q.pop()] || []) if (s.has(n) && !seen.has(n)) { seen.add(n); q.push(n); } }
+  if (seen.size === s.size) return false;
+  const down = Object.keys(PIN).map(Number).filter(p => !s.has(p));
   for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) {
     const [ax, ay] = PIN[st[i]], [bx, by] = PIN[st[j]], lo = Math.min(ax, bx), hi = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
     if (down.some(p => { const [x, y] = PIN[p]; return x > lo && x < hi && y >= y0 && y <= y1; })) return true;

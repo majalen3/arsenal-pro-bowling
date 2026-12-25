@@ -52,7 +52,7 @@ Keep at least the disc's own margin — **one-eighth of the tile** (64/512) — 
 
 Pair the mark with the name in the store, on ads, and on any surface where the mark might be seen by people who do not already know the app.
 
-- Dark: `docs/brand/svg/pinwraith-lockup.svg` — mark + **PinWraith** + **Nothing Unfinished.** on `#0B0F0D`. "Pin" is bone `#D6FFF0`; "Wraith" and the short line are mint `#7EE0C8`.
+- Dark: `docs/brand/svg/pinwraith-lockup.svg` — mark + **PinWraith** + **No Frames Unfinished.** on `#0B0F0D`. "Pin" is bone `#D6FFF0`; "Wraith" and the short line are mint `#7EE0C8`.
 - Light: `docs/brand/svg/pinwraith-lockup-light.svg` — same structure on `#F6F5F0`.
 
 Do not redraw the wordmark in a free font for public use; the official lockup is outlined. In the app itself, UI type stays the system stack (below). If a layout cannot fit the lockup, show the mark and the name "PinWraith" on separate lines rather than stretching or tracking the official letters.

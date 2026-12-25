@@ -19,8 +19,6 @@ import * as PERF from '../perf.js';
 import { account } from '../account.js';
 import { BUILD as VERSION } from '../cc/feedback.js';   // v111 A-6: one version string, BUILD
 export { VERSION };
-// v95 LH: first Me paint is Learn, the profile and #acctPitch (the LCP). Community, Ruby, Log a game
-// and feedback.js are imported after this module evaluates so card.js / ruby / gametotal do not hold LCP.
 let communityMod, rubyMod, gameTotalMod, FB;
 function fbMod() { return FB ? Promise.resolve(FB) : import('../feedback.js').then(m => (FB = m)); }
 function loadMeExtras() {
@@ -163,7 +161,7 @@ export function render() {
               h('button', { class:'btn ghost grow', id:'cancelClearAllData', type:'button', onclick:() => sh.close() }, 'Cancel'),
               h('button', { class:'btn primary grow', id:'confirmClearAllData', type:'button', onclick:async () => { sh.close(); await hub.clearAllData(); toast('All local data cleared.'); go('#/welcome', { replace:true }); } }, 'Clear all data'))) });
         } }, 'Clear all data')),
-      h('div', { class:'card' }, h('h2', { class:'card-title', text:'Appearance' }), segmented('Mode', [['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']], prefs().theme || (document.documentElement.dataset.brand === 'heritage' ? 'light' : 'dark'), v => { setPrefs({ theme:v }); applyTheme(v); markLook(); }, 'wide'),
+      h('div', { class:'card' }, h('h2', { class:'card-title', text:'Appearance' }), segmented('Mode', [['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']], prefs().theme || (document.documentElement.dataset.brand === 'heritage' ? 'light' : 'dark'), v => { setPrefs({ theme:v, wraithPrev:null }); applyTheme(v); markLook(); }, 'wide'),
         lookPicker(),
         h('div', { class:'fld', id:'textSizeFld' }, h('span', { text:'Text size' }), segmented('Text size', [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']], prefs().textSize || 'normal', v => { setPrefs({ textSize:v }); WK.applyTextSize(v); }, 'wide')),
         h('div', { class:'fld', id:'alleyFld' }, h('span', { text:'Alley mode' }), segmented('Alley mode', [['off', 'Off'], ['on', 'On']], prefs().alley === true ? 'on' : 'off', v => { setPrefs({ alley: v === 'on' }); WK.applyAlley(v === 'on'); }, 'wide'),
