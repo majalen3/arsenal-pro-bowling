@@ -6,7 +6,7 @@ import { arrowsBoard } from '../cc/geom.js';
 import { PATTERN_LABEL, FINISH_LABEL, fmtBoard } from '../labels.js';
 import { FINISHES } from '../engine.js';
 import { ready, proj, db } from '../hub.js';
-import { isExampleNight } from '../data/seed.js';   // v135: Example badge helpers (presentation only)
+import { isExampleNight, isExampleSession } from '../data/seed.js';   // v135: Example badge helpers (presentation only)
 import * as C from '../cc/card.js';
 import { helpDot, withHelp } from './help.js';
 import { nightDoneCard } from '../cc/nightdone.js';
@@ -97,9 +97,10 @@ export async function render({ query } = {}) {
     // IA P2: Results opens on the last night's recap (same headline as the night view), with Fix a frame one tap away.
     // v141 (Ready Gate Loop 2): real nights ONLY drive the headline, average, game count, and stat tiles.
     // Example nights never appear in Log book stats even when no real games exist yet; they stay badged in #nightList below.
-    const realList = list.filter(x => !x.example && !isExampleNight(db ? db.events() : [], x.id));
+    const isEx = x => !!(x.example || isExampleSession(P, x.id) || isExampleNight(db ? db.events() : [], x.id));
+    const realList = list.filter(x => !isEx(x));
     const nightListEl = h('ul', { class:'plain night-list', id:'nightList' }, ...list.map(x => h('li', {}, h('a', { class:'night-row', href:'#/session/' + encodeURIComponent(x.id), 'data-sid':x.id },
-      h('span', { class:'line-text' }, h('span', { class:'line-name', text:fmt(x.date) }), h('span', { class:'line-meta', text:line(x) }), (x.example || isExampleNight(db ? db.events() : [], x.id)) ? h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' }) : null),
+      h('span', { class:'line-text' }, h('span', { class:'line-name', text:fmt(x.date) }), h('span', { class:'line-meta', text:line(x) }), isEx(x) ? h('span', { class:'pill ex-badge', 'data-example':'', text:'Example' }) : null),
       h('span', { class:'pill', text:x.source === 'Scored in PinWraith' || x.source === 'Scored on Tonight' ? 'Scored' : x.source })))));
     const rubyCard = list.some(x => x.ruby) ? null : predMeasEmpty('your log book');
     if (!realList.length) {

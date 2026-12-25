@@ -164,7 +164,7 @@ function wmean(aggs, pick) {
 const fv = f => (f == null ? null : typeof f === 'object' ? (f.v == null || f.v === '' ? null : +f.v) : +f);
 // ---- the card
 export function bowlerCard(P, opts = {}) {
-  const list = (opts.sessions || sessionsOf(P)).filter(x => !x.example), aggs = (P.aggregates || []).filter(a => a.source === 'LaneTrax' && !isExampleProv(a) && !isExampleSession(P, a.sessionId));
+  const list = (opts.sessions || sessionsOf(P)).filter(x => !x.example && !isExampleSession(P, x.id)), aggs = (P.aggregates || []).filter(a => a.source === 'LaneTrax' && !isExampleProv(a) && !isExampleSession(P, a.sessionId));
   const b = Object.assign({}, opts.profile || {}, P.bowler || {}), typed = (k, u) => fv(b[k]) == null ? null : { v: fv(b[k]), unit: u, src: b[k] && b[k].prov && b[k].prov.kind === 'device' ? { label: b[k].prov.label || 'device', how: 'measured, accepted by you' } : b[k] && b[k].prov && b[k].prov.ref === 'default' ? { label: 'default (not entered)', how: 'default' } : { label: 'you reported', how: 'typed' }, n: null, dates: null };
   const S = k => a => a.summary && a.summary[k] && (a.summary[k].unit === 'mph' || a.summary[k].unit === 'board' || a.summary[k].unit === 'ft' || a.summary[k].unit === '°') ? a.summary[k].mean : null;
   const KPI = k => a => { const x = (a.kpis || []).find(z => z.key === k); return x ? x.value : null; };
@@ -198,7 +198,12 @@ export function bowlerCard(P, opts = {}) {
     pocket: T && T.tagged > T.strikes ? { v: T.pocketPct, n: T.tagged, dates: gDates, src: { label: 'your "First ball hit" tags + strikes', how: 'logged' } } : null };
   const tend = { breakpointBoard: mk(wmean(aggs, S('breakpointBoard')), 'board', ltxSrc), breakpointDistance: mk(wmean(aggs, S('breakpointDistance')), 'ft', ltxSrc),
     entryBoard: mk(wmean(aggs, S('entryBoard')), 'board', ltxSrc), impactAngle: mk(wmean(aggs, S('impactAngle')), '°', Object.assign({ note: 'measured by LaneTrax (real degrees), not the app model' }, ltxSrc)) };
-  const trend = list.slice().reverse().filter(x => x.stats.strikePct != null).map(x => ({ date: x.date, v: x.stats.strikePct, src: x.source }));
+  const trend = list.slice().reverse().map(x => {
+    const done = (x.games || []).filter(g => g.complete);
+    const t = done.length ? throwStats(done) : null;
+    const v = t && t.first ? t.strikePct : x.stats.ltx ? x.stats.ltx.strikePct : null;
+    return v != null ? { date: x.date, v, src: x.source } : null;
+  }).filter(Boolean);
   // Sim2 #7: the average leaves practice out (USBC averages are certified play only), the same as Insights' last 10 games.
   const isPr = x => (x.meta && x.meta.event) === 'practice', gN = l => l.reduce((s, x) => s + x.stats.games, 0);
   const avgTrend = list.slice().reverse().filter(x => !isPr(x) && x.stats.avg != null).map(x => ({ date: x.date, v: x.stats.avg }));
