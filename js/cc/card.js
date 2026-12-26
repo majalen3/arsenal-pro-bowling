@@ -573,7 +573,7 @@ function realLeaveGames(P) {
   for (const s of (P && P.shots) || []) {
     if (s.frame == null || !s.sessionId || isExampleProv(s)) continue;
     const sm = sessions[s.sessionId];
-    if (isExampleProv(sm)) continue;
+    if (isExampleProv(sm) || isExampleSession(P, s.sessionId)) continue;   // #88 Case C: example-ball games never feed leave analytics
     const k = s.sessionId + '#' + (s.game || 1);
     let g = byGame.get(k);
     if (!g) { g = { key: k, sessionId: s.sessionId, game: s.game || 1, throws: [], ts: 0 }; byGame.set(k, g); }
@@ -698,7 +698,7 @@ export function leaveAnalytics(P, { scope = 'season', ball = 'all', center = 'al
 export function nightLeaveLine(P, sid) {
   if (!P || !sid) return null;
   const sm = (P.sessions || {})[sid];
-  if (isExampleProv(sm)) return null;
+  if (isExampleProv(sm) || isExampleSession(P, sid)) return null;
   const byGame = new Map();
   for (const s of P.shots || []) {
     if (s.sessionId !== sid || s.frame == null || isExampleProv(s)) continue;

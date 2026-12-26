@@ -74,7 +74,10 @@ export function healthOf(P) {
   const out = {};
   const exImp = s => /^example-arsenal(-\d+)?$/.test(s || '') || s === 'seed-owner-2026-10-23';
   const isExampleProv = e => !!e && (e.example === true || !!(e.prov && e.prov.ref === 'example') || exImp(e.importId || (e.prov && e.prov.importId)));
-  const isExBall = id => !!id && isExampleProv((P.owned || {})[id]);
+  // #85: a seeded example ball id stays an example ball after its import is undone (same rule as js/data/seed.js).
+  const exIds = new Set(['ex-bigfoot-hybrid', 'ex-innovator', 'ex-astrophysix', 'ex-hy-road', 'ex-conspiracy-pearl', 'ex-ice-storm', 'ex-counter-attack', 'ex-hy-road-x', 'ex-trailblazer', 'ex-rattler-nu']);
+  const everLoaded = Object.keys(P.imports || {}).some(id => exImp(id));
+  const isExBall = id => !!id && ((everLoaded && exIds.has(id)) || isExampleProv((P.owned || {})[id]) || isExampleProv((P.ownedDeleted || {})[id]));
   const exSess = new Set(), seenSess = new Map();
   const markSess = (sid, ex) => { if (!sid) return; seenSess.set(sid, seenSess.has(sid) ? (seenSess.get(sid) && ex) : ex); };
   for (const [id, sm] of Object.entries(P.sessions || {})) {
