@@ -1,6 +1,7 @@
 // fold(events) → projection (DATA_SYSTEM §2.2). Pure; recomputed from the log, never edited in place.
 import { stable, fnv } from './schema.js';
 import { scoreGame, playOrder } from './scoring.js';
+import { exampleSessionSetOf, isExampleProv } from './seed.js';
 export const order = (a, b) => (a.ts - b.ts) || ((a.seq || 0) - (b.seq || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 export function voidedSet(events) {
   const ids = new Set(), imps = new Set();
@@ -72,19 +73,8 @@ export function gamesOf(shots) {
 // Ball health: games since last service of each type = fold(events). Never typed by the user.
 export function healthOf(P) {
   const out = {};
-  const exImp = s => /^example-arsenal(-\d+)?$/.test(s || '') || s === 'seed-owner-2026-10-23';
-  const isExampleProv = e => !!e && (e.example === true || !!(e.prov && e.prov.ref === 'example') || exImp(e.importId || (e.prov && e.prov.importId)));
-  const isExBall = id => !!id && isExampleProv((P.owned || {})[id]);
-  const exSess = new Set(), seenSess = new Map();
-  const markSess = (sid, ex) => { if (!sid) return; seenSess.set(sid, seenSess.has(sid) ? (seenSess.get(sid) && ex) : ex); };
-  for (const [id, sm] of Object.entries(P.sessions || {})) {
-    if (isExampleProv(sm)) exSess.add(id);
-    else if (sm && isExBall(sm.ballId)) markSess(id, true);
-  }
-  for (const s of P.shots || []) markSess(s.sessionId, isExampleProv(s) || isExBall(s.ballId));
-  for (const sc of P.scores || []) markSess(sc.sessionId, isExampleProv(sc) || isExBall(sc.ballId));
-  for (const a of P.aggregates || []) markSess(a.sessionId, isExampleProv(a) || isExBall(a.ballId));
-  for (const [sid, allEx] of seenSess) if (allEx) exSess.add(sid);
+  // #85/#88: one durable example-session rule shared with the screens (js/data/seed.js).
+  const exSess = exampleSessionSetOf(P);
   const isExampleSession = (_P, sid) => !!sid && exSess.has(sid);
   // Clutter audit #4: a game can name a ball by its owned id or its catalog id. Count both under one key (the owned
   // ball), so Tonight and Bag read the same games; the record is also reachable by the catalog id.

@@ -100,6 +100,14 @@ export async function render(o = {}) {
     const x = bagOf(P, s).list.find(y => y.ownedId === s.throwId), cat = ballFor(o.id);
     return { id: s.throwId, catalogId: o.catalogId || null, cat, name: x ? x.name : short(o.name || (cat || {}).name || 'Spare ball') };
   }
+  // #88 Case A: real (non-example) owned balls added after the example arsenal was loaded, Ready ones only.
+  function ownBallsAfterExample(P) {
+    let loadedAt = null;
+    for (const [id, imp] of Object.entries(P.imports || {})) if (/^example-arsenal(-\d+)?$/.test(id) && !imp.undone && imp.ts != null) loadedAt = loadedAt == null ? imp.ts : Math.min(loadedAt, imp.ts);
+    if (loadedAt == null) return [];
+    return Object.values(P.owned || {}).filter(o => o && !isExampleOwned(o) && ST.inMyBag(o) && o.createdTs != null && o.createdTs > loadedAt)
+      .sort((a, b) => (b.createdTs - a.createdTs)).map(o => o.id);
+  }
   function bagOf(P, s) {
     // P1.1: ONE saved bag. Tonight, the builder and the ball chip all read the latest bag.saved (status.js currentBag).
     const bags = Object.values(P.bags), bag = ST.currentBag(P);
@@ -107,6 +115,9 @@ export async function render(o = {}) {
     const ids = bag ? ST.packedIds(P, bag) : Object.values(P.owned).filter(ST.inMyBag).map(o => o.id);
     // Alpha fix 7 (v85): a plastic / polyester ball is the spare ball even when the bag names none, so it is never offered as
     // a weaker hook option ("Spare Ball if it hooks early").
+    // #88 Case A: once the bowler adds a ball of their own after loading the example arsenal, that ball joins tonight's
+    // bag ahead of the example balls, so a new game is credited to their own ball instead of an example ball.
+    for (const id of ownBallsAfterExample(P)) if (!ids.includes(id)) ids.unshift(id);
     const spare = bag && ids.includes(bag.spare) ? bag.spare : ids.find(id => P.owned[id] && isSpareBall(P.owned[id], catOf(P.owned[id].catalogId))) || null;
     const list = ids.filter(id => id !== spare && P.owned[id]).map(id => { const o = P.owned[id]; const c = catOf(o.catalogId);
       return { ownedId: id, catalogId: o.catalogId || null, name: short(o.name || (c && c.name)), benchmark: !!o.benchmark, finish: o.finish || 'factory' }; });
@@ -141,7 +152,9 @@ export async function render(o = {}) {
     const r = R.rank(list, { demand: d.demand, benchFirst: bf, style: b.style || 'tweener' });
     // One first ball (P1.5): the advisor's start ball unless the bowler picked another on the pad or a read moved it.
     const adv = adviceOf(P, s, b), advA = adv && adv.a && !adv.a.none ? adv.a.A : null;
-    const cur = r.order.find(x => x.id === s.pickId) || (advA && r.order.find(x => x.id === advA.ownedId)) || r.pick;
+    let cur = r.order.find(x => x.id === s.pickId) || (advA && r.order.find(x => x.id === advA.ownedId)) || r.pick;
+    // #88 Case A: with no pick of their own, the bowler's own ball added after the example arsenal wins over an example start ball.
+    if (cur && exOwned(cur.id) && !s.pickId) { const own = ownBallsAfterExample(P).map(id => r.order.find(x => x.id === id)).find(Boolean); if (own) cur = own; }
     const L = cur ? lineFor(ballFor(cur.id) || cur.cat, { speed: num(b.speed), rev: num(b.rev), ft: pat ? pat.ft : null }) : null;
     const ml = L ? L.ml : null, stand = L ? L.stand : null;
     // F02: the ball in hand (a mid-game change on the pad) drives the Bowl top line; the pick stays the advice.

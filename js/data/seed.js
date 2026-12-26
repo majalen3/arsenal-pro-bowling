@@ -58,21 +58,27 @@ function exampleSessionSet(P) {
   let set = exSessCache.get(P);
   if (set) return set;
   set = new Set();
-  const owned = P.owned || {}, isExBall = id => !!id && isExampleOwned(owned[id]);
+  // #85/#88: an example ball stays an example ball after its arsenal import is undone (the owned record is gone,
+  // the shot still names the seeded id), so the sample classification is durable.
+  const exIds = new Set(EXAMPLE_BALLS.map(b => b[0]));
+  const owned = P.owned || {}, gone = P.ownedDeleted || {};
+  const everLoaded = Object.keys(P.imports || {}).some(id => exImp(id));
+  const isExBall = id => !!id && ((everLoaded && exIds.has(id)) || isExampleOwned(owned[id]) || isExampleOwned(gone[id]));
   const seen = new Map(); // sid -> allExample boolean
   const mark = (sid, ex) => { if (!sid) return; seen.set(sid, seen.has(sid) ? (seen.get(sid) && ex) : ex); };
   for (const [id, sm] of Object.entries(P.sessions || {})) {
     if (isExampleProv(sm)) set.add(id);
     else if (sm && isExBall(sm.ballId)) mark(id, true);
   }
-  for (const s of P.shots || []) mark(s.sessionId, isExampleProv(s) || isExBall(s.ballId));
-  for (const sc of P.scores || []) mark(sc.sessionId, isExampleProv(sc) || isExBall(sc.ballId));
-  for (const a of P.aggregates || []) mark(a.sessionId, isExampleProv(a) || isExBall(a.ballId));
-  for (const m of P.measurements || []) mark(m.sessionId, isExampleProv(m) || isExBall(m.ballId));
+  for (const s of P.shots || []) { mark(s.sessionId, isExampleProv(s) || isExBall(s.ballId)); }
+  for (const sc of P.scores || []) { mark(sc.sessionId, isExampleProv(sc) || isExBall(sc.ballId)); }
+  for (const a of P.aggregates || []) { mark(a.sessionId, isExampleProv(a) || isExBall(a.ballId)); }
+  for (const m of P.measurements || []) { mark(m.sessionId, isExampleProv(m) || isExBall(m.ballId)); }
   for (const [sid, allEx] of seen) if (allEx) set.add(sid);
   exSessCache.set(P, set);
   return set;
 }
+export const exampleSessionSetOf = P => (P ? exampleSessionSet(P) : new Set());
 export function isExampleSession(P, sid) {
   if (!P || !sid) return false;
   return exampleSessionSet(P).has(sid);
