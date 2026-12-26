@@ -42,7 +42,7 @@ export function start(el, tabCb) {
   return render();
 }
 async function render() {
-  const raw = location.hash.replace(/^#/, '') || '/bag';   // PRODUCT_SPINE (owner 2026-11-11): the front door is packing tonight's bag
+  const raw = location.hash.replace(/^#/, '') || '/home';   // v145: tile-based Home Screen is the front door
   let [path, qs] = raw.split('?'); let query = new URLSearchParams(qs || '');
   const rd = redirects.find(x => x.re.test(path));
   if (rd) {

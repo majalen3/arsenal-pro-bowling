@@ -282,3 +282,294 @@ function installCard() {
   card._cleanup = () => ev.forEach(e => window.removeEventListener(e, paint));
   return card;
 }
+
+// ---- v145: Tile-based Home Screen (#/home) & dedicated Activity & Health view (#/activity) ----
+let _cardMod = null;
+const cardMod = () => _cardMod ? Promise.resolve(_cardMod) : import('../cc/card.js').then(m => (_cardMod = m));
+
+function isDarkNow() {
+  const t = prefs().theme || 'dark';
+  return t === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : t !== 'light';
+}
+
+function realOwnedCount(P) {
+  return Object.values((P && P.owned) || {}).filter(o => o && !o.removed && o.status !== 'retired' && !isExampleOwned(o)).length;
+}
+
+function activeBagInfo(P) {
+  const bags = Object.values((P && P.bags) || {}).filter(b => b && !b.removed);
+  const active = (prefs().bagId && P && P.bags && P.bags[prefs().bagId] && !P.bags[prefs().bagId].removed) ? P.bags[prefs().bagId] : bags[0];
+  if (!active) return { packed: 0, name: null };
+  const ids = (active.ballIds || []).filter(id => {
+    const o = P && P.owned && P.owned[id];
+    return o && !o.removed && o.status !== 'retired' && !isExampleOwned(o);
+  });
+  return { packed: ids.length, name: active.name || null };
+}
+
+function openRealSession(P) {
+  const sess = Object.values((P && P.sessions) || {}).filter(s => s && !s.removed && !s.endedTs && !s.closed && !isExampleSession(P, s.id));
+  if (!sess.length) return null;
+  sess.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const s = sess[0];
+  const hasShots = ((P && P.shots) || []).some(x => x && x.sessionId === s.id && !isExampleProv(x));
+  return hasShots ? s : null;
+}
+
+function homeTile({ id, href, ic, title, sub, badge, primary }) {
+  const icWrap = h('span', { class: 'home-tile-ic', 'aria-hidden': 'true' });
+  icWrap.innerHTML = icon(ic);
+  return h('a', { class: 'home-tile' + (primary ? ' home-tile--primary' : ''), id, href },
+    h('div', { class: 'home-tile-top' },
+      icWrap,
+      badge ? h('span', { class: 'pill home-tile-badge', text: badge }) : h('span', { class: 'home-tile-chev', 'aria-hidden': 'true', text: '\u203a' })),
+    h('span', { class: 'home-tile-title', text: title }),
+    h('span', { class: 'home-tile-sub', text: sub }));
+}
+
+export function renderHome() {
+  const el = h('section', { class: 'screen home-screen', id: 'homeScreen' });
+  const body = h('div', { class: 'stack home-body' });
+  const themeBtn = h('button', { class: 'btn ghost sm home-theme-btn', id: 'homeThemeBtn', type: 'button', onclick: () => {
+    const nextDark = !isDarkNow();
+    setPrefs({ theme: nextDark ? 'dark' : 'light', brand: nextDark ? 'wraith' : 'heritage' });
+    applyTheme();
+    paintThemeBtn();
+    toast(nextDark ? 'Wraith dark mode on.' : 'Heritage light mode on.');
+  } });
+  function paintThemeBtn() {
+    const dark = isDarkNow();
+    themeBtn.innerHTML = icon(dark ? 'sun' : 'moon') + '<span>' + (dark ? 'Light' : 'Wraith') + '</span>';
+    themeBtn.setAttribute('aria-label', dark ? 'Switch to Heritage light mode' : 'Switch to Wraith dark mode');
+  }
+  paintThemeBtn();
+  const bar = h('header', { class: 'appbar' },
+    h('h1', { class: 'title', text: APP_NAME }),
+    h('div', { class: 'appbar-actions' }, themeBtn));
+  el.append(bar, body);
+
+  function draw() {
+    body.innerHTML = '';
+    const P = hub.db ? hub.db.projection() : null;
+    const C = _cardMod;
+    const owned = realOwnedCount(P);
+    const bag = activeBagInfo(P);
+    const live = openRealSession(P);
+    const realS = (C && P) ? C.sessionsOf(P) : [];
+    const realScores = realS.flatMap(s => (s.scores || []).map(x => typeof x === 'number' ? x : Number(x && (x.score ?? x.total)))).filter(Number.isFinite);
+    const realGames = realScores.length;
+    const realAvg = realGames ? Math.round(realScores.reduce((a, b) => a + b, 0) / realGames) : null;
+    const hkAvail = WK.isHealthBridgeAvailable(prefs());
+    const hkOn = hkAvail && WK.healthPrefsOf(prefs()).enabled;
+    const fit = (C && P && WK.isFitnessOn(prefs())) ? C.bowlerFitnessSummary(P) : null;
+
+    // Contextual status strip (real data only — sample games never count)
+    const heroStats = [];
+    if (owned) heroStats.push(PL(owned, 'ball'));
+    if (realGames) heroStats.push(PL(realGames, 'game'));
+    if (realAvg != null) heroStats.push(realAvg + ' avg');
+    const hero = h('div', { class: 'card home-hero', id: 'homeHero' },
+      h('div', { class: 'home-hero-row' },
+        h('div', { class: 'home-hero-copy' },
+          h('p', { class: 'home-hero-eyebrow', text: live ? 'SESSION IN PROGRESS' : 'COMMAND CENTER' }),
+          h('p', { class: 'home-hero-lead', text: live
+            ? 'Game ' + (live.game || 1) + ' is open on the lanes'
+            : (heroStats.length ? heroStats.join(' · ') : 'Pack tonight’s bag or jump right into a session') })),
+        live
+          ? h('a', { class: 'btn primary sm', id: 'homeResumeBtn', href: '#/bowl' }, 'Resume ›')
+          : h('a', { class: 'btn primary sm', id: 'homeStartBtn', href: '#/bag' }, 'Pack bag')));
+
+    const bowlSub = live
+      ? 'Game ' + (live.game || 1) + ' live — resume scoring'
+      : (bag.packed ? PL(bag.packed, 'ball') + ' packed · score a game' : 'Pack tonight’s bag & score');
+    const arsSub = owned ? PL(owned, 'owned ball') : 'Add your bowling balls';
+    const logSub = realGames
+      ? PL(realGames, 'game') + ' · ' + PL(realS.length, 'night')
+      : 'Past sessions & series';
+    const actSub = hkOn
+      ? 'Apple Health connected'
+      : hkAvail
+        ? 'Connect Apple Health & Watch'
+        : (fit && fit.sessionsCount
+            ? '~' + Math.round(fit.totalEstKcal / fit.sessionsCount) + ' kcal/night est. · warm-up'
+            : 'Calories, Watch HR & warm-up');
+    const cardSub = realAvg != null
+      ? realAvg + ' avg · leaves & trophies'
+      : 'Average, leaves & trophy case';
+
+    const grid = h('div', { class: 'home-grid', id: 'homeGrid', role: 'navigation', 'aria-label': 'PinWraith sections' },
+      homeTile({ id: 'homeTileBowl', href: live ? '#/bowl' : '#/bag', ic: 'bag', title: 'Bowl / Bag', sub: bowlSub, badge: live ? 'Live' : null, primary: true }),
+      homeTile({ id: 'homeTileArsenal', href: '#/arsenal', ic: 'arsenal', title: 'Arsenal', sub: arsSub }),
+      homeTile({ id: 'homeTileLane', href: '#/tonight', ic: 'target', title: 'Strike Line', sub: 'Lane model & adjustments' }),
+      homeTile({ id: 'homeTileLog', href: '#/results', ic: 'results', title: 'Log Book', sub: logSub }),
+      homeTile({ id: 'homeTileActivity', href: '#/activity', ic: 'activity', title: 'Activity & Health', sub: actSub, badge: hkOn ? 'Health' : null }),
+      homeTile({ id: 'homeTileCard', href: '#/card', ic: 'star', title: 'Bowler Card', sub: cardSub }));
+
+    const quick = h('div', { class: 'home-quick', id: 'homeQuick' },
+      h('a', { class: 'btn ghost grow', id: 'homeMeLink', href: '#/me' }, 'Profile & Settings'),
+      h('a', { class: 'btn ghost grow', id: 'homeLearnLink', href: '#/learn' }, 'Lane Guide'));
+
+    body.append(hero, grid, quick);
+  }
+
+  draw();
+  Promise.all([ready(), cardMod()]).then(() => draw()).catch(() => {});
+  const offData = on('data', draw);
+  const offPrefs = on('prefs', () => { paintThemeBtn(); draw(); });
+  return { el, title: 'Home', destroy() { offData(); offPrefs(); } };
+}
+
+const SESSION_TRACKS = [
+  ['Duration', 'Start-to-finish lane time from your scored frames.'],
+  ['Deliveries', 'Total shots thrown, counted automatically as you score.'],
+  ['Active calories', 'Apple Watch kcal when connected, or a labelled estimate.'],
+  ['Heart rate', 'Watch average & peak BPM during your session window.'],
+  ['Steps', 'Auto Apple Health steps (manual fallback if disconnected).'],
+  ['Workout sync', 'Saves finished nights as a Bowling workout; skips duplicates.'],
+];
+
+export function renderActivity() {
+  const el = h('section', { class: 'screen act-screen', id: 'activityScreen' });
+  const body = h('div', { class: 'stack' });
+  const bar = h('header', { class: 'appbar' },
+    h('a', { class: 'btn ghost sm', id: 'actHomeBack', href: '#/home', 'aria-label': 'Back to Home' }, '← Home'),
+    h('h1', { class: 'title', text: 'Activity & Health' }));
+  el.append(bar, body);
+
+  function openWarmupSheet(P, C) {
+    const live = openRealSession(P);
+    const sid = (live && live.id) || ('warmup-' + Date.now().toString(36));
+    const steps = C.warmupStepsFor(P, live ? live.id : null);
+    let idx = 0;
+    const content = h('div', { class: 'stack' });
+    const sh = sheet({ title: '2-Min Lane-Ready Warm-Up', id: 'actWarmupSheet', body: content });
+    function paintStep() {
+      content.innerHTML = '';
+      const st = steps[idx], last = idx === steps.length - 1;
+      content.append(
+        h('div', { class: 'row between' },
+          h('span', { class: 'pill', text: 'Step ' + (idx + 1) + ' of ' + steps.length }),
+          h('span', { class: 'small muted', text: st.secs ? st.secs + ' sec' : '~20 sec' })),
+        h('p', { class: 'fit-step-title', text: st.title }),
+        h('p', { class: 'small', text: st.cue }),
+        st.focusNote ? h('p', { class: 'small fit-focus', text: st.focusNote }) : null,
+        h('div', { class: 'row gap fit-actions' },
+          idx > 0 ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { idx--; paintStep(); } }, 'Back') : null,
+          h('button', { class: 'btn primary grow', id: 'actWarmupNext', type: 'button', onclick: async () => {
+            if (!last) { idx++; paintStep(); return; }
+            await hub.add('fitness.warmupCompleted', sid, { steps: steps.length, durationSec: 120 });
+            sh.close();
+            toast('Warm-up complete — lane ready.');
+            draw();
+          } }, last ? 'Done' : 'Next step')));
+    }
+    paintStep();
+  }
+
+  function draw() {
+    body.innerHTML = '';
+    const P = hub.db ? hub.db.projection() : null;
+    const C = _cardMod;
+    const p = prefs();
+    const fitOn = WK.isFitnessOn(p);
+    const hkAvail = WK.isHealthBridgeAvailable(p);
+
+    // 1. Apple Health card right up front
+    if (hkAvail) {
+      const hp = WK.healthPrefsOf(p);
+      const saveHk = async (next, ask = false) => {
+        setPrefs({ appleHealth: next });
+        if (ask && next.enabled) await WK.requestHealthPermissions(next);
+        draw();
+      };
+      const toggleRow = (id, label, onVal, onChange) => h('div', { class: 'fld', id },
+        h('span', { text: label }),
+        segmented(label, [['off', 'Off'], ['on', 'On']], onVal ? 'on' : 'off', v => onChange(v === 'on'), 'wide'));
+      body.append(h('div', { class: 'card', id: 'actHealthCard' },
+        h('div', { class: 'card-h' },
+          h('h2', { class: 'card-title', text: 'Apple Health' }),
+          h('span', { class: 'pill ' + (hp.enabled ? 'gold' : ''), id: 'actHkStatus', text: hp.enabled ? 'Connected' : 'Not connected' })),
+        h('p', { class: 'small muted', text: 'Optional on-device sync on iPhone. Health data stays on this device and is never sent to PinWraith servers.' }),
+        toggleRow('actHkEnabledFld', 'Apple Health sync', hp.enabled, onVal => saveHk(Object.assign({}, hp, { enabled: onVal }), onVal)),
+        hp.enabled ? h('div', { class: 'stack', id: 'actHkToggles' },
+          toggleRow('actHkCalFld', 'Read active calories', hp.read.activeCalories, onVal => saveHk(Object.assign({}, hp, { read: Object.assign({}, hp.read, { activeCalories: onVal }) }), false)),
+          toggleRow('actHkHrFld', 'Read heart rate', hp.read.heartRate, onVal => saveHk(Object.assign({}, hp, { read: Object.assign({}, hp.read, { heartRate: onVal }) }), false)),
+          toggleRow('actHkStepsFld', 'Read steps', hp.read.steps, onVal => saveHk(Object.assign({}, hp, { read: Object.assign({}, hp.read, { steps: onVal }) }), false)),
+          toggleRow('actHkWorkoutsFld', 'Skip duplicate workouts', hp.read.workouts, onVal => saveHk(Object.assign({}, hp, { read: Object.assign({}, hp.read, { workouts: onVal }) }), false)),
+          toggleRow('actHkWriteFld', 'Save finished nights as Bowling workouts', hp.write, onVal => saveHk(Object.assign({}, hp, { write: onVal }), false)),
+          h('button', { class: 'btn primary block', id: 'actHkReqBtn', type: 'button', onclick: async () => { await WK.requestHealthPermissions(hp); toast('Apple Health permissions updated.'); } }, 'Update Apple Health permissions'),
+          h('p', { class: 'small muted', text: 'If a permission was declined earlier, enable it anytime in iOS Settings › Health › PinWraith.' })) : null));
+    } else {
+      body.append(h('div', { class: 'card', id: 'actHealthCard' },
+        h('div', { class: 'card-h' },
+          h('h2', { class: 'card-title', text: 'Apple Health' }),
+          h('span', { class: 'pill', id: 'actHkStatus', text: 'Estimate' })),
+        h('p', { class: 'small', text: 'On the web, PinWraith automatically tracks estimated session time, deliveries, and active calories from your scored games.' }),
+        h('p', { class: 'small muted', text: 'Automatic Apple Health & Apple Watch sync (heart rate, steps, active calories, and Bowling workout writeback) unlocks in the PinWraith iOS app.' })));
+    }
+
+    // 2. What a bowling session tracks
+    body.append(h('div', { class: 'card', id: 'actTracksCard' },
+      h('h2', { class: 'card-title', text: 'What a session tracks' }),
+      h('p', { class: 'small muted', text: 'Everything below runs automatically as you score — no timers or manual logging required.' }),
+      h('ul', { class: 'act-tracks' }, ...SESSION_TRACKS.map(([k, desc]) =>
+        h('li', { class: 'act-track-row' },
+          h('b', { class: 'act-track-k', text: k }),
+          h('span', { class: 'small muted', text: desc }))))));
+
+    // 3 & 4. Season activity + Warm-up & Sore-spot (gated by FITNESS_ENABLED / user pref)
+    if (!WK.FITNESS_ENABLED) return;
+    if (!fitOn) {
+      body.append(h('div', { class: 'card', id: 'actFitOffCard' },
+        h('h2', { class: 'card-title', text: 'Lane-ready fitness is off' }),
+        h('p', { class: 'small muted', text: 'Scoring and stats are unaffected. Turn Lane-ready fitness on to see session activity totals, the 2-minute warm-up, and sore-spot cues.' }),
+        h('button', { class: 'btn primary block', id: 'actEnableFitBtn', type: 'button', onclick: () => { setPrefs({ fitness: true }); toast('Lane-ready fitness on.'); draw(); } }, 'Turn on Lane-ready fitness')));
+      return;
+    }
+
+    if (C && P) {
+      const f = C.bowlerFitnessSummary(P);
+      const realS = C.sessionsOf(P);
+      const latest = realS.length ? realS.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))[0] : null;
+      const latestAct = latest ? C.sessionActivitySummary(P, latest.id) : null;
+
+      body.append(h('div', { class: 'card', id: 'actSummaryCard' },
+        h('div', { class: 'card-h' },
+          h('h2', { class: 'card-title', text: 'Your session activity' }),
+          h('span', { class: 'pill', text: 'Estimate' })),
+        f.sessionsCount ? h('div', { class: 'stack' },
+          h('div', { class: 'act-metrics', id: 'actMetrics' },
+            h('div', { class: 'act-metric' }, h('span', { class: 'act-metric-v', text: String(f.sessionsCount) }), h('span', { class: 'act-metric-k', text: f.sessionsCount === 1 ? 'Real session' : 'Real sessions' })),
+            h('div', { class: 'act-metric' }, h('span', { class: 'act-metric-v', text: f.totalDeliveries.toLocaleString() }), h('span', { class: 'act-metric-k', text: 'Deliveries' })),
+            h('div', { class: 'act-metric' }, h('span', { class: 'act-metric-v', text: '~' + f.totalEstKcal.toLocaleString() }), h('span', { class: 'act-metric-k', text: 'Est. kcal' }))),
+          h('p', { class: 'small muted', id: 'actStreakLine', text: '~' + f.totalMinutes + ' min total est. · ' + f.streak.statusText }),
+          latest && latestAct ? h('a', { class: 'btn ghost block', id: 'actLatestLink', href: '#/session/' + encodeURIComponent(latest.id) },
+            'Latest: ' + (latest.date || 'Recent night') + ' · ~' + latestAct.minutes + ' min · ' + latestAct.deliveries + ' shots · ~' + latestAct.estKcal + ' kcal ›') : null)
+          : h('p', { class: 'small muted', id: 'actEmptySummary', text: 'Bowl a real session to see your duration, deliveries, and estimated calories here. Sample games never count.' })));
+
+      const lastSore = C.lastSoreSpot(P);
+      const curSpot = lastSore ? lastSore.spot : null;
+      const targetSid = (openRealSession(P) && openRealSession(P).id) || (latest && latest.id) || ('check-' + Date.now().toString(36));
+
+      body.append(h('div', { class: 'card fit-card', id: 'actReadinessCard' },
+        h('h2', { class: 'card-title', text: 'Warm-up & readiness' }),
+        h('p', { class: 'small muted', text: 'A 2-minute lane-ready mobility sequence before frame 1, plus a quick sore-spot check that gently tailors your next warm-up.' }),
+        h('button', { class: 'btn primary block', id: 'actWarmupBtn', type: 'button', onclick: () => openWarmupSheet(P, C) }, 'Start 2-min Lane-Ready Warm-Up'),
+        h('div', { class: 'fit-sub', id: 'actSoreBox' },
+          h('span', { class: 'small', text: 'Sore-spot log (tailors your next warm-up):' }),
+          h('div', { class: 'fit-chips' }, ...C.SORE_SPOTS.map(sp =>
+            h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-sore': sp.id, 'aria-pressed': String(curSpot === sp.id), onclick: async () => {
+              await hub.add('fitness.soreSpotLogged', targetSid, { spot: sp.id, label: sp.label });
+              toast(sp.id === 'none' ? 'Logged: felt great.' : 'Logged: ' + sp.label + '. Next warm-up will include a gentle cue.');
+              draw();
+            } }, sp.label))),
+          h('p', { class: 'small muted', text: C.SORE_SPOT_NOTE }))));
+    }
+  }
+
+  draw();
+  Promise.all([ready(), cardMod()]).then(() => draw()).catch(() => {});
+  const offData = on('data', draw);
+  const offPrefs = on('prefs', draw);
+  return { el, title: 'Activity & Health', destroy() { offData(); offPrefs(); } };
+}
