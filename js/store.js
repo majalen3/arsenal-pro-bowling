@@ -4,7 +4,7 @@ import { ballFor, ballKey } from './cc/cats.js';
 import { S, RANGES, FINISHES, PATTERNS } from './engine.js';
 import { BOARDS } from './cc/geom.js';
 const eyesOf = v => { const x = v === '' || v == null ? NaN : +v; return Number.isFinite(x) && x >= BOARDS[0] && x <= BOARDS[1] ? Math.round(x * 2) / 2 : null; };
-export const API_BASE = new URLSearchParams(location.search).get('api') || 'https://arsenal-pro-api.onrender.com';
+export const API_BASE = new URLSearchParams(location.search).get('api') || 'https://api.pinwraith.com';
 const API_TIMEOUT = 8000, API_WRITE_TIMEOUT = 25000; // writes wait out a free-tier cold start; UI never blocks on them
 export const LS = { lines:'ap_lines', surface:'ap_surface', notes:'ap_notes', dels:'ap_dels', shots:'ap_shots', profile:'ap_profile', prefs:'ap_prefs', adjnotes:'ap_adjnotes' };
 const mem = {}; export let memMode = false;   // fallback when localStorage is blocked/full (private mode, quota)

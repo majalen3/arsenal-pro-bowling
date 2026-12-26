@@ -5,7 +5,8 @@ a precise drag 1.5 s extra. Measured wall-clock is reported next to it."""
 import json, os, re, time, traceback, secrets, datetime as _dt
 from urllib.parse import urlparse, parse_qs
 
-API = '**/arsenal-pro-api.onrender.com/**'
+# Both API hosts: api.pinwraith.com (current API_BASE) and the onrender.com host kept during the transition.
+API = re.compile(r'^https://(?:api\.pinwraith\.com|arsenal-pro-api\.onrender\.com)/')
 WIPE = ("() => { localStorage.clear(); sessionStorage.clear(); return new Promise(r => { const q = indexedDB.deleteDatabase('arsenal-pro');"
         " q.onsuccess = q.onerror = () => r(true); setTimeout(() => r(false), 4000); }); }")
 KLM_M, KLM_P, KLM_K, KLM_SCROLL, KLM_CHAR, KLM_DRAG = 1.35, 1.1, 0.2, 1.0, 0.28, 1.5

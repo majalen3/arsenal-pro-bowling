@@ -8,7 +8,8 @@ from playwright.async_api import async_playwright
 BASE = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://127.0.0.1:8300/')
 SHOTS = sys.argv[sys.argv.index('--shots') + 1] if '--shots' in sys.argv else None
 AXE = open(os.path.join(os.path.dirname(__file__), 'axe.min.js')).read()
-API = '**/arsenal-pro-api.onrender.com/**'
+# Both API hosts: api.pinwraith.com (current API_BASE) and the onrender.com host kept during the transition.
+API = re.compile(r'^https://(?:api\.pinwraith\.com|arsenal-pro-api\.onrender\.com)/')
 # wipe = localStorage + the v1 IndexedDB event log (the page closes its connection on versionchange)
 WIPE = "() => { localStorage.clear(); return new Promise(r => { const q = indexedDB.deleteDatabase('arsenal-pro'); q.onsuccess = q.onerror = q.onblocked = () => r(true); setTimeout(() => r(false), 2000); }); }"
 fails, passes = [], []
@@ -855,7 +856,7 @@ async def addball_cycle(b):
         if 'nopage' in name: return await route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'status': 'not-found', 'why': "No page with that name on the maker's site.", 'brand': '900 global', 'searchUrl': 'https://www.stormbowling.com/product_search/?q=Nopage'}))
         if not f: return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'status': 'not_found', 'why': 'No maker page matched.'}))
         await route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=fx(f))
-    await c.route('**/arsenal-pro-api.onrender.com/api/spec-lookup**', look)
+    await c.route(re.compile(r'^https://(?:api\.pinwraith\.com|arsenal-pro-api\.onrender\.com)/api/spec-lookup'), look)
     p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
     await seed(p); await p.goto(BASE + '?ab#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnBagLink')
     await p.goto(BASE + '?ab#/arsenal'); await p.click('#arsAdd'); await p.wait_for_selector('#abQ')
@@ -2381,7 +2382,7 @@ async def lookuptimeout_cycle(b):
     async def hang(route):
         try: await asyncio.sleep(60)
         except Exception: pass
-    await c.route('**/arsenal-pro-api.onrender.com/api/spec-lookup**', hang)
+    await c.route(re.compile(r'^https://(?:api\.pinwraith\.com|arsenal-pro-api\.onrender\.com)/api/spec-lookup'), hang)
     p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
     await seed(p); await p.goto(BASE + '?lt#/add-ball'); await p.wait_for_selector('#abQ')
     # 1. Handoff acceptance: fresh profile, verified catalogue ball, lookup hangs -> add completes within ~10 s with the note

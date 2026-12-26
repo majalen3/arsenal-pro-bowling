@@ -3,6 +3,7 @@ the real API host is answered here, so nothing reaches the production server. Al
 python tests/feedback_smoke.py http://localhost:8099/ --shots /tmp/shots-feedback
 """
 import json, re, sys
+from urllib.parse import urlparse
 from pathlib import Path
 BUILD = re.search(r"export const BUILD = '([^']+)'", Path(__file__).resolve().parents[1].joinpath('js/cc/feedback.js').read_text()).group(1)
 from playwright.sync_api import sync_playwright
@@ -15,7 +16,7 @@ PNG = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010806000000'
                     '1f15c4890000000d49444154789c6360f8cfc0000003010100c9fe92ef0000000049454e44ae426082')
 sent, outside = [], []
 def api(route):
-    r = route.request; path = r.url.split('onrender.com', 1)[1].split('?')[0]
+    r = route.request; path = urlparse(r.url).path
     if r.method == 'POST' and path in ('/api/feedback', '/api/survey', '/api/usage', '/api/errors'):
         sent.append((path, json.loads(r.post_data or '{}')))
         return route.fulfill(status=201, content_type='application/json', body=json.dumps({'ok': True, 'receipt': 'R' * 22}))
@@ -26,7 +27,7 @@ def api(route):
 def guard(route):
     u = route.request.url
     if u.startswith(BASE): return route.continue_()
-    if 'arsenal-pro-api.onrender.com' in u: return api(route)
+    if urlparse(u).hostname in ('api.pinwraith.com', 'arsenal-pro-api.onrender.com'): return api(route)
     outside.append(u); return route.abort()
 def checks(p, name):
     p.wait_for_timeout(350)
