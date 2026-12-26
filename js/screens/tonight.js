@@ -62,7 +62,7 @@ export async function render(o = {}) {
   let BOWL = !!o.bowl, drawn = false, extraOpen = lanesAsk;
   const shareHere = new Set(), shareDone = new Set();   // nights whose one share offer this screen is showing / has closed
   await ready();
-  if (Object.keys(proj().owned).length || BOWL) await heavy();   // v146: zero-ball "Score a game" opens the scoring pad on #/bowl
+  if (Object.keys(proj().owned).length) await heavy();
   let sid = openNight(proj()) || newNightId(proj());
   // The current night: stays put across midnight; a new one only after "End night" (or 4 h idle on the next open).
   const curSid = () => { const s = proj().sessions[sid]; if (s && s.ended) sid = openNight(proj()) || newNightId(proj()); return sid; };
@@ -110,6 +110,7 @@ export async function render(o = {}) {
       .sort((a, b) => (b.createdTs - a.createdTs)).map(o => o.id);
   }
   function bagOf(P, s) {
+    if (!ST) return { bag: null, bags: [], list: [], spare: null };   // v146: heavy modules not loaded yet (zero-ball scoring)
     // P1.1: ONE saved bag. Tonight, the builder and the ball chip all read the latest bag.saved (status.js currentBag).
     const bags = Object.values(P.bags), bag = ST.currentBag(P);
     // P1.3: only what is actually packed (status.js) — a ball moved to Maintenance / Retired drops out at once.
@@ -130,6 +131,15 @@ export async function render(o = {}) {
     bar.querySelectorAll('#helpToggle, #meBtn, .help-toggle').forEach(x => x.remove()); }
   function draw() {
     const endDraw = PERF.span('tonight.draw');
+  // v146: lightweight zero-ball scoring page (house ball). Same pad as the full Bowl page; ball advice loads only if a ball is added.
+  const drawHouseBall = (P) => {
+    const s = sess(), g = gameOf(P, s);
+    body.append(h('div', { class: 'card tn-now', id: 'tnNow' },
+      h('p', { class: 'tn-line', id: 'tnNowLine' }, h('b', { text: 'House ball' }), ' ', aimChip(null, null, null))),
+      quickLog(P, s, null, bowlerOf(P), handOf(P), null, g, null));
+    drawn = true;
+    endDraw('bowl');
+  };
     const P = proj(), s = sess(), b = bowlerOf(P), hand = handOf(P);
     const keepOpen = document.getElementById('tnMore'); if (keepOpen) moreOpen = keepOpen.open;
     body.innerHTML = '';
@@ -143,6 +153,9 @@ export async function render(o = {}) {
         h('button', { class: 'btn ghost block', id: 'loadStarter', onclick: async () => { await loadStarter(); toast('Example arsenal loaded. Remove it any time on Me \u2192 Imports.'); } }, 'Look around with an example arsenal')));
       return;
     }
+    // v146: zero-ball #/bowl scores with a house ball before the heavy modules load (keeps the Bowl Lighthouse budget);
+    // once a ball is owned, or the game is complete (recap / reset cards need them), the full draw takes over.
+    if (!heavyDone && BOWL && !Object.keys(P.owned).length && !gameOf(P, sess()).st.done) { drawHouseBall(P); return; }
     if (!heavyDone) { heavy().then(draw); return; }   // an arsenal appeared on this screen (example loaded, import): fetch the rest, then draw
     const pat = s.ft != null ? { slug: s.patternSlug, name: s.patternName || s.patternSlug, ft: s.ft, ml: s.ml, ratio: s.ratio } : null;
     const center = s.centerId ? P.centers[s.centerId] : null;
