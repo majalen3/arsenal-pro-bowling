@@ -82,7 +82,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Locked (SHA-256 pinned):** `js/data/schema.js`, `js/data/events.js`, `js/data/migrate.js`
 - **Public interface:** `js/data/schema.js`, `js/data/events.js`, `js/data/migrate.js`, `js/data/project.js`
 - **May import:** SCORING
-- **Tests that cover it:** `d0.test.mjs`, `health.test.mjs`, `example.test.mjs`, Journey J11 data trust
+- **Tests that cover it:** `d0.test.mjs`, `health.test.mjs`, `example.test.mjs`, `sample_data_85_88.test.mjs`, Journey J11 data trust
 
 #### CATALOG: Ball catalog, spec data, pattern library, catalog tooling
 

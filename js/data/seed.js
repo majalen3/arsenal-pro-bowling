@@ -78,7 +78,6 @@ function exampleSessionSet(P) {
   exSessCache.set(P, set);
   return set;
 }
-export const exampleSessionSetOf = P => (P ? exampleSessionSet(P) : new Set());
 export function isExampleSession(P, sid) {
   if (!P || !sid) return false;
   return exampleSessionSet(P).has(sid);

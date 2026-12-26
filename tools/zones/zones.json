@@ -189,7 +189,8 @@
       "unit": [
         "tests/data/d0.test.mjs",
         "tests/data/health.test.mjs",
-        "tests/data/example.test.mjs"
+        "tests/data/example.test.mjs",
+        "tests/data/sample_data_85_88.test.mjs"
       ],
       "browser": [
         "J11"
