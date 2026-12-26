@@ -5,7 +5,8 @@ a precise drag 1.5 s extra. Measured wall-clock is reported next to it."""
 import json, os, re, time, traceback, secrets, datetime as _dt
 from urllib.parse import urlparse, parse_qs
 
-API = '**/arsenal-pro-api.onrender.com/**'
+# Both API hosts: api.pinwraith.com (current API_BASE) and the onrender.com host kept during the transition.
+API = re.compile(r'^https://(?:api\.pinwraith\.com|arsenal-pro-api\.onrender\.com)/')
 WIPE = ("() => { localStorage.clear(); sessionStorage.clear(); return new Promise(r => { const q = indexedDB.deleteDatabase('arsenal-pro');"
         " q.onsuccess = q.onerror = () => r(true); setTimeout(() => r(false), 4000); }); }")
 KLM_M, KLM_P, KLM_K, KLM_SCROLL, KLM_CHAR, KLM_DRAG = 1.35, 1.1, 0.2, 1.0, 0.28, 1.5
@@ -342,7 +343,7 @@ class Journey:
 
     def _reqfail(self, r):
         f = r.failure or ''
-        if 'arsenal-pro-api' in r.url and (not self.api.online or 'internetdisconnected' in f):
+        if ('arsenal-pro-api' in r.url or 'api.pinwraith.com' in r.url) and (not self.api.online or 'internetdisconnected' in f):
             return   # deliberate airplane mode
         # Navigation often aborts in-flight script/style requests; that is not an app failure (J08 cold-load flake).
         if 'ERR_ABORTED' in f and r.resource_type in ('media', 'image', 'script', 'stylesheet'):
