@@ -1110,7 +1110,7 @@ body[data-tab=bowl] #view,body[data-ingame] #view{padding-bottom:calc(var(--sab)
 .prep-check input{width:var(--tap);height:var(--tap);margin:0;flex:none;accent-color:var(--accent)}
 .prep-check label{flex:1;font-weight:600}
 
-.arm-head > .brand-mark + .arm-titles .arm-team{display:none}   
+.arm-head > .brand-mark + .arm-titles .arm-team,.arm-head > .brand-mark-link + .arm-titles .arm-team{display:none}   
 .empty-state .card-title{margin:0 0 var(--s2)}
 .empty-state p{margin:0 0 var(--s4)}
 
