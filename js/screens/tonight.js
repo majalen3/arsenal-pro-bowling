@@ -70,7 +70,7 @@ export async function render(o = {}) {
   const net = h('span', { class: 'pill net-chip', id: 'netChip', role: 'status', hidden: navigator.onLine, text: 'Offline \u00b7 saved on this phone' });
   // HOME_GAME_FLOW (docs/HOME_GAME_FLOW.md): #/tonight is the Building (home base); #/bowl is the game page: its own bar with a
   // Leave button, no tab bar, no Help or Me. Leaving keeps the night open; the Building offers "Back to the game".
-  const actBtn = h('a', { class: 'btn ghost sm', id: 'tnActivityBtn', href: '#/activity', hidden: !BOWL, 'aria-label': 'Activity and Apple Health' }, 'Activity');
+  const actBtn = h('a', { class: 'icon-btn', id: 'tnActivityBtn', href: '#/activity', hidden: !BOWL, 'aria-label': 'Activity and Apple Health' }); actBtn.innerHTML = icon('activity');
   const leave = h('button', { class: 'btn ghost sm', id: 'tnLeave', hidden: !BOWL, 'aria-label': 'Back to Strike line (your night stays open)', onclick: () => { sessionStorage.setItem(LEFT_KEY, '1'); go('#/tonight'); } }, '\u2190 Strike line');
   const gamePill = h('span', { class: 'pill game-pill', id: 'tnGamePill', hidden: !BOWL, text: 'In the game' });
   const wraithBtn = h('button', { class: 'btn ghost sm wraith-toggle', id: 'tnWraith', type: 'button', hidden: !BOWL, onclick: () => { const next = WK.toggleWraithPrefs(prefs()); setPrefs(next); applyTheme(next.theme, next.brand); paintWraith(); } });

@@ -1324,7 +1324,7 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .fit-steps-row input{flex:1;min-width:0}
 
 /* v145: Tile-based Home Screen & Activity/Health */
-.brand-mark-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:var(--r-sm);text-decoration:none}
+.brand-mark-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:var(--tap);min-height:var(--tap);margin:-8px;border-radius:var(--r-sm);text-decoration:none}
 .home-theme-btn{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap)}
 .home-hero{padding:var(--s3);background:var(--surface)}
 .home-hero-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
