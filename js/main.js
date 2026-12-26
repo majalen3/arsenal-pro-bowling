@@ -45,6 +45,8 @@ route(/^\/results$/, 'results', () => import('./screens/sessions.js'));
 route(/^\/session\/([\w.%-]+)$/, 'results', () => import('./screens/session.js'));
 route(/^\/card$/, 'results', () => import('./screens/card.js'));
 route(/^\/wrapped$/, 'results', () => import('./screens/wrapped.js'));
+route(/^\/home$/, null, () => import('./screens/more.js').then(m => ({ render: m.renderHome })));
+route(/^\/activity$/, 'activity', () => import('./screens/more.js').then(m => ({ render: m.renderActivity })));
 route(/^\/me$/, 'me', () => import('./screens/more.js'));
 route(/^\/me\/usage$/, 'me', () => import('./screens/usage.js'));   // Now item 5: local flags, smoke tests, on-device counts
 route(/^\/kit$/, 'me', () => import('./screens/kit.js'));
@@ -105,11 +107,13 @@ setDecorate((el, path) => {
   const t = helpToggle(() => go(location.hash || '#/tonight', { replace:true })), acts = bar.querySelector('.appbar-actions');
   if (acts) acts.prepend(t); else bar.append(t);
   if (path !== '/me') { const me = Object.assign(document.createElement('a'), { className:'icon-btn me-btn', id:'meBtn', href:'#/me', innerHTML:icon('me') }); me.setAttribute('aria-label', 'Me: profile and settings'); t.after(me); }
-  if (!/^\/(me|lane|target)$/.test(path)) { const h0 = bar.offsetHeight, fb = Object.assign(document.createElement('button'), { className:'icon-btn fb-btn', id:'fbBtn', type:'button', innerHTML:icon('chat'), onclick:() => import('./feedback.js').then(m => m.openFeedback()) }); fb.setAttribute('aria-label', 'Send feedback'); fb.setAttribute('aria-haspopup', 'dialog'); t.before(fb);
+  if (!/^\/(home|me|lane|target)$/.test(path)) { const h0 = bar.offsetHeight, fb = Object.assign(document.createElement('button'), { className:'icon-btn fb-btn', id:'fbBtn', type:'button', innerHTML:icon('chat'), onclick:() => import('./feedback.js').then(m => m.openFeedback()) }); fb.setAttribute('aria-label', 'Send feedback'); fb.setAttribute('aria-haspopup', 'dialog'); t.before(fb);
     const h1 = bar.querySelector('h1'); if (bar.offsetHeight > h0 + 1 || (h1 && h1.scrollWidth > h1.clientWidth + 1)) fb.remove(); }
   if (!bar.querySelector('.brand-mark')) {
     const h0 = bar.offsetHeight, w0 = document.documentElement.scrollWidth;
-    const mark = brandMark({ size: 28, stitch: true, decorative: true });
+    const markSvg = brandMark({ size: 28, stitch: true, decorative: true });
+    const mark = path === '/home' ? markSvg : Object.assign(document.createElement('a'), { className:'brand-mark-link', id:'homeBtn', href:'#/home' });
+    if (mark !== markSvg) { mark.setAttribute('aria-label', 'Home'); mark.append(markSvg); }
     const hook = bar.querySelector('.arm-titles, h1.title');
     if (hook) bar.insertBefore(mark, hook); else bar.prepend(mark);
     const h1 = bar.querySelector('h1:not(.sr-only)') || bar.querySelector('h1');

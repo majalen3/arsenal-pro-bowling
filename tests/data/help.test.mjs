@@ -5,7 +5,7 @@ import { loadGlossary, search, byTree, find, helpOn, _reset } from '../../js/cc/
 const raw = readFileSync(new URL('../../data/glossary.json', import.meta.url), 'utf8');
 const fake = async () => ({ ok: true, json: async () => JSON.parse(raw) });
 const PLACED = ['bm-shr', 'tg-arrows', 'eq-spareball', 'eq-cleaning', 'eq-cover-types'];
-test('help is off by default', () => { assert.equal(helpOn({}), false); assert.equal(helpOn(null), false); assert.equal(helpOn({ help: true }), true); });
+test('help is on by default; an explicit Off is kept (v146)', () => { assert.equal(helpOn({}), true); assert.equal(helpOn(null), true); assert.equal(helpOn({ help: true }), true); assert.equal(helpOn({ help: false }), false); });
 test('glossary loads 119 terms in 7 trees, once', async () => {
   _reset(); let n = 0; const G = await loadGlossary(async () => { n++; return fake(); }); await loadGlossary(async () => { n++; return fake(); });
   assert.equal(G.terms.length, 119); assert.equal(G.trees.length, 7); assert.equal(n, 1);

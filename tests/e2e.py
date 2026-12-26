@@ -13,6 +13,8 @@ API = re.compile(r'^https://(?:api\.pinwraith\.com|arsenal-pro-api\.onrender\.co
 # wipe = localStorage + the v1 IndexedDB event log (the page closes its connection on versionchange)
 WIPE = "() => { localStorage.clear(); return new Promise(r => { const q = indexedDB.deleteDatabase('arsenal-pro'); q.onsuccess = q.onerror = q.onblocked = () => r(true); setTimeout(() => r(false), 2000); }); }"
 fails, passes = [], []
+NULLTEXT = """() => { const out = []; const w = document.createTreeWalker(document.querySelector('#view') || document.body, NodeFilter.SHOW_TEXT); let n;
+  while (n = w.nextNode()) { if (/\\b(null|undefined|NaN)\\b/.test(n.nodeValue) && n.parentElement && n.parentElement.offsetParent !== null) out.push(n.nodeValue.trim().slice(0, 60)); } return out; }"""
 def hb(s):   # "10\u00bd" -> 10.5 (bowler half boards, owner aim fix 2026-10-24)
     s = str(s).strip(); return float(s.replace("\u00bd", "")) + (0.5 if s.endswith("\u00bd") else 0)
 
@@ -77,7 +79,7 @@ async def run(b, kind):
     check('#/welcome' in p.url, t + 'first visit opens welcome'); await shot(p, f'{kind}-welcome')
     await p.click('#welSkip'); await p.wait_for_selector('#bag')
     check('#/bag' in p.url, t + 'skip lands on the Bag (PRODUCT_SPINE front door; sim bug 8: not Lane)')
-    await p.goto(BASE); await p.wait_for_selector('#bag'); check('#/welcome' not in p.url, t + 'welcome not repeated')
+    await p.goto(BASE); await p.wait_for_selector('#homeScreen'); check('#/welcome' not in p.url, t + 'welcome not repeated')
     await p.goto(BASE + '#/tonight'); await p.wait_for_selector('#tonightBody')
     await p.goto(BASE + '#/lane'); await p.wait_for_selector('#ballBtn')
     await shot(p, f'{kind}-lane')
@@ -462,7 +464,7 @@ async def bag_cycle(b):
     # P1.4 3-step builder (wireframe 03): role words, Swap sheet (in my bag + at home, "what changes"), 📌 Always bring,
     # ladder + 10 checks behind a tap, suggest-again from owned only, pack list, care = fold(log).
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?bag#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnBagLink')
+    await seed(p); await p.goto(BASE + '?bag#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnBagLink')
     await p.click('#tnBagLink'); await p.wait_for_selector('#bagRows')
     check(await p.query_selector('#tabs a[href="#/bag"][aria-current=page]') is not None, '[bag] reached from Tonight; the Bag tab is current (IA P2)')
     steps = await p.eval_on_selector_all('#bagBody .card-title', 'e => e.map(x => x.textContent)')
@@ -749,7 +751,7 @@ async def targeting_cycle(b):
     # Targeting: feet/aim -> unchanged engine path -> break box + pocket call; missed high -> one cited move, engine-verified, 1 tap;
     # save as my line -> back to saved; walkthrough dismiss/replay; lefty mirror; axe, 44 px, 360 px.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?tg#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnFind')
+    await seed(p); await p.goto(BASE + '?tg#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnFind')
     await p.click('#tnFind'); await p.wait_for_selector('#tgFindCard')
     check('#/target' in p.url and 'Big Bite' in await p.eval_on_selector('#tgBall', 'e => e.selectedOptions[0].textContent'), '[target] Tonight Strike line opens the stand/aim screen with tonight\'s ball and auto-runs the search')
     # v70: Targeting opened from the game page is part of the game (no tab bar, ← Game); leaving to another screen ends that.
@@ -858,7 +860,7 @@ async def addball_cycle(b):
         await route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=fx(f))
     await c.route(re.compile(r'^https://(?:api\.pinwraith\.com|arsenal-pro-api\.onrender\.com)/api/spec-lookup'), look)
     p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?ab#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnBagLink')
+    await seed(p); await p.goto(BASE + '?ab#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnBagLink')
     await p.goto(BASE + '?ab#/arsenal'); await p.click('#arsAdd'); await p.wait_for_selector('#abQ')
     check(await p.query_selector('#tabs a[href="#/arsenal"][aria-current=page]') is not None, '[addball] reached from Bag (Add ball); Arsenal tab current (PRODUCT_SPINE)')
     taps = 0
@@ -947,13 +949,19 @@ async def quicklog_cycle(b):
     # CC1: strike = 1 tap, one-pin spare = 3 taps, splits flagged with 3-6-9 per leave, triggers, undo, 10th frame,
     # and 0 throws lost when the tab is killed right after the screen moves on (IndexedDB).
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?ql#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnLog')
+    await seed(p); await p.goto(BASE + '?ql#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnLog')
     n0 = await p.evaluate("() => window.__apData.events()")
     where = lambda: p.text_content('#qlWhere')
     fr = lambda n: p.text_content(f'#qlFrames [data-f="{n}"] b')
     taps = 0
     await qtap(p, '#qlStrike'); taps += 1; await p.wait_for_function("() => document.querySelector('#qlWhere').textContent.includes('Frame 2')")
     check(taps == 1 and (await fr(1)).strip() == 'X', '[quicklog] strike logged in 1 tap')
+    # v146 regression: after the first strike in an example-arsenal game, the warm-up card returns null and
+    # Element.append(null) used to print the literal text "null" under the ball line.
+    await p.wait_for_timeout(300)
+    bad = await p.evaluate(NULLTEXT)
+    check(not bad, f'[quicklog] v146: first strike in an example-arsenal game renders no literal "null"/"undefined" {bad}')
+    check(await p.evaluate("() => { const w = document.createTreeWalker(document.querySelector('#tonightBody'), NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) if (/\\b(null|undefined)\\b/.test(n.nodeValue)) return false; return true; }"), '[quicklog] v146: #tonightBody has no "null" text node after the first strike')
     taps = 0
     await p.click('#qlPins [data-pin="10"]'); taps += 1
     sf = int((await p.text_content('#tnStand')).split()[1])   # sim bug 1: hints count from the real strike stand, not board 20
@@ -1157,7 +1165,7 @@ async def card_cycle(b):
     await p.goto(BASE + '?bc#/sessions'); await p.wait_for_selector('#sessBody')
     check(await p.query_selector('#lbStat') and await p.query_selector('#lbScore[href="#/tonight"]'), '[card] Nights empty: key stat + Score a game (to Strike line)')
     # score one game on Tonight (test data): X, 9/ (10 pin) alternating, 10th X X X
-    await p.goto(BASE + '?bc#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnLog')
+    await p.goto(BASE + '?bc#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnLog')
     async def nxt(sel):
         f0 = await p.text_content('#qlWhere'); await qtap(p, sel); await p.wait_for_function(f"() => !document.querySelector('#qlWhere') || document.querySelector('#qlWhere').textContent !== {json.dumps(f0)}")
     for f in range(1, 10):
@@ -1219,8 +1227,8 @@ async def sim_cycle(b):
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
     await seed(p); await p.evaluate("localStorage.setItem('ap_profile', JSON.stringify({hand:'left', style:'one', speed:15, rev:220}))")
     # a v1 ap_profile is migrated on first boot, and the migration may seed the starter bag itself (hub.js), so either state is fine
-    await p.goto(BASE + '?sim'); await p.wait_for_selector('#bag')
-    check(await p.query_selector('#tabs a[href="#/bag"][aria-current=page]') is not None, '[sim] app opens on the Bag (PRODUCT_SPINE front door), not Lane')
+    await p.goto(BASE + '?sim'); await p.wait_for_selector('#homeScreen')
+    check(await p.query_selector('#homeTileBowl') is not None, '[sim] app opens on the Home Screen (v145 tile dashboard), not Lane')
     await p.goto(BASE + '?sim1#/tonight'); await p.wait_for_selector('#noBag, #tnStartBowl')
     if await p.query_selector('#loadStarter'): await load_sample(p)
     await p.click('#tnStartBowl'); await p.wait_for_selector('#qlStrike'); await p.wait_for_selector('#tnStand', state='attached')
@@ -1249,7 +1257,7 @@ async def scoring_cycle(b):
     # Scoring fixes: (1) pad within thumb reach, two-tap spare, Saved line, frame time; (2) any-frame edit + undo in <= 4 taps;
     # (3) ball chip + spare-ball rule, Games by ball/leave, games CSV; (4) league/Baker + USBC handicap (only my frames feed stats).
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?sc#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnLog')
+    await seed(p); await p.goto(BASE + '?sc#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnLog')
     where = lambda: p.text_content('#qlWhere'); fr = lambda n: p.text_content(f'#qlFrames [data-f="{n}"] b')
     await qtap(p, '#qlStrike'); await p.wait_for_function("() => document.querySelector('#qlWhere').textContent.includes('Frame 2')")
     check('Saved' in await p.text_content('#qlSaved') and 'frame 1' in await p.text_content('#qlSaved'), '[scoring] Saved line confirms the write')
@@ -1379,7 +1387,7 @@ async def scoring_cycle(b):
 async def protect_cycle(b):
     # GAP (a): install offer once after the first saved game (never mid-game), backup nudge (>3 games or file >14 days), More chip + last backup.
     errs = []; c = await ctx_for(b, 'phone', accept_downloads=True); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?pr#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnLog')
+    await seed(p); await p.goto(BASE + '?pr#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnLog')
     await qtap(p, '#qlStrike'); await p.wait_for_function("() => document.querySelector('#qlWhere').textContent.includes('Frame 2')")
     check(not await p.query_selector('#tnProtect, #tnBackup'), '[protect] nothing new while a game is open')
     for _ in range(11): await qtap(p, '#qlStrike')
@@ -1418,7 +1426,7 @@ async def alley_cycle(b):
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
     await c.add_init_script("""window.__wl = {req: 0, rel: 0, held: 0}; Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: {request: async () => { __wl.req++; __wl.held++;
       const l = new EventTarget(); l.release = async () => { if (l.done) return; l.done = 1; __wl.rel++; __wl.held--; l.dispatchEvent(new Event('release')); }; return l; }}});""")
-    await seed(p); await p.goto(BASE + '?al#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnLog')
+    await seed(p); await p.goto(BASE + '?al#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnLog')
     wl = lambda: p.evaluate('window.__wl')
     check((await wl())['held'] == 0, '[alley] no wake lock before the game starts')
     await qtap(p, '#qlStrike'); await p.wait_for_function("() => document.querySelector('#qlWhere').textContent.includes('Frame 2')")
@@ -1454,7 +1462,7 @@ async def armory_cycle(b):
     await seed(p); await p.goto(BASE + '?arm#/arsenal'); await p.wait_for_selector('#armMine')
     check(await p.text_content('.arm-team') == 'PinWraith' and await p.text_content('.appbar .title') == 'Arsenal', '[armory] header: team line + Arsenal (no invented name)')
     n = await p.evaluate("() => document.querySelectorAll('#armBag .ped[data-own]').length"); check(n == 0 and await p.query_selector('#armMine #armAddFirst[href=\"#/add-ball\"]') is not None, f'[armory] empty: Add your first ball, no shelves ({n})')
-    await p.goto(BASE + '?arm#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnBagLink')
+    await p.goto(BASE + '?arm#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnBagLink')
     await p.goto(BASE + '?arm2#/arsenal'); await p.wait_for_selector('#armList [data-own]')
     rows = await p.evaluate("() => [...document.querySelectorAll('#armList [data-own]')].map(x => x.dataset.own)")
     top = await p.evaluate("() => { const r = document.querySelector('#armMine').getBoundingClientRect(), o = document.querySelector('#armList .ball-orb'); return [Math.round(r.top), o ? Math.round(o.getBoundingClientRect().height) : 0, !document.querySelector('#armShelvesD').open]; }")
@@ -1488,7 +1496,7 @@ VISIBLE_DOTS = "() => [...document.querySelectorAll('.help-dot')].filter(e => { 
 async def laneopt_cycle(b):
     # v78 (owner t143u): the strike-line tab opens the Lane view; one Optimize button runs the Forgiving sweep on it; #/strike redirects here.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?sl#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p)
+    await seed(p); await p.goto(BASE + '?sl#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p)
     await p.goto(BASE + '?sl1#/tonight'); await p.wait_for_selector('#tnFindLine')
     check(await p.locator('#tnLaneLink').count() == 0 and (await p.inner_text('#tnFindLine')).startswith('Strike line') and await p.locator('#tnStrike a').count() == 1, '[laneopt] the tab has ONE strike-line button')
     await p.click('#tnFindLine'); await p.wait_for_selector('#laneStrike'); await p.wait_for_selector('#optOut:not([hidden])', timeout=20000); await p.wait_for_timeout(400)
@@ -1552,7 +1560,7 @@ async def laneopt_cycle(b):
 async def armgrid_cycle(b):
     # v74 (owner t129u): My balls is a 3-across grid of picture + name tiles; tap -> the ball page with all its data; one sort control, remembered.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?ag#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p)
+    await seed(p); await p.goto(BASE + '?ag#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p)
     await p.goto(BASE + '?ag1#/arsenal'); await p.wait_for_selector('#armList [data-own]')
     INFO = """async () => { const [h, c, r] = await Promise.all([import('./js/hub.js'), import('./js/cc/cats.js'), import('./js/cc/rank.js')]); const P = h.proj();
       return [...document.querySelectorAll('#armList [data-own]')].map(li => { const o = P.owned[li.dataset.own], cat = c.catOf(o.catalogId);
@@ -1631,13 +1639,19 @@ async def help_cycle(b):
     # Owner bug 2026-10-24 ("the help feature does nothing"): a gold "?" next to bowling words on every main screen (never on the
     # scoring pad), a "?" switch in every top bar + More › Learn, each bubble 1-2 sentences + "Learn more" to the Bowling Guide.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 740})
-    await seed(p); await p.goto(BASE + '?hp#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnSetup')
-    off = await help_counts(p, 'hoff'); check(not any(off.values()), f'[help] off by default: 0 "?" on every screen {off}')
-    await p.goto(BASE + '?hp#/lane'); await p.wait_for_selector('#helpToggle[aria-pressed="false"]')
+    await seed(p); await p.goto(BASE + '?hp#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnSetup')
+    # v146: Help bubbles are ON by default for fresh profiles (unset prefs.help); an explicit Off is still remembered.
+    dflt = await help_counts(p, 'hon0'); zero0 = [k for k, v in dflt.items() if v < 1]
+    check(not zero0, f'[help] on by default: at least one "?" on every screen {dflt}')
+    await p.goto(BASE + '?hp#/lane'); await p.wait_for_selector('#helpToggle[aria-pressed="true"]')
     box = await p.evaluate("() => { const r = document.querySelector('#helpToggle').getBoundingClientRect(); return [r.width, r.height, r.top]; }")
     check(round(box[0]) >= 44 and round(box[1]) >= 44 and box[2] < 80, f'[help] "?" switch in the top bar, 44 px {box}')
+    await p.click('#helpToggle'); await p.wait_for_selector('#helpToggle[aria-pressed="false"]')
+    check(await p.evaluate("() => JSON.parse(localStorage.getItem('ap_prefs') || '{}').help === false"), '[help] top-bar switch turns Help off (saved)')
+    off = await help_counts(p, 'hoff'); check(not any(off.values()), f'[help] switched off: 0 "?" on every screen {off}')
+    await p.goto(BASE + '?hp#/lane'); await p.wait_for_selector('#helpToggle[aria-pressed="false"]')
     await p.click('#helpToggle'); await p.wait_for_selector('#helpToggle[aria-pressed="true"]')
-    check(await p.evaluate("() => JSON.parse(localStorage.getItem('ap_prefs') || '{}').help === true"), '[help] top-bar switch turns Help on (saved)')
+    check(await p.evaluate("() => JSON.parse(localStorage.getItem('ap_prefs') || '{}').help === true"), '[help] top-bar switch turns Help back on (saved)')
     on = await help_counts(p, 'hon'); zero = [k for k, v in on.items() if v < 1]
     check(not zero, f'[help] Help on: at least one "?" on every screen {on}')
     check(on['ball'] >= 12, f'[help] ball page: "?" on RG, differential, core, cover, finish, reads, the line, cards, compare ({on["ball"]})')
@@ -1790,7 +1804,7 @@ async def center_cycle(b):
     # M1 center memory: "Last time at <center>" before the first ball only (never while scoring), one line + your note,
     # "Use last setup" copies pattern / surface / lane pair, older visits behind a tap, note written from the session page.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?cm#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnSetup')
+    await seed(p); await p.goto(BASE + '?cm#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnSetup')
     await p.evaluate("""async () => { const m = await import('./js/hub.js'); await m.ready();
       await m.add('center.created', 'center-test-lanes', { fields: { name: 'Test Lanes', surface: 'synthetic' } });
       for (const [id, d] of [['test-cm-1', '2026-10-10'], ['test-cm-2', '2026-10-17']]) { await m.add('session.created', id, { kind: 'tonight', date: d, centerId: 'center-test-lanes', patternSlug: 'test', patternName: '2026 PBA Badger', ft: 52, ml: null, ratio: null, surface: 'synthetic', lanePair: '15-16', ended: true }); await m.add('shot.logged', id + '-s1', { sessionId: id, game: 1, frame: 1, roll: 1, down: 10, leave: [] }); } }""")
@@ -1822,7 +1836,7 @@ async def ownpat_cycle(b):
     # M2 (Sim2 #9): a pattern not in the Kegel list is kept as your own (no "pick from the list" dead end); length, volume and
     # ratio are optional behind one tap; an unknown length says 38 ft is assumed; a known one drives the pick; the library still works.
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?op#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnSetup')
+    await seed(p); await p.goto(BASE + '?op#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnSetup')
     await p.fill('#tnPattern', 'Fridays house'); await p.dispatch_event('#tnPattern', 'change'); await p.wait_for_selector('#tnOwnPat')
     chip = await p.text_content('#tnSetup .fld .prov'); check(await p.input_value('#tnPattern') == 'Fridays house' and 'length not entered, 38 ft assumed' in chip, f'[ownpat] any name kept; unknown length labelled ({chip})')
     check(await p.eval_on_selector('#tnOwnPat', 'e => !e.open'), '[ownpat] details behind one tap')
@@ -1869,7 +1883,7 @@ async def drill_cycle(b):
     # M3: spare drill on practice nights (most-missed leaves, Made/Missed, never in a score), one optional process goal read
     # on the recap with its n ("10 of 10 single-pin spares made (100%) · goal 7 of 10"), never a "good job".
     errs = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 360, 'height': 780})
-    await seed(p); await p.goto(BASE + '?dr#/bowl'); await p.wait_for_selector('#noBag'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnSetup')
+    await seed(p); await p.goto(BASE + '?dr#/bowl'); await p.wait_for_selector('#tnLog'); await load_sample(p); await bowl_more(p); await p.wait_for_selector('#tnSetup')
     check(await p.query_selector('#tnDrill') is None, '[drill] not shown unless the night is practice')
     await p.click('#advEvent [data-event=practice]'); await p.wait_for_selector('#tnDrill')
     check(await p.eval_on_selector('#tnDrill', 'e => !e.open') and 'corner pins' in await p.text_content('#tnDrillFrom'), '[drill] behind one tap; no misses yet -> corner pins, said so')
@@ -2044,7 +2058,7 @@ async def ia5_cycle(b):
     await p.goto(BASE + '?i5r#/sessions?x=1'); await p.wait_for_timeout(400); check(p.url.endswith('#/results?x=1'), f'[ia5] redirect keeps the query ({p.url.split("#")[-1]})')
     await p.goto(BASE + '?i5r#/bag?view=all'); await p.wait_for_selector('#armMine'); check(await p.query_selector('#bagView') is None and await p.query_selector('#tabs a[href="#/arsenal"][aria-current=page]') is not None, '[ia5] old #/bag?view=all deep link opens Arsenal (switch removed in v73)')
     hp = await p.evaluate("() => JSON.parse(localStorage.getItem('ap_prefs') || '{}').help")
-    check(not hp, f'[ia5] DECISIONS #32 kept: Help is off by default ({hp})')
+    check(hp is not False, f'[ia5] v146: Help is on by default for a fresh profile (unset or true; {hp})')
     await p.goto(BASE + '?i5#/tonight'); await p.wait_for_selector('#tnAimChip')
     t = await p.text_content('#tnAimChip'); check('Stand' in t and 'Aim' in t, f'[ia5] Tonight: Stand · Aim chip ({t})')
     # Now item 3 (2026-11-02): one tap from the chip to Targeting (was Lane, then a second tap); Lane is one tap back.
@@ -2425,11 +2439,47 @@ async def lookuptimeout_cycle(b):
     check(not errs, '[lookuptimeout] no page errors ' + ' | '.join(errs[:2]))
     await c.close()
 
+async def home146_cycle(b):
+    # v146: tile Home with a zero-ball "Score a game" on-ramp, Encyclopedia tile, Help on by default, no literal "null" after a strike.
+    errs = []; api = []; c = await ctx_for(b, 'phone'); p = await page(c, errs); await p.set_viewport_size({'width': 390, 'height': 844})
+    p.on('request', lambda r: api.append(r.url) if API.match(r.url) else None)
+    await seed(p); await p.goto(BASE + '?h146#/home'); await p.wait_for_selector('#homeGrid')
+    tiles = await p.evaluate("() => [...document.querySelectorAll('#homeGrid a')].map(a => [a.id, a.getAttribute('href'), Math.round(a.getBoundingClientRect().height)])")
+    ids = [t[0] for t in tiles]
+    check(all(x in ids for x in ['homeTileScore', 'homeTileBowl', 'homeTileArsenal', 'homeTileLane', 'homeTileLog', 'homeTileActivity', 'homeTileCard', 'homeTileGuide']), f'[home146] Home has Score a game, Bowl / Bag, Arsenal, Strike Line, Log Book, Activity & Health, Bowler Card, Encyclopedia {ids}')
+    check(dict((t[0], t[1]) for t in tiles).get('homeTileScore') == '#/bowl' and dict((t[0], t[1]) for t in tiles).get('homeTileGuide') == '#/guide', f'[home146] Score a game -> #/bowl, Encyclopedia -> #/guide {tiles}')
+    check(all(t[2] >= 44 for t in tiles), f'[home146] tiles >= 44 px tall {tiles}')
+    check(await p.evaluate("() => document.querySelectorAll('#homeScreen [style]').length") == 0, '[home146] zero inline styles on Home')
+    w = await p.evaluate('[innerWidth, document.documentElement.scrollWidth]'); check(w[1] <= w[0], f'[home146] no horizontal overflow {w}')
+    check(await p.evaluate("() => JSON.parse(localStorage.getItem('ap_prefs') || '{}').help") is not False and await p.get_attribute('#helpToggle', 'aria-pressed') == 'true', '[home146] fresh profile: Help bubbles on by default')
+    await p.evaluate("async () => { (await import('./js/store.js')).setPrefs({ help: false }); }")
+    await p.reload(); await p.wait_for_selector('#homeGrid')
+    check(await p.get_attribute('#helpToggle', 'aria-pressed') == 'false', '[home146] explicit Help off survives reload')
+    await p.evaluate("async () => { (await import('./js/store.js')).setPrefs({ help: true }); }")
+    await p.click('#homeTileGuide'); await p.wait_for_selector('#glSearch')
+    check('Bowling Guide' in (await p.text_content('.appbar .title')), '[home146] Encyclopedia tile opens the Bowling Guide')
+    await p.goto(BASE + '?h146b#/home'); await p.wait_for_selector('#homeTileScore')
+    owned = await p.evaluate("async () => Object.keys((await import('./js/hub.js')).proj().owned || {}).length")
+    await p.click('#homeTileScore'); await p.wait_for_selector('#tnLog', timeout=10000)
+    z = await p.evaluate("() => ({ h: location.hash, gate: !!document.querySelector('#noBag, #gameToBuilding, #noPackedBalls'), ball: (document.querySelector('#tnNowLine b') || {}).textContent, strike: !!document.querySelector('#qlStrike') })")
+    check(owned == 0 and z['h'] == '#/bowl' and not z['gate'] and z['strike'] and z['ball'] == 'House ball', f'[home146] zero-ball Score a game opens a usable scoring pad, no add-a-ball gate {owned} {z}')
+    await p.click('#qlStrike'); await p.wait_for_function("() => document.querySelector('#qlWhere').textContent.includes('Frame 2')")
+    bad = await p.evaluate(NULLTEXT); check(not bad, f'[home146] zero-ball game after a strike: no literal "null"/"undefined" {bad}')
+    # example arsenal: first strike
+    await seed(p); await p.goto(BASE + '?h146c#/tonight'); await p.wait_for_selector('#loadStarter'); await p.click('#loadStarter'); await p.wait_for_timeout(1200)
+    await p.goto(BASE + '?h146c#/bowl'); await p.wait_for_selector('#qlStrike')
+    await p.click('#qlStrike'); await p.wait_for_function("() => document.querySelector('#qlWhere').textContent.includes('Frame 2')"); await p.wait_for_timeout(300)
+    bad = await p.evaluate(NULLTEXT); check(not bad, f'[home146] example-arsenal game after the first strike: no literal "null"/"undefined" {bad}')
+    txt = await p.evaluate("() => document.querySelector('#tonightBody').innerText")
+    check(not re.search(r'(^|\s)(null|undefined)(\s|$)', txt), '[home146] example-arsenal game text has no null/undefined word')
+    check(not api, f'[home146] zero server calls on app open {api[:3]}')
+    check(not errs, f'[home146] no page errors {errs[:3]}'); await c.close()
+
 async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch()
         only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
-        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('ruby', lambda: ruby_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('manualadd', lambda: manualadd_cycle(b)), ('lookuptimeout', lambda: lookuptimeout_cycle(b)), ('recs', lambda: recs_cycle(b)), ('offline', lambda: offline(b))]
+        steps = [('account', lambda: account_cycle(b)), ('alpha', lambda: alpha_cycle(b)), ('tonightfold', lambda: tonightfold_cycle(b)), ('ia5', lambda: ia5_cycle(b)), ('task12', lambda: task12_cycle(b)), ('sim', lambda: sim_cycle(b)), ('protect', lambda: protect_cycle(b)), ('alley', lambda: alley_cycle(b)), ('phone', lambda: run(b, 'phone')), ('desktop', lambda: run(b, 'desktop')), ('deck', lambda: deck_cases(b)), ('migration', lambda: migration(b)), ('data', lambda: data_cycle(b)), ('csv', lambda: csv_cycle(b)), ('ltx', lambda: ltx_cycle(b)), ('ruby', lambda: ruby_cycle(b)), ('tonight', lambda: tonight_cycle(b)), ('advisor', lambda: advisor_cycle(b)), ('card', lambda: card_cycle(b)), ('quicklog', lambda: quicklog_cycle(b)), ('scoring', lambda: scoring_cycle(b)), ('bag', lambda: bag_cycle(b)), ('onebag', lambda: onebag_cycle(b)), ('bagsize', lambda: bagsize_cycle(b)), ('whynot', lambda: whynot_cycle(b)), ('gametotal', lambda: gametotal_cycle(b)), ('corner', lambda: corner_cycle(b)), ('export', lambda: export_cycle(b)), ('addball', lambda: addball_cycle(b)), ('target', lambda: targeting_cycle(b)), ('aimbox', lambda: aimbox_cycle(b)), ('oneline', lambda: oneline_cycle(b)), ('armory', lambda: armory_cycle(b)), ('armgrid', lambda: armgrid_cycle(b)), ('laneopt', lambda: laneopt_cycle(b)), ('help', lambda: help_cycle(b)), ('guide', lambda: guide_cycle(b)), ('hand', lambda: hand_cycle(b)), ('status', lambda: status_cycle(b)), ('center', lambda: center_cycle(b)), ('ownpat', lambda: ownpat_cycle(b)), ('drill', lambda: drill_cycle(b)), ('aimdrag', lambda: aimdrag_cycle(b)), ('sync', lambda: sync_cycle(b)), ('manualadd', lambda: manualadd_cycle(b)), ('lookuptimeout', lambda: lookuptimeout_cycle(b)), ('recs', lambda: recs_cycle(b)), ('offline', lambda: offline(b)), ('home146', lambda: home146_cycle(b))]
         for name, fn in steps:
             if only and name not in only: continue
             try: await asyncio.wait_for(fn(), 240)

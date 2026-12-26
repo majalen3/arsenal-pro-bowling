@@ -70,12 +70,13 @@ export async function render(o = {}) {
   const net = h('span', { class: 'pill net-chip', id: 'netChip', role: 'status', hidden: navigator.onLine, text: 'Offline \u00b7 saved on this phone' });
   // HOME_GAME_FLOW (docs/HOME_GAME_FLOW.md): #/tonight is the Building (home base); #/bowl is the game page: its own bar with a
   // Leave button, no tab bar, no Help or Me. Leaving keeps the night open; the Building offers "Back to the game".
+  const actBtn = h('a', { class: 'icon-btn', id: 'tnActivityBtn', href: '#/activity', hidden: !BOWL, 'aria-label': 'Activity and Apple Health' }); actBtn.innerHTML = icon('activity');
   const leave = h('button', { class: 'btn ghost sm', id: 'tnLeave', hidden: !BOWL, 'aria-label': 'Back to Strike line (your night stays open)', onclick: () => { sessionStorage.setItem(LEFT_KEY, '1'); go('#/tonight'); } }, '\u2190 Strike line');
   const gamePill = h('span', { class: 'pill game-pill', id: 'tnGamePill', hidden: !BOWL, text: 'In the game' });
   const wraithBtn = h('button', { class: 'btn ghost sm wraith-toggle', id: 'tnWraith', type: 'button', hidden: !BOWL, onclick: () => { const next = WK.toggleWraithPrefs(prefs()); setPrefs(next); applyTheme(next.theme, next.brand); paintWraith(); } });
   const paintWraith = () => { const on = WK.isWraithMode(prefs()); wraithBtn.setAttribute('aria-pressed', String(on)); wraithBtn.setAttribute('aria-label', on ? 'Turn Wraith Mode off' : 'Turn Wraith Mode on'); wraithBtn.textContent = on ? 'Wraith on' : 'Wraith'; };
   paintWraith();
-  const bar = h('header', { class: 'appbar' + (BOWL ? ' game-bar' : '') }, h('h1', { class: 'title', id: 'tnTitle', text: BOWL ? 'Game' : 'Strike line' }), h('div', { class: 'appbar-actions' }, net, gamePill, wraithBtn, leave));
+  const bar = h('header', { class: 'appbar' + (BOWL ? ' game-bar' : '') }, h('h1', { class: 'title', id: 'tnTitle', text: BOWL ? 'Game' : 'Strike line' }), h('div', { class: 'appbar-actions' }, net, gamePill, actBtn, wraithBtn, leave));
   const el = h('section', { class: 'screen list-screen' + (BOWL ? ' game-screen' : ''), id: 'tonight' }, bar, body);
   if (BOWL) sessionStorage.removeItem(LEFT_KEY);
   const setNet = () => { net.hidden = navigator.onLine; };
@@ -109,6 +110,7 @@ export async function render(o = {}) {
       .sort((a, b) => (b.createdTs - a.createdTs)).map(o => o.id);
   }
   function bagOf(P, s) {
+    if (!ST) return { bag: null, bags: [], list: [], spare: null };   // v146: heavy modules not loaded yet (zero-ball scoring)
     // P1.1: ONE saved bag. Tonight, the builder and the ball chip all read the latest bag.saved (status.js currentBag).
     const bags = Object.values(P.bags), bag = ST.currentBag(P);
     // P1.3: only what is actually packed (status.js) — a ball moved to Maintenance / Retired drops out at once.
@@ -129,11 +131,20 @@ export async function render(o = {}) {
     bar.querySelectorAll('#helpToggle, #meBtn, .help-toggle').forEach(x => x.remove()); }
   function draw() {
     const endDraw = PERF.span('tonight.draw');
+  // v146: lightweight zero-ball scoring page (house ball). Same pad as the full Bowl page; ball advice loads only if a ball is added.
+  const drawHouseBall = (P) => {
+    const s = sess(), g = gameOf(P, s);
+    body.append(h('div', { class: 'card tn-now', id: 'tnNow' },
+      h('p', { class: 'tn-line', id: 'tnNowLine' }, h('b', { text: 'House ball' }), ' ', aimChip(null, null, null))),
+      quickLog(P, s, null, bowlerOf(P), handOf(P), null, g, null));
+    drawn = true;
+    endDraw('bowl');
+  };
     const P = proj(), s = sess(), b = bowlerOf(P), hand = handOf(P);
     const keepOpen = document.getElementById('tnMore'); if (keepOpen) moreOpen = keepOpen.open;
     body.innerHTML = '';
-    if (!Object.keys(P.owned).length) {
-      if (BOWL) { body.append(h('div', { class: 'card', id: 'noBag' }, h('h2', { class: 'card-title', text: 'Nothing to bowl with yet' }), h('p', { class: 'muted', text: 'Add the balls you own and pack tonight\u2019s bag first, then start a game from Strike line.' }), h('button', { class: 'btn primary block', id: 'gameToBuilding', onclick: () => go('#/bag') }, 'Go to the Bag'))); return; }
+    // v146: a zero-ball profile can still score on #/bowl (house ball / score-only friendly): no "add a ball first" gate there.
+    if (!Object.keys(P.owned).length && !BOWL) {
       body.append(buildingLine('Find the line you start on, then bowl. It needs a ball you own: add yours, then pack tonight\u2019s bag.'),
         h('div', { class: 'card', id: 'noBag' }, h('h2', { class: 'card-title', text: 'Your arsenal is empty' }),
         h('p', { class: 'muted', text: 'Search the catalog for the balls you own. Nothing is preloaded. You can also look around first with an example arsenal (10 catalog balls, marked \u201cexample\u201d, not a real bowler\u2019s).' }),
@@ -142,6 +153,9 @@ export async function render(o = {}) {
         h('button', { class: 'btn ghost block', id: 'loadStarter', onclick: async () => { await loadStarter(); toast('Example arsenal loaded. Remove it any time on Me \u2192 Imports.'); } }, 'Look around with an example arsenal')));
       return;
     }
+    // v146: zero-ball #/bowl scores with a house ball before the heavy modules load (keeps the Bowl Lighthouse budget);
+    // once a ball is owned, or the game is complete (recap / reset cards need them), the full draw takes over.
+    if (!heavyDone && BOWL && !Object.keys(P.owned).length && !gameOf(P, sess()).st.done) { drawHouseBall(P); return; }
     if (!heavyDone) { heavy().then(draw); return; }   // an arsenal appeared on this screen (example loaded, import): fetch the rest, then draw
     const pat = s.ft != null ? { slug: s.patternSlug, name: s.patternName || s.patternSlug, ft: s.ft, ml: s.ml, ratio: s.ratio } : null;
     const center = s.centerId ? P.centers[s.centerId] : null;
@@ -162,7 +176,7 @@ export async function render(o = {}) {
     // Scoring fix 4: league team (frames in lineup order) or Baker (one team game). One pad; the pill says who is up.
     const team = teamOf(P, s), g = team ? team.g : gameOf(P, s);
     const gameOpen = (team ? team.started : g.mine.length > 0) && !g.st.done;
-    if (!gameOpen && !list.length) body.append(h('div', { class:'card', id:'noPackedBalls' }, h('h2', { class:'card-title', text:'Your arsenal is saved' }), h('p', { class:'small', text:'Choose which physical balls to bring tonight. Adding a ball does not pack it automatically.' }), h('a', { class:'btn primary block', href:'#/bag' }, 'Pack a bag for tonight')));
+    if (!gameOpen && !list.length && Object.keys(P.owned).length) body.append(h('div', { class:'card', id:'noPackedBalls' }, h('h2', { class:'card-title', text:'Your arsenal is saved' }), h('p', { class:'small', text:'Choose which physical balls to bring tonight. Adding a ball does not pack it automatically.' }), h('a', { class:'btn primary block', href:'#/bag' }, 'Pack a bag for tonight')));
     // A night in progress (a game open, or between games before End night) is "in the game": opening the app lands back on the
     // game page. After Leave the Building stays the Building (this tab session) and offers "Back to the game".
     if (!BOWL && !drawn && (gameOpen || (g0(P) && g.st.done && !s.ended)) && !sessionStorage.getItem(LEFT_KEY)) { BOWL = true; history.replaceState(null, '', '#/bowl'); retab('bowl'); enterGameChrome(); }
@@ -249,9 +263,9 @@ export async function render(o = {}) {
     if (BOWL) {   // the game page; the Building (even with a game open after Leave) draws below
       // ---- Bowl (#/bowl), and game open (sim bug 4): ball \u00b7 feet \u00b7 aim, the ball-change line, the scoring card, Weaker/Stronger. The rest behind one tap.
       body.append(h('div', { class: 'card tn-now', id: 'tnNow' },
-        h('p', { class: 'tn-line', id: 'tnNowLine' }, h('b', { text: hb ? hb.name : 'No ball' }), ' ', aimChip(HL && HL.stand, HL && HL.ml, hb && (hb.id || hb.catalogId))),
+        h('p', { class: 'tn-line', id: 'tnNowLine' }, h('b', { text: hb ? hb.name : (Object.keys(P.owned).length ? 'No ball' : 'House ball') }), ' ', aimChip(HL && HL.stand, HL && HL.ml, hb && (hb.id || hb.catalogId))),
         gameOpen ? null : thenLine),   // C3: during a game the ball-change plan sits under details
-        warmupCard(P, s, g),
+        warmupCard(P, s, g) || '',   // returns null once frame 1 is bowled; Element.append(null) would print the text "null"
         quickLog(P, s, cur, b, hand, stand, g, team),   // v73 no-scroll Score page (owner t127u): Weaker/Stronger and the read moved into the one details below (docs/CUTS_V73.md)
         // HOME_GAME_FLOW: mid-game this holds ball, line and lane/scoring details only (no bag advisor or Bag builder link); between games the advisor returns.
         h('details', { class: 'card tn-more', id: 'tnMore', open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, h('summary', { text: 'Ball change, read and details' }), alts || '', reads || '',

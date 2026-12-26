@@ -1166,6 +1166,7 @@ J23_EXPECT = [  # (route, expected hash after redirects, expected aria-current t
     ('/drill-card', '#/drill-card', 'bag', True), ('/prep', '#/prep', 'bag', True),
     ('/tonight', '#/tonight', 'tonight', True), ('/lane', '#/lane', 'tonight', True), ('/target', '#/target', 'tonight', True), ('/strike', '#/lane', 'tonight', True),
     ('/results', '#/results', 'results', True), ('/session/x', '#/session/x', 'results', True), ('/card', '#/card', 'results', True), ('/wrapped', '#/wrapped', 'results', True),
+    ('/home', '#/home', None, False), ('/activity', '#/activity', None, True),
     ('/me', '#/me', None, True), ('/me/usage', '#/me/usage', None, True), ('/me/drill-card', '#/me/drill-card', None, True), ('/kit', '#/kit', None, True), ('/import', '#/import', None, True),
     ('/learn', '#/learn', None, True), ('/learn/patterns', '#/learn/patterns', None, True), ('/pattern/2024-pba-shark', '#/pattern/2024-pba-shark', None, True),
     ('/glossary', '#/glossary', None, True), ('/guide', '#/guide', None, True),

@@ -1,5 +1,5 @@
 // Help bubbles + glossary (docs/HELP_BUBBLES_V1.md, data/glossary.json; content is read-only, wired here).
-// Pure helpers: load once, search, group by tree. Help is OFF by default (prefs.help === true turns it on).
+// Pure helpers: load once, search, group by tree. v146: Help is ON by default (unset prefs.help); an explicit prefs.help === false (the bowler turned it off) keeps it off.
 export const LABELS = { F: 'read at the source', S: 'search excerpt, not fetched', A: 'assumption', repo: 'from a repo doc' };
 let cache = null;
 export async function loadGlossary(fetchFn = globalThis.fetch) {
@@ -8,7 +8,7 @@ export async function loadGlossary(fetchFn = globalThis.fetch) {
   const d = await r.json(); cache = { terms: d.terms || [], trees: (d._meta && d._meta.trees) || [] }; return cache;
 }
 export const _reset = () => { cache = null; };
-export const helpOn = p => !!(p && p.help === true);
+export const helpOn = p => !(p && p.help === false);
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 // Match term, id and glossary words (HELP_BUBBLES_V1 UI notes). Every word of the query must appear.
 export function search(terms, q) {

@@ -168,7 +168,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Public interface:** `js/screens/more.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/more.js`, `js/screens/welcome.js`, `js/screens/team.js`, `js/screens/conduct.js`, `js/screens/learn.js`, `js/screens/patterns.js`, `js/screens/usage.js`
 - **May import:** CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, LANE, LOGBOOK, ADD_BALL, ARSENAL, GAME, IMPORT
-- **Tests that cover it:** `legal_pages.test.mjs`, `J01`, Journey J09 learning, Journey J16 team
+- **Tests that cover it:** `legal_pages.test.mjs`, `home_activity_v145.test.mjs`, `J01`, Journey J09 learning, Journey J16 team
 
 #### SHELL: App shell: index.html, main, router, UI kit, service worker, help, CI
 

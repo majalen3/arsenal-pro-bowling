@@ -216,7 +216,8 @@ export async function render({ params, query }) {
           h('div', { class: 'fit-sub', id: 'sessSoreSpot' },
             h('span', { class: 'small', text: 'Sore-spot check (feeds next session’s warm-up):' }),
             h('div', { class: 'fit-chips' }, ...C.SORE_SPOTS.map(sp => h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-sore': sp.id, 'aria-pressed': String(curSpot === sp.id), onclick: async () => { await add('fitness.soreSpotLogged', id, { spot: sp.id, label: sp.label }); toast(sp.id === 'none' ? 'Logged: felt great.' : `Logged: ${sp.label}. Next session’s warm-up will highlight a gentle cue.`); draw(); } }, sp.label))),
-            h('p', { class: 'small muted', id: 'sessSoreNote', text: C.SORE_SPOT_NOTE }))));
+            h('p', { class: 'small muted', id: 'sessSoreNote', text: C.SORE_SPOT_NOTE })),
+          h('a', { class: 'btn ghost block', id: 'sessActivityLink', href: '#/activity' }, 'Activity & Apple Health \u203a')));
       }
     }
     body.append(h('a', { class: 'btn ghost block', href: '#/card', id: 'sessToCard' }, 'My Bowler Card'));

@@ -67,9 +67,10 @@ async def main():
         check([t[1] for t in r['tabs']] == [s[2] for s in SPINE] and [t[0] for t in r['tabs']] == [s[0] for s in SPINE], f'four spine tabs in order {r["tabs"]}')
         check(all(t[2] >= 44 for t in r['tabs']), 'every tab >= 44 px tall')
         await shot(p, '01-first-bag-home.png', 'First run after Skip: the Bag is home, empty (nothing preloaded), Find my balls / Add a ball; four spine tabs')
-        await p.goto(BASE); await p.wait_for_selector('#bag')
-        check(p.url.endswith('#/bag') or p.url.endswith('/'), f'no hash opens the Bag ({p.url.split("#")[-1] if "#" in p.url else "/"})')
-        check(await cur() == 'bag', 'default home is the Bag (Bag tab current)')
+        await p.goto(BASE); await p.wait_for_selector('#homeScreen')
+        check(p.url.endswith('#/home') or p.url.endswith('/'), f'no hash opens the Home Screen ({p.url.split("#")[-1] if "#" in p.url else "/"})')
+        await p.click('#homeTileBowl'); await p.wait_for_selector('#bag')
+        check(await cur() == 'bag', 'Home Bowl / Bag tile opens the Bag (Bag tab current)')
         # ---- arsenal: search the catalog, save three balls -> back on the Bag
         await p.click('#bagFindBalls'); await p.wait_for_selector('#welSearch')
         for q, pick in [('hy-road', 'hy-road-pearl'), ('phaze 2', 'sc-storm-phaze-ii'), ('super nova', 'super-nova')]:
