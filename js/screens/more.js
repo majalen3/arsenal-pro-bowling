@@ -398,12 +398,15 @@ export function renderHome() {
       : 'Average, leaves & trophy case';
 
     const grid = h('div', { class: 'home-grid', id: 'homeGrid', role: 'navigation', 'aria-label': 'PinWraith sections' },
-      homeTile({ id: 'homeTileBowl', href: live ? '#/bowl' : '#/bag', ic: 'bag', title: 'Bowl / Bag', sub: bowlSub, badge: live ? 'Live' : null, primary: true }),
+      // v146: zero-ball on-ramp. #/bowl scores with a house ball even when no ball is owned (no add-a-ball gate).
+      homeTile({ id: 'homeTileScore', href: '#/bowl', ic: 'pin', title: 'Score a game', sub: live ? 'Game ' + (live.game || 1) + ' live, keep scoring' : 'Just score: house ball is fine', badge: live ? 'Live' : null, primary: true }),
+      homeTile({ id: 'homeTileBowl', href: live ? '#/bowl' : '#/bag', ic: 'bag', title: 'Bowl / Bag', sub: bowlSub, badge: live ? 'Live' : null }),
       homeTile({ id: 'homeTileArsenal', href: '#/arsenal', ic: 'arsenal', title: 'Arsenal', sub: arsSub }),
       homeTile({ id: 'homeTileLane', href: '#/tonight', ic: 'target', title: 'Strike Line', sub: 'Lane model & adjustments' }),
       homeTile({ id: 'homeTileLog', href: '#/results', ic: 'results', title: 'Log Book', sub: logSub }),
       homeTile({ id: 'homeTileActivity', href: '#/activity', ic: 'activity', title: 'Activity & Health', sub: actSub, badge: hkOn ? 'Health' : null }),
-      homeTile({ id: 'homeTileCard', href: '#/card', ic: 'star', title: 'Bowler Card', sub: cardSub }));
+      homeTile({ id: 'homeTileCard', href: '#/card', ic: 'star', title: 'Bowler Card', sub: cardSub }),
+      homeTile({ id: 'homeTileGuide', href: '#/guide', ic: 'learn', title: 'Encyclopedia', sub: 'Bowling Guide: plain answers to bowling words' }));
 
     const quick = h('div', { class: 'home-quick', id: 'homeQuick' },
       h('a', { class: 'btn ghost grow', id: 'homeMeLink', href: '#/me' }, 'Profile & Settings'),

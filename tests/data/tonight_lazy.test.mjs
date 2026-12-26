@@ -32,6 +32,6 @@ test('main.js: every module heavy() loads, and what they import, is warmed for a
 
 test('tonight.js: draw() waits for heavy() when an arsenal appears on the empty page, and render() awaits it before the first full draw', () => {
   assert.match(tonight, /if \(!heavyDone\) \{ heavy\(\)\.then\(draw\); return; \}/);
-  assert.match(tonight, /if \(Object\.keys\(proj\(\)\.owned\)\.length\) await heavy\(\);/);
+  assert.match(tonight, /if \(Object\.keys\(proj\(\)\.owned\)\.length \|\| BOWL\) await heavy\(\);/);
   assert.ok(tonight.indexOf("id: 'noBag'") < tonight.indexOf('if (!heavyDone)'), 'the empty-state branch comes first and never needs the heavy modules');
 });
