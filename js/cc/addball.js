@@ -41,9 +41,9 @@ const pack = o => Object.fromEntries(Object.entries(o).filter(([, x]) => x !== u
 
 // ---- Catalogue: app balls (data.js) first, then the maker-sourced catalogue rows; app wins on a name clash.
 function appEntry(b) {
-  const p = b.source ? { kind:'manufacturer', ref:hostOf(b.source), url:b.source, date:b.checked } : APP_PROV, ct = b.specStatus === 'unverified' ? null : coverKind(b);
+  const p = b.specStatus === 'secondary' && b.source ? { kind:'catalog', ref:b.attribution || hostOf(b.source), url:b.source, date:b.checked, secondary:true } : b.source ? { kind:'manufacturer', ref:hostOf(b.source), url:b.source, date:b.checked } : APP_PROV, ct = b.specStatus === 'unverified' ? null : coverKind(b);
   const pn = b.weight != null ? `${b.weight} lb` : 'weight not stated';
-  return { id: b.id, brand: b.brand, name: b.name, src: 'app', source:b.source, checked:b.checked, specStatus:b.specStatus, flag:b.specStatus === 'unverified' ? 'Specs unverified; enter them from the maker sheet or box.' : null, fields: pack({
+  return { id: b.id, brand: b.brand, name: b.name, src: 'app', source:b.source, checked:b.checked, specStatus:b.specStatus, flag:b.specStatus === 'unverified' ? 'Specs unverified; enter them from the maker sheet or box.' : b.specStatus === 'secondary' ? `Specs from ${b.attribution || 'a public reference'}, not the maker; check them against the box.` : null, fields: pack({
     rg: F(b.rg, p, pn), diff: F(b.diff, p, pn), coverstock: F(b.coverName, p), coverType: F(ct, p), finish: F(b.finish, p), core: F(b.coreName, p),
     symmetry: F(b.core, p), year: F(b.year, p), usbc: F(USBC[b.id], USBC_SRC), oil: F(b.oil && b.oil.length ? b.oil.slice() : null, { kind:'catalog', ref:'app oil tag (heuristic)' }) }) };
 }
