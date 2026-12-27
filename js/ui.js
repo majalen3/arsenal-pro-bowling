@@ -47,6 +47,7 @@ const P = {
   tonight:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
   pin:'<path class="pin-head" d="M9 3.5h6l-1 5.5 3 3H7l3-3z"/><path d="M12 12v8.5"/>',
   building:'<path d="M3.5 20.5h17"/><path d="M5 20.5V9.5l7-5 7 5v11"/><path d="M10 20.5v-5h4v5"/>',
+  home:'<path d="M4 11.2L12 4l8 7.2"/><path d="M6.2 9.6V20h11.6V9.6"/><path d="M10 20v-5h4v5"/>',
   more:'<circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/>',
   tune:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
   save:'<path d="M6 3h12v18l-6-4-6 4V3z"/>', saved:'<path d="M6 3h12v18l-6-4-6 4V3z" fill="currentColor"/>',
