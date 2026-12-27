@@ -53,13 +53,66 @@ export function drawWrapped(w, lines, { name = null } = {}, canvas = document.cr
   });
   return canvas;
 }
-// Share sheet with the PNG when the phone supports files; otherwise download it. Never posts anywhere by itself.
-export async function sharePng(canvas, name, title, savedMsg = 'Card saved as an image.') {
-  const blob = await new Promise(r => canvas.toBlob(r, 'image/png')); if (!blob) { toast('Could not draw the card.', { kind: 'bad' }); return 'failed'; }
-  const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
-  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+// v147: Night recap card (1080 x 1350), drawn on this phone. Solo night: games, total / series, high game, average, highlights.
+// Family & Friends night: the final standings. Date and alley only when known. Footer: the app name and a subtle pinwraith.com.
+export const RECAP_SITE = 'pinwraith.com';
+const fmtDate = d => { if (!d) return ''; const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(d)); if (!m) return String(d);
+  return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
+export function drawNightRecap(d = {}, canvas = document.createElement('canvas')) {
+  const fam = d.kind === 'family';
+  const sub = [fmtDate(d.date), d.center || ''].filter(Boolean).join('  \u00b7  ');
+  const c = frame(canvas, { eyebrow: fam ? 'Family & Friends night' : 'Night recap', title: fam ? 'Final standings' : 'My bowling night', sub, note: RECAP_SITE });
+  const top = sub ? 330 : 290;
+  if (fam) {
+    const rows = (d.standings || []).slice(0, 6);
+    if (d.games) { c.fillStyle = 'rgba(255,255,255,.82)'; c.font = '600 30px ' + FONT; c.fillText(pl(d.games, 'game') + ' \u00b7 ' + pl(rows.length, 'bowler'), PAD, top - 6); }
+    const rowH = 128, y0 = top + 24;
+    rows.forEach((r, i) => {
+      const y = y0 + i * rowH; panel(c, PAD - 16, y, W - 2 * PAD + 32, rowH - 16);
+      c.fillStyle = GOLD; c.font = '800 52px ' + FONT; c.fillText(String(r.place || i + 1), PAD + 8, y + 72);
+      c.fillStyle = '#fff'; c.font = '800 44px ' + FONT; c.fillText(fit(c, r.name, 520), PAD + 90, y + 70);
+      c.fillStyle = GOLD; c.font = '800 56px ' + FONT; const t = String(r.total == null ? '\u2014' : r.total); c.fillText(t, W - PAD - 8 - c.measureText(t).width, y + 66);
+      c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '500 24px ' + FONT; const g = pl(r.games || 0, 'game') + (r.high != null ? ' \u00b7 high ' + r.high : '');
+      c.fillText(g, W - PAD - 8 - c.measureText(g).width, y + 98);
+    });
+    if (!rows.length) { c.fillStyle = '#fff'; c.font = '600 40px ' + FONT; c.fillText('No finished games yet.', PAD, top + 80); }
+    return canvas;
   }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(savedMsg); return 'saved';
+  const scores = (d.scores || []).filter(x => Number.isFinite(+x)).map(Number);
+  const n = scores.length, total = scores.reduce((a, x) => a + x, 0), high = n ? Math.max(...scores) : null, avg = n ? Math.round(total / n) : null;
+  panel(c, PAD - 16, top, W - 2 * PAD + 32, 300);
+  const hero = String(d.hero != null ? d.hero : total);
+  c.fillStyle = '#fff'; c.font = '800 190px ' + FONT; c.fillText(hero, PAD + 16, top + 210);
+  const hw = c.measureText(hero).width;
+  c.fillStyle = GOLD; c.font = '700 40px ' + FONT; c.fillText(fit(c, d.heroLabel || (n > 1 ? 'total over ' + n + ' games' : 'game'), 420), PAD + 30 + hw, top + 205);
+  const figs = [[pl(n, 'game'), scores.join(', ') || '\u2014'], ['High game', high == null ? '\u2014' : String(high)], ['Average', avg == null ? '\u2014' : String(avg)]];
+  if (n > 1) figs.splice(1, 0, ['Total', String(total)]);
+  const fy = top + 340, fh = 118;
+  figs.slice(0, 4).forEach(([k, v], i) => {
+    const y = fy + i * fh; panel(c, PAD - 16, y, W - 2 * PAD + 32, fh - 14);
+    c.fillStyle = GOLD; c.font = '700 26px ' + FONT; c.fillText(k.toUpperCase(), PAD + 8, y + 40);
+    c.fillStyle = '#fff'; c.font = '800 40px ' + FONT; c.fillText(fit(c, v, W - 2 * PAD - 16), PAD + 8, y + 88);
+  });
+  const hi = (d.highlights || []).filter(Boolean);
+  if (hi.length) { c.fillStyle = 'rgba(255,255,255,.82)'; c.font = '600 30px ' + FONT; c.fillText(fit(c, hi.join('  \u00b7  '), W - 2 * PAD), PAD, fy + Math.min(figs.length, 4) * fh + 40); }
+  return canvas;
+}
+// Share sheet with the PNG (plus an optional text line) when the phone supports files; otherwise download the PNG.
+// Optional text-copy fallback: when the PNG cannot be shared or downloaded and text is given, copy the text. Never posts anywhere by itself.
+export async function sharePng(canvas, name, title, savedMsg = 'Card saved as an image.', text = '') {
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+  const file = blob && typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share(text ? { files: [file], title, text } : { files: [file], title }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+  }
+  if (blob) {
+    try {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(savedMsg); return 'saved';
+    } catch (e) { /* fall through to the text copy */ }
+  }
+  if (text && navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(text); toast('Recap copied as text.'); return 'copied'; } catch (e) { /* clipboard blocked */ }
+  }
+  toast('Could not draw the card.', { kind: 'bad' }); return 'failed';
 }

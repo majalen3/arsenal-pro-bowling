@@ -54,6 +54,7 @@ route(/^\/import$/, 'me', () => import('./screens/import.js'));
 route(/^\/welcome$/, null, () => import('./screens/welcome.js'));
 route(/^\/tonight$/, 'tonight', () => import('./screens/tonight.js'));
 route(/^\/bowl$/, 'bowl', () => import('./screens/tonight.js').then(m => ({ render: o => m.render(Object.assign({}, o, { bowl: true })) })));
+route(/^\/family$/, 'bowl', () => import('./screens/tonight.js').then(m => ({ render: o => m.render(Object.assign({}, o, { bowl: true, family: true })) })));   // v147: Family & Friends night on one phone (same module, no new JS file)
 redirect(/^\/building$/, '/bag');   // PRODUCT_SPINE: the old home now opens the front door (tonight's bag)
 redirect(/^\/game$/, '/bowl');
 redirect(/^\/sessions$/, '/results');

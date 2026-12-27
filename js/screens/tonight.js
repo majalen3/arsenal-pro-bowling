@@ -41,6 +41,20 @@ const laneBall = x => { const c = x && (ballFor(x.id) || x.cat); if (c && ballKe
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const provChip = (prov, label) => h('span', { class: 'prov', 'data-prov': prov || null, text: label });
 const SRC_PROV = { [R.SRC.assumed]: 'assumed', [R.SRC.model]: 'model', [R.SRC.spec]: 'manufacturer', [R.SRC.usbc]: 'usbc', [R.SRC.bowl]: 'usbc', [R.SRC.tag]: 'catalog' };
+// v147 Family & Friends: the open family night is the newest unended kind 'family' session (openNight only looks at kind 'tonight',
+// so a family night never takes over the solo night, and the solo night never takes over a family night).
+export function openFamily(P) {
+  let best = null;
+  for (const s of Object.values((P && P.sessions) || {})) {
+    if (!s || s.kind !== 'family' || s.ended) continue;
+    const t = Math.max(s.ts || 0, s.editTs || 0);
+    if (!best || t > best.t) best = { id: s.id, t };
+  }
+  return best ? best.id : null;
+}
+export function newFamilyId(P, now = Date.now()) {
+  const d = dayKey(now); let n = 1; while ((P.sessions || {})['family-' + d + '-' + n]) n++; return 'family-' + d + '-' + n;
+}
 export const LEFT_KEY = 'ap_left_game';   // set by Leave: Strike line does not bounce back into an open game this tab session
 // After the game only. Locked to the quiet card (simulated 10-person panel, 2026-11-29). Never shown mid-scoring.
 export function perfectGameEl(game, onDismiss) {
@@ -63,20 +77,21 @@ export async function render(o = {}) {
   const shareHere = new Set(), shareDone = new Set();   // nights whose one share offer this screen is showing / has closed
   await ready();
   if (Object.keys(proj().owned).length) await heavy();
-  let sid = openNight(proj()) || newNightId(proj());
+  const FAMILY = !!o.family;   // v147: Family & Friends night on one phone (#/family): its own session (kind 'family'), never the solo night
+  let sid = FAMILY ? (openFamily(proj()) || newFamilyId(proj())) : openNight(proj()) || newNightId(proj());
   // The current night: stays put across midnight; a new one only after "End night" (or 4 h idle on the next open).
-  const curSid = () => { const s = proj().sessions[sid]; if (s && s.ended) sid = openNight(proj()) || newNightId(proj()); return sid; };
+  const curSid = () => { if (FAMILY) return sid; const s = proj().sessions[sid]; if (s && s.ended) sid = openNight(proj()) || newNightId(proj()); return sid; };
   const body = h('div', { class: 'stack', id: 'tonightBody' });
   const net = h('span', { class: 'pill net-chip', id: 'netChip', role: 'status', hidden: navigator.onLine, text: 'Offline \u00b7 saved on this phone' });
   // HOME_GAME_FLOW (docs/HOME_GAME_FLOW.md): #/tonight is the Building (home base); #/bowl is the game page: its own bar with a
   // Leave button, no tab bar, no Help or Me. Leaving keeps the night open; the Building offers "Back to the game".
   const actBtn = h('a', { class: 'icon-btn', id: 'tnActivityBtn', href: '#/activity', hidden: !BOWL, 'aria-label': 'Activity and Apple Health' }); actBtn.innerHTML = icon('activity');
-  const leave = h('button', { class: 'btn ghost sm', id: 'tnLeave', hidden: !BOWL, 'aria-label': 'Back to Strike line (your night stays open)', onclick: () => { sessionStorage.setItem(LEFT_KEY, '1'); go('#/tonight'); } }, '\u2190 Strike line');
+  const leave = h('button', { class: 'btn ghost sm', id: 'tnLeave', hidden: !BOWL, 'aria-label': FAMILY ? 'Back to Home (this night stays saved on this phone)' : 'Back to Strike line (your night stays open)', onclick: () => { if (FAMILY) return go('#/home'); sessionStorage.setItem(LEFT_KEY, '1'); go('#/tonight'); } }, FAMILY ? 'Home' : '\u2190 Strike line');
   const gamePill = h('span', { class: 'pill game-pill', id: 'tnGamePill', hidden: !BOWL, text: 'In the game' });
   const wraithBtn = h('button', { class: 'btn ghost sm wraith-toggle', id: 'tnWraith', type: 'button', hidden: !BOWL, onclick: () => { const next = WK.toggleWraithPrefs(prefs()); setPrefs(next); applyTheme(next.theme, next.brand); paintWraith(); } });
   const paintWraith = () => { const on = WK.isWraithMode(prefs()); wraithBtn.setAttribute('aria-pressed', String(on)); wraithBtn.setAttribute('aria-label', on ? 'Turn Wraith Mode off' : 'Turn Wraith Mode on'); wraithBtn.textContent = on ? 'Wraith on' : 'Wraith'; };
   paintWraith();
-  const bar = h('header', { class: 'appbar' + (BOWL ? ' game-bar' : '') }, h('h1', { class: 'title', id: 'tnTitle', text: BOWL ? 'Game' : 'Strike line' }), h('div', { class: 'appbar-actions' }, net, gamePill, actBtn, wraithBtn, leave));
+  const bar = h('header', { class: 'appbar' + (BOWL ? ' game-bar' : '') }, h('h1', { class: 'title', id: 'tnTitle', text: FAMILY ? 'Family & Friends' : BOWL ? 'Game' : 'Strike line' }), h('div', { class: 'appbar-actions' }, net, gamePill, actBtn, wraithBtn, leave));
   const el = h('section', { class: 'screen list-screen' + (BOWL ? ' game-screen' : ''), id: 'tonight' }, bar, body);
   if (BOWL) sessionStorage.removeItem(LEFT_KEY);
   const setNet = () => { net.hidden = navigator.onLine; };
@@ -85,12 +100,12 @@ export async function render(o = {}) {
   let bagRowsOpen = false, drillOpen = false, swapOpen = null, lastTap = 0, busy = false, moreOpen = false, savedMsg = '', shownMsg = '', frameT0 = 0, edit = null, lastEdit = null, pickFix = false, ballOpen = false, teamOpen = null, hide300 = false, hide300For = 0, warmupStep = 0, warmupSkippedSid = null, resetKey = null, resetSkippedKey = null, resetLeft = 60, resetTimer = null;
   const stopResetTimer = () => { if (resetTimer) { clearInterval(resetTimer); resetTimer = null; } };
   let local = {};   // UI state not yet written (avoids re-render churn while typing)
-  const sess = () => Object.assign({ kind: 'tonight', patternSlug: null, ft: null, ml: null, ratio: null, centerId: null, surface: 'unknown', stage: 'fresh', bagId: null, game: 1, pickId: null, reads: [] }, (proj().sessions || {})[curSid()], local);
+  const sess = () => Object.assign({ kind: FAMILY ? 'family' : 'tonight', patternSlug: null, ft: null, ml: null, ratio: null, centerId: null, surface: 'unknown', stage: 'fresh', bagId: null, game: 1, pickId: null, reads: [] }, (proj().sessions || {})[curSid()], local);
   async function save(fields) {
     const id = curSid(); fields = Object.assign({ editTs: Date.now() }, fields);
     Object.assign(local, fields);
     const P = proj(), ev = P.sessions[id] ? mkEvent('session.edited', id, { fields }, { deviceId: deviceId(), prov: { kind: 'user' } })
-      : mkEvent('session.created', id, Object.assign({ kind: 'tonight', date: dayKey(Date.now()) }, sess(), fields), { deviceId: deviceId(), prov: { kind: 'user' } });
+      : mkEvent('session.created', id, Object.assign({ kind: FAMILY ? 'family' : 'tonight', date: dayKey(Date.now()) }, sess(), fields), { deviceId: deviceId(), prov: { kind: 'user' } });
     await addMany([ev]); local = {}; draw();
   }
   const swapIn = (P, bag, from, to) => add('bag.saved', bag.id, BE.swap(P, bag, from, to));
@@ -137,9 +152,17 @@ export async function render(o = {}) {
     body.append(h('div', { class: 'card tn-now', id: 'tnNow' },
       h('p', { class: 'tn-line', id: 'tnNowLine' }, h('b', { text: 'House ball' }), ' ', aimChip(null, null, null))),
       quickLog(P, s, null, bowlerOf(P), handOf(P), null, g, null));
+    if (!g.mine.length) body.append(familyLink());   // v147: before the first ball only, so the scoring pad never moves mid-game
     drawn = true;
     endDraw('bowl');
   };
+    if (FAMILY) {
+      // v147: like the game page, the family header drops Help / Me / Activity so the title fits on one line.
+      bar.querySelectorAll('#helpToggle, #meBtn, .help-toggle').forEach(x => x.remove()); actBtn.hidden = true;
+      el.classList.add('ff-screen'); gamePill.hidden = true;   // the feedback icon and 'In the game' pill step aside too (CSS), so the header stays one row
+      if (!LG) { import('../cc/league.js').then(m => { LG = m; if (el.isConnected) draw(); }).catch(e => console.error(e)); return; }
+      body.innerHTML = ''; drawn = true; drawFamily(proj(), sess()); endDraw('family'); return;
+    }
     const P = proj(), s = sess(), b = bowlerOf(P), hand = handOf(P);
     const keepOpen = document.getElementById('tnMore'); if (keepOpen) moreOpen = keepOpen.open;
     body.innerHTML = '';
@@ -219,6 +242,7 @@ export async function render(o = {}) {
         h('div', { class: 'fld' }, h('span', { text: 'Lane condition' }), segmented('Lane condition', [['fresh', 'Fresh'], ['transition', 'Transition'], ['burn', 'Burned']], s.stage, v => save({ stage: v, pickId: null }))),
         h('div', { class: 'fld' }, h('span', { text: 'Game' }), segmented('Game', [[1, '1'], [2, '2'], [3, '3'], [4, '4+']], s.game || 1, v => save({ game: +v }), 'wide')),
         whoHere ? null : h('div', { class: 'fld' }, h('span', { text: 'Scoring' }), scoringSeg(s)),
+        familyLink(),
         !whoHere && (s.mode || 'solo') !== 'solo' ? teamSetup(s) : null,
         goalField(s),
         BOWL && gameOpen ? null : h('button', { class: 'btn ghost block', id: 'tnBagLink', onclick: () => go('#/bag') }, 'Bag builder \u203a'));
@@ -266,6 +290,7 @@ export async function render(o = {}) {
         h('p', { class: 'tn-line', id: 'tnNowLine' }, h('b', { text: hb ? hb.name : (Object.keys(P.owned).length ? 'No ball' : 'House ball') }), ' ', aimChip(HL && HL.stand, HL && HL.ml, hb && (hb.id || hb.catalogId))),
         gameOpen ? null : thenLine),   // C3: during a game the ball-change plan sits under details
         warmupCard(P, s, g) || '',   // returns null once frame 1 is bowled; Element.append(null) would print the text "null"
+        !gameOpen && !team ? familyLink() : '',
         quickLog(P, s, cur, b, hand, stand, g, team),   // v73 no-scroll Score page (owner t127u): Weaker/Stronger and the read moved into the one details below (docs/CUTS_V73.md)
         // HOME_GAME_FLOW: mid-game this holds ball, line and lane/scoring details only (no bag advisor or Bag builder link); between games the advisor returns.
         h('details', { class: 'card tn-more', id: 'tnMore', open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, h('summary', { text: 'Ball change, read and details' }), alts || '', reads || '',
@@ -302,6 +327,120 @@ export async function render(o = {}) {
     if (measNudge) body.append(measNudge);
     endDraw();
   }
+  // ---- v147 Family & Friends night on one phone (#/family): 2-6 bowlers, pass the phone, frame-by-frame turns.
+  // Reuses the league turn rule (LG.nextUp: lineup order, whoever has bowled the fewest frames is up) and the same score pad.
+  // Every family throw is written with who 'ff-N', so it lives in P.teamShots and never feeds the owner's own stats or averages.
+  // No league, handicap or sanction wording anywhere on this page. House balls are fine: no owned ball is needed.
+  const familyLink = () => h('a', { class: 'btn ghost block ff-link', id: 'tnFamilyLink', href: '#/family' }, 'Family & Friends night \u00b7 pass one phone \u203a');
+  let ffCount = 2;
+  const ffName = (players, i) => ((players[i] && players[i].name) || '').trim() || `Player ${i + 1}`;
+  function familyTeam(P, s) {
+    const players = (s.players || []).slice(0, 6);
+    const lineup = players.map((p, i) => ({ who: p.who || 'ff-' + (i + 1), name: ffName(players, i), status: 'in' }));
+    const games = {}; for (const x of lineup) games[x.who] = gameOf(P, s, x.who);
+    const done = {}; for (const [k, v] of Object.entries(games)) done[k] = v.st.done ? 10 : v.st.frame - 1;
+    const up = lineup.length ? LG.nextUp(lineup, done) : null;
+    const g = up ? games[up.who] : (lineup.length ? games[lineup[0].who] : gameOf(P, s, 'ff-1'));
+    return { mode: 'family', lg: {}, lineup, games, g, started: Object.values(games).some(v => v.mine.length > 0), up, players };
+  }
+  // Standings across the night: completed games per bowler, total, high game; ties share a place.
+  function familyRows(P, s, team) {
+    const sid = curSid(), last = s.game || 1, rows = team.lineup.map(b => {
+      const scores = [];
+      for (let gm = 1; gm <= last; gm++) {
+        const mine = playOrder((P.teamShots || []).filter(x => x.who === b.who && x.sessionId === sid && x.frame != null && (x.game || 1) === gm));
+        if (!mine.length) continue;
+        const st = Q.stateOf(mine.map(x => ({ down: x.down, leave: x.leave || [], foul: !!x.foul })));
+        if (st.done) scores.push(st.total);
+      }
+      const cur = team.games[b.who], cums = cur ? cur.st.frames.map(f => f.cum).filter(v => v != null) : [];
+      const total = scores.reduce((a, x) => a + x, 0);
+      return { who: b.who, name: b.name, games: scores.length, scores, total, high: scores.length ? Math.max(...scores) : null, avg: scores.length ? Math.round(total / scores.length) : null,
+        sofar: cur && !cur.st.done && cums.length ? cums[cums.length - 1] : null };
+    });
+    const sorted = rows.slice().sort((a, b) => b.total - a.total || (b.high || 0) - (a.high || 0));
+    sorted.forEach((r, i) => { r.place = i > 0 && sorted[i - 1].total === r.total ? sorted[i - 1].place : i + 1; });
+    return sorted;
+  }
+  function familyStandings(P, s, team, { final = false } = {}) {
+    const rows = familyRows(P, s, team), game = s.game || 1;
+    const anyDone = rows.some(r => r.games);
+    return h('div', { class: 'card ff-stand', id: 'ffStandings' },
+      h('h2', { class: 'card-title', id: 'ffStandTitle', text: final ? 'Final standings' : anyDone ? 'Standings' : `Scores \u00b7 game ${game}` }),
+      h('table', { class: 'bc-tbl ff-tbl', id: 'ffStandTbl' },
+        h('thead', {}, h('tr', {}, h('th', { text: '#' }), h('th', { text: 'Bowler' }), h('th', { text: 'Games' }), h('th', { text: 'Total' }), h('th', { text: 'High' }))),
+        h('tbody', {}, ...rows.map(r => h('tr', { 'data-who': r.who, class: r.place === 1 && r.games ? 'ff-lead' : '' },
+          h('td', { text: r.games ? String(r.place) : '\u2013' }), h('th', { text: r.name }), h('td', { text: String(r.games) }),
+          h('td', { text: r.games ? String(r.total) : r.sofar != null ? `${r.sofar} so far` : '\u2014' }), h('td', { text: r.high != null ? String(r.high) : '\u2014' }))))),
+      h('p', { class: 'muted small', text: 'Totals add up each bowler\u2019s finished games tonight. Just for fun on this phone.' }));
+  }
+  function familySetup(P, s) {
+    const saved = (s.players || []).slice(0, 6);
+    // The chosen count is the saved players list length, so it survives redraws and reloads until "Start the night".
+    const count = Math.max(2, Math.min(6, saved.length >= 2 ? saved.length : ffCount));
+    const names = Array.from({ length: count }, (_, i) => (saved[i] && saved[i].name) || '');
+    const inputs = names.map((nm, i) => {
+      const inp = h('input', { id: 'ffName' + (i + 1), autocomplete: 'off', maxlength: 20, placeholder: `Player ${i + 1}`, 'aria-label': `Bowler ${i + 1} name`, value: nm });
+      return h('label', { class: 'fld ff-name' }, h('span', { text: `Bowler ${i + 1}` }), inp);
+    });
+    const start = async () => {
+      const players = inputs.map((l, i) => ({ who: 'ff-' + (i + 1), name: l.querySelector('input').value.trim().slice(0, 20) }));
+      await save({ players, ffStarted: true, game: s.game || 1 });
+    };
+    return h('div', { class: 'card ff-setup', id: 'ffSetup' },
+      h('h2', { class: 'card-title', text: 'Family & Friends night' }),
+      h('p', { class: 'ff-lead-line', id: 'ffIntro', text: 'Pass the phone. Everyone bowls their own game, one frame at a time, and the phone says who is up next.' }),
+      h('p', { class: 'small muted', text: 'House balls are fine: nobody needs their own ball. 2 to 6 bowlers on this one phone.' }),
+      h('div', { class: 'fld' }, h('span', { text: 'How many bowlers?' }),
+        segmented('How many bowlers', [2, 3, 4, 5, 6].map(n => [n, String(n)]), count, v => {
+          const keep = inputs.map((l, i) => ({ who: 'ff-' + (i + 1), name: l.querySelector('input').value.trim().slice(0, 20) }));
+          ffCount = +v;
+          const players = Array.from({ length: ffCount }, (_, i) => keep[i] || { who: 'ff-' + (i + 1), name: '' });
+          save({ players });
+        }, 'wide')),
+      h('div', { class: 'ff-names', id: 'ffNames' }, ...inputs),
+      h('button', { class: 'btn primary block', id: 'ffStart', onclick: start }, 'Start the night'),
+      h('a', { class: 'btn ghost block', href: '#/bowl' }, 'Just score my own game \u203a'));
+  }
+  function drawFamily(P, s) {
+    const players = s.players || [];
+    const ffShots = (P.teamShots || []).some(x => x.sessionId === curSid());
+    if (!s.ffStarted && !ffShots) { body.append(familySetup(P, s)); return; }
+    if (players.length < 2) { body.append(familySetup(P, s)); return; }
+    const team = familyTeam(P, s), g = team.g, game = s.game || 1;
+    const allDone = !team.up;
+    if (s.ended) {
+      body.append(familyStandings(P, s, team, { final: true }),
+        h('div', { class: 'card ff-share', id: 'ffShareCard' },
+          h('button', { class: 'btn primary block', id: 'ffShare', onclick: () => shareFamily(P, s, team) }, 'Share night recap PNG'),
+          h('p', { class: 'small muted', id: 'ffShareMsg', role: 'status' })),
+        h('button', { class: 'btn block', id: 'ffNew', onclick: async () => { sid = newFamilyId(proj()); ffCount = 2; draw(); } }, 'Start a new Family & Friends night'),
+        h('a', { class: 'btn ghost block', href: '#/home' }, 'Back to Home'));
+      return;
+    }
+    const up = team.up;
+    const nextAfter = (() => { if (!up) return null; const i = team.lineup.indexOf(up); for (let k = 1; k < team.lineup.length; k++) { const c = team.lineup[(i + k) % team.lineup.length]; const gg = team.games[c.who]; if (gg && !gg.st.done) return c; } return null; })();
+    body.append(h('div', { class: 'card ff-up', id: 'ffUp', role: 'status' },
+      h('p', { class: 'ff-up-k', text: allDone ? `Game ${game} finished` : 'Up next' }),
+      h('p', { class: 'ff-up-name', id: 'ffUpName', text: allDone ? 'Everyone has finished this game' : up.name }),
+      h('p', { class: 'small muted', id: 'ffUpSub', text: allDone ? 'Check the standings, then start the next game or end the night.' : `Game ${game} \u00b7 frame ${g.st.frame}${nextAfter ? ' \u00b7 then ' + nextAfter.name : ''} \u00b7 pass the phone` })));
+    body.append(quickLog(P, s, null, bowlerOf(P), handOf(P), null, g, team));
+    if (!allDone) body.append(familyStandings(P, s, team));
+  }
+  async function shareFamily(P, s, team) {
+    const msg = document.getElementById('ffShareMsg');
+    try {
+      const K = await import('./cards.js');
+      const rows = familyRows(P, s, team);
+      const center = s.centerId && P.centers[s.centerId] ? P.centers[s.centerId].name : null;
+      const games = Math.max(0, ...rows.map(r => r.games));
+      const canvas = K.drawNightRecap({ kind: 'family', date: s.date || dayKey(s.ts || Date.now()), center, games, standings: rows });
+      const text = 'Family & Friends night: ' + rows.map(r => `${r.name} ${r.total}`).join(', ') + '. pinwraith.com';
+      const res = await K.sharePng(canvas, 'pinwraith-family-night.png', 'Family & Friends night', 'Recap card saved as an image.', text);
+      if (msg) msg.textContent = res === 'shared' ? 'Shared.' : res === 'cancelled' ? '' : 'Recap card saved as an image.';
+    } catch (e) { if (msg) msg.textContent = 'Could not draw the card.'; }
+  }
+
   // P1.5 "Who's bowling": just me, a league team (frames in lineup order) or Baker; Add a bowler one tap away.
   function scoringSeg(s) { return segmented('Scoring', [['solo', 'Just me'], ['league', 'League team'], ['baker', 'Baker']], s.mode || 'solo', v => save({ mode: v }), 'wide'); }
   function whoCard(s) {
@@ -413,7 +552,8 @@ export async function render(o = {}) {
     if (edit && team && team.games[edit.who]) g = team.games[edit.who];
     const { game, mine, st: live, who } = g, meUp = edit ? who === 'me' : !team || (team.mode !== 'baker' && (!team.up || team.up.who === 'me'));
     const whoF = who && who !== 'me' ? { who } : {};
-    const league = !!(team && team.mode === 'league'), nameOf = w => league ? ((team.lineup.find(x => x.who === (w || 'me')) || {}).name || 'Teammate') : null;
+    const fam = !!(team && team.mode === 'family');
+    const league = !!(team && (team.mode === 'league' || fam)), nameOf = w => league ? ((team.lineup.find(x => x.who === (w || 'me')) || {}).name || 'Teammate') : null;
     const tagOf = w => league ? ` \u00b7 ${nameOf(w)}` : '';
     const st = edit ? Q.editState(edit.f, edit.throws) : live, facingLeave = st.standing.length < 10;
     // Scoring fix 3: "Throwing this ball" chip. The pick is advice; this is the ball the throws are credited to. With the
@@ -435,7 +575,7 @@ export async function render(o = {}) {
       }
       lastTap = now; busy = true; lastEdit = null; pickFix = false; const tapPainted = PERF.tapToPaint('score.tap');
       try {
-        if (!proj().sessions[sid]) await addMany([mkEvent('session.created', sid, Object.assign({ kind: 'tonight', date: dayKey(Date.now()) }, sess(), { editTs: Date.now() }), { deviceId: deviceId(), prov: { kind: 'user' } })]);   // first throw opens the night
+        if (!proj().sessions[sid]) await addMany([mkEvent('session.created', sid, Object.assign({ kind: FAMILY ? 'family' : 'tonight', date: dayKey(Date.now()) }, sess(), { editTs: Date.now() }), { deviceId: deviceId(), prov: { kind: 'user' } })]);   // first throw opens the night
         let seq = mine.map(x => ({ down: x.down, leave: x.leave || [], foul: !!x.foul })), at = live;
         for (const t of throws) {
           const facing = at.standing.length < 10, split = !facing && !t.foul && t.leave.length > 0 && Q.leaveHint(t.leave).split;
@@ -509,7 +649,13 @@ export async function render(o = {}) {
           card.append(perfectGameEl(game, dismiss));
         }
       }
-      if (team) card.append(teamBoard(team, game));
+      if (team && !fam) card.append(teamBoard(team, game));
+      if (fam) {
+        card.append(familyStandings(P, s, team));
+        card.append(h('button', { class: 'btn primary block', id: 'qlNext', onclick: () => { stopResetTimer(); resetKey = null; save({ game: game + 1 }); } }, `Start game ${game + 1}`),
+          h('button', { class: 'btn ghost block', id: 'ffEnd', onclick: async () => { await save({ ended: true, endedTs: Date.now() }); draw(); } }, 'End night & see final standings'));
+        return card;
+      }
       const rc = nightRecap(P, sid, game);
       if (rc) card.append(rc);
       const rs = resetCard(P, sid, game); if (rs) card.append(rs);
@@ -556,7 +702,7 @@ export async function render(o = {}) {
       .concat((s.reads || []).map(x => ({ ts: x.ts, read: x.read }))).sort((a, b) => a.ts - b.ts);
     const tr = R.trigger(seq, { hand });
     if (tr) card.append(h('div', { class: 'warn-box', id: 'qlTrigger', role: 'status' }, tr.text, provChip('assumed', 'team rule')));
-    if (team && !(live.done && !edit) && !edit) card.append(teamBoard(team, game));
+    if (team && !fam && !(live.done && !edit) && !edit) card.append(teamBoard(team, game));
     if (edit || !live.done) return card;
     // between games: the same Undo / Fix as blocks under the recap
     const t2 = tl();

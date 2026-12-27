@@ -411,8 +411,10 @@ export function renderHome() {
     const quick = h('div', { class: 'home-quick', id: 'homeQuick' },
       h('a', { class: 'btn ghost grow', id: 'homeMeLink', href: '#/me' }, 'Profile & Settings'),
       h('a', { class: 'btn ghost grow', id: 'homeLearnLink', href: '#/learn' }, 'Lane Guide'));
+    // v147: 1-tap Family & Friends night on one phone. A slim action row under the tiles, so the 8-tile grid stays as it is.
+    const family = h('a', { class: 'btn ghost block home-family', id: 'homeFamilyLink', href: '#/family' }, 'Family & Friends night · pass one phone ›');
 
-    body.append(hero, grid, quick);
+    body.append(hero, grid, family, quick);
   }
 
   draw();

@@ -733,7 +733,8 @@
       ],
       "unit": [
         "tests/data/legal_pages.test.mjs",
-        "tests/data/home_activity_v145.test.mjs"
+        "tests/data/home_activity_v145.test.mjs",
+        "tests/data/family_recap_v147.test.mjs"
       ],
       "browser": [
         "J01",
