@@ -63,7 +63,9 @@ redirect(/^\/more$/, '/me');
 redirect(/^\/patterns$/, '/learn/patterns');
 const TABS = [['bag', 'Bag', 'bag'], ['arsenal', 'Arsenal', 'arsenal'], ['tonight', 'Strike line', 'target'], ['results', 'Log book', 'results']];
 const nav = $('#tabs');
-nav.innerHTML = TABS.map(([k, l, ic]) => `<a class="tab" href="#/${k}" data-tab="${k}">${icon(ic)}<span>${l}</span></a>`).join('');
+// Home is a shortcut to the front door (#/bag, the first tab), not a fifth spine tab: it carries
+// no data-tab, so setTab and the spine test see the same four tabs as before.
+nav.innerHTML = `<a class="tab-home" href="#/bag" aria-label="Home, tonight's bag">${icon('home')}<span>Home</span></a>` + TABS.map(([k, l, ic]) => `<a class="tab" href="#/${k}" data-tab="${k}">${icon(ic)}<span>${l}</span></a>`).join('');
 function setTab(t) { $$('.tab', nav).forEach(a => { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); document.body.dataset.tab = t || 'none'; }
 if (!profile() && !prefs().onboarded && !rawGet('ap_state') && !location.hash) history.replaceState(null, '', '#/welcome');
 const GAME_CTX = 'ap_game_ctx', GAME_TOOLS = new Set(['/lane', '/target']);
