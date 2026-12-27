@@ -92,7 +92,29 @@ export async function render(o = {}) {
   const paintWraith = () => { const on = WK.isWraithMode(prefs()); wraithBtn.setAttribute('aria-pressed', String(on)); wraithBtn.setAttribute('aria-label', on ? 'Turn Wraith Mode off' : 'Turn Wraith Mode on'); wraithBtn.textContent = on ? 'Wraith on' : 'Wraith'; };
   paintWraith();
   const bar = h('header', { class: 'appbar' + (BOWL ? ' game-bar' : '') }, h('h1', { class: 'title', id: 'tnTitle', text: FAMILY ? 'Family & Friends' : BOWL ? 'Game' : 'Strike line' }), h('div', { class: 'appbar-actions' }, net, gamePill, actBtn, wraithBtn, leave));
-  const el = h('section', { class: 'screen list-screen' + (BOWL ? ' game-screen' : ''), id: 'tonight' }, bar, body);
+  // v148: live Apple Health strip (steps / heart rate) above the game. Hidden unless the on-device iOS bridge returns real data.
+  const liveStrip = h('p', { class: 'live-strip', id: 'bowlLiveStrip', role: 'status', hidden: true });
+  const el = h('section', { class: 'screen list-screen' + (BOWL ? ' game-screen' : ''), id: 'tonight' }, bar, BOWL && !FAMILY ? liveStrip : null, body);
+  let liveTimer = null, liveBusy = false;
+  async function refreshLiveStrip() {
+    if (!BOWL || FAMILY || liveBusy || !liveStrip.isConnected) return;
+    const p = prefs();
+    if (!WK.liveStripEligible(p)) { liveStrip.hidden = true; liveStrip.textContent = ''; return; }
+    liveBusy = true;
+    try {
+      const P = proj(), sid = curSid(), raw = (P.sessions || {})[sid] || {};
+      const shots = (P.shots || []).filter(x => x && x.sessionId === sid && x.ts);
+      const startMs = Number(raw.startedTs || raw.ts || (shots.length ? Math.min(...shots.map(x => +x.ts)) : 0));
+      if (!Number.isFinite(startMs) || startMs <= 0 || raw.ended) { liveStrip.hidden = true; return; }
+      const hk = await WK.readHealthWindow(new Date(startMs).toISOString(), new Date(Math.max(Date.now(), startMs + 60000)).toISOString(), p);
+      const parts = WK.liveStripParts(hk);
+      liveStrip.textContent = '';
+      if (!parts) { liveStrip.hidden = true; return; }
+      parts.forEach((x, i) => { if (i) liveStrip.append(h('span', { class: 'live-sep', 'aria-hidden': 'true', text: '\u00b7' })); liveStrip.append(h('span', { class: 'live-part', 'data-k': x.k, text: x.text })); });
+      liveStrip.setAttribute('aria-label', 'Live from Apple Health: ' + parts.map(x => x.text).join(', '));
+      liveStrip.hidden = false;
+    } catch (_) { liveStrip.hidden = true; } finally { liveBusy = false; }
+  }
   if (BOWL) sessionStorage.removeItem(LEFT_KEY);
   const setNet = () => { net.hidden = navigator.onLine; };
   window.addEventListener('online', setNet); window.addEventListener('offline', setNet);
@@ -146,6 +168,7 @@ export async function render(o = {}) {
     bar.querySelectorAll('#helpToggle, #meBtn, .help-toggle').forEach(x => x.remove()); }
   function draw() {
     const endDraw = PERF.span('tonight.draw');
+    if (BOWL && !FAMILY) { refreshLiveStrip(); if (!liveTimer) liveTimer = setInterval(refreshLiveStrip, 30000); }
   // v146: lightweight zero-ball scoring page (house ball). Same pad as the full Bowl page; ball advice loads only if a ball is added.
   const drawHouseBall = (P) => {
     const s = sess(), g = gameOf(P, s);
@@ -945,7 +968,8 @@ export async function render(o = {}) {
   // triggered by a touch: a redraw between pointerdown and click would swallow the tap.
   if (!IDX) PERF.painted.then(loadIndex).then(x => { IDX = x; TERT = R.tertiles(x); draw(); }).catch(() => {});
   const offs = [on('data', () => { if (!body.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') draw(); })];
+  if (BOWL && !FAMILY && WK.liveStripEligible(prefs())) refreshLiveStrip();
   window.__apTonightMs = Math.round(performance.now() - t0);
   return { el, title: BOWL ? 'Game' : 'Strike line', mounted() { if (document.getElementById('tnNow')) padToThumb(); },
-    destroy() { stopResetTimer(); WK.keepAwake(false); offs.forEach(f => f()); window.removeEventListener('online', setNet); window.removeEventListener('offline', setNet); } };
+    destroy() { clearInterval(liveTimer); stopResetTimer(); WK.keepAwake(false); offs.forEach(f => f()); window.removeEventListener('online', setNet); window.removeEventListener('offline', setNet); } };
 }
