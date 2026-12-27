@@ -1378,3 +1378,43 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 @media (max-width:430px){.ff-screen .appbar{padding-left:var(--s3);padding-right:var(--s3)}}
 @media (max-width:380px){.ff-screen .appbar .brand-mark-link{display:none}}
 @media (max-width:380px){.ff-screen .appbar .title{font-size:var(--fs-lg)}.ff-screen .appbar{gap:var(--s1)}}
+/* v148: live Apple Health strip on #/bowl + data-first #/activity + Full Session Stats */
+.live-strip{display:flex;align-items:center;justify-content:center;gap:var(--s2);flex-wrap:nowrap;white-space:nowrap;overflow:hidden;margin:0 0 var(--s2);padding:4px var(--s3);min-height:28px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--text);font-size:var(--fs-sm);font-weight:700;line-height:1.2}
+.live-strip[hidden]{display:none}
+.live-strip .live-sep{color:var(--text-2);font-weight:400}
+.live-part{flex:none}
+.act-hero{display:flex;flex-direction:column;gap:var(--s2);text-decoration:none;color:var(--text)}
+.act-hero-more{color:var(--accent-ink);font-weight:700}
+.act-metrics-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.act-metrics-4 .act-metric-v{font-size:var(--fs-md)}
+.act-tag{font-size:.625rem;padding:0 6px;margin-top:3px}
+.act-connect{padding:var(--s2) var(--s3);border-radius:var(--r-md);background:var(--surface-2);gap:var(--s2)}
+.act-connect .btn{flex:none}
+.act-empty{display:flex;flex-direction:column;gap:var(--s3);text-align:center}
+.act-empty-t{font-size:var(--fs-md);font-weight:700;margin:0}
+.act-tracks-dot{margin-left:var(--s2);vertical-align:middle}
+#actHealthSettings>summary,#actCheckin>summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;font-weight:700}
+#actHealthSettings>summary{justify-content:space-between;gap:var(--s2)}
+#actHealthSettings>.stack{margin-top:var(--s2)}
+.trend-bars{display:flex;align-items:flex-end;gap:4px;margin-top:var(--s3)}
+.trend-col{flex:1 1 0;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text);border-radius:var(--r-sm)}
+.trend-col:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trend-v{font-size:.625rem;color:var(--text-2);font-weight:700;white-space:nowrap}
+.trend-track{display:flex;align-items:flex-end;width:100%;height:96px}
+.trend-bar{display:block;width:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:var(--accent)}
+.trend-d{font-size:.625rem;color:var(--text-2);white-space:nowrap}
+.trend-col[data-level="0"] .trend-bar{height:3px;background:var(--surface-3)}
+.trend-col[data-level="1"] .trend-bar{height:10%}
+.trend-col[data-level="2"] .trend-bar{height:20%}
+.trend-col[data-level="3"] .trend-bar{height:30%}
+.trend-col[data-level="4"] .trend-bar{height:40%}
+.trend-col[data-level="5"] .trend-bar{height:50%}
+.trend-col[data-level="6"] .trend-bar{height:60%}
+.trend-col[data-level="7"] .trend-bar{height:70%}
+.trend-col[data-level="8"] .trend-bar{height:80%}
+.trend-col[data-level="9"] .trend-bar{height:90%}
+.trend-col[data-level="10"] .trend-bar{height:100%}
+.ready-dots{display:flex;gap:6px;flex-wrap:wrap}
+.ready-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);background:transparent}
+.ready-dot.on{background:var(--accent)}
+@media (max-width:380px){.act-metrics-4{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-v{display:none}}

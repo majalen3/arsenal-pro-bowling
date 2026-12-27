@@ -871,3 +871,161 @@ export function bowlerFitnessSummary(P) {
     lastSore: lastSoreSpot(P),
   };
 }
+
+// ---- v148: Activity redesign + Full Session Stats. Pure, DOM-free. Real (non-sample) nights only unless noted.
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// "Tue, Dec 22" from a YYYY-MM-DD day (local calendar day, never shifted by time zone). Unknown input -> "Undated".
+export function friendlyDate(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+  if (!m) return 'Undated';
+  const t = new Date(+m[1], +m[2] - 1, +m[3], 12);
+  if (isNaN(t) || t.getMonth() !== +m[2] - 1) return 'Undated';
+  return `${WD[t.getDay()]}, ${MO[t.getMonth()]} ${t.getDate()}`;
+}
+const isFamilyNight = s => !!(s && s.meta && s.meta.kind === 'family');
+// Real nights, oldest first. Sample/example sessions and Family & Friends nights never count.
+export function activityNights(P) {
+  return sessionsOf(P).filter(s => !s.example && !isFamilyNight(s)).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts || 0) - (b.ts || 0));
+}
+// Known weight (lb) of the owned ball thrown, else null (house ball, unknown weight, sample ball).
+export function ownedWeight(P, ballId) {
+  const o = ballId && P && P.owned ? P.owned[ballId] : null;
+  if (!o || isExampleProv(o)) return null;
+  const w = o.weight == null || o.weight === '' ? NaN : +o.weight;
+  return Number.isFinite(w) && w > 0 ? w : null;
+}
+// Pounds lifted = sum over deliveries of the thrown ball's known weight. House-ball / unknown-weight deliveries are left out, never guessed.
+export function poundsLifted(P, sid) {
+  if (!sid || isExampleSession(P, sid)) return { pounds: null, counted: 0, skipped: 0, note: null };
+  const shots = ((P && P.shots) || []).filter(x => x && x.sessionId === sid && x.frame != null && !isExampleProv(x));
+  let pounds = 0, counted = 0, skipped = 0;
+  for (const sh of shots) { const w = ownedWeight(P, sh.ballId); if (w == null) skipped++; else { pounds += w; counted++; } }
+  const note = !skipped ? null : counted
+    ? `${skipped} ${skipped === 1 ? 'delivery' : 'deliveries'} with a house ball or unknown ball weight left out.`
+    : 'Not counted: house ball or ball weight unknown.';
+  return { pounds: counted ? Math.round(pounds) : null, counted, skipped, note };
+}
+export const TREND_MAX = 10;
+export const TREND_METRICS = [['deliveries', 'Deliveries'], ['minutes', 'Minutes'], ['pounds', 'Lb lifted']];
+// Last up-to-10 real nights, oldest -> newest, for one metric. Hidden until 2+ real nights exist.
+export function trendBars(P, metric = 'deliveries', n = TREND_MAX) {
+  const key = TREND_METRICS.some(m => m[0] === metric) ? metric : 'deliveries';
+  const nights = activityNights(P);
+  if (nights.length < 2) return { show: false, metric: key, bars: [], max: 0 };
+  const take = Math.max(2, Math.min(TREND_MAX, n | 0 || TREND_MAX));
+  const bars = nights.slice(-take).map(s => {
+    const a = sessionActivitySummary(P, s.id);
+    const value = key === 'minutes' ? (a ? a.minutes : 0) : key === 'pounds' ? (poundsLifted(P, s.id).pounds || 0) : (a ? a.deliveries : 0);
+    return { id: s.id, date: s.date, label: friendlyDate(s.date), value };
+  });
+  const max = Math.max(0, ...bars.map(b => b.value));
+  for (const b of bars) b.level = !b.value || !max ? 0 : Math.max(1, Math.round((b.value / max) * 10));
+  return { show: true, metric: key, bars, max };
+}
+// Finished game scores of one night by game number (pin-scored complete games + logged totals not already pin-scored).
+export function nightGameScores(s) {
+  const out = new Map();
+  for (const g of (s && s.games) || []) if (g.complete && g.score != null) out.set(g.game || 1, g.score);
+  for (const x of (s && s.scores) || []) { const gn = x.game || 1; if (!out.has(gn) && Number.isFinite(+x.score)) out.set(gn, +x.score); }
+  return [...out.entries()].map(([game, score]) => ({ game, score })).sort((a, b) => a.game - b.game);
+}
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+// WHOOP-style stamina: average score by game position across real nights. Needs 2+ real nights with 2+ finished games.
+// Warm-up comparison only when 3+ such nights exist on each side, worded as a pattern, never a cause.
+export function staminaByGame(P) {
+  const nights = activityNights(P).map(s => ({ s, games: nightGameScores(s) })).filter(x => x.games.length >= 2);
+  if (nights.length < 2) return { show: false, nights: nights.length, positions: [], sentence: null, warmup: null };
+  const byPos = new Map();
+  let warmN = 0, coldN = 0; const warmDrop = [], coldDrop = [];
+  for (const { s, games } of nights) {
+    const warmed = !!((sessionActivitySummary(P, s.id) || {}).warmupDone);
+    if (warmed) warmN++; else coldN++;
+    const drop = games[0].score - games[games.length - 1].score;
+    (warmed ? warmDrop : coldDrop).push(drop);
+    for (const g of games) { const p = Math.min(g.game, 6); if (!byPos.has(p)) byPos.set(p, []); byPos.get(p).push(g.score); }
+  }
+  const positions = [...byPos.entries()].sort((a, b) => a[0] - b[0]).map(([pos, sc]) => ({ pos, label: pos >= 6 ? 'Game 6+' : 'Game ' + pos, avg: Math.round(mean(sc)), n: sc.length }));
+  const first = positions[0], later = positions.filter(p => p.pos >= 2);
+  const laterAvg = later.length ? Math.round(mean(nights.flatMap(x => x.games.filter(g => g.game >= 2).map(g => g.score)))) : null;
+  let sentence = null;
+  if (first && laterAvg != null) {
+    const d = laterAvg - first.avg;
+    sentence = d === 0 ? `Your later games average the same as game 1 (${first.avg}).`
+      : d < 0 ? `Your later games average ${-d} ${d === -1 ? 'pin' : 'pins'} below game 1 (${laterAvg} vs ${first.avg}).`
+      : `Your later games average ${d} ${d === 1 ? 'pin' : 'pins'} above game 1 (${laterAvg} vs ${first.avg}).`;
+  }
+  let warmup = null;
+  if (warmN >= 3 && coldN >= 3) {
+    const w = Math.round(mean(warmDrop)), c = Math.round(mean(coldDrop));
+    warmup = { warmNights: warmN, coldNights: coldN, warmDrop: w, coldDrop: c,
+      text: `Pattern in your log: from first to last game you averaged ${w <= 0 ? Math.abs(w) + ' pins better' : w + ' pins lower'} on ${warmN} warmed-up nights, vs ${c <= 0 ? Math.abs(c) + ' pins better' : c + ' pins lower'} on ${coldN} nights without a warm-up. A pattern, not proof of cause.` };
+  }
+  return { show: true, nights: nights.length, positions, sentence, warmup, warmNights: warmN, coldNights: coldN };
+}
+// Readiness: warm-up dots for the last up-to-10 real nights + recurring sore-spot counts (only spots actually logged).
+export function readinessSummary(P, n = TREND_MAX) {
+  const nights = activityNights(P);
+  const evs = realFitnessEvents(P);
+  const realIds = new Set(nights.map(s => s.id));
+  const dots = nights.slice(-n).map(s => ({ id: s.id, label: friendlyDate(s.date), warmed: evs.some(e => e.type === 'fitness.warmupCompleted' && e.sessionId === s.id) }));
+  const counts = new Map();
+  for (const e of evs) {
+    if (e.type !== 'fitness.soreSpotLogged' || !e.spot || e.spot === 'none') continue;
+    if (e.sessionId && !realIds.has(e.sessionId) && isExampleSession(P, e.sessionId)) continue;
+    if ((P.sessions || {})[e.sessionId] && P.sessions[e.sessionId].kind === 'family') continue;
+    const meta = SORE_SPOTS.find(x => x.id === e.spot);
+    const label = e.label || (meta ? meta.label : e.spot);
+    counts.set(label, (counts.get(label) || 0) + 1);
+  }
+  const sore = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([label, count]) => ({ label, count }));
+  const warmed = dots.filter(d => d.warmed).length;
+  return { dots, nights: dots.length, warmed, text: dots.length ? `Warmed up ${warmed} of ${dots.length} ${dots.length === 1 ? 'night' : 'nights'}` : null,
+    sore, soreText: sore.length ? sore.map(x => `${x.label} ${x.count}×`).join(' · ') : null };
+}
+// Season strip totals over real nights.
+export function seasonActivity(P) {
+  const nights = activityNights(P);
+  let deliveries = 0, minutes = 0, pounds = 0, poundsKnown = false, skipped = 0, steps = 0, stepsKnown = false;
+  for (const s of nights) {
+    const a = sessionActivitySummary(P, s.id); if (a) { deliveries += a.deliveries; minutes += a.minutes; if (a.manualSteps != null) { steps += a.manualSteps; stepsKnown = true; } }
+    const lb = poundsLifted(P, s.id); if (lb.pounds != null) { pounds += lb.pounds; poundsKnown = true; } skipped += lb.skipped;
+  }
+  return { nights: nights.length, deliveries, minutes, pounds: poundsKnown ? pounds : null, poundsSkipped: skipped, manualSteps: stepsKnown ? steps : null,
+    first: nights.length ? nights[0].date : null, last: nights.length ? nights[nights.length - 1].date : null };
+}
+// Full Session Stats: bowling numbers for one night (sample nights allowed here; flagged with example: true).
+export function sessionBowlingStats(P, sid) {
+  const s = sessionsOf(P, { includeExample: true }).find(x => x.id === sid);
+  if (!s) return null;
+  const scores = nightGameScores(s);
+  const T = s.games.length ? throwStats(s.games) : null;
+  let splitN = 0, splitMade = 0;
+  const B = {};
+  for (const g of s.games) {
+    const d = walk(g.throws);
+    for (let i = 0; i < d.length; i++) {
+      const w = d[i], bid = w.t.ballId || s.ballId || '';
+      const b = B[bid] = B[bid] || { ballId: bid || null, shots: 0, first: 0, strikes: 0, leaves: 0, leavesMade: 0 };
+      b.shots++;
+      if (w.roll === 1) { b.first++; if (w.strike) b.strikes++; }
+      else if (!w.rack && w.facing.length) { b.leaves++; if (w.made) b.leavesMade++; }
+      if (!w.rack || w.strike || w.t.foul) continue;
+      const left = (w.t.leave || []).slice().sort((a, b2) => a - b2); if (!left.length || !isSplit(left)) continue;
+      splitN++;
+      const nx = d[i + 1]; if (nx && nx.frame === w.frame && !nx.rack && nx.facing.length && nx.made) splitMade++;
+    }
+  }
+  const byBallRows = Object.values(B).map(b => {
+    const gs = s.games.filter(g => g.complete && g.score != null && g.throws.some(t => (t.ballId || s.ballId || '') === (b.ballId || '')));
+    return Object.assign(b, { avg: gs.length ? Math.round(mean(gs.map(g => g.score))) : null, games: gs.length });
+  }).sort((a, b) => b.shots - a.shots);
+  return {
+    id: sid, example: !!s.example, date: s.date, games: scores,
+    series: scores.length ? scores.reduce((a, b) => a + b.score, 0) : null,
+    strikePct: T && T.first ? T.strikePct : null, strikes: T ? T.strikes : 0, first: T ? T.first : 0,
+    sparePct: T && T.spare ? T.sparePct : null, spareMade: T ? T.spareMade : 0, spareChances: T ? T.spare : 0,
+    singlePct: T && T.single ? T.singlePct : null, singleMade: T ? T.singleMade : 0, single: T ? T.single : 0,
+    splits: { n: splitN, made: splitMade, pct: splitN ? Math.round((splitMade / splitN) * 1000) / 10 : null },
+    leaves: T ? T.leaves : [], byBall: byBallRows,
+  };
+}

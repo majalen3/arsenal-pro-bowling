@@ -147,3 +147,16 @@ export async function writeHealthWorkout({ startIso, endIso, estKcal = null } = 
 
 // Fallback-only manual step entry: hide automatically whenever Apple Health steps are present for the session.
 export const shouldShowManualSteps = hk => !(hk && typeof hk.steps === 'number' && Number.isFinite(hk.steps) && hk.steps > 0);
+
+// v148: live session strip (#/bowl). Pure: one compact line from a readHealthWindow result, or null when there is no real data.
+// Never returns dashes or placeholder numbers; each part appears only when Apple Health returned it.
+export function liveStripParts(hk) {
+  if (!hk || hk.status !== 'ok') return null;
+  const parts = [];
+  if (hk.steps != null && hk.steps > 0) parts.push({ k: 'steps', text: Math.round(hk.steps).toLocaleString('en-US') + ' steps' });
+  const bpm = hk.heartRateLatest != null && hk.heartRateLatest > 0 ? hk.heartRateLatest : hk.heartRateAvg;
+  if (bpm != null && bpm > 0) parts.push({ k: 'hr', text: Math.round(bpm) + ' bpm' + (bpm === hk.heartRateLatest && hk.heartRateLatest !== hk.heartRateAvg ? '' : ' avg') });
+  if (hk.calories != null && hk.calories > 0) parts.push({ k: 'kcal', text: Math.round(hk.calories) + ' kcal' });
+  return parts.length ? parts : null;
+}
+export const liveStripEligible = (p = {}, win = typeof window !== 'undefined' ? window : null) => isHealthBridgeAvailable(p, win) && healthPrefsOf(p).enabled;

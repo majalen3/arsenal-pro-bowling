@@ -97,6 +97,54 @@ export async function render({ params, query }) {
         cornerBlock('sessCorner', CO.cornerInsight(CO.cornerLeaves(s.games, hand()), { scope: 'night', hand: hand() }))));
     const rubyCmp = comparePredMeas({ P, profile: profile(), sessionId: id });
     if (!rubyCmp.empty) body.append(predMeasPanel(rubyCmp, { scope: 'this session' }));
+    // v148: Full Session Stats (bowling + physical), opened from Activity, trend bars, Log book and Night recap.
+    const FS = C.sessionBowlingStats(P, id);
+    if (FS) {
+      const pctTxt = (v, made, n) => n ? `${Math.round(v)}% (${made} of ${n})` : 'No chances';
+      const nm = bid => bid ? (ballName(P, bid) || 'Ball') : 'House ball / not set';
+      const kv = h('dl', { class: 'kv', id: 'sessFullBowling' },
+        h('dt', { text: 'Series total' }), h('dd', { id: 'sessSeriesTotal', text: FS.series != null ? String(FS.series) + (FS.games.length > 1 ? ` (${FS.games.length} games)` : '') : 'Not finished' }),
+        h('dt', { text: 'Strikes' }), h('dd', { text: pctTxt(FS.strikePct, FS.strikes, FS.first) }),
+        h('dt', { text: 'Spares' }), h('dd', { text: pctTxt(FS.sparePct, FS.spareMade, FS.spareChances) }),
+        h('dt', { text: 'Single-pin spares' }), h('dd', { text: pctTxt(FS.singlePct, FS.singleMade, FS.single) }),
+        h('dt', { text: 'Split conversion' }), h('dd', { id: 'sessSplits', text: FS.splits.n ? `${FS.splits.made} of ${FS.splits.n}` : 'No splits left' }));
+      const card = h('div', { class: 'card', id: 'sessFullStats' }, h('h2', { class: 'card-title', text: 'Full session stats' }), kv);
+      if (FS.leaves.length) card.append(h('h3', { class: 'section-title', text: 'Leave breakdown' }), h('table', { class: 'bc-tbl', id: 'sessFullLeaves' },
+        h('thead', {}, h('tr', {}, h('th', { text: 'Leave' }), h('th', { text: 'Made' }))),
+        h('tbody', {}, ...FS.leaves.map(l => h('tr', {}, h('th', { text: C.leavePinLabel(l.leave) }), h('td', { text: `${l.made} of ${l.n}` }))))));
+      if (FS.byBall.length) card.append(h('h3', { class: 'section-title', text: 'By ball' }), h('table', { class: 'bc-tbl', id: 'sessFullByBall' },
+        h('thead', {}, h('tr', {}, h('th', { text: 'Ball' }), h('th', { text: 'Shots' }), h('th', { text: 'Avg' }), h('th', { text: 'Strikes' }), h('th', { text: 'Leaves' }))),
+        h('tbody', {}, ...FS.byBall.map(b => h('tr', {}, h('th', { text: nm(b.ballId) }), h('td', { text: String(b.shots) }), h('td', { text: b.avg != null ? String(b.avg) : 'Not set' }),
+          h('td', { text: b.first ? `${b.strikes} of ${b.first}` : 'None' }), h('td', { text: b.leaves ? `${b.leavesMade} of ${b.leaves}` : 'None' }))))));
+      if (!s.example && WK.isFitnessOn(prefs())) {
+        const act = C.sessionActivitySummary(P, id);
+        const lb = C.poundsLifted(P, id);
+        const phys = h('dl', { class: 'kv', id: 'sessFullPhysical' },
+          h('dt', { text: 'Deliveries' }), h('dd', { text: act ? String(act.deliveries) + (act.deliveriesEstimated ? ' (est.)' : '') : 'None' }),
+          h('dt', { text: 'Lb lifted' }), h('dd', { id: 'sessLbLifted', text: lb.pounds != null ? lb.pounds.toLocaleString() : 'Not counted' }),
+          h('dt', { text: 'Active time' }), h('dd', { text: act ? `~${act.minutes} min` : 'None' }),
+          h('dt', { text: 'Calories' }), h('dd', { id: 'sessKcal', text: act ? `~${act.estKcal} kcal (estimate)` : 'None' }),
+          h('dt', { text: 'Warm-up' }), h('dd', { id: 'sessWarmupState', text: act && act.warmupDone ? 'Warmed up' : 'No warm-up logged' }),
+          h('dt', { text: 'Sore-spot check' }), h('dd', { id: 'sessSoreState', text: act && act.soreSpot ? act.soreSpot.label : 'Not checked in' }));
+        card.append(h('h3', { class: 'section-title', text: 'Physical & health' }), phys);
+        if (lb.note) card.append(h('p', { class: 'small muted', id: 'sessLbNote', text: lb.note }));
+        const pNow = prefs();
+        if (act && WK.liveStripEligible(pNow)) {
+          const tw = WK.sessionTimeWindow(P, id, act.minutes);
+          if (tw) WK.readHealthWindow(tw.startIso, tw.endIso, pNow).then(hk => {
+            if (!phys.isConnected || !hk || hk.status !== 'ok') return;
+            if (hk.calories != null && hk.calories > 0) { const k = card.querySelector('#sessKcal'); if (k) k.textContent = `${Math.round(hk.calories)} kcal (Apple Watch)`; }
+            if (hk.steps != null && hk.steps > 0) phys.append(h('dt', { text: 'Steps' }), h('dd', { id: 'sessFullSteps', text: `${Math.round(hk.steps).toLocaleString()} (Apple Health)` }));
+            if (hk.heartRateAvg != null || hk.heartRatePeak != null) phys.append(h('dt', { text: 'Heart rate' }), h('dd', { id: 'sessFullHr', text: [hk.heartRateAvg != null ? `${Math.round(hk.heartRateAvg)} bpm avg` : null, hk.heartRatePeak != null ? `${Math.round(hk.heartRatePeak)} peak` : null].filter(Boolean).join(' · ') + ' (Apple Health)' }));
+          }).catch(() => {});
+        } else if (act && act.manualSteps) phys.append(h('dt', { text: 'Steps' }), h('dd', { text: `${act.manualSteps.toLocaleString()} (logged by you)` }));
+      }
+      const acts = h('div', { class: 'btn-grid', id: 'sessFullActions' });
+      if (!s.example) acts.append(h('button', { class: 'btn ghost', id: 'sessSharePng', type: 'button', onclick: async () => { try { const ND = await import('../cc/nightdone.js'); const res = await ND.shareNightPng(proj(), id); if (res === 'empty') toast('Finish a game to share this night.'); } catch (e) { toast('Could not draw the card.', { kind: 'bad' }); } } }, 'Share night recap PNG'));
+      acts.append(h('button', { class: 'btn ghost', id: 'sessFullCsv', type: 'button', onclick: () => { const m = seriesSheet(P, id); if (!m) return; downloadSeries(m); toast('Session CSV saved.'); } }, 'Export session CSV'));
+      card.append(acts);
+      body.append(card);
+    }
     if (s.games.length || s.scores.length) body.append(h('div', { class: 'card', id: 'sessGames' }, withHelp(h('h2', { class: 'card-title', text: s.games.length + s.scores.length === 1 ? 'Game' : `Games \u00b7 ${st.series != null ? st.series + ' series' : ''}` }), 'sc-average', 'Series and average'),
       ...s.games.map(g => h('div', { class: 'bc-game' }, h('div', { class: 'row between' }, h('b', { text: `Game ${g.game}` }), h('span', { class: 'bc-score', text: g.score != null ? String(g.score) + (g.complete ? '' : ' (in progress)') : '\u2014' })), marksRow(g), fixPanel(id, g, fx, draw))),
       ...s.scores.map(x => h('div', { class: 'row between bc-game' }, h('b', { text: `Game ${x.game || ''}` }), h('span', { class: 'bc-score', text: String(x.score) })))));
