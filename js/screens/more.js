@@ -35,7 +35,7 @@ export function render() {
   const editProfile = async () => {
     const { profileForm } = await import('./welcome.js');
     const current = profile() || p, q = { ...current, entered:current.entered ? { ...current.entered } : { speed:current.speed != null && current.speed !== '', rev:current.rev != null && current.rev !== '' } }, f = profileForm(q);
-    const s = sheet({ title:'Your profile', id:'profSheet', body:h('div', { class:'stack' }, f.hand, f.style, f.speed, f.rev, f.pap, f.tilt,
+    const s = sheet({ title:'Your profile', id:'profSheet', body:h('div', { class:'stack' }, f.name, f.hand, f.style, f.speed, f.rev, f.pap, f.tilt,
       h('button', { class:'btn primary block', id:'profSave', onclick:() => { const bad = f.invalid && f.invalid(); if (bad) { toast(bad, { kind:'bad' }); return; } if (q.hand === 'left' || q.hand === 'right') { q.entered = Object.assign({}, q.entered || {}, { hand:true }); q.handSource = 'user-reported'; } setProfile(q); adjust(Object.fromEntries(['speed','rev'].filter(k => q[k] != null && q[k] !== '').map(k => [k, +q[k]]))); s.close(); toast('Profile saved'); draw(); } }, 'Save profile')) });
   };
   const editBag = () => go('#/welcome' + (hub.db?.meta.ownershipReview?.needed ? '?review=1' : ''));
@@ -44,6 +44,7 @@ export function render() {
   const stat = h('span', { class:'muted small', id:'moreStatus', 'aria-live':'polite' });
   const paintStat = () => stat.textContent = status.text || SYNC_LOCAL;
   const body = h('div', { class:'stack' });
+  const meName = h('span', { id:'meName', text:'Me' });   // the bowler's own name once set in the profile; 'Me' until then
   async function downloadBackup() {
     const db = await ready(); await PR.saveBackupFile(db, prefs()); toast('Backup file saved.'); paintData();
   }
@@ -123,6 +124,7 @@ export function render() {
   function draw() {
     paintedKey = viewKey();
     const pr = profile();
+    meName.textContent = ((pr && pr.name) || '').trim() || 'Me';
     body.innerHTML = '';
     const build = h('p', { class:'small muted', id:'aboutVersion', text:`Version ${VERSION}` });
     // PRODUCT_SPINE: Learn left the tab bar; it lives here, first on Me (Me is in every spine screen's top bar): a word search
@@ -225,8 +227,8 @@ export function render() {
   PERF.painted.then(fillExtras);
   const offA = on('account', () => draw());
   const off = on('status', paintStat), offD = on('data', paintData), offS = on('sync', paintData);
-  const el = h('section', { class:'screen list-screen' }, h('header', { class:'appbar' }, h('h1', { class:'title' }, 'Me', helpDot('bm-matchup', 'Speed / rev match'))), body);
-  return { el, title:'Me', destroy:() => { offA(); off(); offD(); offS(); const ic = el.querySelector('#meInstall'); if (ic && ic._cleanup) ic._cleanup(); } };
+  const el = h('section', { class:'screen list-screen' }, h('header', { class:'appbar' }, h('h1', { class:'title' }, meName, helpDot('bm-matchup', 'Speed / rev match'))), body);
+  return { el, title:((p.name || '').trim() || 'Me'), destroy:() => { offA(); off(); offD(); offS(); const ic = el.querySelector('#meInstall'); if (ic && ic._cleanup) ic._cleanup(); } };
 }
 
 // Look picker: each option previews its own tokens.

@@ -15,6 +15,8 @@ export function profileForm(p, onChange) {
   const bad = {};
   const set = (k, v) => { p[k] = v; if (p.entered) p.entered = Object.assign({}, p.entered, { [k]: true }); onChange && onChange(p); };   // Sim2 #11: what was touched
   return {
+    name: h('label', { class:'fld' }, h('span', { class:'label', text:'Your name' }), h('input', { id:'pName', value:p.name || '', placeholder:'e.g. Sam Reyes', autocomplete:'name', oninput:e => set('name', e.target.value.slice(0, 40)) }),
+      h('span', { class:'small muted', id:'pNameHint', text:'Shown at the top of your Me screen. Stays on this device.' })),
     hand: h('div', { class:'fld' }, h('span', { class:'label', text:'Bowling hand' }), segmented('Bowling hand', [['right', 'Right'], ['left', 'Left']], HAND.handOfProfile(p), v => set('hand', v), 'wide')),
     style: h('div', { class:'fld' }, h('span', { class:'label', text:'Style' }), segmented('Style', STYLES, p.style, v => set('style', v), 'wide')),
     speed: unknownStepper('speed', p, set, { id:'pSpeed', label:'Ball speed', unit:'mph', min:RANGES.speed[0], max:RANGES.speed[1], step:RANGES.speed[2], value:p.speed, fmt:v => (+v).toFixed(1), onChange:v => set('speed', v), hint:'Typical league bowler: 15\u201317 mph' }),
