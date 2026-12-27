@@ -1352,3 +1352,29 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .act-metric{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s2);border-radius:var(--r-md);background:var(--surface-2)}
 .act-metric-v{font-size:var(--fs-lg);font-weight:800;color:var(--text);line-height:1.15}
 .act-metric-k{font-size:var(--fs-xs);color:var(--text-2);margin-top:2px}
+/* v147: Family & Friends night on one phone (#/family) and the Home entry row. Brand tokens only. */
+.home-family{min-height:var(--tap);margin-top:var(--s2)}
+.ff-link{min-height:var(--tap)}
+.ff-setup .ff-lead-line{font-size:var(--fs-md);color:var(--text);margin:var(--s2) 0}
+.ff-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin:var(--s2) 0}
+.ff-names input{min-height:var(--tap);width:100%}
+.ff-up{text-align:center;border:2px solid var(--accent)}
+.ff-up-k{margin:0;font-size:var(--fs-xs);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+.ff-up-name{margin:2px 0;font-size:var(--fs-xl, 2rem);font-weight:800;color:var(--text);line-height:1.15;overflow-wrap:anywhere}
+.ff-tbl td:first-child,.ff-tbl th:first-child{text-align:left}
+.ff-tbl tr.ff-lead th{color:var(--accent-ink);font-weight:800}
+.ff-share .btn{min-height:var(--tap)}
+/* v147 polish: #/bowl header. .appbar .title (later in this file) set white-space:normal + overflow-wrap:anywhere, which beat
+   .game-bar .title and squeezed "Game" into "Gam" / "e". Keep the title on one line; on narrow phones the action pills wrap
+   onto a second row instead (tap targets stay >= 44px). */
+.appbar.game-bar .title{white-space:nowrap;overflow-wrap:normal;flex:0 0 auto;min-width:max-content}
+.appbar.game-bar .appbar-actions{flex-wrap:wrap;justify-content:flex-end;row-gap:4px;flex-shrink:1;min-width:0}
+.appbar.game-bar .appbar-actions > *{flex-shrink:0}
+/* Phones up to 430px: the "In the game" pill repeats the "Game" title, so it steps aside and every action stays on one row. */
+@media (max-width:430px){.appbar.game-bar #tnGamePill{display:none}.appbar.game-bar{padding-left:var(--s3);padding-right:var(--s3)}}
+/* Family & Friends header: drop the feedback icon and the "In the game" pill so "Family & Friends" and the actions share one row. */
+.ff-screen .appbar #fbBtn,.ff-screen .appbar #tnGamePill{display:none}
+.ff-screen .appbar .title{white-space:nowrap;overflow-wrap:normal;flex:0 0 auto}
+@media (max-width:430px){.ff-screen .appbar{padding-left:var(--s3);padding-right:var(--s3)}}
+@media (max-width:380px){.ff-screen .appbar .brand-mark-link{display:none}}
+@media (max-width:380px){.ff-screen .appbar .title{font-size:var(--fs-lg)}.ff-screen .appbar{gap:var(--s1)}}
