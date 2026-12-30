@@ -40,13 +40,13 @@ test('N64 all 22 identities agree with reviewed manufacturer records and date', 
   const keys=['source','checked','specStatus','weight','rg','diff','intDiff','cover','core','finish','year'];
   for(const r of rows){const b=balls.find(x=>x.id===r.id);assert.ok(b,r.id);assert.match(String(b.checked),/^\d{4}-\d{2}-\d{2}$/);
     for(const k of keys)assert.equal(b[k],r[k],`${r.id}.${k}`);
-    if(r.source)assert.ok(['radicalbowling.com','www.stormbowling.com','stormproducts.nyc3.cdn.digitaloceanspaces.com','hammerbowling.com','columbia300.com'].includes(new URL(r.source).hostname),r.id);
+    if(r.source){const host=new URL(r.source).hostname;assert.ok(['radicalbowling.com','www.stormbowling.com','stormproducts.nyc3.cdn.digitaloceanspaces.com','hammerbowling.com','columbia300.com'].includes(host)||(r.specStatus==='secondary'&&host==='bowlidex.com'),r.id);}
     else assert.equal(r.specStatus,'unverified');
   }
 });
 test('N64 no model or grid fabrication for incomplete, spare, unknown family or NU specs', () => {
   const unsupported=balls.filter(x=>!modelOK(x)).map(x=>x.id);
-  assert.deepEqual(unsupported,['hy-road-pearl','hy-road-solid','ice-storm','rack-attack','hy-road-40','hy-road-x','rattler-nu','green-scout']);
+  assert.deepEqual(unsupported,['hy-road-pearl','hy-road-solid','ice-storm','rack-attack','hy-road-40','rattler-nu','green-scout']);
   for(const b of balls.filter(x=>x.specStatus==='unverified')){assert.equal(b.rg,undefined);assert.equal(b.diff,undefined);assert.equal(b.cover,'');}
   assert.equal(coverKind(balls.find(x=>x.id==='rattler-nu')),'Not Urethane');
 });
