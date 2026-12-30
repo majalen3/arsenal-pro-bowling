@@ -265,13 +265,19 @@
   },
   {
     "id": "hy-road-x",
-    "source": "https://www.stormbowling.com/products/featured/bowling-balls-archive/bbmtyo-hy-road-x",
-    "checked": "2026-11-29",
-    "specStatus": "unverified",
-    "weight": null,
-    "cover": "",
-    "core": "",
-    "note": "Re-checked 2026-11-29: the maker archive page still has the name only (no spec block or tech sheet). Wikipedia has no article for this ball. Specs remain unverified."
+    "source": "https://bowlidex.com/balls/storm/hy-road-x",
+    "checked": "2026-12-26",
+    "specStatus": "secondary",
+    "weight": 15,
+    "rg": 2.57,
+    "diff": 0.046,
+    "cover": "Solid Reactive",
+    "core": "Symmetric",
+    "coreName": "Inverted Fe\u00b2 Technology",
+    "coverName": "R2X Solid Reactive",
+    "finish": "1500-grit Polished",
+    "year": 2018,
+    "note": "Filled 2026-12-26 from Bowlidex (Storm's published per-weight table: 15 lb RG 2.57, diff 0.046), cross-checked against Bowling This Month's comparison table and BallReviews, which agree on every field. The maker archive page (stormbowling.com/products/featured/bowling-balls-archive/bbmtyo-hy-road-x) still names the ball only, so this entry is secondary, not maker. Released October 19, 2018."
   },
   {
     "id": "rattler-nu",

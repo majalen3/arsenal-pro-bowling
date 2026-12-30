@@ -40,3 +40,4 @@ The newest row for a file is the one that counts.
 | `tests/legacy/app.v1.js` | Baseline: initial lock when the zones were drawn | 2026-11-13 | `8249ad9bd7c7` |
 | `js/data/scoring.js` | Fix isSplit for launch Gate 1.2: 9-10, 8-9-10, 3-4 not splits; 1-2-4-10 washout is a split | 2026-12-24 | `dcd52898f1ff` |
 | `js/data/scoring.js` | Fix isSplit for contiguous connected pin leaves like 6-7-8-9-10 | 2026-12-24 | `ec4d5f3bcf76` |
+| `tests/fixtures/engine-inputs.v64.json` | Owner-approved rebaseline for PR #105: Hy-Road X specs filled (rg 2.57, diff 0.046, Solid Reactive, Symmetric); only that ball's physics inputs changed across the 22-ball catalog | 2026-12-30 | `968038d2b8b6` |

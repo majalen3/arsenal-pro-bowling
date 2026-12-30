@@ -871,3 +871,10 @@ Keep is an icon-only pin (aria-label still says Keep <ball> in bag: on/off, 44 p
 - Handedness is asked on Welcome, once, never preselected. Leaving Welcome sets `handAsked`, so later screens do not ask again; unanswered stays "Hand not set". The later one-time card remains only for profiles that never went through this Welcome (for example older installs).
 - Targeting keeps its model-search headline and adds a note when the bowler's saved line differs, rather than changing the headline numbers that other checks read.
 - On phones, toasts dock at the top with reserved space instead of floating over bottom controls; the Welcome footer is in flow on phones.
+
+## Engine-inputs fixture rebaseline — 30 December 2026 (America/Chicago), PR #105
+
+- The Hy-Road X catalog entry gained its real specs (rg 2.57, diff 0.046, Solid Reactive cover, Symmetric core), which changed the catalog physics inputs the engine-equivalence test guards.
+- Owner approved the rebaseline on 2026-12-30 after review: across all 22 catalog balls, only hy-road-x's physics inputs changed; nothing else moved.
+- `tests/fixtures/engine-inputs.v64.json` was regenerated from the catalog with the test's own field extraction, and the lock was re-pinned through the unlock procedure (manifest + log row in docs/LOCKS.md, sha256 `968038d2b8b6`).
+- The equivalence standard is unchanged: 7500 comparisons, 0 mismatches, now proven against the corrected inputs.
