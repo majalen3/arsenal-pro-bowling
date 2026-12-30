@@ -8,7 +8,7 @@
     "js/data/scoring.js": "ec4d5f3bcf7617c7fac172e5ff5bb8d7e26b604c38050b479015a5a1baefc89c",
     "js/engine.js": "5a88672c9f17b703fce23e22d60b055e74af422be1b22ae1bccbb82831d58924",
     "tests/engine_equivalence.mjs": "84749c886dab7a5ba8c086086c1ab89a39cb7e3b0b6dc7f96ea661fef83efe1b",
-    "tests/fixtures/engine-inputs.v64.json": "b78c27e81df273bea3b7eeae212d3385c19bb26e4b0dabd5ef4028d42f1b6a80",
+    "tests/fixtures/engine-inputs.v64.json": "968038d2b8b63e8f72f34987f65004d230a91493b50d663226e80886777ced54",
     "tests/legacy/app.v1.js": "8249ad9bd7c7fcf25bd09c86b0d3be3937ed4cb0d801bee7b088529236eb125f"
   }
 }
