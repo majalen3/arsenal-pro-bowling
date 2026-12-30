@@ -451,7 +451,9 @@ export function renderActivity() {
     function paintStep() {
       content.innerHTML = '';
       const st = steps[idx], last = idx === steps.length - 1;
-      content.append(
+      // Filter before append: a raw DOM append() stringifies a null child into the visible text "null"
+      // (the stray "null" line under the step cue). h() filters null children; content.append does not.
+      content.append(...[
         h('div', { class: 'row between' },
           h('span', { class: 'pill', text: 'Step ' + (idx + 1) + ' of ' + steps.length }),
           h('span', { class: 'small muted', text: st.secs ? st.secs + ' sec' : '~20 sec' })),
@@ -466,7 +468,7 @@ export function renderActivity() {
             sh.close();
             toast('Warm-up complete — lane ready.');
             draw();
-          } }, last ? 'Done' : 'Next step')));
+          } }, last ? 'Done' : 'Next step'))].filter(Boolean));
     }
     paintStep();
   }
