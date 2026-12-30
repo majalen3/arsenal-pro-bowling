@@ -124,8 +124,10 @@
   },
   {
     "id": "hy-road-x",
-    "cover": "",
-    "core": ""
+    "rg": 2.57,
+    "diff": 0.046,
+    "cover": "Solid Reactive",
+    "core": "Symmetric"
   },
   {
     "id": "rattler-nu",
