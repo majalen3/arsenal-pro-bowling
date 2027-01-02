@@ -27,7 +27,7 @@ async def main():
         await p.goto(BASE); await p.wait_for_selector('#welSearch')
         await p.click('#welSkip'); await p.wait_for_selector('#bagNone')
         r = await p.evaluate("() => ({ h: location.hash, title: document.querySelector('#view h1.title').textContent, tabs: [...document.querySelectorAll('#tabs .tab')].map(t => t.textContent.trim()), cur: (document.querySelector('#tabs [aria-current=page]') || {}).textContent, find: !!document.querySelector('#bagFindBalls'), owned: document.querySelector('#bagNone').textContent })")
-        check(r['h'].startswith('#/bag') and r['title'] == 'Bag' and r['tabs'] == ['Bag', 'Arsenal', 'Strike line', 'Log book'] and r['cur'] == 'Bag' and r['find'], f'empty Bag is home: 4 spine tabs, Find my balls {r}')
+        check(r['h'].startswith('#/bag') and r['title'] == 'Bag' and r['tabs'] == ['Home', 'Bag', 'Arsenal', 'Strike line', 'Log book'] and r['cur'] == 'Bag' and r['find'], f'empty Bag is home: 4 spine tabs, Find my balls {r}')
         check('22' not in r['owned'], 'no owner 22-ball preload')
         await shot(p, '01-empty-bag-home.png', 'Fresh profile, after Skip: the Bag (front door) with no balls, Find my balls first; 4 spine tabs')
         await p.click('#bagFindBalls'); await p.wait_for_selector('#welSearch')

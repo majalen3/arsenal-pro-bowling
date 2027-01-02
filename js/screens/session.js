@@ -95,6 +95,43 @@ export async function render({ params, query }) {
           return h('button', { class: 'btn ghost block', id: 'sessSetFocus', 'aria-pressed': String(set), onclick: () => { setPrefs({ focus: set ? null : { text: r.focus.text, from: id, ts: Date.now() } }); toast(set ? 'Focus cleared.' : 'Saved. It shows on Strike line next time.'); draw(); } }, set ? 'Next-time focus saved \u2713' : 'Make this my next focus'); })() : null,
         // Item 3: corner pin left alone (flat/ring 10, flat/ring 7 for LH), only with enough first balls; counts from frames.
         cornerBlock('sessCorner', CO.cornerInsight(CO.cornerLeaves(s.games, hand()), { scope: 'night', hand: hand() }))));
+    // Health summary strip: session health data belongs on the summary, not buried at page bottom.
+    // Apple Health values only when bridge + existing opt-in provide them. Never invent numbers.
+    (() => {
+      const act = C.sessionActivitySummary(P, id);
+      const rows = [];
+      if (act) {
+        rows.push(['Duration', `~${act.minutes} min est.`]);
+        rows.push(['Deliveries', `${act.deliveries}${act.deliveriesEstimated ? ' (est.)' : ''}`]);
+        rows.push(['Calories', `~${act.estKcal} kcal (estimate)`]);
+        if (act.manualSteps) rows.push(['Steps', `${act.manualSteps.toLocaleString()} (logged by you)`]);
+      }
+      const dl = h('dl', { class: 'kv', id: 'sessHealthRows' }, ...rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
+      const note = h('p', { class: 'small muted', id: 'sessHealthNote', text: s.example ? 'Example session. Apple Health data is not shown for example data.' : 'Apple Health steps, calories, and heart rate appear here when connected in the iOS app.' });
+      body.append(h('div', { class: 'card', id: 'sessHealthSummary' },
+        h('div', { class: 'row between' }, h('h2', { class: 'card-title', text: 'Health' }), h('span', { class: 'pill', text: s.example ? 'Example' : 'Session' })),
+        act ? dl : h('p', { class: 'small muted', id: 'sessHealthEmpty', text: 'No health data for this session yet.' }),
+        note,
+        s.example ? null : h('a', { class: 'btn ghost block', id: 'sessHealthLink', href: '#/activity' }, 'Activity & Apple Health \u203a')));
+      const pNow = prefs();
+      if (!s.example && act && WK.isHealthBridgeAvailable(pNow) && WK.healthPrefsOf(pNow).enabled) {
+        const tw = WK.sessionTimeWindow(P, id, act.minutes);
+        if (tw) WK.readHealthWindow(tw.startIso, tw.endIso, pNow).then(hk => {
+          if (!dl.isConnected) return;
+          const fmt = WK.formatHealthLines(hk, act.estKcal);
+          if (fmt.empty) { note.textContent = 'No Apple Health data for this session window.'; return; }
+          const setRow = (label, value) => {
+            const dt = [...dl.querySelectorAll('dt')].find(x => x.textContent === label);
+            if (dt && dt.nextElementSibling) dt.nextElementSibling.textContent = value;
+            else dl.append(h('dt', { text: label }), h('dd', { text: value }));
+          };
+          if (fmt.caloriesSource === 'apple_health') setRow('Calories', fmt.caloriesText);
+          if (fmt.stepsText) setRow('Steps', fmt.stepsText);
+          if (fmt.heartRateText) setRow('Heart rate', fmt.heartRateText.replace(/^Heart rate: /, ''));
+          note.textContent = 'Apple Health data for this session window.';
+        }).catch(() => { if (note.isConnected) note.textContent = 'No Apple Health data for this session window.'; });
+      }
+    })();
     const rubyCmp = comparePredMeas({ P, profile: profile(), sessionId: id });
     if (!rubyCmp.empty) body.append(predMeasPanel(rubyCmp, { scope: 'this session' }));
     if (s.games.length || s.scores.length) body.append(h('div', { class: 'card', id: 'sessGames' }, withHelp(h('h2', { class: 'card-title', text: s.games.length + s.scores.length === 1 ? 'Game' : `Games \u00b7 ${st.series != null ? st.series + ' series' : ''}` }), 'sc-average', 'Series and average'),

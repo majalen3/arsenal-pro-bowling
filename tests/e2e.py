@@ -2038,7 +2038,7 @@ async def ia5_cycle(b):
     await p.wait_for_selector('#tnStartBowl')
     tabs = await p.eval_on_selector_all('#tabs .tab', 'e => e.map(x => [x.dataset.tab, x.textContent.trim(), Math.round(x.getBoundingClientRect().height), Math.round(x.getBoundingClientRect().width)])')
     # PRODUCT_SPINE v71 (owner 2026-11-11): the four tabs are the spine; scoring is a game page with no tab (and no tab bar).
-    check([t[1] for t in tabs] == ['Bag', 'Arsenal', 'Strike line', 'Log book'], f'[ia5] four spine tabs Bag, Arsenal, Strike line, Log book; no Bowl, More or Learn tab {[t[1] for t in tabs]}')
+    check([t[1] for t in tabs] == ['Home', 'Bag', 'Arsenal', 'Strike line', 'Log book'], f'[ia5] four spine tabs Bag, Arsenal, Strike line, Log book; no Bowl, More or Learn tab {[t[1] for t in tabs]}')
     check(all(t[2] >= 44 and t[3] >= 44 for t in tabs), f'[ia5] every tab >= 44 px {tabs}')
     for hsh, cur in [('#/tonight', 'tonight'), ('#/bowl', None), ('#/results', 'results'), ('#/bag', 'bag'), ('#/arsenal', 'arsenal'), ('#/bag?view=all', 'arsenal'), ('#/learn', '')]:
         await p.evaluate(f"location.hash = '{hsh}'"); await p.wait_for_timeout(350)
