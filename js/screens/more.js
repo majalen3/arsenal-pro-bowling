@@ -431,12 +431,12 @@ export function renderHome() {
 }
 
 const SESSION_TRACKS = [
-  ['Deliveries', 'Counted frame by frame when you score that way; estimated from games on score-only nights and marked est.'],
-  ['Games & average', 'Your bowling result sits next to the workload, every night.'],
-  ['Duration', 'Estimated from your scoring, or the minutes you enter.'],
-  ['Active calories', 'A labelled estimate range, or the kcal you enter from a watch.'],
-  ['Heart rate & steps', 'Only when you enter them, or Apple Health is connected in the iOS app. Never invented.'],
-  ['Warm-up & check-in', 'One tap each. They feed your next warm-up and your trends.'],
+  ['Deliveries', 'info', 'Counted frame by frame when you score that way; estimated from games on score-only nights and marked est.'],
+  ['Games & average', 'accent', 'Your bowling result sits next to the workload, every night.'],
+  ['Duration', 'warn', 'Estimated from your scoring, or the minutes you enter.'],
+  ['Active calories', 'warn', 'A labelled estimate range, or the kcal you enter from a watch.'],
+  ['Heart rate & steps', 'bad', 'Only when you enter them, or Apple Health is connected in the iOS app. Never invented.'],
+  ['Warm-up & check-in', 'good', 'One tap each. They feed your next warm-up and your trends.'],
 ];
 
 export function renderActivity() {
@@ -477,8 +477,68 @@ export function renderActivity() {
     paintStep();
   }
 
-  const metric = (v, k) => h('div', { class: 'act-metric' },
+  const metric = (v, k, tone) => h('div', { class: 'act-metric', 'data-tone': tone || 'accent' },
     h('span', { class: 'act-metric-v', text: String(v) }), h('span', { class: 'act-metric-k', text: k }));
+  // v153 charts: inline SVG from real logged nights only, value + date labels on every mark so meaning
+  // never rides on color alone; role=img with a spoken summary for screen readers.
+  const shortDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? (+m[2]) + '/' + (+m[3]) : 'Night'; };
+  const svgBox = (label, inner, hgt) => {
+    const wrap = h('div', { class: 'act-chart', role: 'img', 'aria-label': label });
+    wrap.innerHTML = `<svg viewBox="0 0 320 ${hgt}" width="100%" aria-hidden="true" focusable="false">${inner}</svg>`;
+    return wrap;
+  };
+  const legend = items => h('p', { class: 'small muted act-legend' }, ...items.flatMap(([tone, text], i) => [
+    i ? ' · ' : '', h('span', { class: 'act-swatch', 'data-tone': tone, 'aria-hidden': 'true' }), ' ' + text]));
+  function workloadChart(cd) {
+    const pts = cd.points, W = 320, H = 126, base = 100, slot = W / pts.length, bw = Math.min(34, slot * 0.62);
+    const bars = pts.map((pt, i) => {
+      const bh = Math.max(4, Math.round(((pt.deliveries || 0) / cd.maxDeliveries) * 60));
+      const x = Math.round(i * slot + (slot - bw) / 2), y = base - bh;
+      return `<rect class="act-bar-del" x="${x}" y="${y}" width="${Math.round(bw)}" height="${bh}" rx="4"/>`
+        + (pt.warmupDone ? `<circle class="act-dot-warm" cx="${Math.round(x + bw / 2)}" cy="${y - 14}" r="4"/>` : '')
+        + `<text class="act-chart-v" x="${Math.round(x + bw / 2)}" y="${y - (pt.warmupDone ? 22 : 5)}" text-anchor="middle">${pt.deliveries == null ? '—' : pt.deliveries}</text>`
+        + `<text class="act-chart-d" x="${Math.round(x + bw / 2)}" y="${base + 16}" text-anchor="middle">${shortDate(pt.date)}</text>`;
+    }).join('');
+    const summary = 'Deliveries per night, oldest to newest: ' + pts.map(pt => `${shortDate(pt.date)} ${pt.deliveries == null ? 'not counted' : pt.deliveries + ' deliveries'}${pt.warmupDone ? ', warm-up logged' : ''}`).join('; ') + '.';
+    return h('div', { class: 'act-chart-block', id: 'actWorkloadChart' },
+      h('h3', { class: 'act-chart-title', text: 'Deliveries per night' }),
+      svgBox(summary, `<line class="act-axis" x1="0" y1="${base}" x2="${W}" y2="${base}"/>` + bars, H),
+      legend([['info', 'Deliveries'], ['good', 'Warm-up logged']]));
+  }
+  function scatterChart(cd) {
+    const pts = cd.scatterPoints, W = 320, H = 150, L = 34, R = 306, T = 14, B = 122;
+    const xs = pts.map(p => p.deliveries), ys = pts.map(p => p.avg);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const xPad = Math.max(5, (x1 - x0) * 0.2), yPad = Math.max(5, (y1 - y0) * 0.18);
+    const px = v => Math.round(L + ((v - (x0 - xPad)) / ((x1 + xPad) - (x0 - xPad))) * (R - L));
+    const py = v => Math.round(B - ((v - (y0 - yPad)) / ((y1 + yPad) - (y0 - yPad))) * (B - T));
+    // League nights often share one delivery count; dots stay truthful and labels alternate sides.
+    const dots = pts.map((pt, i) => `<circle class="act-dot-avg" cx="${px(pt.deliveries)}" cy="${py(pt.avg)}" r="6"><title>${shortDate(pt.date)}: ${pt.deliveries} deliveries, ${pt.avg} average</title></circle>`
+      + `<text class="act-chart-v" x="${px(pt.deliveries) + (i % 2 ? 10 : -10)}" y="${py(pt.avg) + 4}" text-anchor="${i % 2 ? 'start' : 'end'}">${pt.avg}</text>`).join('');
+    const summary = 'Average by deliveries, one dot per night: ' + pts.map(pt => `${shortDate(pt.date)} ${pt.deliveries} deliveries, ${pt.avg} average`).join('; ') + '.';
+    return h('div', { class: 'act-chart-block', id: 'actScatterChart' },
+      h('h3', { class: 'act-chart-title', text: 'Average vs. deliveries' }),
+      svgBox(summary, `<line class="act-axis" x1="${L}" y1="${T}" x2="${L}" y2="${B}"/><line class="act-axis" x1="${L}" y1="${B}" x2="${R}" y2="${B}"/>`
+        + `<text class="act-chart-d" x="${px(x0)}" y="${B + 16}" text-anchor="middle">${x0} del.</text>${x1 !== x0 ? `<text class="act-chart-d" x="${px(x1)}" y="${B + 16}" text-anchor="middle">${x1} del.</text>` : ''}`
+        + `<text class="act-chart-d" x="2" y="${T + 4}">${y1}</text><text class="act-chart-d" x="2" y="${B}">${y0}</text>` + dots, H),
+      h('p', { class: 'small muted', text: 'Each dot is one real night, labelled with its average. More deliveries is more work; the chart just shows your nights side by side.' }));
+  }
+  function checkinChart(cd) {
+    const pts = cd.checkPoints.slice(-8), W = 320, H = 118, base = 92, slot = W / pts.length, bw = Math.min(16, slot * 0.3);
+    const bars = pts.map((pt, i) => {
+      const cx = i * slot + slot / 2;
+      const rh = pt.readiness ? Math.round((pt.readiness.score / 5) * 62) : 0;
+      const eh = pt.effort ? Math.round((pt.effort.rpe / 9) * 62) : 0;
+      return (pt.readiness ? `<rect class="act-bar-ready" x="${Math.round(cx - bw - 2)}" y="${base - rh}" width="${Math.round(bw)}" height="${rh}" rx="3"/><text class="act-chart-v" x="${Math.round(cx - bw / 2 - 2)}" y="${base - rh - 5}" text-anchor="middle">${({fresh:'Fr',steady:'St',ok:'OK',tired:'Ti',sore:'So'})[pt.readiness.id]}</text>` : '')
+        + (pt.effort ? `<rect class="act-bar-effort" x="${Math.round(cx + 2)}" y="${base - eh}" width="${Math.round(bw)}" height="${eh}" rx="3"/><text class="act-chart-v" x="${Math.round(cx + bw / 2 + 2)}" y="${base - eh - 5}" text-anchor="middle">${({easy:'Ea',moderate:'Mo',hard:'Ha',veryhard:'VH'})[pt.effort.id]}</text>` : '')
+        + `<text class="act-chart-d" x="${Math.round(cx)}" y="${base + 16}" text-anchor="middle">${shortDate(pt.date)}</text>`;
+    }).join('');
+    const summary = 'Readiness and effort by night, oldest to newest: ' + pts.map(pt => `${shortDate(pt.date)}${pt.readiness ? ' felt ' + pt.readiness.label.toLowerCase() : ''}${pt.effort ? ', effort ' + pt.effort.label.toLowerCase() : ''}`).join('; ') + '.';
+    return h('div', { class: 'act-chart-block', id: 'actCheckinChart' },
+      h('h3', { class: 'act-chart-title', text: 'How it felt, night by night' }),
+      svgBox(summary, `<line class="act-axis" x1="0" y1="${base}" x2="${W}" y2="${base}"/>` + bars, H),
+      legend([['accent', 'Readiness Fr fresh · St steady · OK · Ti tired · So sore'], ['warn', 'Effort Ea easy · Mo moderate · Ha hard · VH very hard']]));
+  }
   const srcPill = t => h('span', { class: 'pill', text: t });
 
   function draw() {
@@ -492,8 +552,8 @@ export function renderActivity() {
     const tracksCard = () => h('div', { class: 'card', id: 'actTracksCard' },
       h('h2', { class: 'card-title', text: 'What a session tracks' }),
       h('p', { class: 'small muted', text: 'Every number carries its source: from your scored games, you entered, estimate, Apple Health, or example. Health numbers never go in a share.' }),
-      h('ul', { class: 'act-tracks' }, ...SESSION_TRACKS.map(([k, desc]) =>
-        h('li', { class: 'act-track-row' },
+      h('ul', { class: 'act-tracks' }, ...SESSION_TRACKS.map(([k, tone, desc]) =>
+        h('li', { class: 'act-track-row', 'data-tone': tone },
           h('b', { class: 'act-track-k', text: k }),
           h('span', { class: 'small muted', text: desc })))));
     if (!WK.FITNESS_ENABLED || !fitOn) {
@@ -514,6 +574,9 @@ export function renderActivity() {
     const latest = rows[0] || null;
     const live = openRealSession(P);
     const trend = C.healthTrend(P);
+    const cd = C.healthChartData(P);
+    const wins = C.healthWins(P);
+    const support = C.healthSupport(P);
     const today = new Date(); const todayKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
     const targetSid = (live && live.id) || (latest && latest.id) || ('check-' + todayKey);
     const curCheck = C.checkInFor(P, targetSid);
@@ -535,14 +598,30 @@ export function renderActivity() {
       h('p', { class: 'small muted', text: 'Two minutes to get loose before practice balls: legs, hips, torso, shoulder, wrist, then shadow deliveries. A short version of the USBC 5–10 minute routine.' }),
       h('button', { class: 'btn primary block', id: 'actWarmupBtn', type: 'button', onclick: () => openWarmupSheet(P, C) }, 'Start 2-min Lane-Ready Warm-Up'),
       h('p', { class: 'small muted', id: 'actStreakLine', text: f.streak.statusText }),
+      cd.warmDots.length ? h('div', { class: 'act-warm-dots', id: 'actWarmDots', role: 'img',
+          'aria-label': `Warm-up logged on ${cd.warmupNights} of your last ${cd.warmDots.length} sessions, oldest to newest.` },
+        ...cd.warmDots.map(d => h('span', { class: 'act-warm-dot' + (d.warmupDone ? ' on' : ''), title: shortDate(d.date) + (d.warmupDone ? ': warm-up logged' : ': no warm-up logged') })),
+        h('span', { class: 'small muted', text: `${cd.warmupNights} of last ${cd.warmDots.length} warmed up` })) : null,
       h('div', { class: 'fit-sub', id: 'actCheckIn' },
         h('span', { class: 'small', text: live ? 'How do you feel right now?' : latest ? 'Check in for your latest night — how did you feel?' : 'How do you feel today?' }),
         h('div', { class: 'fit-chips', id: 'actReadinessChips', role: 'group', 'aria-label': 'Readiness' }, ...C.READINESS.map(r =>
-          h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-readiness': r.id, 'aria-pressed': String(!!(curCheck && curCheck.readiness && curCheck.readiness.id === r.id)), onclick: () => saveCheck({ readiness: r.id }) }, r.label))),
+          h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-readiness': r.id, 'aria-pressed': String(!!(curCheck && curCheck.readiness && curCheck.readiness.id === r.id)), onclick: () => saveCheck({ readiness: r.id }) },
+            h('span', { class: 'act-chip-dot', 'data-tone': ({ fresh: 'good', steady: 'good', ok: 'accent', tired: 'warn', sore: 'warn' })[r.id], 'aria-hidden': 'true' }), r.label))),
         latest || live ? h('span', { class: 'small', text: 'How hard did that night feel?' }) : null,
         latest || live ? h('div', { class: 'fit-chips', id: 'actEffortChips', role: 'group', 'aria-label': 'Effort' }, ...C.EFFORT.map(r =>
           h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-effort': r.id, 'aria-pressed': String(!!(curCheck && curCheck.effort && curCheck.effort.id === r.id)), onclick: () => saveCheck({ effort: r.id }) }, r.label))) : null,
         h('p', { class: 'small muted', text: 'Your own log only — not medical advice, and never in a share. Pain that persists or worsens: see a clinician.' }))));
+
+    // 1b. Earned wins + supportive line (v153 positivity: counts or it does not get said).
+    body.append(h('div', { class: 'card act-wins-card', id: 'actWinsCard' },
+      h('div', { class: 'card-h' },
+        h('h2', { class: 'card-title', text: 'Your wins' }),
+        srcPill(wins.length ? 'Earned' : 'Just starting')),
+      wins.length
+        ? h('ul', { class: 'act-wins', id: 'actWins' }, ...wins.slice(0, 3).map(w =>
+            h('li', { class: 'act-win', 'data-tone': w.tone }, h('span', { class: 'act-swatch', 'data-tone': w.tone, 'aria-hidden': 'true' }), h('span', { text: w.text }))))
+        : h('p', { class: 'small', id: 'actWinsEmpty', text: latest ? 'Wins land here as your log grows: warm-up streaks, check-ins, a best night. Nothing is praised before it happens.' : C.HEALTH_STARTER }),
+      support ? h('p', { class: 'small act-support', id: 'actSupport', 'data-tone': support.tone, text: support.text }) : null));
 
     // 2. Latest bowling workout: result + workload together. Example preview only when there is no real night.
     if (!latest) {
@@ -553,18 +632,19 @@ export function renderActivity() {
           srcPill('Example')),
         h('p', { class: 'small muted', id: 'actEmptySummary', text: 'No real night yet. This is an example of what one league night looks like here — sample games never count toward your totals.' }),
         h('div', { class: 'act-metrics', id: 'actExampleMetrics' },
-          metric(ex.deliveries, 'Deliveries'), metric(ex.avg, 'Average · ' + ex.games + ' games'), metric('~' + ex.minutes + ' min', 'Duration est.')),
+          metric(ex.deliveries, 'Deliveries', 'info'), metric(ex.avg, 'Average · ' + ex.games + ' games', 'accent'), metric('~' + ex.minutes + ' min', 'Duration est.', 'warn')),
         h('p', { class: 'small', id: 'actExampleLine', text: `Example: ${ex.kcalText} · ${ex.manual.steps.toLocaleString()} steps and ${ex.manual.hrAvg} bpm avg in this example · felt ${ex.readiness.toLowerCase()}, effort ${ex.effort.toLowerCase()} · warm-up done.` }),
+        h('p', { class: 'small muted', id: 'actExampleChartNote', text: 'Charts start with your first real night. The example is never charted as if it were yours.' }),
         h('a', { class: 'btn primary block', id: 'actScoreCta', href: '#/bowl' }, 'Score a game to start yours')));
     } else {
       const m = latest.manual;
       const lines = [];
-      lines.push(m && m.kcal ? `${m.kcal} active kcal (you entered)` : latest.kcal ? latest.kcal.text : null);
-      if (m && m.steps) lines.push(`${m.steps.toLocaleString()} steps (you entered)`);
-      if (m && (m.hrAvg || m.hrPeak)) lines.push(`Heart rate ${[m.hrAvg ? m.hrAvg + ' bpm avg' : null, m.hrPeak ? m.hrPeak + ' bpm peak' : null].filter(Boolean).join(' · ')} (you entered)`);
-      if (latest.warmupDone) lines.push('Warm-up done');
-      if (latest.checkIn && latest.checkIn.readiness) lines.push('Felt ' + latest.checkIn.readiness.label.toLowerCase());
-      if (latest.checkIn && latest.checkIn.effort) lines.push('Effort ' + latest.checkIn.effort.label.toLowerCase() + (latest.effortLoad ? ` · bowling load ${latest.effortLoad}` : ''));
+      lines.push(['warn', m && m.kcal ? `${m.kcal} active kcal (you entered)` : latest.kcal ? latest.kcal.text : null]);
+      if (m && m.steps) lines.push(['good', `${m.steps.toLocaleString()} steps (you entered)`]);
+      if (m && (m.hrAvg || m.hrPeak)) lines.push(['bad', `Heart rate ${[m.hrAvg ? m.hrAvg + ' bpm avg' : null, m.hrPeak ? m.hrPeak + ' bpm peak' : null].filter(Boolean).join(' · ')} (you entered)`]);
+      if (latest.warmupDone) lines.push(['good', 'Warm-up done']);
+      if (latest.checkIn && latest.checkIn.readiness) lines.push(['accent', 'Felt ' + latest.checkIn.readiness.label.toLowerCase()]);
+      if (latest.checkIn && latest.checkIn.effort) lines.push(['warn', 'Effort ' + latest.checkIn.effort.label.toLowerCase() + (latest.effortLoad ? ` · bowling load ${latest.effortLoad}` : '')]);
       const numField = (id, label, val, ph) => h('label', { class: 'fld act-num' },
         h('span', { text: label }),
         h('input', { id, type: 'number', inputmode: 'numeric', min: '0', placeholder: ph, value: val != null ? String(val) : '', 'aria-label': label }));
@@ -581,10 +661,11 @@ export function renderActivity() {
           srcPill(m ? 'You entered + log' : 'From your log')),
         h('p', { class: 'small muted', text: (latest.date || 'Recent night') + ' · ' + PL(latest.games, 'game') + (latest.series ? ' · series ' + latest.series : '') }),
         h('div', { class: 'act-metrics', id: 'actMetrics' },
-          metric(latest.deliveries != null ? latest.deliveries + (latest.deliveriesEstimated ? ' est.' : '') : '—', 'Deliveries'),
-          metric(latest.avg != null ? latest.avg : '—', 'Average'),
-          metric(latest.minutes ? (latest.minutesSource === 'entered' ? latest.minutes : '~' + latest.minutes) + ' min' : '—', latest.minutesSource === 'entered' ? 'Duration · entered' : 'Duration est.')),
-        h('p', { class: 'small', id: 'actLatestLine', text: lines.filter(Boolean).join(' · ') }),
+          metric(latest.deliveries != null ? latest.deliveries + (latest.deliveriesEstimated ? ' est.' : '') : '—', 'Deliveries', 'info'),
+          metric(latest.avg != null ? latest.avg : '—', 'Average', 'accent'),
+          metric(latest.minutes ? (latest.minutesSource === 'entered' ? latest.minutes : '~' + latest.minutes) + ' min' : '—', latest.minutesSource === 'entered' ? 'Duration · entered' : 'Duration est.', 'warn')),
+        h('p', { class: 'small act-latest-line', id: 'actLatestLine' }, ...lines.filter(([, t]) => t).flatMap(([tone, t], i) => [
+          i ? ' · ' : '', h('span', { class: 'act-chip-dot', 'data-tone': tone, 'aria-hidden': 'true' }), ' ' + t])),
         (() => {
           const hkLine = h('p', { class: 'small', id: 'actHkLine', hidden: true });
           if (hkAvail && WK.healthPrefsOf(p).enabled) {
@@ -619,7 +700,7 @@ export function renderActivity() {
               await hub.add('fitness.soreSpotLogged', latest.id, { spot: sp.id, label: sp.label });
               toast(sp.id === 'none' ? 'Logged: felt great.' : 'Logged: ' + sp.label + '. Next warm-up will include a gentle cue.');
               draw();
-            } }, sp.label))),
+            } }, h('span', { class: 'act-chip-dot', 'data-tone': sp.id === 'none' ? 'good' : 'warn', 'aria-hidden': 'true' }), sp.label))),
           h('p', { class: 'small muted', text: C.SORE_SPOT_NOTE }))));
     }
 
@@ -638,6 +719,11 @@ export function renderActivity() {
         h('p', { class: 'small', id: 'actWeekLine', text: trend.week.nights
           ? `Last 7 days: ${PL(trend.week.nights, 'night')} · ${trend.week.deliveries} deliveries · ~${trend.week.minutes} min${trend.week.effortLoad ? ' · bowling load ' + trend.week.effortLoad : ''}.`
           : 'No nights in the last 7 days. Your recent nights are below.' }),
+        cd.ready.workload ? workloadChart(cd) : null,
+        cd.ready.scatter ? scatterChart(cd)
+          : h('p', { class: 'small muted', id: 'actScatterNeed', text: `Average vs. deliveries chart appears after 3 scored nights (${cd.scatterPoints.length} so far).` }),
+        cd.ready.checkin ? checkinChart(cd)
+          : h('p', { class: 'small muted', id: 'actCheckinNeed', text: `How-it-felt chart appears after check-ins on 2 nights (${cd.checkPoints.length} so far). One tap above is all it takes.` }),
         h('ul', { class: 'act-nights', id: 'actNights' }, ...rows.map(r => {
           const filled = Math.max(1, Math.round(((r.deliveries || 0) / maxDel) * 10));
           return h('li', { class: 'act-night' },

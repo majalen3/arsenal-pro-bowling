@@ -1450,3 +1450,55 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .act-seg{flex:1 1 0;height:14px;border-radius:3px;background:var(--surface-3)}
 .act-seg.on{background:var(--accent)}
 .act-night-meta{font-size:var(--fs-xs);color:var(--text-2);text-align:right;flex:0 1 auto}
+/* v153 Health metrics visual pass: purposeful per-metric color from theme tokens (all ten looks keep their
+   palette), real-data charts, earned wins. Meaning always rides on labels/values, never color alone.
+   Tones: deliveries info, average/readiness accent, duration/effort/kcal warn, warm-up/steps good, heart bad. */
+.act-metric{border-top:4px solid var(--accent)}
+.act-metric[data-tone=info]{border-top-color:var(--info);background:color-mix(in srgb,var(--info) 10%,var(--surface-2))}
+.act-metric[data-tone=accent]{background:color-mix(in srgb,var(--accent) 10%,var(--surface-2))}
+.act-metric[data-tone=warn]{border-top-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface-2))}
+.act-metric-k::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--accent)}
+.act-metric[data-tone=info] .act-metric-k::before{background:var(--info)}
+.act-metric[data-tone=warn] .act-metric-k::before{background:var(--warn)}
+.act-track-row{border-left:3px solid var(--accent)}
+.act-track-row[data-tone=info]{border-left-color:var(--info)}
+.act-track-row[data-tone=warn]{border-left-color:var(--warn)}
+.act-track-row[data-tone=good]{border-left-color:var(--good)}
+.act-track-row[data-tone=bad]{border-left-color:var(--bad)}
+.act-chip-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline;background:var(--accent)}
+.act-chip-dot[data-tone=good]{background:var(--good)}
+.act-chip-dot[data-tone=warn]{background:var(--warn)}
+.act-chip-dot[data-tone=bad]{background:var(--bad)}
+.act-chip-dot[data-tone=info]{background:var(--info)}
+.act-latest-line .act-chip-dot{margin-right:2px}
+.act-warm-dots{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.act-warm-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line-2);background:transparent}
+.act-warm-dot.on{background:var(--good);border-color:var(--good)}
+.act-wins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.act-win{display:flex;gap:var(--s2);align-items:flex-start;padding:var(--s2);border-radius:var(--r-md);background:var(--surface-2);border-left:3px solid var(--accent);font-size:var(--fs-sm)}
+.act-win[data-tone=good]{border-left-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface-2))}
+.act-win[data-tone=info]{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 10%,var(--surface-2))}
+.act-win[data-tone=warn]{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface-2))}
+.act-win[data-tone=accent]{background:color-mix(in srgb,var(--accent) 10%,var(--surface-2))}
+.act-swatch{display:inline-block;flex:0 0 auto;width:11px;height:11px;border-radius:3px;margin-top:3px;background:var(--accent)}
+.act-swatch[data-tone=good]{background:var(--good)}
+.act-swatch[data-tone=info]{background:var(--info)}
+.act-swatch[data-tone=warn]{background:var(--warn)}
+.act-swatch[data-tone=bad]{background:var(--bad)}
+.act-legend .act-swatch{margin-top:0;vertical-align:-1px}
+.act-support{padding:var(--s2);border-radius:var(--r-md);background:var(--accent-soft);border-left:3px solid var(--accent)}
+.act-support[data-tone=good]{background:var(--good-soft);border-left-color:var(--good)}
+.act-support[data-tone=warn]{background:var(--warn-soft);border-left-color:var(--warn)}
+.act-chart-block{margin-top:var(--s3)}
+.act-chart-title{margin:0 0 var(--s1);font-size:var(--fs-sm);font-weight:700;color:var(--text)}
+.act-chart{background:var(--surface-2);border-radius:var(--r-md);padding:var(--s2)}
+.act-chart svg{display:block}
+.act-axis{stroke:var(--line-2);stroke-width:1}
+.act-bar-del{fill:var(--info)}
+.act-bar-ready{fill:var(--accent)}
+.act-bar-effort{fill:var(--warn)}
+.act-dot-warm{fill:var(--good)}
+.act-dot-avg{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+.act-chart-v{fill:var(--text);font-size:11px;font-weight:700}
+.act-chart-d{fill:var(--text-2);font-size:10px}
+.act-seg.on{background:var(--info)}
