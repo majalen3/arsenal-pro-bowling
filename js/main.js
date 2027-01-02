@@ -142,11 +142,11 @@ const routePreloads = { __proto__:null,
   '/bag':['screens/bag','screens/status','cc/status','cc/bag','cc/rank','patdata','cc/night','cc/quicklog','cc/bagedit','cc/advisor'],
   '/lane':['screens/lane','lane','deck','ctl','labels','screens/pickers'],
   '/target':['screens/target','lane','cc/target'],
-  '/results':['screens/sessions','cc/nightdone','cc/card','cc/quicklog','cc/rank','data/csv','data/validate','labels','cc/nightsheet','cc/league'],
+  '/results':['screens/sessions','screens/cards','cc/nightdone','cc/card','cc/quicklog','cc/rank','data/csv','data/validate','labels','cc/nightsheet','cc/league'],
   '/learn':['screens/learn'],
   '/team':['screens/team','cc/drillcard','data/team','cc/community','cc/card','cc/quicklog','cc/rank','cc/export','cc/status','cc/bag','cc/armory','screens/account','data/account','account']
 };
-const lazyPreloads = Object.assign(Object.create(null), { '/tonight': ['cc/nightdone','screens/hand','screens/status','screens/gametotal','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/advisor','cc/fix'] });
+const lazyPreloads = Object.assign(Object.create(null), { '/tonight': ['cc/nightdone','screens/cards','cc/nightsheet','data/csv','data/validate','screens/hand','screens/status','screens/gametotal','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/advisor','cc/fix'] });
 const BOOT_REST = ['hub', 'data/db', 'data/idb', 'data/seed', 'data/migrate', 'data/schema', 'data/scoring', 'data/project', 'data/foundation', 'data/events', 'data/privacy'];
 const initialPath = location.hash.replace(/^#/, '').split('?')[0] || '/bag';
 function hintRoute() {

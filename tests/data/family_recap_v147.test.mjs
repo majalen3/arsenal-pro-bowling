@@ -35,7 +35,7 @@ test('v147 PNG night recap card: drawNightRecap + sharePng text + download fallb
   assert.match(c, /navigator\.share\(text \? \{ files: \[file\], title, text \}/);
   assert.match(c, /a\.download = name/);
   assert.match(c, /clipboard\.writeText/);
-  assert.match(nd, /shareNightPng\(P, id\)/, 'Share this night shares the PNG');
+  assert.match(nd, /openSharePage\(P, id\)/, 'Share it opens the share page');
   assert.match(nd, /isExampleSession\(P, id\)/, 'sample nights excluded');
   assert.doesNotMatch(nd, /canShare = !!navigator\.share/, 'share offer no longer requires navigator.share');
 });

@@ -17,6 +17,7 @@ import * as CO from '../cc/corner.js';
 import { cornerBlock } from './corner.js';
 import { hand } from '../cc/hand.js';
 import * as NS from '../cc/nightsheet.js';
+import { openSharePage } from './cards.js';
 export const ballName = (P, id) => { const o = id && P.owned && P.owned[id]; return o ? (o.name || (catOf(o.catalogId) || {}).name || 'Ball') : id ? ((catOf(id) || {}).name || id) : null; };
 const fmtDate = d => { if (!d) return 'Undated'; const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
 export const backBar = (title, fallback) => h('header', { class: 'appbar' }, h('button', { class: 'icon-btn', 'aria-label': 'Back', html: icon('back'), onclick: () => back(fallback) }), h('h1', { class: 'title', text: title }));
@@ -270,6 +271,7 @@ export async function render({ params, query }) {
       }
     }
     body.append(h('a', { class: 'btn ghost block', href: '#/card', id: 'sessToCard' }, 'My Bowler Card'));
+    body.append(h('div', { class: 'share-it-bar' }, h('button', { class: 'btn primary block', id: 'sessShareIt', type: 'button', onclick: () => openSharePage(P, id) }, 'Share it')));
   }
   draw();
   if (query && query.get('note') === '1') setTimeout(() => openAdjSheet(id, { onSaved: draw }), 0);

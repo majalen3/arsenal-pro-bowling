@@ -1436,3 +1436,7 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 .mini-lane{height:360px}
 @media (min-width:900px){.mini-lane{height:480px}}
 #sessShareText{min-height:var(--tap)}
+
+.share-it-bar{position:sticky;bottom:calc(var(--tab-h) + var(--sab) + 8px);z-index:5;padding:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-2)}
+.share-preview{width:100%;height:auto;display:block;border-radius:var(--r-md);border:1px solid var(--line-2)}
+.share-theme-pick .theme-opt{min-height:76px}
