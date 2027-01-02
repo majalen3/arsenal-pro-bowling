@@ -12,6 +12,7 @@ import * as WK from '../cc/wake.js';
 import { backBar, ballName } from './session.js';
 import { pwText } from '../labels.js';
 import { helpDot, withHelp } from './help.js';
+import { drawThemeMotif, themeOf, THEME_NAMES } from './cards.js';
 const FIGHELP = { avg: 'sc-average', single: 'sc-spare', spare: 'sc-spare', carry: 'sc-pocket', strike: 'sc-strike', release: 'bm-revs' };
 const STYLE = { stroker: 'Stroker', tweener: 'Tweener', cranker: 'Cranker' };
 const MATCH = { matched: 'speed and revs matched', 'speed-dominant': 'speed-dominant (more speed than revs)', 'rev-dominant': 'rev-dominant (more revs than speed)' };
@@ -31,13 +32,13 @@ function spark(points, label) {
 async function sharePng(card, head, figs) {
   const cs = getComputedStyle(document.documentElement), tok = k => cs.getPropertyValue(k).trim();
   const cv = document.createElement('canvas'), W = 1080, H = 1080; cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  g.fillStyle = tok('--bg'); g.fillRect(0, 0, W, H);
-  g.fillStyle = tok('--accent'); g.font = '800 54px system-ui, sans-serif'; g.fillText('My Bowler Card', 72, 130);
-  g.fillStyle = tok('--text-2'); g.font = '500 30px system-ui, sans-serif'; g.fillText(`${card.sessions} sessions \u00b7 ${card.games} games \u00b7 ${APP_NAME}`, 72, 180);
+  g.fillStyle = tok('--brand') || tok('--bg'); g.fillRect(0, 0, W, H); drawThemeMotif(g, themeOf(), H); g.fillStyle='rgba(0,0,0,.45)'; g.fillRect(0,0,W,220);
+  g.fillStyle = tok('--brand-hi') || tok('--accent'); g.font = '800 54px system-ui, sans-serif'; g.fillText('My Bowler Card', 72, 130); g.font='600 26px system-ui, sans-serif'; g.fillStyle='rgba(255,255,255,.8)'; g.fillText(THEME_NAMES[themeOf()] + ' theme', 72, 215);
+  g.fillStyle = 'rgba(255,255,255,.82)'; g.font = '500 30px system-ui, sans-serif'; g.fillText(`${card.sessions} sessions \u00b7 ${card.games} games \u00b7 ${APP_NAME}`, 72, 180);
   figs.forEach((f, i) => { const x = 72 + (i % 2) * 480, y = 290 + Math.floor(i / 2) * 190;
-    g.fillStyle = tok('--text'); g.font = '800 72px system-ui, sans-serif'; g.fillText(`${f.v}${f.unit === '%' ? '%' : ''}`, x, y);
-    g.fillStyle = tok('--text-2'); g.font = '600 30px system-ui, sans-serif'; g.fillText(f.label + (f.unit && f.unit !== '%' ? ` (${f.unit})` : ''), x, y + 46); });
-  g.fillStyle = tok('--text'); g.font = '600 32px system-ui, sans-serif';
+    g.fillStyle = '#fff'; g.font = '800 72px system-ui, sans-serif'; g.fillText(`${f.v}${f.unit === '%' ? '%' : ''}`, x, y);
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '600 30px system-ui, sans-serif'; g.fillText(f.label + (f.unit && f.unit !== '%' ? ` (${f.unit})` : ''), x, y + 46); });
+  g.fillStyle = '#fff'; g.font = '600 32px system-ui, sans-serif';
   const words = head.text.split(' '); let line = '', y = 900;
   for (const w of words) { if (g.measureText(line + w).width > W - 144) { g.fillText(line, 72, y); line = ''; y += 44; } line += w + ' '; } g.fillText(line, 72, y);
   const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) { toast('Could not make the image', { kind: 'bad' }); return; }

@@ -7,9 +7,10 @@ import { applyTextSize, applyAlley } from './cc/wake.js';
 import * as PERF from './perf.js';
 import * as UX from './cc/ux.js';   // Now item 5: on-device counts only (localStorage ap_ux, never synced)
 export const DEFAULT_BRAND = 'wraith';
-export const BRANDS = ['wraith', 'pine', 'maple', 'night', 'heritage'];
+export const CUSTOM_THEMES = ['fun', 'girly', 'wraith', 'professional', 'casual', 'retro', 'golden', 'unicorn', 'athletic', 'space'];
+export const BRANDS = ['fun', 'girly', 'wraith', 'professional', 'casual', 'retro', 'golden', 'unicorn', 'athletic', 'space', 'pine', 'maple', 'night', 'heritage'];
 const FRESH = !rawGet('ap_prefs') && !rawGet('ap_state') && !profile();
-if (FRESH) setPrefs({ brand:'heritage', theme:'light' });   // v123: Heritage is the new-bowler face; existing installs keep their look
+if (FRESH) setPrefs({ brand:'casual', theme:'light' });   // v123: Heritage is the new-bowler face; existing installs keep their look
 export function applyTheme(t = prefs().theme || 'dark', b = prefs().brand) {
   const dark = t === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : t !== 'light';
   const el = document.documentElement;
