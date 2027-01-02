@@ -830,7 +830,8 @@
       "unit": [
         "tests/data/theme_boot.test.mjs",
         "tests/data/ios_zoom.test.mjs",
-        "tests/data/custom_themes_v151.test.mjs"
+        "tests/data/custom_themes_v151.test.mjs",
+        "tests/data/medal_yearly_v154.test.mjs"
       ],
       "browser": [
         "flow",

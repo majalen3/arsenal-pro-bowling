@@ -147,7 +147,7 @@ export function render() {
         // v83 (owner t177u): word of mouth is the only channel, so sharing the link is one tap. The bowler's own share sheet; we send nothing.
         h('div', { class:'row gap' }, h('button', { class:'btn sm ghost grow', id:'meShareApp', type:'button', onclick:shareApp }, 'Share the app'),
           FB && FB.settings().usage && FB.settings().crash ? null : h('button', { class:'btn sm ghost grow', id:'meHelpMore', type:'button', 'aria-haspopup':'dialog', onclick:() => fbMod().then(m => m.openOptIn()) }, 'Help improve it'))),
-      accountCard(), communityMod ? communityMod.communityCard() : null,
+      accountCard(), ...(communityMod ? [communityMod.communityCard()] : []),
       privacyCard(),
       h('div', { class:'card', id:'dataCard' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Your data' }), protChip), dataInfo, lastBk,
         h('p',{class:'small muted',id:'syncConflictLimit',text:'Same-account sync uses last-write-wins, not conflict review or server Undo. Export this phone before signing in or changing devices.'}),
@@ -172,7 +172,7 @@ export function render() {
           h('p', { class:'small muted', id:'wakeNote', text: WK.supported() ? 'Only while a game is open; off at the last frame or after 10 idle minutes.' : 'This browser can\u2019t keep the screen on; set Auto-Lock in your phone settings instead.' })),
         h('div', { class:'fld', id:'fitnessFld' }, h('span', { text:'Lane-ready fitness' }), segmented('Lane-ready fitness', [['on', 'On'], ['off', 'Off']], WK.isFitnessOn(prefs()) ? 'on' : 'off', v => { setPrefs({ fitness: v === 'on' }); toast(v === 'on' ? 'Lane-ready fitness on.' : 'Lane-ready fitness off. Scoring and stats are unchanged.'); }, 'wide'),
           h('p', { class:'small muted', id:'fitnessNote', text:'Warm-up cards, between-games reset, estimated activity, and warm-up badges. Turning this off leaves scoring and stats untouched.' }))),
-      WK.isHealthBridgeAvailable(prefs()) ? (() => {
+      ...(WK.isHealthBridgeAvailable(prefs()) ? [(() => {
         const hp = WK.healthPrefsOf(prefs());
         const saveHk = async (next, ask = false) => {
           setPrefs({ appleHealth: next });
@@ -192,7 +192,7 @@ export function render() {
             toggleRow('hkWriteFld', 'Save finished nights as Bowling workouts', hp.write, on => saveHk(Object.assign({}, hp, { write: on }), on)),
             h('button', { class:'btn ghost block', id:'hkReqBtn', type:'button', onclick: async () => { await WK.requestHealthPermissions(hp); toast('Apple Health permissions updated.'); } }, 'Update Apple Health permissions'),
             h('p', { class:'small muted', text:'If a type was declined earlier, you can enable it anytime in iOS Settings › Health › PinWraith.' })) : null);
-      })() : null,
+      })()] : []),
       h('div', { class:'card' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Sync & backup' }), stat),
         h('p', { class:'small', id:'codeNote', text: account.active() ? 'Chosen target: your account. Signing out pauses sync; it never switches to a backup code.' : hub.db?.meta.accountBinding ? 'Account sync paused. This private history stays local until you sign in to its original account. Backup-code copying and another account are blocked.' : rawGet('ap_backup_sync') === 'true' ? 'Chosen target: backup code. Anyone with that private code can access its copy. Download a file too.' : 'Local only. Backup-code sync is optional and is OFF until you enable it. Anyone with a code can access its copy.' }),
         h('button', { class:'btn ghost block', id:'dlBackup', onclick:downloadBackup }, 'Download backup'),

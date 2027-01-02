@@ -12,11 +12,11 @@ export async function render() {
   await ready();
   const P = proj(), m = X.sheetModel(P, profile(), { catOf }), names = Object.fromEntries(m.rows.map(r => [r.id, r.name]));
   const nameOf = id => names[id] || (catOf(id) || {}).name || 'a ball';
-  const now = Date.now(), cur = C.seasonOf(now), prev = C.seasonOf(Date.parse(cur.from) - 86400e3);
+  const now = Date.now(), cur = C.seasonOf(now), prev = C.seasonOf(Date.parse(cur.from) - 86400e3), year = C.yearOf(now), last = C.lastGameRange(P);
   const body = h('div', { class: 'stack', id: 'wrBody' });
   let pick = 'cur';
   function draw() {
-    const season = pick === 'cur' ? cur : prev, w = C.wrappedOf(P, { now, season, nameOf }), lines = C.wrappedLines(w);
+    const season = pick === 'last' && last ? last : pick === 'year' ? year : pick === 'prev' ? prev : cur, w = C.wrappedOf(P, { now, season, nameOf }), lines = C.wrappedLines(w);
     body.innerHTML = '';
     if (!lines.length) { body.append(h('div', { class: 'card', id: 'wrEmpty' }, h('h2', { class: 'card-title', text: 'No nights logged in the ' + season.label + ' yet' }),
       h('p', { class: 'small', text: 'Log a night on Tonight and it shows up here. Wrapped counts nights, games and frames; it never grades them.' }))); return; }
@@ -30,7 +30,7 @@ export async function render() {
   }
   draw();
   const el = h('section', { class: 'screen list-screen', id: 'wrapped' },
-    h('header', { class: 'appbar' }, h('button', { class: 'icon-btn', 'aria-label': 'Back', html: icon('back'), onclick: () => back('#/results') }), h('h1', { class: 'title', text: 'Season Wrapped' })),
-    h('div', { class: 'list-tools' }, segmented('Season', [['cur', cur.label], ['prev', prev.label]], pick, v => { pick = v; draw(); }, 'wide')), body);
-  return { el, title: 'Season Wrapped' };
+    h('header', { class: 'appbar' }, h('button', { class: 'icon-btn', 'aria-label': 'Back', html: icon('back'), onclick: () => back('#/results') }), h('h1', { class: 'title', text: 'Wrapped' })),
+    h('div', { class: 'list-tools' }, segmented('Timeframe', [...(last ? [['last', 'Last game']] : []), ['cur', 'This season'], ['prev', 'Last season'], ['year', 'This year']], pick, v => { pick = v; draw(); }, 'wide')), body);
+  return { el, title: 'Wrapped' };
 }
