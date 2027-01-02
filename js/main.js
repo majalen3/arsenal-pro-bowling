@@ -45,7 +45,7 @@ route(/^\/results$/, 'results', () => import('./screens/sessions.js'));
 route(/^\/session\/([\w.%-]+)$/, 'results', () => import('./screens/session.js'));
 route(/^\/card$/, 'results', () => import('./screens/card.js'));
 route(/^\/wrapped$/, 'results', () => import('./screens/wrapped.js'));
-route(/^\/home$/, null, () => import('./screens/more.js').then(m => ({ render: m.renderHome })));
+route(/^\/home$/, 'home', () => import('./screens/more.js').then(m => ({ render: m.renderHome })));
 route(/^\/activity$/, 'activity', () => import('./screens/more.js').then(m => ({ render: m.renderActivity })));
 route(/^\/me$/, 'me', () => import('./screens/more.js'));
 route(/^\/me\/usage$/, 'me', () => import('./screens/usage.js'));   // Now item 5: local flags, smoke tests, on-device counts
@@ -61,7 +61,7 @@ redirect(/^\/sessions$/, '/results');
 
 redirect(/^\/more$/, '/me');
 redirect(/^\/patterns$/, '/learn/patterns');
-const TABS = [['bag', 'Bag', 'bag'], ['arsenal', 'Arsenal', 'arsenal'], ['tonight', 'Strike line', 'target'], ['results', 'Log book', 'results']];
+const TABS = [['home', 'Home', 'building'], ['bag', 'Bag', 'bag'], ['arsenal', 'Arsenal', 'arsenal'], ['tonight', 'Strike line', 'target'], ['results', 'Log book', 'results']];
 const nav = $('#tabs');
 nav.innerHTML = TABS.map(([k, l, ic]) => `<a class="tab" href="#/${k}" data-tab="${k}">${icon(ic)}<span>${l}</span></a>`).join('');
 function setTab(t) { $$('.tab', nav).forEach(a => { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); document.body.dataset.tab = t || 'none'; }

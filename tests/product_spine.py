@@ -19,7 +19,7 @@ async def shot(p, name, what):
     await p.evaluate("() => { document.querySelectorAll('.toast, #toast').forEach(t => t.style.visibility = 'hidden'); }"); await p.wait_for_timeout(700)
     await p.screenshot(path=f'{SHOTS}/{name}', full_page=False); man.append({'file': name, 'what': what})
     await p.evaluate("() => { document.querySelectorAll('.toast, #toast').forEach(t => t.style.visibility = ''); }")
-SPINE = [('bag', '#/bag', 'Bag'), ('arsenal', '#/arsenal', 'Arsenal'), ('tonight', '#/tonight', 'Strike line'), ('results', '#/results', 'Log book')]
+SPINE = [('home', '#/home', 'Home'), ('bag', '#/bag', 'Bag'), ('arsenal', '#/arsenal', 'Arsenal'), ('tonight', '#/tonight', 'Strike line'), ('results', '#/results', 'Log book')]
 TAB = lambda k: f'#tabs [data-tab="{k}"]'
 # Core actions: (name, home tab, taps inside the home screen, done-check JS). From another spine screen the tab tap is added.
 CORE = [
