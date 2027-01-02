@@ -901,7 +901,7 @@ const round10 = v => Math.max(10, Math.round(v / 10) * 10);
 export function kcalRange(estKcal) {
   if (!Number.isFinite(+estKcal) || +estKcal <= 0) return null;
   const lo = round10(+estKcal * 0.75), hi = Math.max(lo + 10, round10(+estKcal * 1.25));
-  return { lo, hi, text: `~${lo}–${hi} kcal (estimate)` };
+  return { lo, hi, text: `~${lo.toLocaleString()}–${hi.toLocaleString()} kcal (estimate)` };
 }
 // Manual watch entry (the PWA-today path: a website cannot read Apple Health / Health Connect).
 // Blank fields stay blank. Anything typed must be plausible; a typo never becomes a health record.
