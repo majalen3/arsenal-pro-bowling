@@ -546,6 +546,7 @@
         "tests/data/doors_branding_v142.test.mjs",
         "tests/data/brief_f_fitness.test.mjs",
         "tests/data/brief_f_healthkit_bridge.test.mjs",
+        "tests/data/health_screen_v152.test.mjs",
         "tests/data/guards_v110.test.mjs",
         "tests/data/predmeas.test.mjs",
         "tests/data/center.test.mjs",
