@@ -207,3 +207,5 @@ export async function sharePng(canvas, name, title, savedMsg = 'Card saved as an
   }
   toast('Could not draw the card.', { kind: 'bad' }); return 'failed';
 }
+
+// Share it opens from session bottom and game end.
