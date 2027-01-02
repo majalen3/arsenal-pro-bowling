@@ -725,11 +725,12 @@ export function nightLeaveLine(P, sid) {
 // dynamic warm-up/reset only (looseness & first-ball feel, never injury claims); session streaks (never days, totals never
 // reset, auto-freeze on a miss, zero guilt); every activity figure labelled an estimate; never publishes steps-per-game.
 export const WARMUP_STEPS = [
-  { id: 'jog', title: 'Jog in place', secs: 25, cue: 'Light bounce on your toes to get blood moving and wake up your legs.', spots: ['knee', 'hip'] },
-  { id: 'torso', title: 'Torso twists', secs: 25, cue: 'Easy side-to-side turns to open your upper back for a free, unhurried swing.', spots: ['back'] },
-  { id: 'legs', title: 'Leg swings', secs: 25, cue: 'Smooth front-to-back swings each side to loosen your hips for an easy slide.', spots: ['hip', 'knee'] },
-  { id: 'arms', title: 'Arm swings', secs: 20, cue: 'Loose forward-and-back pendulum swings so your shoulder feels free on ball one.', spots: ['shoulder', 'forearm', 'wrist'] },
-  { id: 'shadow', title: 'Shadow approach', secs: 25, cue: 'Two or three smooth dry steps to dial in timing and first-ball feel.', spots: ['wrist', 'forearm', 'shoulder', 'back', 'hip', 'knee'] },
+  { id: 'jog', title: 'Jog in place', secs: 20, cue: 'Light bounce on your toes to get blood moving and wake up your legs.', spots: ['knee', 'hip', 'ankle'] },
+  { id: 'slide', title: 'Slide-leg swings', secs: 20, cue: 'Smooth front-to-back swings each side, then two easy practice slides so your slide knee and hip feel ready to post up.', spots: ['hip', 'knee', 'ankle'] },
+  { id: 'torso', title: 'Torso twists', secs: 20, cue: 'Easy side-to-side turns to open your upper back for a free, unhurried swing.', spots: ['back'] },
+  { id: 'arms', title: 'Arm swings', secs: 20, cue: 'Loose forward-and-back pendulum swings so your shoulder feels free on ball one. Never muscle the swing.', spots: ['shoulder', 'elbow'] },
+  { id: 'wrist', title: 'Wrist & forearm prep', secs: 20, cue: 'Slow wrist circles both ways, open and close your fingers, then a few gentle grip squeezes so your hand feels loose, not tight.', spots: ['wrist', 'forearm', 'thumb', 'fingers', 'elbow'] },
+  { id: 'shadow', title: 'Thumb check & shadow approach', secs: 20, cue: 'Check your thumb fit and tape first, then two or three smooth dry steps with a relaxed release motion to dial in timing.', spots: ['thumb', 'fingers', 'wrist', 'forearm', 'shoulder', 'back', 'hip', 'knee'] },
 ];
 export const RESET_MAX_SECS = 60;
 export const RESET_STEPS = [
@@ -737,14 +738,21 @@ export const RESET_STEPS = [
   { id: 'breath', title: 'Slow breath & sip water', secs: 20, cue: 'Two slow breaths and a sip of water to reset your tempo before frame 1.' },
   { id: 'swing', title: 'Loose shadow swing', secs: 20, cue: 'One easy pendulum swing so the first ball of the next game feels smooth.' },
 ];
+// v155 bowler body map: the spots bowling actually loads, in bowler words. Ids for wrist/forearm,
+// back, hip and knee keep their old values so past logs still match; labels say slide knee / lower
+// back / hip-glute. `focus` is the gentle warm-up cue that spot feeds next time. No diagnosis, ever.
 export const SORE_SPOTS = [
-  { id: 'none', label: 'Felt great' },
-  { id: 'wrist', label: 'Wrist' },
-  { id: 'forearm', label: 'Forearm' },
-  { id: 'shoulder', label: 'Shoulder' },
-  { id: 'back', label: 'Back' },
-  { id: 'hip', label: 'Hip' },
-  { id: 'knee', label: 'Knee' },
+  { id: 'none', label: 'Felt great', focus: null },
+  { id: 'thumb', label: 'Thumb', focus: 'check your thumb fit and tape, and keep the release relaxed' },
+  { id: 'fingers', label: 'Fingers', focus: 'open and close your fingers and keep your grip pressure light' },
+  { id: 'wrist', label: 'Wrist/forearm', focus: 'extra-easy wrist circles and grip squeezes for forearm prep' },
+  { id: 'forearm', label: 'Forearm', focus: 'extra-easy wrist circles and grip squeezes for forearm prep' },
+  { id: 'elbow', label: 'Elbow', focus: 'keep the arm swings loose and let the ball swing itself' },
+  { id: 'shoulder', label: 'Shoulder', focus: 'loose pendulum arm swings, no muscling the swing' },
+  { id: 'back', label: 'Lower back', focus: 'easy torso twists and a smooth, unhurried approach' },
+  { id: 'knee', label: 'Slide knee', focus: 'easy slide-leg swings and practice slides, post up gently' },
+  { id: 'hip', label: 'Hip/glute', focus: 'easy leg swings to loosen the hip for your slide' },
+  { id: 'ankle', label: 'Ankle/foot', focus: 'light bounces and an easy first slide' },
 ];
 export const SORE_SPOT_NOTE = 'For your own bowling log only — not medical advice.';
 export const STEP_PRESETS = [1500, 2500, 3500];
@@ -764,14 +772,14 @@ export function lastSoreSpot(P, excludeSid = null) {
   const last = evs[evs.length - 1];
   if (!last.spot || last.spot === 'none') return null;
   const meta = SORE_SPOTS.find(x => x.id === last.spot);
-  return { spot: last.spot, label: last.label || (meta ? meta.label : last.spot), ts: last.ts, sessionId: last.sessionId };
+  return { spot: last.spot, label: meta ? meta.label : (last.label || last.spot), focus: meta ? meta.focus : null, ts: last.ts, sessionId: last.sessionId };
 }
 export function warmupStepsFor(P, sid = null) {
   const sore = lastSoreSpot(P, sid);
   return WARMUP_STEPS.map(st => {
     const match = sore && st.spots.includes(sore.spot);
     return Object.assign({}, st, {
-      focusNote: match ? `From last session (${sore.label}): keep this movement extra easy and smooth for looseness. ${SORE_SPOT_NOTE}` : null,
+      focusNote: match ? `From last session (${sore.label}): ${sore.focus || 'keep this movement extra easy and smooth for looseness'}. ${SORE_SPOT_NOTE}` : null,
       soreSpot: match ? sore.label : null,
     });
   });
@@ -948,15 +956,56 @@ export function checkInFor(P, sid, date = null) {
   return { readiness, effort, ts: e.ts || null };
 }
 // One row per real session: bowling result + workload + entered watch numbers, side by side. Example sessions excluded.
+// Ball-weight load (v155): lb x deliveries, shot by shot, only where the shot names a ball whose
+// owned weight is known. It is a simple estimate for comparing your own nights, not a recognized
+// metric and never a threshold: it ignores swing speed, rev rate, fit and grip pressure. Coverage
+// says what share of counted deliveries it is based on; unknown weight stays unknown, never assumed.
+export function ballLoadFor(P, sid) {
+  const owned = Object.assign({}, P.ownedDeleted || {}, P.owned || {});
+  const byCat = {};
+  for (const o of Object.values(owned)) if (o && o.catalogId) byCat[o.catalogId] = o.catalogId in byCat ? null : o; // same catalog owned twice: weight is ambiguous, stays unknown
+  const shots = (P.shots || []).filter(x => x.sessionId === sid && x.frame != null && !isExampleProv(x) && !isExampleSession(P, sid));
+  let lb = 0, known = 0;
+  for (const x of shots) {
+    const o = x.ballId ? (owned[x.ballId] || byCat[x.ballId]) : null;
+    const w = o && Number.isFinite(+o.weight) && +o.weight >= 6 && +o.weight <= 16 ? +o.weight : null;
+    if (w != null) { lb += w; known++; }
+  }
+  if (!shots.length) return null;
+  return { lbDeliveries: known ? lb : null, known, deliveries: shots.length, coverage: Math.round((known / shots.length) * 100) };
+}
 export function healthSessions(P, limit = 8) {
   return sessionsOf(P).slice(0, limit).map(s => {
     const act = sessionActivitySummary(P, s.id);
     const manual = manualHealthFor(P, s.id);
     const checkIn = checkInFor(P, s.id, s.date);
     const minutes = (manual && manual.minutes) || (act && act.minutes) || null;
+    // Series shape (v155): ordered game scores, so game 1 vs game 3 is the bowler's own series,
+    // not an average of averages. Clean games counted frame by frame where throws exist.
+    // Game scores keyed by game number: a mixed night (game 1 logged as a score, games 2-3 frame
+    // by frame) keeps every game in its place; frame-by-frame wins a duplicate game number.
+    const byGameNo = new Map();
+    for (const sc of s.scores) if (Number.isFinite(+sc.score)) byGameNo.set(sc.game || byGameNo.size + 1, +sc.score);
+    for (const g of s.games) if (g.complete && g.score != null) byGameNo.set(g.game, g.score);
+    const gameNos = [...byGameNo.keys()].sort((a, b) => a - b);
+    const gameScores = gameNos.map(n => byGameNo.get(n));
+    const cleanKnownGames = s.games.filter(g => g.complete).length;
+    const cleanGames = cleanKnownGames ? s.games.filter(g => g.complete && throwStats([g]).opens === 0).length : null;
+    const t = s.stats && s.stats.throws;
+    const shots = (P.shots || []).filter(x => x.sessionId === s.id && x.frame != null && x.ts && !isExampleProv(x));
+    const spanMin = shots.length >= 2 ? (Math.max(...shots.map(x => x.ts)) - Math.min(...shots.map(x => x.ts))) / 60000 : 0;
     return {
       id: s.id, date: s.date || null, ts: s.ts || 0,
       games: s.stats ? s.stats.games : 0, avg: s.stats ? s.stats.avg : null, series: s.stats ? s.stats.series : null,
+      gameScores, firstGame: byGameNo.has(1) ? byGameNo.get(1) : null,
+      thirdGame: byGameNo.has(3) ? byGameNo.get(3) : null,
+      lastGame: gameNos.length ? byGameNo.get(gameNos[gameNos.length - 1]) : null,
+      cleanGames, cleanKnownGames, strikePct: s.stats ? s.stats.strikePct : null, sparePct: s.stats ? s.stats.sparePct : null,
+      spareMade: t ? t.spareMade : (s.stats && s.stats.ltx ? s.stats.ltx.spareMade : null),
+      spareChances: t ? t.spare : (s.stats && s.stats.ltx ? s.stats.ltx.spare : null),
+      ballLoad: ballLoadFor(P, s.id),
+      // Pace only from real shot timestamps spanning at least 10 minutes; never from estimated duration.
+      pacePerHour: shots.length >= 12 && spanMin >= 10 ? Math.round(shots.length / (spanMin / 60)) : null,
       deliveries: act ? act.deliveries : null, deliveriesEstimated: !!(act && act.deliveriesEstimated),
       minutes, minutesSource: manual && manual.minutes ? 'entered' : 'estimate',
       estKcal: act ? act.estKcal : null, kcal: kcalRange(act && act.estKcal),
@@ -1051,11 +1100,73 @@ export function healthWins(P) {
     wins.push({ id: 'checkins', tone: 'accent', text: `You have checked in on ${plural(checkIns, 'night')}. That is how your own patterns show up.` });
   if (f.totalDeliveries >= 100)
     wins.push({ id: 'deliveries', tone: 'info', text: `${f.totalDeliveries.toLocaleString()} deliveries logged this season. Real work, counted honestly.` });
+  if (rows[0].cleanGames >= 1)
+    wins.push({ id: 'clean-game', tone: 'good', text: `Clean game${rows[0].cleanGames > 1 ? 's' : ''} on your latest night: ${rows[0].cleanGames} of ${plural(rows[0].cleanKnownGames, 'frame-by-frame game')} with no open frames. That is spare shooting doing its job.` });
+  if (rows[0].firstGame != null && rows[0].lastGame != null && rows[0].games >= 3 && rows[0].lastGame - rows[0].firstGame >= 10)
+    wins.push({ id: 'strong-finish', tone: 'accent', text: `Strong finish on your latest night: game 1 ${rows[0].firstGame}, last game ${rows[0].lastGame}. You found it as the lanes moved.` });
+  if (rows[0].spareChances >= 8 && rows[0].sparePct >= 80)
+    wins.push({ id: 'spare-night', tone: 'info', text: `Spare shooting on your latest night: ${rows[0].spareMade} of ${rows[0].spareChances} converted (${Math.round(rows[0].sparePct)}%).` });
   if (rows[0].soreSpot && rows[0].soreSpot.spot === 'none')
     wins.push({ id: 'felt-great', tone: 'good', text: 'You logged "felt great" after your latest night. Love to see it.' });
   if (rows.length >= 3)
     wins.push({ id: 'nights', tone: 'warn', text: `${plural(rows.length, 'real night')} in your log. Every chart here is built from nights you actually bowled.` });
   return wins;
+}
+// ---- v155 Bowler patterns: health joined to bowling, descriptive only. Every comparison carries
+// its n and a minimum below which the UI says what log it needs. Lane transition, center, ball
+// changes and practice shots all move these numbers, so copy says "in your logged nights", never
+// cause. Series fade is never labelled fatigue: oil moves too.
+export function bowlerPatterns(P) {
+  const rows = healthSessions(P, 60);
+  const scored = rows.filter(r => r.avg != null);
+  const cmpAvg = (a, b, pick, min) => (a.length >= min && b.length >= min)
+    ? { ready: true, aAvg: Math.round(mean(a.map(pick))), bAvg: Math.round(mean(b.map(pick))), aN: a.length, bN: b.length, min }
+    : { ready: false, aN: a.length, bN: b.length, min };
+  // Series shape: game 1 vs game 3 across nights that bowled at least 3 scored games.
+  const series = rows.filter(r => r.firstGame != null && r.thirdGame != null);
+  const fade = series.length >= 4
+    ? { ready: true, n: series.length, min: 4, g1: Math.round(mean(series.map(r => r.firstGame))), g3: Math.round(mean(series.map(r => r.thirdGame))) }
+    : { ready: false, n: series.length, min: 4 };
+  if (fade.ready) fade.diff = fade.g3 - fade.g1;
+  // Warm-up vs first game: the game a warm-up could plausibly touch, not the whole night.
+  const firsts = rows.filter(r => r.firstGame != null);
+  const warmFirst = cmpAvg(firsts.filter(r => r.warmupDone), firsts.filter(r => !r.warmupDone), r => r.firstGame, 4);
+  // Readiness vs spare conversion, pooled chances so one 2-chance night cannot swing it.
+  const sparePool = list => ({ made: list.reduce((a, r) => a + (r.spareMade || 0), 0), chances: list.reduce((a, r) => a + (r.spareChances || 0), 0), nights: list.length });
+  const freshSp = sparePool(rows.filter(r => r.checkIn && r.checkIn.readiness && r.checkIn.readiness.score >= 4 && r.spareChances));
+  const lowSp = sparePool(rows.filter(r => r.checkIn && r.checkIn.readiness && r.checkIn.readiness.score <= 2 && r.spareChances));
+  const readinessSpare = (freshSp.chances >= 20 && lowSp.chances >= 20)
+    ? { ready: true, minChances: 20, aPct: Math.round((freshSp.made / freshSp.chances) * 100), bPct: Math.round((lowSp.made / lowSp.chances) * 100), a: freshSp, b: lowSp }
+    : { ready: false, minChances: 20, a: freshSp, b: lowSp };
+  // Effort vs average: how hard it felt against what it scored.
+  const effortAvg = cmpAvg(
+    scored.filter(r => r.checkIn && r.checkIn.effort && r.checkIn.effort.rpe <= 5),
+    scored.filter(r => r.checkIn && r.checkIn.effort && r.checkIn.effort.rpe >= 7),
+    r => r.avg, 4);
+  // Sore pattern: your own logged spots, counted. A pattern to notice, never a diagnosis.
+  const soreCounts = {};
+  for (const r of rows) if (r.soreSpot && r.soreSpot.spot && r.soreSpot.spot !== 'none') { const spot = r.soreSpot.spot === 'forearm' ? 'wrist' : r.soreSpot.spot; soreCounts[spot] = (soreCounts[spot] || 0) + 1; }
+  const sorePattern = Object.entries(soreCounts).map(([spot, n]) => {
+    const meta = SORE_SPOTS.find(x => x.id === spot);
+    return { spot, label: meta ? meta.label : spot, focus: meta ? meta.focus : null, n };
+  }).sort((a, b) => b.n - a.n);
+  const feltGreat = rows.filter(r => r.soreSpot && r.soreSpot.spot === 'none').length;
+  // Ball load totals where weight is known, with coverage so a partial log reads partial.
+  const loads = rows.map(r => r.ballLoad).filter(Boolean);
+  const knownDel = loads.reduce((a, l) => a + l.known, 0), countedDel = loads.reduce((a, l) => a + l.deliveries, 0);
+  const ballLoad = {
+    lbDeliveries: loads.some(l => l.lbDeliveries != null) ? loads.reduce((a, l) => a + (l.lbDeliveries || 0), 0) : null,
+    known: knownDel, deliveries: countedDel,
+    coverage: countedDel ? Math.round((knownDel / countedDel) * 100) : null,
+    nights: loads.filter(l => l.lbDeliveries != null).length,
+  };
+  return {
+    nights: rows.length, scoredNights: scored.length,
+    fade, warmFirst, readinessSpare, effortAvg, sorePattern, feltGreat, ballLoad,
+    cleanGames: rows.reduce((a, r) => a + (r.cleanGames || 0), 0),
+    cleanKnownGames: rows.reduce((a, r) => a + (r.cleanKnownGames || 0), 0),
+    cleanKnown: rows.some(r => r.cleanGames != null),
+  };
 }
 // Supportive line for how the bowler said they feel. Sore/tired gets care, never a scolding; no medical claim.
 export function healthSupport(P) {

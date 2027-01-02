@@ -147,7 +147,7 @@ export function render() {
         // v83 (owner t177u): word of mouth is the only channel, so sharing the link is one tap. The bowler's own share sheet; we send nothing.
         h('div', { class:'row gap' }, h('button', { class:'btn sm ghost grow', id:'meShareApp', type:'button', onclick:shareApp }, 'Share the app'),
           FB && FB.settings().usage && FB.settings().crash ? null : h('button', { class:'btn sm ghost grow', id:'meHelpMore', type:'button', 'aria-haspopup':'dialog', onclick:() => fbMod().then(m => m.openOptIn()) }, 'Help improve it'))),
-      accountCard(), communityMod ? communityMod.communityCard() : null,
+      accountCard(), ...(communityMod ? [communityMod.communityCard()] : []),
       privacyCard(),
       h('div', { class:'card', id:'dataCard' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Your data' }), protChip), dataInfo, lastBk,
         h('p',{class:'small muted',id:'syncConflictLimit',text:'Same-account sync uses last-write-wins, not conflict review or server Undo. Export this phone before signing in or changing devices.'}),
@@ -172,7 +172,7 @@ export function render() {
           h('p', { class:'small muted', id:'wakeNote', text: WK.supported() ? 'Only while a game is open; off at the last frame or after 10 idle minutes.' : 'This browser can\u2019t keep the screen on; set Auto-Lock in your phone settings instead.' })),
         h('div', { class:'fld', id:'fitnessFld' }, h('span', { text:'Lane-ready fitness' }), segmented('Lane-ready fitness', [['on', 'On'], ['off', 'Off']], WK.isFitnessOn(prefs()) ? 'on' : 'off', v => { setPrefs({ fitness: v === 'on' }); toast(v === 'on' ? 'Lane-ready fitness on.' : 'Lane-ready fitness off. Scoring and stats are unchanged.'); }, 'wide'),
           h('p', { class:'small muted', id:'fitnessNote', text:'Warm-up cards, between-games reset, estimated activity, and warm-up badges. Turning this off leaves scoring and stats untouched.' }))),
-      WK.isHealthBridgeAvailable(prefs()) ? (() => {
+      ...(WK.isHealthBridgeAvailable(prefs()) ? [(() => {
         const hp = WK.healthPrefsOf(prefs());
         const saveHk = async (next, ask = false) => {
           setPrefs({ appleHealth: next });
@@ -192,7 +192,7 @@ export function render() {
             toggleRow('hkWriteFld', 'Save finished nights as Bowling workouts', hp.write, on => saveHk(Object.assign({}, hp, { write: on }), on)),
             h('button', { class:'btn ghost block', id:'hkReqBtn', type:'button', onclick: async () => { await WK.requestHealthPermissions(hp); toast('Apple Health permissions updated.'); } }, 'Update Apple Health permissions'),
             h('p', { class:'small muted', text:'If a type was declined earlier, you can enable it anytime in iOS Settings › Health › PinWraith.' })) : null);
-      })() : null,
+      })()] : []),
       h('div', { class:'card' }, h('div', { class:'card-h' }, h('h2', { class:'card-title', text:'Sync & backup' }), stat),
         h('p', { class:'small', id:'codeNote', text: account.active() ? 'Chosen target: your account. Signing out pauses sync; it never switches to a backup code.' : hub.db?.meta.accountBinding ? 'Account sync paused. This private history stays local until you sign in to its original account. Backup-code copying and another account are blocked.' : rawGet('ap_backup_sync') === 'true' ? 'Chosen target: backup code. Anyone with that private code can access its copy. Download a file too.' : 'Local only. Backup-code sync is optional and is OFF until you enable it. Anyone with a code can access its copy.' }),
         h('button', { class:'btn ghost block', id:'dlBackup', onclick:downloadBackup }, 'Download backup'),
@@ -437,6 +437,8 @@ const SESSION_TRACKS = [
   ['Active calories', 'warn', 'A labelled estimate range, or the kcal you enter from a watch.'],
   ['Heart rate & steps', 'bad', 'Only when you enter them, or Apple Health is connected in the iOS app. Never invented.'],
   ['Warm-up & check-in', 'good', 'One tap each. They feed your next warm-up and your trends.'],
+  ['Ball load', 'info', 'Ball weight × deliveries where your ball weight is known. A simple estimate for comparing your own nights, with coverage shown.'],
+  ['Series shape', 'accent', 'Game 1 against game 3 from your scored series. Lanes move too, so it is shown as your log, never as fatigue.'],
 ];
 
 export function renderActivity() {
@@ -577,6 +579,8 @@ export function renderActivity() {
     const cd = C.healthChartData(P);
     const wins = C.healthWins(P);
     const support = C.healthSupport(P);
+    const bp = C.bowlerPatterns(P);
+    const lastSore = C.lastSoreSpot(P, live ? live.id : null);
     const today = new Date(); const todayKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
     const targetSid = (live && live.id) || (latest && latest.id) || ('check-' + todayKey);
     const curCheck = C.checkInFor(P, targetSid);
@@ -595,8 +599,9 @@ export function renderActivity() {
       h('div', { class: 'card-h' },
         h('h2', { class: 'card-title', text: 'Before you bowl' }),
         srcPill(live ? 'Session live' : 'Warm-up')),
-      h('p', { class: 'small muted', text: 'Two minutes to get loose before practice balls: legs, hips, torso, shoulder, wrist, then shadow deliveries. A short version of the USBC 5–10 minute routine.' }),
+      h('p', { class: 'small muted', text: 'Two minutes built for bowlers: slide leg, torso, shoulder, wrist/forearm, thumb check, then shadow deliveries. A short version of the USBC 5–10 minute routine, for readiness before practice balls.' }),
       h('button', { class: 'btn primary block', id: 'actWarmupBtn', type: 'button', onclick: () => openWarmupSheet(P, C) }, 'Start 2-min Lane-Ready Warm-Up'),
+      lastSore ? h('p', { class: 'small act-support', id: 'actSoreFocus', 'data-tone': 'warn', text: `Last time you logged ${lastSore.label.toLowerCase()} soreness, so today's warm-up cues you to ${lastSore.focus || 'keep it extra easy'}. Your log only, not medical advice.` }) : null,
       h('p', { class: 'small muted', id: 'actStreakLine', text: f.streak.statusText }),
       cd.warmDots.length ? h('div', { class: 'act-warm-dots', id: 'actWarmDots', role: 'img',
           'aria-label': `Warm-up logged on ${cd.warmupNights} of your last ${cd.warmDots.length} sessions, oldest to newest.` },
@@ -618,7 +623,7 @@ export function renderActivity() {
         h('h2', { class: 'card-title', text: 'Your wins' }),
         srcPill(wins.length ? 'Earned' : 'Just starting')),
       wins.length
-        ? h('ul', { class: 'act-wins', id: 'actWins' }, ...wins.slice(0, 3).map(w =>
+        ? h('ul', { class: 'act-wins', id: 'actWins' }, ...wins.slice(0, 4).map(w =>
             h('li', { class: 'act-win', 'data-tone': w.tone }, h('span', { class: 'act-swatch', 'data-tone': w.tone, 'aria-hidden': 'true' }), h('span', { text: w.text }))))
         : h('p', { class: 'small', id: 'actWinsEmpty', text: latest ? 'Wins land here as your log grows: warm-up streaks, check-ins, a best night. Nothing is praised before it happens.' : C.HEALTH_STARTER }),
       support ? h('p', { class: 'small act-support', id: 'actSupport', 'data-tone': support.tone, text: support.text }) : null));
@@ -664,6 +669,14 @@ export function renderActivity() {
           metric(latest.deliveries != null ? latest.deliveries + (latest.deliveriesEstimated ? ' est.' : '') : '—', 'Deliveries', 'info'),
           metric(latest.avg != null ? latest.avg : '—', 'Average', 'accent'),
           metric(latest.minutes ? (latest.minutesSource === 'entered' ? latest.minutes : '~' + latest.minutes) + ' min' : '—', latest.minutesSource === 'entered' ? 'Duration · entered' : 'Duration est.', 'warn')),
+        h('div', { class: 'act-metrics act-metrics-2', id: 'actBowlerMetrics' },
+          metric(latest.ballLoad && latest.ballLoad.lbDeliveries != null ? latest.ballLoad.lbDeliveries.toLocaleString() : '—',
+            latest.ballLoad && latest.ballLoad.lbDeliveries != null ? `Ball load lb·del. est. · ${latest.ballLoad.coverage}% of logged shots` : 'Ball load · set ball weight in your bag', 'info'),
+          metric(latest.firstGame != null && latest.thirdGame != null ? latest.firstGame + ' → ' + latest.thirdGame : latest.gameScores && latest.gameScores.length ? latest.gameScores.join(' · ') : '—',
+            latest.firstGame != null && latest.thirdGame != null ? 'Game 1 → game 3' : 'Game scores', 'accent'),
+          metric(latest.cleanGames != null ? latest.cleanGames + ' of ' + latest.cleanKnownGames : latest.pacePerHour ? latest.pacePerHour + '/hr' : '—',
+            latest.cleanGames != null ? 'Clean games' : latest.pacePerHour ? 'Pace, deliveries/hr from timestamps' : 'Clean games · score frame by frame', 'good')),
+        latest.pacePerHour && latest.cleanGames != null ? h('p', { class: 'small muted', id: 'actPaceLine', text: `Pace that night: about ${latest.pacePerHour} deliveries an hour, from your shot timestamps.` }) : null,
         h('p', { class: 'small act-latest-line', id: 'actLatestLine' }, ...lines.filter(([, t]) => t).flatMap(([tone, t], i) => [
           i ? ' · ' : '', h('span', { class: 'act-chip-dot', 'data-tone': tone, 'aria-hidden': 'true' }), ' ' + t])),
         (() => {
@@ -694,11 +707,11 @@ export function renderActivity() {
             draw();
           } }, 'Save watch numbers')),
         h('div', { class: 'fit-sub', id: 'actSoreBox' },
-          h('span', { class: 'small', text: 'Anything sore after that night? (tailors your next warm-up)' }),
-          h('div', { class: 'fit-chips' }, ...C.SORE_SPOTS.map(sp =>
+          h('span', { class: 'small', text: 'Bowler body map: anything sore after that night? (tailors your next warm-up)' }),
+          h('div', { class: 'fit-chips' }, ...C.SORE_SPOTS.filter(sp => sp.id !== 'forearm').map(sp =>
             h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-sore': sp.id, 'aria-pressed': String(curSpot === sp.id), onclick: async () => {
               await hub.add('fitness.soreSpotLogged', latest.id, { spot: sp.id, label: sp.label });
-              toast(sp.id === 'none' ? 'Logged: felt great.' : 'Logged: ' + sp.label + '. Next warm-up will include a gentle cue.');
+              toast(sp.id === 'none' ? 'Logged: felt great.' : 'Logged: ' + sp.label + '. Next warm-up will cue you to ' + (sp.focus || 'keep it easy') + '.');
               draw();
             } }, h('span', { class: 'act-chip-dot', 'data-tone': sp.id === 'none' ? 'good' : 'warn', 'aria-hidden': 'true' }), sp.label))),
           h('p', { class: 'small muted', text: C.SORE_SPOT_NOTE }))));
@@ -737,6 +750,60 @@ export function renderActivity() {
         freshLine ? h('p', { class: 'small', id: 'actFreshTrend', text: freshLine }) : null,
         !warmLine && !freshLine ? h('p', { class: 'small muted', id: 'actTrendNeed', text: `Comparisons like warm-up nights vs. the rest appear after at least 4 nights each way (${trend.nights} scored ${trend.nights === 1 ? 'night' : 'nights'} so far, ${trend.checkIns} with a check-in). No pattern is shown before the log can support one.` }) : null,
         h('p', { class: 'small muted', id: 'actSeasonLine', text: `Season so far: ${PL(f.sessionsCount, 'real session')} · ${f.totalDeliveries.toLocaleString()} deliveries${rows.some(r => r.deliveriesEstimated) ? ' (some estimated)' : ''} · ~${f.totalMinutes.toLocaleString()} min est. · ${(C.kcalRange(f.totalEstKcal) || {}).text || 'kcal estimate unavailable'}. Sample games never count.` })));
+    }
+
+// 3b. Bowler patterns (v155): health joined to bowling. Descriptive, counts cited, minimum-n
+    // states say what log is needed. Lanes move, so nothing here claims cause or fatigue.
+    if (rows.length) {
+      const pairBars = (id, title, aLabel, aVal, bLabel, bVal, unit) => {
+        const max = Math.max(aVal, bVal, 1), W = 320, base = 92;
+        const bar = (x, v, cls, lab) => {
+          const bh = Math.max(6, Math.round((v / max) * 62)), y = base - bh;
+          return `<rect class="${cls}" x="${x}" y="${y}" width="72" height="${bh}" rx="5"/>`
+            + `<text class="act-chart-v" x="${x + 36}" y="${y - 6}" text-anchor="middle">${v}${unit}</text>`
+            + `<text class="act-chart-d" x="${x + 36}" y="${base + 16}" text-anchor="middle">${lab}</text>`;
+        };
+        const summary = `${title}: ${aLabel} ${aVal}${unit}, ${bLabel} ${bVal}${unit}.`;
+        return h('div', { class: 'act-chart-block', id },
+          h('h3', { class: 'act-chart-title', text: title }),
+          svgBox(summary, `<line class="act-axis" x1="0" y1="${base}" x2="${W}" y2="${base}"/>`
+            + bar(52, aVal, 'act-bar-del', aLabel) + bar(196, bVal, 'act-bar-ready', bLabel), 118));
+      };
+      const need = (id, text) => h('p', { class: 'small muted', id, text });
+      const soreTop = bp.sorePattern[0] || null;
+      body.append(h('div', { class: 'card', id: 'actBowlerCard' },
+        h('div', { class: 'card-h' },
+          h('h2', { class: 'card-title', text: 'Bowler patterns' }),
+          srcPill('Your log, not proof')),
+        h('p', { class: 'small muted', text: 'Your body and your bowling, side by side. Lane transition, center and ball changes move these too, so read them as your log, never as cause.' }),
+        bp.fade.ready
+          ? pairBars('actFadeChart', `Series shape, game 1 vs game 3 (${PL(bp.fade.n, 'night')})`, 'Game 1', bp.fade.g1, 'Game 3', bp.fade.g3, '')
+          : need('actFadeNeed', `Series shape (game 1 vs game 3) appears after ${bp.fade.min} nights with 3 scored games (${bp.fade.n} so far).`),
+        bp.fade.ready ? h('p', { class: 'small', id: 'actFadeLine', text: bp.fade.diff >= 5
+          ? `In your logged series you finish stronger: game 3 averages ${bp.fade.g3}, up ${bp.fade.diff} from game 1 (${bp.fade.g1}), across ${PL(bp.fade.n, 'night')}.`
+          : bp.fade.diff <= -5
+            ? `In your logged series game 3 averages ${bp.fade.g3}, down ${Math.abs(bp.fade.diff)} from game 1 (${bp.fade.g1}), across ${PL(bp.fade.n, 'night')}. Oil moves and legs tire; this just shows the shape.`
+            : `Your series shape is steady: game 1 ${bp.fade.g1}, game 3 ${bp.fade.g3}, across ${PL(bp.fade.n, 'night')}. Holding your line as the lanes move is a skill.` }) : null,
+        bp.warmFirst.ready
+          ? pairBars('actWarmFirstChart', `First game, warm-up vs none (${bp.warmFirst.aN} vs ${bp.warmFirst.bN} nights)`, 'Warmed up', bp.warmFirst.aAvg, 'No warm-up', bp.warmFirst.bAvg, '')
+          : need('actWarmFirstNeed', `Warm-up vs first game appears after ${bp.warmFirst.min} first games each way (${bp.warmFirst.aN} warmed up, ${bp.warmFirst.bN} not, so far).`),
+        bp.readinessSpare.ready
+          ? h('p', { class: 'small', id: 'actSpareLine', text: `Spare shooting by how you felt: fresh/steady nights ${bp.readinessSpare.aPct}% (${bp.readinessSpare.a.made} of ${bp.readinessSpare.a.chances}, ${PL(bp.readinessSpare.a.nights, 'night')}); tired/sore nights ${bp.readinessSpare.bPct}% (${bp.readinessSpare.b.made} of ${bp.readinessSpare.b.chances}, ${PL(bp.readinessSpare.b.nights, 'night')}). In your logged nights only.` })
+          : need('actSpareNeed', `Readiness vs spare shooting appears after ${bp.readinessSpare.minChances} spare chances each way (fresh/steady ${bp.readinessSpare.a.chances}, tired/sore ${bp.readinessSpare.b.chances} so far). Check in and score frame by frame to build it.`),
+        bp.effortAvg.ready
+          ? h('p', { class: 'small', id: 'actEffortLine', text: `Effort vs average: nights that felt easy/moderate averaged ${bp.effortAvg.aAvg} (${PL(bp.effortAvg.aN, 'night')}); hard/very hard nights averaged ${bp.effortAvg.bAvg} (${PL(bp.effortAvg.bN, 'night')}).` })
+          : need('actEffortNeed', `Effort vs average appears after ${bp.effortAvg.min} nights each way (${bp.effortAvg.aN} easy/moderate, ${bp.effortAvg.bN} hard, so far).`),
+        soreTop
+          ? h('p', { class: 'small', id: 'actSorePattern', text: `Your body map so far: ${bp.sorePattern.map(x => `${x.label.toLowerCase()} ${x.n}×`).join(' · ')}${bp.feltGreat ? ` · felt great ${bp.feltGreat}×` : ''}. Most logged is ${soreTop.label.toLowerCase()}, so your warm-up cues you to ${soreTop.focus || 'keep it easy'}. A pattern to notice, not medical advice.` })
+          : h('p', { class: 'small muted', id: 'actSorePattern', text: bp.feltGreat
+              ? `Body map: felt great on ${PL(bp.feltGreat, 'night')} so far, no sore spots logged. Keep telling it the truth.`
+              : 'Body map is blank so far. One tap after a night (thumb, slide knee, wrist/forearm…) tailors your next warm-up.' }),
+        bp.ballLoad.lbDeliveries != null
+          ? h('p', { class: 'small', id: 'actBallLoadLine', text: `Ball load in your log: ${bp.ballLoad.lbDeliveries.toLocaleString()} lb·deliveries across ${PL(bp.ballLoad.nights, 'night')}, based on ${bp.ballLoad.coverage}% of logged shots with a known ball weight. A simple estimate for comparing your own nights, not a limit.` })
+          : h('p', { class: 'small muted', id: 'actBallLoadLine', text: 'Ball load appears when your shots name a ball with a weight set in your bag. Weight unknown stays unknown; nothing is assumed.' }),
+        bp.cleanKnown && bp.cleanGames > 0
+          ? h('p', { class: 'small', id: 'actCleanLine', text: `${PL(bp.cleanGames, 'clean game')} in your log so far, of ${PL(bp.cleanKnownGames, 'frame-by-frame game')} scored that way. No open frames is bowler gold.` })
+          : null));
     }
 
     // 4. Apple Health / Health Connect: honest integration state, below the useful work.

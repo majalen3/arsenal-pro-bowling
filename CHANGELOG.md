@@ -1,5 +1,16 @@
 # Changelog
 
+## v155 — 2027-01-02 (Health metrics tailored to bowlers; PR #112 rebased on v154)
+- **Bowler body map:** sore-spot chips are now thumb, fingers, wrist/forearm, elbow, shoulder, lower back, slide knee, hip/glute, ankle/foot (old log ids still match). Each spot feeds a specific next-warm-up cue (thumb → fit/tape check, wrist/forearm → forearm prep, slide knee → practice slides). A pattern to notice, not medical advice.
+- **Bowler warm-up:** the 2-minute routine is now jog, slide-leg swings, torso twists, arm swings, wrist & forearm prep, thumb check & shadow approach. Readiness framing kept; no injury-prevention claim.
+- **Bowler patterns card:** series shape game 1 vs game 3, warm-up vs first game, readiness vs spare conversion (pooled chances), effort vs average, body-map counts, ball-load total, clean games — descriptive only, counts cited, minimum-n states say what log is needed. Lane transition named as a confounder; fade is never called fatigue.
+- **Ball load:** ball weight × deliveries shot by shot where the ball weight is known, labelled a simple estimate with coverage %. Unknown weight stays unknown, never assumed. Pace shown only from real shot timestamps.
+- **Bowler wins:** clean games, strong finish (game 1 → last game), and spare-shooting nights join the earned wins, each citing its count.
+- Rebased on v154 (medal share, Wrapped timeframes, stray null fix) with those features intact. BUILD/CACHE v155. 0 new JS modules (130/130).
+
+## v154 — 2027-01-02 (Medal share, Wrapped timeframes, null fix)
+- Medal share cards, Wrapped timeframe options, and the stray "null" text fix on the Me screen (PR #113).
+
 ## v153 — 2027-01-02 (Health metrics: color, charts, positivity)
 - **More color, with a system:** `#/activity` now color-codes by metric from the theme tokens every look already defines — deliveries info, average/readiness accent, duration/effort/kcal warn, warm-up/steps good, heart bad — so all ten themes keep their own palette. Metric tiles, check-in/sore chip dots, latest-night line, source legend, and win rows carry the tones; labels and values always carry the meaning, never color alone. Contrast pairs for the new surfaces added to `tests/brand/contrast.mjs` (1708/1708 across 14 brands × 2 modes).
 - **Real charts from real nights:** deliveries-per-night bars with warm-up markers, average-vs-deliveries scatter (one labelled dot per night), readiness/effort history bars, and a warm-up dots row (last 10 sessions). Minimum-n states say what the log still needs (scatter 3 scored nights, how-it-felt 2 check-ins); the labelled Example night is never charted. Charts carry spoken summaries (`role=img` + aria-label) and value/date labels on every mark.

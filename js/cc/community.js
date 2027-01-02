@@ -52,6 +52,15 @@ export function seasonOf(now = Date.now()) {
   const d = new Date(now), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
   return { from: `${y}-08-01`, to: `${y + 1}-07-31`, label: `${y}\u2013${String(y + 1).slice(2)} season` };
 }
+// v154: Wrapped timeframe choices. Calendar year, and the most recent logged night (Example excluded by sessionsOf).
+export function yearOf(now = Date.now()) {
+  const y = new Date(now).getFullYear();
+  return { from: `${y}-01-01`, to: `${y}-12-31`, label: `${y} year` };
+}
+export function lastGameRange(P) {
+  const latest = sessionsOf(P || {}).find(x => x.date);
+  return latest ? { from: latest.date, to: latest.date, label: `Last game \u00b7 ${latest.date}` } : null;
+}
 // Season Wrapped (tactic 2): counts only, nothing graded. Rates need MIN_SHOTS chances; below that a count is shown.
 export function wrappedOf(P, { now = Date.now(), season = seasonOf(now), nameOf = id => id } = {}) {
   const list = sessionsOf(P || {}).filter(x => x.date && x.date >= season.from && x.date <= season.to);

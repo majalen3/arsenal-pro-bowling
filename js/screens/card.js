@@ -46,6 +46,27 @@ async function sharePng(card, head, figs) {
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My Bowler Card' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bowler-card.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Saved bowler-card.png');
 }
+// v154: medal share card. Earned badge only, theme motif, name/description/date. No health, notes, or scores.
+async function shareMedal(b, whenText) {
+  const cs = getComputedStyle(document.documentElement), tok = k => cs.getPropertyValue(k).trim();
+  const cv = document.createElement('canvas'), W = 1080, H = 1080; cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  g.fillStyle = tok('--brand') || tok('--bg'); g.fillRect(0, 0, W, H); drawThemeMotif(g, themeOf(), H);
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, W, 220);
+  g.fillStyle = tok('--brand-hi') || tok('--accent'); g.font = '800 54px system-ui, sans-serif'; g.fillText('Medal earned', 72, 130);
+  g.font = '600 26px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(THEME_NAMES[themeOf()] + ' theme \u00b7 ' + APP_NAME, 72, 180);
+  g.strokeStyle = tok('--brand-hi') || tok('--accent'); g.lineWidth = 10; g.beginPath(); g.arc(W / 2, 430, 130, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#fff'; g.font = '800 120px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('\u2713', W / 2, 475);
+  g.font = '800 64px system-ui, sans-serif';
+  const wrap = (text, y, lh, maxW) => { const words = String(text).split(' '); let line = ''; for (const w of words) { if (g.measureText(line + w).width > maxW && line) { g.fillText(line.trim(), W / 2, y); y += lh; line = ''; } line += w + ' '; } if (line.trim()) { g.fillText(line.trim(), W / 2, y); y += lh; } return y; };
+  let y = wrap(b.name, 680, 74, W - 160);
+  g.font = '500 36px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.85)'; y = wrap(b.desc, y + 16, 48, W - 200);
+  if (whenText) { g.font = '600 32px system-ui, sans-serif'; g.fillText(whenText, W / 2, Math.min(y + 30, 1000)); }
+  g.textAlign = 'left';
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) { toast('Could not make the image', { kind: 'bad' }); return; }
+  const file = new File([blob], 'pinwraith-medal.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: b.name + ' medal' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pinwraith-medal.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Saved pinwraith-medal.png');
+}
 export async function render() {
   await ready();
   const el = h('section', { class: 'screen bc' }), body = h('div', { class: 'stack', id: 'bcBody' });
@@ -147,10 +168,10 @@ function trophyCase(P) {
   };
   return h('details', { class: 'card bc-more pw-case', id: 'bcTrophies', open: true },
     h('summary', {}, 'Trophy case ', h('span', { class: 'pw-count', id: 'pwCount', text: `${earned.length} earned` })),
-    h('p', { class: 'small muted pw-private', id: 'pwPrivate', text: 'Private: only on this device. Past games count too.' }),
+    h('p', { class: 'small muted pw-private', id: 'pwPrivate', text: 'Private: only on this device. Past games count too. A medal is shared only if you tap Share medal.' }),
     stats.seasonWeeksElapsed ? h('p', { class: 'small pw-rate', id: 'pwRate' }, h('b', { text: `Weekly streak: ${rate}%` }), ` of ${stats.seasonWeeksElapsed} week${stats.seasonWeeksElapsed === 1 ? '' : 's'} this season logged (${stats.leagueWeeksLogged}). A skipped week only lowers the rate.`) : null,
     fitSt ? h('p', { class: 'small pw-rate', id: 'pwFitStreak', text: fitSt.statusText }) : null,
-    earned.length ? h('ul', { class: 'pw-grid', id: 'pwEarned', 'aria-label': 'Earned badges' }, ...earned.map(b => badge(b, h('span', { class: 'pw-badge-when small', text: (r.store.ids[b.id] || {}).retro ? 'From games logged earlier' : `Earned ${achDate(when(b))}` }), 'pw-badge--earned')))
+    earned.length ? h('ul', { class: 'pw-grid', id: 'pwEarned', 'aria-label': 'Earned badges' }, ...earned.map(b => { const wt = (r.store.ids[b.id] || {}).retro ? 'From games logged earlier' : `Earned ${achDate(when(b))}`; return badge(b, [h('span', { class: 'pw-badge-when small', text: wt }), b.fitness ? null : h('button', { class: 'btn sm ghost pw-share', type: 'button', 'data-share-medal': b.id, onclick: () => shareMedal(b, wt) }, 'Share medal')], 'pw-badge--earned'); })) // health badges are private: never in a share
       : h('p', { class: 'small muted pw-empty', text: 'No badges yet. Every game you log counts, including games you logged before.' }),
     next.length ? h('p', { class: 'pw-next', id: 'pwNext' }, h('b', { text: 'Next up: ' }), next.map(p => p.badge.rate ? `${p.badge.name} ${Math.round(C.pwSeasonRate(stats) * 100)}% of weeks` : `${p.badge.name} ${p.pct}%`).join(' \u00b7 ')) : null,
     active.length ? h('ul', { class: 'pw-grid', id: 'pwActive', 'aria-label': 'In progress' }, ...active.map(prog)) : null);

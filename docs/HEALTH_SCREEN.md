@@ -1,6 +1,6 @@
-# Activity & Health screen (v153)
+# Activity & Health screen (v155)
 
-Owner direction: "Health metrics page need more colors and charts and positivity"
+Owner direction: "Make it a bit more tailored to bowlers" (2027-01-02, v155, PR #112 rebased on v154), "Health metrics page need more colors and charts and positivity"
 (2027-01-02, v153), "The health screen needs to better" (2027-01-02, v152), warm-up button at the
 top and a summary of bowling workouts (2026-12-26), calories and heart rate integrated
 with bowling data (2026-12-24). Free first, one coherent screen, no fake data as real.
@@ -30,9 +30,21 @@ with bowling data (2026-12-24). Free first, one coherent screen, no fake data as
    every chart. Color is per-metric from theme tokens (deliveries info, average/
    readiness accent, duration/effort/kcal warn, warm-up/steps good, heart bad),
    so all ten looks keep their palette; meaning never rides on color alone.
-5. **Apple Health & Health Connect** — honest integration state (below), with the
+5. **Bowler patterns** (v155) — health joined to bowling, descriptive only with
+   counts and minimum-n states: series shape (game 1 vs game 3, 4+ three-game
+   nights; lane transition named, never called fatigue), warm-up vs first game
+   (4+ first games each way), readiness vs spare conversion (pooled chances,
+   20+ each way), effort vs average (4+ nights each way), body-map sore counts,
+   ball-load total with coverage, clean games. Latest-night tiles add ball load
+   (lb·deliveries estimate), game 1 → game 3, and clean games; pace only from
+   real shot timestamps. Sore chips are the bowler body map (thumb, fingers,
+   wrist/forearm, elbow, shoulder, lower back, slide knee, hip/glute,
+   ankle/foot), each feeding a specific warm-up cue. The 2-minute warm-up is
+   bowler-built: jog, slide-leg swings, torso, arm swings, wrist/forearm prep,
+   thumb check & shadow approach.
+6. **Apple Health & Health Connect** — honest integration state (below), with the
    existing opt-in toggles when the iOS bridge is present.
-6. **What a session tracks** — plain-language source legend.
+7. **What a session tracks** — plain-language source legend.
 
 ## Evidence guardrails
 
@@ -62,6 +74,15 @@ with bowling data (2026-12-24). Free first, one coherent screen, no fake data as
   with undisclosed formulas), so items stay separate and are never summed.
 - Sore-spot logging never names a condition and carries standing not-medical-advice
   copy. Health entries never appear in share cards or share text (tested).
+- Ball load (ball lb × deliveries) is not a recognized metric and has no safe
+  threshold; it is labelled a simple estimate for comparing your own nights,
+  computed shot by shot only where ball weight is known, with coverage shown.
+  Elite bowler studies put wrist/thumb/finger and lower-back/shoulder/slide-leg
+  load at the top of the sore map (Zabierek et al. 2023,
+  https://pubmed.ncbi.nlm.nih.gov/36460005/ ; Lee et al. 2021,
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC8043644/), but those are elite,
+  self-reported samples — the body map is a logging aid, never presented as
+  league-bowler risk. No ACWR, injury-risk score, or delivery limit is shown.
 
 ## Integration: now, next, later
 
@@ -112,7 +133,7 @@ to teammates, or put in shares. See privacy.html sections 1a/1b.
 
 ## Proof
 
-- `node --test tests/data/*.test.mjs` — includes `health_screen_v152.test.mjs` and `health_metrics_v153.test.mjs`
+- `node --test tests/data/*.test.mjs` — includes `health_screen_v152.test.mjs` and `health_metrics_v153.test.mjs`, and `health_bowler_v155.test.mjs`
   (validation, range calories, joined row, no invented HR/steps, trend minimums,
   example exclusion, screen order, share exclusion).
 - `node tests/brand/contrast.mjs` — token pairs across all brands/modes.

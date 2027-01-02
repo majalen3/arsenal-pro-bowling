@@ -137,7 +137,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Public interface:** `js/cc/card.js`, `js/cc/predmeas.js`, `js/cc/center.js`, `js/cc/community.js`, `js/cc/corner.js`, `js/cc/drill.js`, `js/screens/cards.js`, `js/screens/session.js`, `js/screens/corner.js`, `js/screens/export.js`, `js/screens/community.js`, `js/cc/nightsheet.js`
 - **Route entries (only the SHELL router imports these):** `js/screens/sessions.js`, `js/screens/card.js`, `js/screens/wrapped.js`, `js/screens/insights.js`, `js/screens/export.js`
 - **May import:** SCORING, CATALOG, ENGINE, PERSISTENCE, EVENT_LOG, SHELL, IMPORT, GAME, LANE, ARSENAL
-- **Tests that cover it:** `card.test.mjs`, `leaves.test.mjs`, `brief_c_polish.test.mjs`, `ready_gate_v140.test.mjs`, `doors_branding_v142.test.mjs`, `brief_f_fitness.test.mjs`, `brief_f_healthkit_bridge.test.mjs`, `health_screen_v152.test.mjs`, `health_metrics_v153.test.mjs`, `guards_v110.test.mjs`, `predmeas.test.mjs`, `center.test.mjs`, `community.test.mjs`, `corner.test.mjs`, `drill.test.mjs`, `nightsheet.test.mjs`, `textshare_v150.test.mjs`, Journey J07 recap, Journey J08 insights, Journey J17 cards
+- **Tests that cover it:** `card.test.mjs`, `leaves.test.mjs`, `brief_c_polish.test.mjs`, `ready_gate_v140.test.mjs`, `doors_branding_v142.test.mjs`, `brief_f_fitness.test.mjs`, `brief_f_healthkit_bridge.test.mjs`, `health_screen_v152.test.mjs`, `health_metrics_v153.test.mjs`, `health_bowler_v155.test.mjs`, `guards_v110.test.mjs`, `predmeas.test.mjs`, `center.test.mjs`, `community.test.mjs`, `corner.test.mjs`, `drill.test.mjs`, `nightsheet.test.mjs`, `textshare_v150.test.mjs`, Journey J07 recap, Journey J08 insights, Journey J17 cards
 
 #### PREP: Tournament or travel prep card: dated event, suggested bag, checklist, recent form
 
@@ -182,7 +182,7 @@ Generated from `tools/zones/zones.json` (`node tools/zones/zonedoc.mjs --write`)
 - **Owns:** `css/**`, `icon.svg`, `favicon.ico`, `icons/**`, `manifest.webmanifest`, `js/theme*.js`, `js/brand*.js`, `js/themes/**`, `tools/brand/**`, `tests/brand/**`, `tests/data/theme_boot.test.mjs`, `tests/data/ios_zoom.test.mjs`
 - **Public interface:** none (nothing outside imports this zone)
 - **May import:** nothing outside the zone
-- **Tests that cover it:** `theme_boot.test.mjs`, `ios_zoom.test.mjs`, `custom_themes_v151.test.mjs`, Bag -> game -> log book flow (home_game_flow.py), Spine tabs + click depth (product_spine.py)
+- **Tests that cover it:** `theme_boot.test.mjs`, `ios_zoom.test.mjs`, `custom_themes_v151.test.mjs`, `medal_yearly_v154.test.mjs`, Bag -> game -> log book flow (home_game_flow.py), Spine tabs + click depth (product_spine.py)
 
 #### TOOLING: Zone tooling: boundary check, lock check, zone-scoped quick check
 

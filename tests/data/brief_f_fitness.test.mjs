@@ -25,9 +25,9 @@ function realGameEvents(sid, date, baseTs, game = 1) {
   return evs;
 }
 
-test('Brief F (a): Lane-Ready Warm-Up has 5 dynamic steps (~2 min), looseness/feel copy only, zero injury/medical claims', () => {
-  assert.equal(C.WARMUP_STEPS.length, 5);
-  assert.deepEqual(C.WARMUP_STEPS.map(s => s.id), ['jog', 'torso', 'legs', 'arms', 'shadow']);
+test('Brief F (a): Lane-Ready Warm-Up has 6 bowler steps (~2 min), looseness/feel copy only, zero injury/medical claims', () => {
+  assert.equal(C.WARMUP_STEPS.length, 6);
+  assert.deepEqual(C.WARMUP_STEPS.map(s => s.id), ['jog', 'slide', 'torso', 'arms', 'wrist', 'shadow']);
   const totalSecs = C.WARMUP_STEPS.reduce((a, s) => a + s.secs, 0);
   assert.equal(totalSecs, 120);
   for (const s of C.WARMUP_STEPS) {
@@ -123,7 +123,7 @@ test('Brief F (e): Sore-Spot 1-tap log feeds next session warm-up cues with plai
   assert.ok(armStep.focusNote, 'Arm swings highlights shoulder focus cue for next session');
   assert.match(armStep.focusNote, /Shoulder/);
   assert.match(armStep.focusNote, /not medical advice/i);
-  const legStep = stepsNext.find(s => s.id === 'legs');
+  const legStep = stepsNext.find(s => s.id === 'slide'); // v155: legs step is now slide-leg swings
   assert.equal(legStep.focusNote, null);
 });
 

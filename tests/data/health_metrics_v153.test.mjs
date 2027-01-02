@@ -105,6 +105,6 @@ test('v153 color system: per-metric tones from theme tokens, labels carry meanin
 });
 
 test('v153 version bump: BUILD and service-worker cache agree', () => {
-  assert.match(rd('js/cc/feedback.js'), /BUILD = 'v153'/);
-  assert.match(rd('sw.js'), /arsenal-pro-v153/);
+  assert.match(rd('js/cc/feedback.js'), /BUILD = 'v155'/); // v155: rebased on v154, bowler tailoring
+  assert.match(rd('sw.js'), /arsenal-pro-v155/);
 });

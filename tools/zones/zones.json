@@ -548,6 +548,7 @@
         "tests/data/brief_f_healthkit_bridge.test.mjs",
         "tests/data/health_screen_v152.test.mjs",
         "tests/data/health_metrics_v153.test.mjs",
+        "tests/data/health_bowler_v155.test.mjs",
         "tests/data/guards_v110.test.mjs",
         "tests/data/predmeas.test.mjs",
         "tests/data/center.test.mjs",
@@ -831,7 +832,8 @@
       "unit": [
         "tests/data/theme_boot.test.mjs",
         "tests/data/ios_zoom.test.mjs",
-        "tests/data/custom_themes_v151.test.mjs"
+        "tests/data/custom_themes_v151.test.mjs",
+        "tests/data/medal_yearly_v154.test.mjs"
       ],
       "browser": [
         "flow",
