@@ -237,7 +237,8 @@ test('v126 active set is at most 9, unearned and closest first; catalogue is 9 a
   const prog = [{ badge: { id: 'a' }, pct: 20, done: false }, { badge: { id: 'b' }, pct: 80, done: false }, { badge: { id: 'c' }, pct: 100, done: true }, { badge: { id: 's', secret: true }, pct: 90, done: false }];
   assert.deepEqual(C.pwActiveSet(prog).map(p => p.badge.id), ['b', 'a']);
   const src = readFileSync(new URL('../../js/screens/card.js', import.meta.url), 'utf8');
-  assert.ok(!/share|leaderboard|points/i.test(src.slice(src.indexOf('function trophyCase'))), 'trophy case is private: no share, rank or points');
+  assert.ok(!/leaderboard|points/i.test(src.slice(src.indexOf('function trophyCase'))), 'trophy case: no rank or points; v154 medal share is earned-only and tap-only');
+  assert.match(src, /data-share-medal/, 'earned medals can be shared by tap (v154)');
 });
 test('v140 split rule (Gate 1.2): 9-10, 8-9-10, 4-3 and [6,10] are not splits; 1-2-4-10 washout and true gaps are splits', async () => {
   const { isSplit } = await import('../../js/data/scoring.js');
