@@ -10,7 +10,7 @@ for (const [f, html] of Object.entries(pages)) {
     assert.ok(!html.includes('mark class="ph"'), 'no placeholder marks');
     assert.ok(!/\[[A-Z][A-Z _/:-]+\]/.test(html), 'no bracketed placeholders');
     assert.ok(html.includes('Operator: PinWraith.'), 'operator name');
-    assert.ok(html.includes('pinwraithbowling@gmail.com'), 'contact email');
+    assert.ok(html.includes('support@pinwraith.com'), 'contact email');
     assert.ok(html.includes('Effective December 24, 2026.'), 'effective date');
     assert.ok(!/<script/i.test(html), 'CSP script-src self and no page needs script');
     assert.ok(!/(src|href)=["']https?:\/\/(?!docs\.github\.com|render\.com)/i.test(html), 'only the two provider policy links go outside');
