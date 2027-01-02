@@ -5,6 +5,7 @@ import { h } from '../ui.js';
 import { prefs, setPrefs } from '../store.js';
 import { nightRecap, sessionsOf } from './card.js';
 import { isExampleSession } from '../data/seed.js';
+import { openSharePage } from '../screens/cards.js';
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 export function nightDoneCard(P, id, seen, redraw) {
   const ses = id && P && P.sessions[id]; if (!ses || !ses.ended) return null;
@@ -16,7 +17,7 @@ export function nightDoneCard(P, id, seen, redraw) {
   if (tot.length && real && !(prefs().shareOffered || {})[id] && !seen.here.has(id)) { seen.here.add(id); markOffered(); }
   const canShare = tot.length && real && seen.here.has(id) && !seen.done.has(id);
   const shareRow = canShare ? h('div', { class: 'btn-grid share-row', id: 'tnShareOffer' },
-    h('button', { class: 'btn ghost', id: 'tnShareNight', onclick: async () => { seen.done.add(id); try { await shareNightPng(P, id); } catch (e) {} redraw(); } }, 'Share this night'),
+    h('button', { class: 'btn ghost', id: 'tnShareNight', onclick: () => { seen.done.add(id); openSharePage(P, id); } }, 'Share it'),
     h('button', { class: 'btn ghost', id: 'tnShareSkip', onclick: () => { seen.done.add(id); redraw(); } }, 'Not now')) : null;
   const R = nightRecap(P, id);
   return h('div', { class: 'card rc', id: 'tnNightDone', role: 'status' }, h('h2', { class: 'card-title', text: 'Night saved' }),

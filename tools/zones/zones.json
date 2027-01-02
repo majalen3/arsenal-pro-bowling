@@ -828,7 +828,8 @@
       "allow": [],
       "unit": [
         "tests/data/theme_boot.test.mjs",
-        "tests/data/ios_zoom.test.mjs"
+        "tests/data/ios_zoom.test.mjs",
+        "tests/data/custom_themes_v151.test.mjs"
       ],
       "browser": [
         "flow",

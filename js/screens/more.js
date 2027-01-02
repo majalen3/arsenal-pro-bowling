@@ -11,7 +11,7 @@ import { h, icon, toast, segmented, sheet, APP_NAME, SLOGAN, SHORT_LINE, VALUE_L
 import { adjust } from '../ctl.js';
 import { go } from '../router.js';
 import * as HAND from '../cc/hand.js';
-import { applyTheme, BRANDS, DEFAULT_BRAND } from '../main.js';
+import { applyTheme, BRANDS, CUSTOM_THEMES, DEFAULT_BRAND } from '../main.js';
 import { helpDot } from './help.js';
 import { START as S } from '../engine.js';
 import { accountCard } from './account.js';
@@ -232,16 +232,20 @@ export function render() {
 }
 
 // Look picker: each option previews its own tokens.
-const LOOKS = { wraith:[APP_NAME, 'Mist and mint'], pine:['Pine & Brass', 'Green and gold'], maple:['Maple & Copper', 'Warm wood'], night:['Night Pocket', 'Navy and ice'], heritage:['Heritage', 'Cream, olive, navy'] };
+const LOOKS = { fun:['Fun','Electric blue, gold confetti'], girly:['Girly','Actual pink'], wraith:['Wraith','Spectral mist and mint'], professional:['Professional','Dark suit, teak, mahogany'], casual:['Casual','Denim, cream, olive'], retro:['Retro','Art Deco Americana'], golden:['Golden Age','60s/70s stars and stripes'], unicorn:['Unicorn Rainbow','Rainbow sparkle'], athletic:['Cool Athletic','Sunglasses, volt stripes'], space:['Space Explorer','Stars, planet, orbit'] };
 function lookPicker() {
-  const cur = () => BRANDS.includes(prefs().brand) ? prefs().brand : DEFAULT_BRAND, mode = () => document.documentElement.dataset.theme || 'dark';
+  const cur = () => CUSTOM_THEMES.includes(prefs().brand) ? prefs().brand : DEFAULT_BRAND, mode = () => document.documentElement.dataset.theme || 'dark';
+  const opt = b => h('button', { type:'button', role:'radio', class:'theme-opt', id:'look-' + b, 'data-look':b, 'data-brand':b, 'data-theme':mode(), 'aria-checked':String(b === cur()),
+      onclick:() => { setPrefs({ brand:b, wraithPrev:null }); applyTheme(); markLook(); } },
+      h('span', { class:'theme-preview', 'aria-hidden':'true' }), h('span', { text:LOOKS[b][0] }), h('small', { text:LOOKS[b][1] }));
   return h('div', { class:'fld', id:'lookFld' }, h('span', { text:'Look' }),
-    h('div', { class:'theme-pick', role:'radiogroup', 'aria-label':'Look', id:'lookPick' }, BRANDS.map(b => h('button', { type:'button', role:'radio', class:'theme-opt', id:'look-' + b, 'data-look':b, 'data-brand':b, 'data-theme':mode(), 'aria-checked':String(b === cur()),
-      onclick:() => { setPrefs({ brand:b }); applyTheme(); markLook(); } },
-      h('span', { class:'theme-dots', 'aria-hidden':'true' }, h('i'), h('i'), h('i')), h('span', { text:LOOKS[b][0] }), h('small', { text:LOOKS[b][1] })))));
+    h('p', { class:'small muted', text:'Your share pages wear the look you pick. Preview shows the page, not just colors.' }),
+    h('div', { class:'theme-pick', role:'radiogroup', 'aria-label':'Look', id:'lookPick' },
+      h('div', { class:'theme-group', text:'Adult themes' }), ...CUSTOM_THEMES.slice(0,7).map(opt),
+      h('div', { class:'theme-group', text:'Kid themes' }), ...CUSTOM_THEMES.slice(7).map(opt)));
 }
 function markLook() {   // after a pick or a mode change: tick the chosen option and re-scope each preview to the current mode
-  const cur = BRANDS.includes(prefs().brand) ? prefs().brand : DEFAULT_BRAND;
+  const cur = CUSTOM_THEMES.includes(prefs().brand) ? prefs().brand : DEFAULT_BRAND;
   document.querySelectorAll('#lookPick .theme-opt').forEach(b => { b.setAttribute('aria-checked', String(b.dataset.look === cur)); b.dataset.theme = document.documentElement.dataset.theme; });
 }
 
@@ -334,15 +338,15 @@ export function renderHome() {
   const body = h('div', { class: 'stack home-body' });
   const themeBtn = h('button', { class: 'btn ghost sm home-theme-btn', id: 'homeThemeBtn', type: 'button', onclick: () => {
     const nextDark = !isDarkNow();
-    setPrefs({ theme: nextDark ? 'dark' : 'light', brand: nextDark ? 'wraith' : 'heritage' });
+    setPrefs({ theme: nextDark ? 'dark' : 'light', brand: nextDark ? 'wraith' : 'casual' });
     applyTheme();
     paintThemeBtn();
-    toast(nextDark ? 'Wraith dark mode on.' : 'Heritage light mode on.');
+    toast(nextDark ? 'Wraith dark mode on.' : 'Casual light mode on.');
   } });
   function paintThemeBtn() {
     const dark = isDarkNow();
     themeBtn.innerHTML = icon(dark ? 'sun' : 'moon') + '<span>' + (dark ? 'Light' : 'Wraith') + '</span>';
-    themeBtn.setAttribute('aria-label', dark ? 'Switch to Heritage light mode' : 'Switch to Wraith dark mode');
+    themeBtn.setAttribute('aria-label', dark ? 'Switch to Casual light mode' : 'Switch to Wraith dark mode');
   }
   paintThemeBtn();
   const bar = h('header', { class: 'appbar' },

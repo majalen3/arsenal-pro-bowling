@@ -49,8 +49,8 @@ test('a v83 backup (app: arsenal-pro, no brand in prefs) still reads, and new ba
 
 test('theme-boot and recovery: missing brand -> wraith; explicit pine still allowed', () => {
   assert.match(boot, /DEFAULT_BRAND = 'wraith'/);
-  assert.match(boot, /'wraith', 'pine', 'maple', 'night', 'heritage'/);
-  assert.match(rec, /brand:x=>\['wraith','pine','maple','night','heritage'\]\.includes\(x\)/);
+  assert.match(boot, /'fun', 'girly', 'wraith', 'professional', 'casual', 'retro', 'golden', 'unicorn', 'athletic', 'space', 'pine', 'maple', 'night', 'heritage'/);
+  assert.match(rec, /brand:x=>\['fun','girly','wraith','professional','casual','retro','golden','unicorn','athletic','space','pine','maple','night','heritage'\]\.includes\(x\)/);
 });
 
 const ui = read('js/ui.js');

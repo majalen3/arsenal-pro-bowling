@@ -7,9 +7,10 @@ import { applyTextSize, applyAlley } from './cc/wake.js';
 import * as PERF from './perf.js';
 import * as UX from './cc/ux.js';   // Now item 5: on-device counts only (localStorage ap_ux, never synced)
 export const DEFAULT_BRAND = 'wraith';
-export const BRANDS = ['wraith', 'pine', 'maple', 'night', 'heritage'];
+export const CUSTOM_THEMES = ['fun', 'girly', 'wraith', 'professional', 'casual', 'retro', 'golden', 'unicorn', 'athletic', 'space'];
+export const BRANDS = ['fun', 'girly', 'wraith', 'professional', 'casual', 'retro', 'golden', 'unicorn', 'athletic', 'space', 'pine', 'maple', 'night', 'heritage'];
 const FRESH = !rawGet('ap_prefs') && !rawGet('ap_state') && !profile();
-if (FRESH) setPrefs({ brand:'heritage', theme:'light' });   // v123: Heritage is the new-bowler face; existing installs keep their look
+if (FRESH) setPrefs({ brand:'casual', theme:'light' });   // v123: Heritage is the new-bowler face; existing installs keep their look
 export function applyTheme(t = prefs().theme || 'dark', b = prefs().brand) {
   const dark = t === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : t !== 'light';
   const el = document.documentElement;
@@ -141,11 +142,11 @@ const routePreloads = { __proto__:null,
   '/bag':['screens/bag','screens/status','cc/status','cc/bag','cc/rank','patdata','cc/night','cc/quicklog','cc/bagedit','cc/advisor'],
   '/lane':['screens/lane','lane','deck','ctl','labels','screens/pickers'],
   '/target':['screens/target','lane','cc/target'],
-  '/results':['screens/sessions','cc/nightdone','cc/card','cc/quicklog','cc/rank','data/csv','data/validate','labels','cc/nightsheet','cc/league'],
+  '/results':['screens/sessions','screens/cards','cc/nightdone','cc/card','cc/quicklog','cc/rank','data/csv','data/validate','labels','cc/nightsheet','cc/league'],
   '/learn':['screens/learn'],
   '/team':['screens/team','cc/drillcard','data/team','cc/community','cc/card','cc/quicklog','cc/rank','cc/export','cc/status','cc/bag','cc/armory','screens/account','data/account','account']
 };
-const lazyPreloads = Object.assign(Object.create(null), { '/tonight': ['cc/nightdone','screens/hand','screens/status','screens/gametotal','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/advisor','cc/fix'] });
+const lazyPreloads = Object.assign(Object.create(null), { '/tonight': ['cc/nightdone','screens/cards','cc/nightsheet','data/csv','data/validate','screens/hand','screens/status','screens/gametotal','cc/status','cc/bag','cc/gametotal','cc/bagedit','cc/drill','cc/card','cc/ownpat','cc/center','cc/league','cc/advisor','cc/fix'] });
 const BOOT_REST = ['hub', 'data/db', 'data/idb', 'data/seed', 'data/migrate', 'data/schema', 'data/scoring', 'data/project', 'data/foundation', 'data/events', 'data/privacy'];
 const initialPath = location.hash.replace(/^#/, '').split('?')[0] || '/bag';
 function hintRoute() {
