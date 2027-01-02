@@ -431,12 +431,12 @@ export function renderHome() {
 }
 
 const SESSION_TRACKS = [
-  ['Duration', 'Start-to-finish lane time from your scored frames.'],
-  ['Deliveries', 'Total shots thrown, counted automatically as you score.'],
-  ['Active calories', 'Apple Watch kcal when connected, or a labelled estimate.'],
-  ['Heart rate', 'Watch average & peak BPM during your session window.'],
-  ['Steps', 'Auto Apple Health steps (manual fallback if disconnected).'],
-  ['Workout sync', 'Saves finished nights as a Bowling workout; skips duplicates.'],
+  ['Deliveries', 'Counted frame by frame when you score that way; estimated from games on score-only nights and marked est.'],
+  ['Games & average', 'Your bowling result sits next to the workload, every night.'],
+  ['Duration', 'Estimated from your scoring, or the minutes you enter.'],
+  ['Active calories', 'A labelled estimate range, or the kcal you enter from a watch.'],
+  ['Heart rate & steps', 'Only when you enter them, or Apple Health is connected in the iOS app. Never invented.'],
+  ['Warm-up & check-in', 'One tap each. They feed your next warm-up and your trends.'],
 ];
 
 export function renderActivity() {
@@ -457,8 +457,6 @@ export function renderActivity() {
     function paintStep() {
       content.innerHTML = '';
       const st = steps[idx], last = idx === steps.length - 1;
-      // Filter before append: a raw DOM append() stringifies a null child into the visible text "null"
-      // (the stray "null" line under the step cue). h() filters null children; content.append does not.
       content.append(...[
         h('div', { class: 'row between' },
           h('span', { class: 'pill', text: 'Step ' + (idx + 1) + ' of ' + steps.length }),
@@ -479,6 +477,10 @@ export function renderActivity() {
     paintStep();
   }
 
+  const metric = (v, k) => h('div', { class: 'act-metric' },
+    h('span', { class: 'act-metric-v', text: String(v) }), h('span', { class: 'act-metric-k', text: k }));
+  const srcPill = t => h('span', { class: 'pill', text: t });
+
   function draw() {
     body.innerHTML = '';
     const P = hub.db ? hub.db.projection() : null;
@@ -487,7 +489,171 @@ export function renderActivity() {
     const fitOn = WK.isFitnessOn(p);
     const hkAvail = WK.isHealthBridgeAvailable(p);
 
-    // 1. Apple Health card right up front
+    const tracksCard = () => h('div', { class: 'card', id: 'actTracksCard' },
+      h('h2', { class: 'card-title', text: 'What a session tracks' }),
+      h('p', { class: 'small muted', text: 'Every number carries its source: from your scored games, you entered, estimate, Apple Health, or example. Health numbers never go in a share.' }),
+      h('ul', { class: 'act-tracks' }, ...SESSION_TRACKS.map(([k, desc]) =>
+        h('li', { class: 'act-track-row' },
+          h('b', { class: 'act-track-k', text: k }),
+          h('span', { class: 'small muted', text: desc })))));
+    if (!WK.FITNESS_ENABLED || !fitOn) {
+      body.append(h('div', { class: 'card', id: 'actFitOffCard' },
+        h('h2', { class: 'card-title', text: 'Lane-ready fitness is off' }),
+        h('p', { class: 'small muted', text: 'Scoring and stats are unaffected. Turn Lane-ready fitness on for the warm-up, your bowling workload, check-ins, and watch numbers you enter.' }),
+        WK.FITNESS_ENABLED ? h('button', { class: 'btn primary block', id: 'actEnableFitBtn', type: 'button', onclick: () => { setPrefs({ fitness: true }); toast('Lane-ready fitness on.'); draw(); } }, 'Turn on Lane-ready fitness') : null),
+        tracksCard());
+      return;
+    }
+    if (!C || !P) {
+      body.append(h('div', { class: 'card', id: 'actLoading' }, h('p', { class: 'small muted', text: 'Loading your bowling activity…' })));
+      return;
+    }
+
+    const f = C.bowlerFitnessSummary(P);
+    const rows = C.healthSessions(P, 8);
+    const latest = rows[0] || null;
+    const live = openRealSession(P);
+    const trend = C.healthTrend(P);
+    const today = new Date(); const todayKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    const targetSid = (live && live.id) || (latest && latest.id) || ('check-' + todayKey);
+    const curCheck = C.checkInFor(P, targetSid);
+    const saveCheck = async patch => {
+      const next = {
+        readiness: patch.readiness !== undefined ? patch.readiness : (curCheck && curCheck.readiness ? curCheck.readiness.id : null),
+        effort: patch.effort !== undefined ? patch.effort : (curCheck && curCheck.effort ? curCheck.effort.id : null),
+      };
+      await hub.add('fitness.checkInLogged', targetSid, next);
+      toast('Check-in saved for this night.');
+      draw();
+    };
+
+    // 1. Warm-up at the top (TJ, Dec 26) + one-tap check-in that feeds the next warm-up and trends.
+    body.append(h('div', { class: 'card fit-card', id: 'actWarmupCard' },
+      h('div', { class: 'card-h' },
+        h('h2', { class: 'card-title', text: 'Before you bowl' }),
+        srcPill(live ? 'Session live' : 'Warm-up')),
+      h('p', { class: 'small muted', text: 'Two minutes to get loose before practice balls: legs, hips, torso, shoulder, wrist, then shadow deliveries. A short version of the USBC 5–10 minute routine.' }),
+      h('button', { class: 'btn primary block', id: 'actWarmupBtn', type: 'button', onclick: () => openWarmupSheet(P, C) }, 'Start 2-min Lane-Ready Warm-Up'),
+      h('p', { class: 'small muted', id: 'actStreakLine', text: f.streak.statusText }),
+      h('div', { class: 'fit-sub', id: 'actCheckIn' },
+        h('span', { class: 'small', text: live ? 'How do you feel right now?' : latest ? 'Check in for your latest night — how did you feel?' : 'How do you feel today?' }),
+        h('div', { class: 'fit-chips', id: 'actReadinessChips', role: 'group', 'aria-label': 'Readiness' }, ...C.READINESS.map(r =>
+          h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-readiness': r.id, 'aria-pressed': String(!!(curCheck && curCheck.readiness && curCheck.readiness.id === r.id)), onclick: () => saveCheck({ readiness: r.id }) }, r.label))),
+        latest || live ? h('span', { class: 'small', text: 'How hard did that night feel?' }) : null,
+        latest || live ? h('div', { class: 'fit-chips', id: 'actEffortChips', role: 'group', 'aria-label': 'Effort' }, ...C.EFFORT.map(r =>
+          h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-effort': r.id, 'aria-pressed': String(!!(curCheck && curCheck.effort && curCheck.effort.id === r.id)), onclick: () => saveCheck({ effort: r.id }) }, r.label))) : null,
+        h('p', { class: 'small muted', text: 'Your own log only — not medical advice, and never in a share. Pain that persists or worsens: see a clinician.' }))));
+
+    // 2. Latest bowling workout: result + workload together. Example preview only when there is no real night.
+    if (!latest) {
+      const ex = C.EXAMPLE_HEALTH;
+      body.append(h('div', { class: 'card', id: 'actLatestCard' },
+        h('div', { class: 'card-h' },
+          h('h2', { class: 'card-title', text: 'Your bowling workout' }),
+          srcPill('Example')),
+        h('p', { class: 'small muted', id: 'actEmptySummary', text: 'No real night yet. This is an example of what one league night looks like here — sample games never count toward your totals.' }),
+        h('div', { class: 'act-metrics', id: 'actExampleMetrics' },
+          metric(ex.deliveries, 'Deliveries'), metric(ex.avg, 'Average · ' + ex.games + ' games'), metric('~' + ex.minutes + ' min', 'Duration est.')),
+        h('p', { class: 'small', id: 'actExampleLine', text: `Example: ${ex.kcalText} · ${ex.manual.steps.toLocaleString()} steps and ${ex.manual.hrAvg} bpm avg in this example · felt ${ex.readiness.toLowerCase()}, effort ${ex.effort.toLowerCase()} · warm-up done.` }),
+        h('a', { class: 'btn primary block', id: 'actScoreCta', href: '#/bowl' }, 'Score a game to start yours')));
+    } else {
+      const m = latest.manual;
+      const lines = [];
+      lines.push(m && m.kcal ? `${m.kcal} active kcal (you entered)` : latest.kcal ? latest.kcal.text : null);
+      if (m && m.steps) lines.push(`${m.steps.toLocaleString()} steps (you entered)`);
+      if (m && (m.hrAvg || m.hrPeak)) lines.push(`Heart rate ${[m.hrAvg ? m.hrAvg + ' bpm avg' : null, m.hrPeak ? m.hrPeak + ' bpm peak' : null].filter(Boolean).join(' · ')} (you entered)`);
+      if (latest.warmupDone) lines.push('Warm-up done');
+      if (latest.checkIn && latest.checkIn.readiness) lines.push('Felt ' + latest.checkIn.readiness.label.toLowerCase());
+      if (latest.checkIn && latest.checkIn.effort) lines.push('Effort ' + latest.checkIn.effort.label.toLowerCase() + (latest.effortLoad ? ` · bowling load ${latest.effortLoad}` : ''));
+      const numField = (id, label, val, ph) => h('label', { class: 'fld act-num' },
+        h('span', { text: label }),
+        h('input', { id, type: 'number', inputmode: 'numeric', min: '0', placeholder: ph, value: val != null ? String(val) : '', 'aria-label': label }));
+      const inSteps = numField('actInSteps', 'Steps', m && m.steps, 'e.g. 2840');
+      const inKcal = numField('actInKcal', 'Active kcal', m && m.kcal, 'e.g. 246');
+      const inHrAvg = numField('actInHrAvg', 'Heart rate avg (bpm)', m && m.hrAvg, 'e.g. 104');
+      const inHrPeak = numField('actInHrPeak', 'Heart rate peak (bpm)', m && m.hrPeak, 'e.g. 128');
+      const inMins = numField('actInMins', 'Duration (min)', m && m.minutes, 'e.g. 74');
+      const err = h('p', { class: 'small fld-err', id: 'actManualErr', 'aria-live': 'polite' });
+      const curSpot = latest.soreSpot ? latest.soreSpot.spot : null;
+      body.append(h('div', { class: 'card', id: 'actLatestCard' },
+        h('div', { class: 'card-h' },
+          h('h2', { class: 'card-title', text: 'Latest bowling workout' }),
+          srcPill(m ? 'You entered + log' : 'From your log')),
+        h('p', { class: 'small muted', text: (latest.date || 'Recent night') + ' · ' + PL(latest.games, 'game') + (latest.series ? ' · series ' + latest.series : '') }),
+        h('div', { class: 'act-metrics', id: 'actMetrics' },
+          metric(latest.deliveries != null ? latest.deliveries + (latest.deliveriesEstimated ? ' est.' : '') : '—', 'Deliveries'),
+          metric(latest.avg != null ? latest.avg : '—', 'Average'),
+          metric(latest.minutes ? (latest.minutesSource === 'entered' ? latest.minutes : '~' + latest.minutes) + ' min' : '—', latest.minutesSource === 'entered' ? 'Duration · entered' : 'Duration est.')),
+        h('p', { class: 'small', id: 'actLatestLine', text: lines.filter(Boolean).join(' · ') }),
+        (() => {
+          const hkLine = h('p', { class: 'small', id: 'actHkLine', hidden: true });
+          if (hkAvail && WK.healthPrefsOf(p).enabled) {
+            const tw = WK.sessionTimeWindow(P, latest.id, latest.minutes || 60);
+            if (tw) WK.readHealthWindow(tw.startIso, tw.endIso, p).then(hk => {
+              if (!hkLine.isConnected) return;
+              const fmt = WK.formatHealthLines(hk, null);
+              hkLine.hidden = false;
+              hkLine.textContent = fmt.empty ? 'No Apple Health data for this session window.'
+                : [fmt.caloriesSource === 'apple_health' ? fmt.caloriesText : null, fmt.stepsText, fmt.heartRateText].filter(Boolean).join(' · ');
+            }).catch(() => { if (hkLine.isConnected) { hkLine.hidden = false; hkLine.textContent = 'No Apple Health data for this session window.'; } });
+          }
+          return hkLine;
+        })(),
+        h('a', { class: 'btn ghost block', id: 'actLatestLink', href: '#/session/' + encodeURIComponent(latest.id) }, 'Open this night ›'),
+        h('div', { class: 'fit-sub', id: 'actManualBox' },
+          h('span', { class: 'small', text: 'Add your watch numbers for this night' }),
+          h('p', { class: 'small muted', text: 'A website cannot read Apple Health or Health Connect, so on the web these are typed in from your watch. Saved in your PinWraith log; never in a share. Leave blank what you do not have.' }),
+          h('div', { class: 'act-num-grid' }, inSteps, inKcal, inHrAvg, inHrPeak, inMins),
+          err,
+          h('button', { class: 'btn primary block', id: 'actManualSave', type: 'button', onclick: async () => {
+            const v = C.validateManualHealth({ steps: inSteps.querySelector('input').value, kcal: inKcal.querySelector('input').value, hrAvg: inHrAvg.querySelector('input').value, hrPeak: inHrPeak.querySelector('input').value, minutes: inMins.querySelector('input').value });
+            if (!v.ok) { err.textContent = v.errors.join(' '); return; }
+            await hub.add('fitness.manualLogged', latest.id, { manual: v.value, source: 'entered' });
+            toast('Watch numbers saved for this night.');
+            draw();
+          } }, 'Save watch numbers')),
+        h('div', { class: 'fit-sub', id: 'actSoreBox' },
+          h('span', { class: 'small', text: 'Anything sore after that night? (tailors your next warm-up)' }),
+          h('div', { class: 'fit-chips' }, ...C.SORE_SPOTS.map(sp =>
+            h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-sore': sp.id, 'aria-pressed': String(curSpot === sp.id), onclick: async () => {
+              await hub.add('fitness.soreSpotLogged', latest.id, { spot: sp.id, label: sp.label });
+              toast(sp.id === 'none' ? 'Logged: felt great.' : 'Logged: ' + sp.label + '. Next warm-up will include a gentle cue.');
+              draw();
+            } }, sp.label))),
+          h('p', { class: 'small muted', text: C.SORE_SPOT_NOTE }))));
+    }
+
+    // 3. Workload trend + honest comparisons (minimum nights, n shown, descriptive only).
+    if (rows.length) {
+      const maxDel = Math.max(...rows.map(r => r.deliveries || 0), 1);
+      const cmpLine = (c, aLabel, bLabel) => c.ready
+        ? `${aLabel} averaged ${c.aAvg} (${PL(c.aN, 'night')}); ${bLabel} averaged ${c.bAvg} (${PL(c.bN, 'night')}). Your log, not proof of cause.`
+        : null;
+      const warmLine = cmpLine(trend.warmupVsNot, 'Nights with a warm-up logged', 'nights with none logged');
+      const freshLine = cmpLine(trend.freshVsLow, 'Nights you felt fresh or steady', 'nights you felt tired or sore');
+      body.append(h('div', { class: 'card', id: 'actTrendCard' },
+        h('div', { class: 'card-h' },
+          h('h2', { class: 'card-title', text: 'Your workload' }),
+          srcPill('From your log')),
+        h('p', { class: 'small', id: 'actWeekLine', text: trend.week.nights
+          ? `Last 7 days: ${PL(trend.week.nights, 'night')} · ${trend.week.deliveries} deliveries · ~${trend.week.minutes} min${trend.week.effortLoad ? ' · bowling load ' + trend.week.effortLoad : ''}.`
+          : 'No nights in the last 7 days. Your recent nights are below.' }),
+        h('ul', { class: 'act-nights', id: 'actNights' }, ...rows.map(r => {
+          const filled = Math.max(1, Math.round(((r.deliveries || 0) / maxDel) * 10));
+          return h('li', { class: 'act-night' },
+            h('a', { class: 'act-night-link', href: '#/session/' + encodeURIComponent(r.id), 'aria-label': `${r.date || 'Night'}: ${r.deliveries || 0} deliveries, average ${r.avg == null ? 'not scored' : r.avg}` },
+              h('span', { class: 'act-night-date', text: r.date || 'Night' }),
+              h('span', { class: 'act-segs', 'aria-hidden': 'true' }, ...Array.from({ length: 10 }, (_, i) =>
+                h('span', { class: 'act-seg' + (i < filled ? ' on' : '') }))),
+              h('span', { class: 'act-night-meta', text: `${r.deliveries == null ? '—' : r.deliveries} del.${r.deliveriesEstimated ? ' est.' : ''} · ${r.avg == null ? '—' : r.avg + ' avg'}${r.warmupDone ? ' · warm-up' : ''}${r.manual && r.manual.hrAvg ? ' · ' + r.manual.hrAvg + ' bpm' : ''}` })));
+        })),
+        warmLine ? h('p', { class: 'small', id: 'actWarmTrend', text: warmLine }) : null,
+        freshLine ? h('p', { class: 'small', id: 'actFreshTrend', text: freshLine }) : null,
+        !warmLine && !freshLine ? h('p', { class: 'small muted', id: 'actTrendNeed', text: `Comparisons like warm-up nights vs. the rest appear after at least 4 nights each way (${trend.nights} scored ${trend.nights === 1 ? 'night' : 'nights'} so far, ${trend.checkIns} with a check-in). No pattern is shown before the log can support one.` }) : null,
+        h('p', { class: 'small muted', id: 'actSeasonLine', text: `Season so far: ${PL(f.sessionsCount, 'real session')} · ${f.totalDeliveries.toLocaleString()} deliveries${rows.some(r => r.deliveriesEstimated) ? ' (some estimated)' : ''} · ~${f.totalMinutes.toLocaleString()} min est. · ${(C.kcalRange(f.totalEstKcal) || {}).text || 'kcal estimate unavailable'}. Sample games never count.` })));
+    }
+
+    // 4. Apple Health / Health Connect: honest integration state, below the useful work.
     if (hkAvail) {
       const hp = WK.healthPrefsOf(p);
       const saveHk = async (next, ask = false) => {
@@ -515,69 +681,14 @@ export function renderActivity() {
     } else {
       body.append(h('div', { class: 'card', id: 'actHealthCard' },
         h('div', { class: 'card-h' },
-          h('h2', { class: 'card-title', text: 'Apple Health' }),
-          h('span', { class: 'pill', id: 'actHkStatus', text: 'Estimate' })),
-        h('p', { class: 'small', text: 'On the web, PinWraith automatically tracks estimated session time, deliveries, and active calories from your scored games.' }),
-        h('p', { class: 'small muted', text: 'Automatic Apple Health & Apple Watch sync (heart rate, steps, active calories, and Bowling workout writeback) unlocks in the PinWraith iOS app.' })));
+          h('h2', { class: 'card-title', text: 'Apple Health & Health Connect' }),
+          h('span', { class: 'pill', id: 'actHkStatus', text: 'Manual on web' })),
+        h('p', { class: 'small', text: 'No website can read Apple Health or Android Health Connect — that access is native-app only. On the web, type your watch numbers in above; everything else on this screen works from your scored games.' }),
+        h('p', { class: 'small muted', text: 'Automatic sync (heart rate, steps, active calories, Bowling workout writeback) is built for the PinWraith iOS app and turns on only with your permission there. Android Health Connect needs the same kind of native app.' })));
     }
 
-    // 2. What a bowling session tracks
-    body.append(h('div', { class: 'card', id: 'actTracksCard' },
-      h('h2', { class: 'card-title', text: 'What a session tracks' }),
-      h('p', { class: 'small muted', text: 'Everything below runs automatically as you score — no timers or manual logging required.' }),
-      h('ul', { class: 'act-tracks' }, ...SESSION_TRACKS.map(([k, desc]) =>
-        h('li', { class: 'act-track-row' },
-          h('b', { class: 'act-track-k', text: k }),
-          h('span', { class: 'small muted', text: desc }))))));
-
-    // 3 & 4. Season activity + Warm-up & Sore-spot (gated by FITNESS_ENABLED / user pref)
-    if (!WK.FITNESS_ENABLED) return;
-    if (!fitOn) {
-      body.append(h('div', { class: 'card', id: 'actFitOffCard' },
-        h('h2', { class: 'card-title', text: 'Lane-ready fitness is off' }),
-        h('p', { class: 'small muted', text: 'Scoring and stats are unaffected. Turn Lane-ready fitness on to see session activity totals, the 2-minute warm-up, and sore-spot cues.' }),
-        h('button', { class: 'btn primary block', id: 'actEnableFitBtn', type: 'button', onclick: () => { setPrefs({ fitness: true }); toast('Lane-ready fitness on.'); draw(); } }, 'Turn on Lane-ready fitness')));
-      return;
-    }
-
-    if (C && P) {
-      const f = C.bowlerFitnessSummary(P);
-      const realS = C.sessionsOf(P);
-      const latest = realS.length ? realS.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))[0] : null;
-      const latestAct = latest ? C.sessionActivitySummary(P, latest.id) : null;
-
-      body.append(h('div', { class: 'card', id: 'actSummaryCard' },
-        h('div', { class: 'card-h' },
-          h('h2', { class: 'card-title', text: 'Your session activity' }),
-          h('span', { class: 'pill', text: 'Estimate' })),
-        f.sessionsCount ? h('div', { class: 'stack' },
-          h('div', { class: 'act-metrics', id: 'actMetrics' },
-            h('div', { class: 'act-metric' }, h('span', { class: 'act-metric-v', text: String(f.sessionsCount) }), h('span', { class: 'act-metric-k', text: f.sessionsCount === 1 ? 'Real session' : 'Real sessions' })),
-            h('div', { class: 'act-metric' }, h('span', { class: 'act-metric-v', text: f.totalDeliveries.toLocaleString() }), h('span', { class: 'act-metric-k', text: 'Deliveries' })),
-            h('div', { class: 'act-metric' }, h('span', { class: 'act-metric-v', text: '~' + f.totalEstKcal.toLocaleString() }), h('span', { class: 'act-metric-k', text: 'Est. kcal' }))),
-          h('p', { class: 'small muted', id: 'actStreakLine', text: '~' + f.totalMinutes + ' min total est. · ' + f.streak.statusText }),
-          latest && latestAct ? h('a', { class: 'btn ghost block', id: 'actLatestLink', href: '#/session/' + encodeURIComponent(latest.id) },
-            'Latest: ' + (latest.date || 'Recent night') + ' · ~' + latestAct.minutes + ' min · ' + latestAct.deliveries + ' shots · ~' + latestAct.estKcal + ' kcal ›') : null)
-          : h('p', { class: 'small muted', id: 'actEmptySummary', text: 'Bowl a real session to see your duration, deliveries, and estimated calories here. Sample games never count.' })));
-
-      const lastSore = C.lastSoreSpot(P);
-      const curSpot = lastSore ? lastSore.spot : null;
-      const targetSid = (openRealSession(P) && openRealSession(P).id) || (latest && latest.id) || ('check-' + Date.now().toString(36));
-
-      body.append(h('div', { class: 'card fit-card', id: 'actReadinessCard' },
-        h('h2', { class: 'card-title', text: 'Warm-up & readiness' }),
-        h('p', { class: 'small muted', text: 'A 2-minute lane-ready mobility sequence before frame 1, plus a quick sore-spot check that gently tailors your next warm-up.' }),
-        h('button', { class: 'btn primary block', id: 'actWarmupBtn', type: 'button', onclick: () => openWarmupSheet(P, C) }, 'Start 2-min Lane-Ready Warm-Up'),
-        h('div', { class: 'fit-sub', id: 'actSoreBox' },
-          h('span', { class: 'small', text: 'Sore-spot log (tailors your next warm-up):' }),
-          h('div', { class: 'fit-chips' }, ...C.SORE_SPOTS.map(sp =>
-            h('button', { class: 'btn ghost sm fit-chip', type: 'button', 'data-sore': sp.id, 'aria-pressed': String(curSpot === sp.id), onclick: async () => {
-              await hub.add('fitness.soreSpotLogged', targetSid, { spot: sp.id, label: sp.label });
-              toast(sp.id === 'none' ? 'Logged: felt great.' : 'Logged: ' + sp.label + '. Next warm-up will include a gentle cue.');
-              draw();
-            } }, sp.label))),
-          h('p', { class: 'small muted', text: C.SORE_SPOT_NOTE }))));
-    }
+    // 5. Source legend: what each number is, in plain language.
+    body.append(tracksCard());
   }
 
   draw();

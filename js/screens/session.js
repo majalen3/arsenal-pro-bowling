@@ -100,15 +100,21 @@ export async function render({ params, query }) {
     // Apple Health values only when bridge + existing opt-in provide them. Never invent numbers.
     (() => {
       const act = C.sessionActivitySummary(P, id);
+      const man = s.example ? null : C.manualHealthFor(P, id);
+      const chk = s.example ? null : C.checkInFor(P, id, s.date);
       const rows = [];
       if (act) {
-        rows.push(['Duration', `~${act.minutes} min est.`]);
+        rows.push(['Duration', man && man.minutes ? `${man.minutes} min (you entered)` : `~${act.minutes} min est.`]);
         rows.push(['Deliveries', `${act.deliveries}${act.deliveriesEstimated ? ' (est.)' : ''}`]);
-        rows.push(['Calories', `~${act.estKcal} kcal (estimate)`]);
-        if (act.manualSteps) rows.push(['Steps', `${act.manualSteps.toLocaleString()} (logged by you)`]);
+        rows.push(['Calories', man && man.kcal ? `${man.kcal} kcal (you entered)` : (C.kcalRange(act.estKcal) || {}).text || `~${act.estKcal} kcal (estimate)`]);
+        const steps = (man && man.steps) || act.manualSteps;
+        if (steps) rows.push(['Steps', `${steps.toLocaleString()} (you entered)`]);
+        if (man && (man.hrAvg || man.hrPeak)) rows.push(['Heart rate', `${[man.hrAvg ? man.hrAvg + ' bpm avg' : null, man.hrPeak ? man.hrPeak + ' bpm peak' : null].filter(Boolean).join(' \u00b7 ')} (you entered)`]);
+        if (chk && (chk.readiness || chk.effort)) rows.push(['Check-in', [chk.readiness ? 'felt ' + chk.readiness.label.toLowerCase() : null, chk.effort ? 'effort ' + chk.effort.label.toLowerCase() : null].filter(Boolean).join(' \u00b7 ')]);
+        if (act.warmupDone) rows.push(['Warm-up', 'Done']);
       }
       const dl = h('dl', { class: 'kv', id: 'sessHealthRows' }, ...rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
-      const note = h('p', { class: 'small muted', id: 'sessHealthNote', text: s.example ? 'Example session. Apple Health data is not shown for example data.' : 'Apple Health steps, calories, and heart rate appear here when connected in the iOS app.' });
+      const note = h('p', { class: 'small muted', id: 'sessHealthNote', text: s.example ? 'Example session. Apple Health data is not shown for example data.' : 'Watch numbers you enter on Activity & Health show here. Apple Health syncs in the iOS app when connected.' });
       body.append(h('div', { class: 'card', id: 'sessHealthSummary' },
         h('div', { class: 'row between' }, h('h2', { class: 'card-title', text: 'Health' }), h('span', { class: 'pill', text: s.example ? 'Example' : 'Session' })),
         act ? dl : h('p', { class: 'small muted', id: 'sessHealthEmpty', text: 'No health data for this session yet.' }),

@@ -828,7 +828,8 @@ export function sessionActivitySummary(P, sid) {
   }
   if (!Number.isFinite(minutes) || minutes < Math.max(5, gamesCount * 8)) minutes = Math.max(10, gamesCount * 18 || Math.round(deliveries * 1.1));
   minutes = Math.min(360, Math.max(1, minutes));
-  const estKcal = Math.max(15, Math.round(minutes * 3.8 + deliveries * 1.2));
+  // Active-time estimate from deliveries thrown, never elapsed minutes x MET (league nights are mostly sitting).
+  const estKcal = Math.max(15, Math.round(deliveries * 4.2 + gamesCount * 10));
   const stepsEv = evs.filter(e => e.type === 'fitness.stepsLogged' && Number.isFinite(+e.steps) && +e.steps > 0);
   const manualSteps = stepsEv.length ? Math.round(+stepsEv[stepsEv.length - 1].steps) : null;
   const soreEv = evs.filter(e => e.type === 'fitness.soreSpotLogged');
@@ -842,7 +843,7 @@ export function sessionActivitySummary(P, sid) {
     deliveriesEstimated: shots.length === 0 && deliveries > 0,
     estKcal,
     manualSteps,
-    warmupDone: evs.some(e => e.type === 'fitness.warmupCompleted'),
+    warmupDone: evs.some(e => e.type === 'fitness.warmupCompleted') || (!!s && !!s.date && realFitnessEvents(P).some(e => e.type === 'fitness.warmupCompleted' && e.ts && dayOf(e.ts) === s.date)),
     resetsDone: evs.filter(e => e.type === 'fitness.resetCompleted').length,
     soreSpot,
   };
@@ -871,3 +872,131 @@ export function bowlerFitnessSummary(P) {
     lastSore: lastSoreSpot(P),
   };
 }
+
+// ---- v152 Health screen: bowling-integrated workload, check-in, manual watch entry, honest trends.
+// Evidence guardrails (docs/HEALTH_SCREEN.md): deliveries/games are exact from the log; calories are a labelled
+// range, never elapsed-time x MET presented as measured; steps/HR appear only when the bowler entered them or a
+// native bridge read them; no readiness/recovery/fatigue score is computed; no diagnosis, no injury-prevention claim.
+export const READINESS = [
+  { id: 'fresh', label: 'Fresh', score: 5 },
+  { id: 'steady', label: 'Steady', score: 4 },
+  { id: 'ok', label: 'OK', score: 3 },
+  { id: 'tired', label: 'Tired', score: 2 },
+  { id: 'sore', label: 'Sore', score: 1 },
+];
+export const EFFORT = [
+  { id: 'easy', label: 'Easy', rpe: 3 },
+  { id: 'moderate', label: 'Moderate', rpe: 5 },
+  { id: 'hard', label: 'Hard', rpe: 7 },
+  { id: 'veryhard', label: 'Very hard', rpe: 9 },
+];
+export const HEALTH_SOURCE_LABEL = {
+  measured: 'From your scored games',
+  entered: 'You entered',
+  estimate: 'Estimate',
+  apple: 'Apple Health',
+  example: 'Example',
+};
+const round10 = v => Math.max(10, Math.round(v / 10) * 10);
+export function kcalRange(estKcal) {
+  if (!Number.isFinite(+estKcal) || +estKcal <= 0) return null;
+  const lo = round10(+estKcal * 0.75), hi = Math.max(lo + 10, round10(+estKcal * 1.25));
+  return { lo, hi, text: `~${lo}–${hi} kcal (estimate)` };
+}
+// Manual watch entry (the PWA-today path: a website cannot read Apple Health / Health Connect).
+// Blank fields stay blank. Anything typed must be plausible; a typo never becomes a health record.
+export function validateManualHealth(input = {}) {
+  const fields = {
+    steps: { label: 'Steps', min: 0, max: 60000 },
+    kcal: { label: 'Active calories', min: 0, max: 3000 },
+    hrAvg: { label: 'Average heart rate', min: 40, max: 220 },
+    hrPeak: { label: 'Peak heart rate', min: 40, max: 230 },
+    minutes: { label: 'Duration (minutes)', min: 5, max: 600 },
+  };
+  const value = {}, errors = [];
+  for (const [k, f] of Object.entries(fields)) {
+    const raw = input[k];
+    if (raw == null || String(raw).trim() === '') continue;
+    const n = Number(String(raw).replace(/,/g, ''));
+    if (!Number.isFinite(n) || n < f.min || n > f.max) { errors.push(`${f.label} must be between ${f.min} and ${f.max}.`); continue; }
+    value[k] = Math.round(n);
+  }
+  if (value.hrAvg != null && value.hrPeak != null && value.hrPeak < value.hrAvg) errors.push('Peak heart rate cannot be below average heart rate.');
+  if (!errors.length && !Object.keys(value).length) errors.push('Enter at least one number from your watch, or leave this blank.');
+  return { ok: !errors.length, errors, value };
+}
+export function manualHealthFor(P, sid) {
+  const evs = realFitnessEvents(P).filter(e => e.sessionId === sid);
+  let out = null;
+  for (const e of evs) {
+    if (e.type === 'fitness.manualLogged') out = Object.assign({}, e.manual || {}); // latest entry replaces: clearing a field clears it
+    else if (e.type === 'fitness.stepsLogged' && Number.isFinite(+e.steps) && +e.steps > 0) out = Object.assign({}, out, { steps: Math.round(+e.steps) });
+  }
+  if (!out) return null;
+  const clean = {};
+  for (const k of ['steps', 'kcal', 'hrAvg', 'hrPeak', 'minutes']) if (Number.isFinite(+out[k]) && +out[k] > 0) clean[k] = Math.round(+out[k]);
+  return Object.keys(clean).length ? Object.assign(clean, { source: 'entered' }) : null;
+}
+export function checkInFor(P, sid, date = null) {
+  let evs = realFitnessEvents(P).filter(e => e.sessionId === sid && e.type === 'fitness.checkInLogged');
+  if (!evs.length && date) evs = realFitnessEvents(P).filter(e => e.sessionId === 'check-' + date && e.type === 'fitness.checkInLogged');
+  if (!evs.length) return null;
+  const e = evs[evs.length - 1];
+  const readiness = READINESS.find(x => x.id === e.readiness) || null;
+  const effort = EFFORT.find(x => x.id === e.effort) || null;
+  if (!readiness && !effort) return null;
+  return { readiness, effort, ts: e.ts || null };
+}
+// One row per real session: bowling result + workload + entered watch numbers, side by side. Example sessions excluded.
+export function healthSessions(P, limit = 8) {
+  return sessionsOf(P).slice(0, limit).map(s => {
+    const act = sessionActivitySummary(P, s.id);
+    const manual = manualHealthFor(P, s.id);
+    const checkIn = checkInFor(P, s.id, s.date);
+    const minutes = (manual && manual.minutes) || (act && act.minutes) || null;
+    return {
+      id: s.id, date: s.date || null, ts: s.ts || 0,
+      games: s.stats ? s.stats.games : 0, avg: s.stats ? s.stats.avg : null, series: s.stats ? s.stats.series : null,
+      deliveries: act ? act.deliveries : null, deliveriesEstimated: !!(act && act.deliveriesEstimated),
+      minutes, minutesSource: manual && manual.minutes ? 'entered' : 'estimate',
+      estKcal: act ? act.estKcal : null, kcal: kcalRange(act && act.estKcal),
+      manual, checkIn, warmupDone: !!(act && act.warmupDone),
+      soreSpot: act ? act.soreSpot : null,
+      // Bowling effort load: effort x games (elapsed minutes would distort it; league nights are mostly sitting). Comparable only across bowling nights.
+      effortLoad: checkIn && checkIn.effort && s.stats && s.stats.games ? checkIn.effort.rpe * s.stats.games : null,
+    };
+  }).filter(r => r.deliveries != null || r.games > 0);
+}
+const mean = xs => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+// Trends only with enough nights to mean anything, always with n, always descriptive ("nights you… averaged…"),
+// never causal. Below the minimum the UI says how many more nights it needs instead of showing a fake pattern.
+export function healthTrend(P) {
+  const rows = healthSessions(P, 60).filter(r => r.avg != null);
+  const warm = rows.filter(r => r.warmupDone), noWarm = rows.filter(r => !r.warmupDone);
+  const fresh = rows.filter(r => r.checkIn && r.checkIn.readiness && r.checkIn.readiness.score >= 4);
+  const low = rows.filter(r => r.checkIn && r.checkIn.readiness && r.checkIn.readiness.score <= 2);
+  const cmp = (a, b, min) => (a.length >= min && b.length >= min)
+    ? { aAvg: Math.round(mean(a.map(r => r.avg))), bAvg: Math.round(mean(b.map(r => r.avg))), aN: a.length, bN: b.length, ready: true }
+    : { aN: a.length, bN: b.length, min, ready: false };
+  const dayMs = r => { const d = r.date && Date.parse(r.date + 'T12:00:00'); return Number.isFinite(d) ? d : r.ts; };
+  const last7 = healthSessions(P, 60).filter(r => { const t = dayMs(r); return t && Date.now() - t <= 7 * 864e5 && t <= Date.now() + 864e5; });
+  return {
+    nights: rows.length,
+    warmupVsNot: cmp(warm, noWarm, 4),
+    freshVsLow: cmp(fresh, low, 4),
+    checkIns: rows.filter(r => r.checkIn).length,
+    week: {
+      nights: last7.length,
+      deliveries: last7.reduce((a, r) => a + (r.deliveries || 0), 0),
+      minutes: last7.reduce((a, r) => a + (r.minutes || 0), 0),
+      effortLoad: last7.reduce((a, r) => a + (r.effortLoad || 0), 0) || null,
+    },
+  };
+}
+// Labelled preview for the empty state. Never merged into real totals; every surface that shows it says Example.
+export const EXAMPLE_HEALTH = Object.freeze({
+  example: true, date: 'Example night', games: 3, avg: 186, series: 558,
+  deliveries: 51, minutes: 74, kcalText: '~180–310 kcal (estimate)',
+  manual: { steps: 2840, kcal: 246, hrAvg: 104, hrPeak: 128 },
+  readiness: 'Steady', effort: 'Moderate', warmupDone: true,
+});

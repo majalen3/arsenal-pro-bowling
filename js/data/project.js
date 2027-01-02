@@ -44,7 +44,7 @@ export function project(events) {
       case 'releaseMeasurement.created': P.measurements.push(Object.assign({ id: e.id, ts: e.ts, prov: e.prov || null, importId: e.importId || null }, d)); break;
       case 'releaseMeasurement.accepted': accepted.set(d.measurementId, { ts: e.ts, fields: d.fields || null }); break;
       case 'import.created': P.imports[id] = Object.assign({ id, ts: e.ts, undone: false }, d); break;
-      case 'fitness.warmupCompleted': case 'fitness.resetCompleted': case 'fitness.soreSpotLogged': case 'fitness.stepsLogged': P.fitness.push(Object.assign({ id: e.id, ts: e.ts, type: e.type, sessionId: id, prov: e.prov || null, importId: e.importId || null }, d)); break;
+      case 'fitness.warmupCompleted': case 'fitness.resetCompleted': case 'fitness.soreSpotLogged': case 'fitness.stepsLogged': case 'fitness.checkInLogged': case 'fitness.manualLogged': P.fitness.push(Object.assign({ id: e.id, ts: e.ts, type: e.type, sessionId: id, prov: e.prov || null, importId: e.importId || null }, d)); break;
       default: break;   // unknown types are kept in the log, ignored here (forward compatible)
     }
   }

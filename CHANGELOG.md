@@ -1,5 +1,12 @@
 # Changelog
 
+## v152 — 2027-01-02 (Activity & Health screen rebuild)
+- **Warm-up first:** `#/activity` now opens with Before you bowl (2-min Lane-Ready Warm-Up, streak, one-tap readiness + effort check-in), then Latest bowling workout, Your workload, Apple Health & Health Connect, and the source legend. The Apple Health card no longer leads the screen on the web.
+- **Bowling-integrated workout summary:** deliveries, average, and duration together; calories as a labelled estimate range or entered kcal; steps/HR only when entered or read by the iOS bridge, every number source-labelled. Labelled Example night when there is no real night; sample games never count.
+- **Manual watch entry (web path):** steps, active kcal, avg/peak HR, duration typed in per night with plausibility validation (`fitness.manualLogged`); readiness/effort check-in (`fitness.checkInLogged`) feeds trends. No website can read HealthKit/Health Connect, and the screen now says so plainly.
+- **Honest trends:** last-7-days workload, recent-night delivery bars, season totals; warm-up/fresh comparisons only after 3+ nights each way, with counts, descriptive only. No readiness/recovery score, no diagnosis or injury-prevention claim, health never in shares.
+- **Privacy:** privacy.html 1b covers typed entries/check-ins. Detail and integration roadmap: `docs/HEALTH_SCREEN.md`. 0 new JS modules (130/130).
+
 ## v144 — 2026-12-24 (Brief F First Floor: iOS Apple HealthKit Bridge)
 - **Opt-in iOS Apple HealthKit bridge (`js/cc/wake.js`, `more.js`, `session.js`, `card.js`, `tonight.js`):** Surfaces `Me › Apple Health` only inside the iOS wrapper (`window.Capacitor?.Plugins?.PinWraithHealth`) — completely invisible on regular Web/PWA browsers and cleanly gated by the `FITNESS_ENABLED` kill switch.
 - **Per-type optional READ + graceful no-Watch / denied handling:** Separate toggles for active calories, heart rate, steps, and workouts; heart-rate line is omitted completely when no Watch data is present (never `0 bpm` or `—`), denied or empty reads render cleanly as `"No Apple Health data"` with zero errors and zero re-prompt loops, and calories use Watch data (`"Apple Health"`) when present or fall back to the labelled session estimate.
