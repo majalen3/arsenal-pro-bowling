@@ -27,6 +27,12 @@ for (const brand of BRANDS) for (const mode of MODES) {
   chk('accent-ink on accent-soft/surface (chip, pill)', c('--accent-ink'), soft('accent', S), 4.5); chk('accent-ink on accent-soft/bg', c('--accent-ink'), soft('accent', BG), 4.5);
   for (const t of ['good', 'warn', 'bad', 'info']) chk(`${t} on ${t}-soft/surface`, c('--' + t), soft(t, S), 4.5);
   chk('bg on bad (danger button)', BG, c('--bad'), 4.5);
+  // v153 health metrics: metric value text on its tinted tile, chart fills (non-text) on chart surface-2
+  for (const t of ['accent', 'info', 'warn', 'good']) chk(`text on ${t}-tint/surface-2 (health tile/win)`, c('--text'), mix(c('--' + t), .10, S2), 4.5);
+  for (const t of ['accent', 'info', 'warn']) chk(`text-2 on ${t}-tint/surface-2 (health tile label)`, c('--text-2'), mix(c('--' + t), .10, S2), 4.5);
+  chk('text on warn-soft/surface (support line)', c('--text'), soft('warn', S), 4.5);
+  chk('text on good-soft/surface (support line)', c('--text'), soft('good', S), 4.5);
+  for (const t of ['accent', 'info', 'warn', 'good', 'bad']) chk(`${t} chart fill on surface-2`, c('--' + t), S2, 3);
   const toastBg = c('--toast-bg'), TOAST_INK = hex('#F2F5F3'); chk('toast text on toast', TOAST_INK, toastBg, 4.5); chk('toast action on toast', c('--toast-act'), toastBg, 4.5);
   chk('toast text on bad toast', TOAST_INK, mix(c('--bad'), .35, [0, 0, 0]), 4.5);
   chk('lane mark on lane top (canvas, graphic)', c('--lane-mark'), c('--lane-top'), 3); chk('lane mark on lane bottom', c('--lane-mark'), c('--lane-bottom'), 3);

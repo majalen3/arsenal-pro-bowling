@@ -1,5 +1,10 @@
 # Changelog
 
+## v153 — 2027-01-02 (Health metrics: color, charts, positivity)
+- **More color, with a system:** `#/activity` now color-codes by metric from the theme tokens every look already defines — deliveries info, average/readiness accent, duration/effort/kcal warn, warm-up/steps good, heart bad — so all ten themes keep their own palette. Metric tiles, check-in/sore chip dots, latest-night line, source legend, and win rows carry the tones; labels and values always carry the meaning, never color alone. Contrast pairs for the new surfaces added to `tests/brand/contrast.mjs` (1708/1708 across 14 brands × 2 modes).
+- **Real charts from real nights:** deliveries-per-night bars with warm-up markers, average-vs-deliveries scatter (one labelled dot per night), readiness/effort history bars, and a warm-up dots row (last 10 sessions). Minimum-n states say what the log still needs (scatter 3 scored nights, how-it-felt 2 check-ins); the labelled Example night is never charted. Charts carry spoken summaries (`role=img` + aria-label) and value/date labels on every mark.
+- **Positivity, earned:** a Your wins card celebrates only what the log proves, with counts (warm-up streak, check-ins, best night, last-3 vs previous-3 average, season deliveries, felt-great). Sore/tired gets a supportive line, never a scolding; a paused streak is "paused, not lost". No readiness/recovery score, no diagnosis or injury-prevention claim, health never in shares. 0 new JS modules (130/130).
+
 ## v152 — 2027-01-02 (Activity & Health screen rebuild)
 - **Warm-up first:** `#/activity` now opens with Before you bowl (2-min Lane-Ready Warm-Up, streak, one-tap readiness + effort check-in), then Latest bowling workout, Your workload, Apple Health & Health Connect, and the source legend. The Apple Health card no longer leads the screen on the web.
 - **Bowling-integrated workout summary:** deliveries, average, and duration together; calories as a labelled estimate range or entered kcal; steps/HR only when entered or read by the iOS bridge, every number source-labelled. Labelled Example night when there is no real night; sample games never count.

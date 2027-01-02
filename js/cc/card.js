@@ -993,6 +993,85 @@ export function healthTrend(P) {
     },
   };
 }
+// ---- v153 Health metrics visual pass: color, charts, positivity (TJ 2027-01-02: "Health metrics page
+// need more colors and charts and positivity"). Charts read ONLY real logged nights (healthSessions already
+// excludes example sessions); the Example night is never charted. Every chart has a minimum-n state that
+// says what the log still needs instead of drawing a pattern from too little data. Positivity is earned:
+// wins cite the count that earned them, sore/tired copy is supportive, nothing is praised that did not happen.
+// Color is purposeful per metric and comes from the theme tokens every brand/mode already defines, so all
+// ten looks keep their own palette; labels and values always carry the meaning, never color alone.
+export const HEALTH_TONES = Object.freeze({
+  deliveries: 'info', average: 'accent', duration: 'warn', warmup: 'good',
+  readiness: 'accent', effort: 'warn', steps: 'good', kcal: 'warn', heart: 'bad',
+});
+export const HEALTH_STARTER = 'Your first real night starts everything here: workload bars, check-in history, and wins you actually earned. Score a game and this page fills in with your own numbers.';
+// Chart-ready points, oldest first, real nights only. `ready` flags gate each chart on its minimum n.
+export function healthChartData(P, limit = 12) {
+  const rows = healthSessions(P, 60);
+  const points = rows.slice(0, limit).slice().reverse().map(r => ({
+    id: r.id, date: r.date, deliveries: r.deliveries, deliveriesEstimated: r.deliveriesEstimated,
+    avg: r.avg, minutes: r.minutes, warmupDone: r.warmupDone,
+    readiness: r.checkIn && r.checkIn.readiness ? { id: r.checkIn.readiness.id, label: r.checkIn.readiness.label, score: r.checkIn.readiness.score } : null,
+    effort: r.checkIn && r.checkIn.effort ? { id: r.checkIn.effort.id, label: r.checkIn.effort.label, rpe: r.checkIn.effort.rpe } : null,
+  }));
+  const checkPoints = points.filter(p => p.readiness || p.effort);
+  const scatterPoints = points.filter(p => p.avg != null && p.deliveries != null);
+  const warmDots = points.slice(-10).map(p => ({ id: p.id, date: p.date, warmupDone: p.warmupDone }));
+  return {
+    points, checkPoints, scatterPoints, warmDots,
+    nights: rows.length,
+    checkIns: rows.filter(r => r.checkIn).length,
+    warmupNights: warmDots.filter(d => d.warmupDone).length,
+    maxDeliveries: Math.max(1, ...points.map(p => p.deliveries || 0)),
+    ready: { workload: points.length >= 1, checkin: checkPoints.length >= 2, scatter: scatterPoints.length >= 3 },
+    needs: { checkin: Math.max(0, 2 - checkPoints.length), scatter: Math.max(0, 3 - scatterPoints.length) },
+  };
+}
+// Earned wins only: each line cites the logged count behind it. Empty log -> no wins, never fake praise.
+export function healthWins(P) {
+  const rows = healthSessions(P, 60);
+  if (!rows.length) return [];
+  const f = bowlerFitnessSummary(P), st = f.streak, wins = [];
+  const scored = rows.filter(r => r.avg != null);
+  if (scored.length >= 4 && scored[0].avg >= Math.max(...scored.map(r => r.avg)))
+    wins.push({ id: 'best-night', tone: 'accent', text: `Your latest average (${scored[0].avg}) is your best night in the log so far, across ${plural(scored.length, 'scored night')}.` });
+  if (st.streak >= 2 && !st.frozen)
+    wins.push({ id: 'warmup-streak', tone: 'good', text: `Warm-up streak: ${plural(st.streak, 'session')} and counting. Loose on ball one is becoming your habit.` });
+  else if (st.streak >= 2 && st.frozen)
+    wins.push({ id: 'warmup-paused', tone: 'good', text: `Your ${st.streak}-session warm-up streak is paused, not lost. One warm-up resumes it.` });
+  else if (st.warmupsTotal === 1)
+    wins.push({ id: 'first-warmup', tone: 'good', text: 'First warm-up logged. That is the habit started.' });
+  if (scored.length >= 6) {
+    const last3 = mean(scored.slice(0, 3).map(r => r.avg)), prev3 = mean(scored.slice(3, 6).map(r => r.avg));
+    if (last3 - prev3 >= 5)
+      wins.push({ id: 'avg-up', tone: 'info', text: `Your last 3 nights averaged ${Math.round(last3)}, up ${Math.round(last3 - prev3)} from the 3 before (${Math.round(prev3)}).` });
+  }
+  const checkIns = rows.filter(r => r.checkIn).length;
+  if (checkIns >= 3)
+    wins.push({ id: 'checkins', tone: 'accent', text: `You have checked in on ${plural(checkIns, 'night')}. That is how your own patterns show up.` });
+  if (f.totalDeliveries >= 100)
+    wins.push({ id: 'deliveries', tone: 'info', text: `${f.totalDeliveries.toLocaleString()} deliveries logged this season. Real work, counted honestly.` });
+  if (rows[0].soreSpot && rows[0].soreSpot.spot === 'none')
+    wins.push({ id: 'felt-great', tone: 'good', text: 'You logged "felt great" after your latest night. Love to see it.' });
+  if (rows.length >= 3)
+    wins.push({ id: 'nights', tone: 'warn', text: `${plural(rows.length, 'real night')} in your log. Every chart here is built from nights you actually bowled.` });
+  return wins;
+}
+// Supportive line for how the bowler said they feel. Sore/tired gets care, never a scolding; no medical claim.
+export function healthSupport(P) {
+  const rows = healthSessions(P, 8);
+  const latest = rows.find(r => r.checkIn && r.checkIn.readiness);
+  if (!latest) return null;
+  const id = latest.checkIn.readiness.id;
+  const lines = {
+    fresh: { tone: 'good', text: 'Feeling fresh. Warm up loose, then trust your first look at the lane.' },
+    steady: { tone: 'good', text: 'Steady is a great place to bowl from. Same warm-up, same first-ball routine.' },
+    ok: { tone: 'accent', text: 'OK counts. An easy warm-up and a patient first game can still turn into your night.' },
+    tired: { tone: 'warn', text: 'Tired is information, not a verdict. Keep the warm-up easy and give yourself the first game to find it.' },
+    sore: { tone: 'warn', text: 'Sore today, so be kind to it: extra-easy warm-up, smooth and short. Pain that persists or worsens: see a clinician.' },
+  };
+  return lines[id] ? Object.assign({ readiness: id }, lines[id]) : null;
+}
 // Labelled preview for the empty state. Never merged into real totals; every surface that shows it says Example.
 export const EXAMPLE_HEALTH = Object.freeze({
   example: true, date: 'Example night', games: 3, avg: 186, series: 558,

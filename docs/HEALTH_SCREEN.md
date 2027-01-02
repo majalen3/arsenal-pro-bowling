@@ -1,6 +1,7 @@
-# Activity & Health screen (v152)
+# Activity & Health screen (v153)
 
-Owner direction: "The health screen needs to better" (2027-01-02), warm-up button at the
+Owner direction: "Health metrics page need more colors and charts and positivity"
+(2027-01-02, v153), "The health screen needs to better" (2027-01-02, v152), warm-up button at the
 top and a summary of bowling workouts (2026-12-26), calories and heart rate integrated
 with bowling data (2026-12-24). Free first, one coherent screen, no fake data as real.
 
@@ -9,19 +10,29 @@ with bowling data (2026-12-24). Free first, one coherent screen, no fake data as
 1. **Before you bowl** — 2-minute Lane-Ready Warm-Up first, warm-up streak, one-tap
    readiness (Fresh / Steady / OK / Tired / Sore) and effort (Easy / Moderate / Hard /
    Very hard) check-in for the live or latest night.
-2. **Latest bowling workout** — deliveries, average, duration side by side, then
+2. **Your wins** (v153) — earned positivity only, each line citing its logged count
+   (warm-up streak, check-ins, best night, average improvement, season deliveries),
+   plus a supportive line for how the bowler said they feel. Sore/tired is met with
+   care, never a scolding; an empty log gets an invitation, never fake praise.
+3. **Latest bowling workout** — deliveries, average, duration side by side, then
    calories, steps, heart rate, warm-up, felt/effort with a source label on every
    number (from your log / you entered / estimate). Watch numbers are typed in here.
    Sore-spot chips feed the next warm-up. With no real night, a labelled **Example**
    night is shown and sample games never count.
-3. **Your workload** — last 7 days, recent nights as delivery bars with average,
+4. **Your workload** — last 7 days, recent nights as delivery bars with average,
    season totals, and descriptive comparisons (warm-up nights vs not; fresh/steady
    vs tired/sore) only after at least 4 nights each way, always with the night count.
    Below that minimum the screen says how much log it needs instead of showing a
-   pattern the data cannot support.
-4. **Apple Health & Health Connect** — honest integration state (below), with the
+   pattern the data cannot support. Charts (v153): deliveries-per-night bars with
+   warm-up markers, average-vs-deliveries scatter (3+ scored nights), readiness/
+   effort history (2+ check-ins), warm-up dots for the last 10 sessions — real
+   nights only, Example never charted, value/date labels and spoken summaries on
+   every chart. Color is per-metric from theme tokens (deliveries info, average/
+   readiness accent, duration/effort/kcal warn, warm-up/steps good, heart bad),
+   so all ten looks keep their palette; meaning never rides on color alone.
+5. **Apple Health & Health Connect** — honest integration state (below), with the
    existing opt-in toggles when the iOS bridge is present.
-5. **What a session tracks** — plain-language source legend.
+6. **What a session tracks** — plain-language source legend.
 
 ## Evidence guardrails
 
@@ -101,7 +112,7 @@ to teammates, or put in shares. See privacy.html sections 1a/1b.
 
 ## Proof
 
-- `node --test tests/data/*.test.mjs` — includes `health_screen_v152.test.mjs`
+- `node --test tests/data/*.test.mjs` — includes `health_screen_v152.test.mjs` and `health_metrics_v153.test.mjs`
   (validation, range calories, joined row, no invented HR/steps, trend minimums,
   example exclusion, screen order, share exclusion).
 - `node tests/brand/contrast.mjs` — token pairs across all brands/modes.
