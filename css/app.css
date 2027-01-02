@@ -1378,3 +1378,10 @@ html[data-alley="1"] :focus-visible{outline-width:3px}
 @media (max-width:430px){.ff-screen .appbar{padding-left:var(--s3);padding-right:var(--s3)}}
 @media (max-width:380px){.ff-screen .appbar .brand-mark-link{display:none}}
 @media (max-width:380px){.ff-screen .appbar .title{font-size:var(--fs-lg)}.ff-screen .appbar{gap:var(--s1)}}
+
+/* v150 layout fixes: pattern chips wrap fully, arsenal tiles fill, strike lane taller */
+.pat-chips{flex-wrap:wrap}
+.arm-tile-link{min-height:118px;justify-content:center}
+.mini-lane{height:360px}
+@media (min-width:900px){.mini-lane{height:480px}}
+#sessShareText{min-height:var(--tap)}

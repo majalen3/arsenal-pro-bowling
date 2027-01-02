@@ -187,10 +187,22 @@ export async function render({ params, query }) {
     }
     const sheetModel = seriesSheet(P, id);
     const adj = NS.notesFor(id);
+    (() => { const nr = s.example ? null : C.nightRecap(P, id);
+      body.append(h('div', { class: 'card', id: 'sessAwards' }, h('h2', { class: 'card-title', text: 'Virtual awards' }),
+        s.example ? h('p', { class: 'small muted', id: 'sessAwardsExample', text: 'Example session. Awards count only your real logged games.' })
+        : nr && nr.earnedTonight.length ? h('p', { class: 'small', id: 'sessAwardsEarned', text: `Earned this night: ${nr.earnedTonight.join(', ')}.` })
+        : h('p', { class: 'small muted', id: 'sessAwardsNone', text: nr && nr.target ? `No new award this night. ${nr.target.text}` : 'No new award this night.' }),
+        h('a', { class: 'btn ghost block', id: 'sessAwardsLink', href: '#/card' }, 'Trophy case \u203a'))); })();
     body.append(h('div', { class: 'card', id: 'sessExport' }, h('h2', { class: 'card-title', text: 'Series export' }),
       h('p', { class: 'small muted', text: sheetModel && sheetModel.n ? `${sheetModel.n} game${sheetModel.n === 1 ? '' : 's'}${sheetModel.series != null ? ' \u00b7 series ' + sheetModel.series : ''}${sheetModel.average != null ? ' \u00b7 avg ' + sheetModel.average : ''}${sheetModel.handicap != null ? ' \u00b7 handicap ' + sheetModel.handicap : ''}` : 'Export the scores that are already on this night. Blank fields stay blank.' }),
       h('div', { class: 'btn-grid' }, h('button', { class: 'btn ghost', id: 'sessExportCsv', type: 'button', onclick: () => { if (!sheetModel) return; downloadSeries(sheetModel); toast('Series CSV saved.'); } }, 'Download series (CSV)'),
-        h('button', { class: 'btn ghost', id: 'sessPrint', type: 'button', onclick: () => printSeries(sheetModel) }, 'Print series'))));
+        h('button', { class: 'btn ghost', id: 'sessPrint', type: 'button', onclick: () => printSeries(sheetModel) }, 'Print series'),
+        h('button', { class: 'btn ghost', id: 'sessShareText', type: 'button', onclick: async () => {
+          const text = NS.shareText(sheetModel, { example: !!s.example });
+          if (!text) { toast('No scores to share yet.'); return; }
+          if (navigator.share) { try { await navigator.share({ title: 'PinWraith bowling', text }); } catch (e) { if (!e || e.name !== 'AbortError') location.href = NS.smsHref(text); } }
+          else location.href = NS.smsHref(text);
+        } }, 'Share by text'))));
     body.append(h('div', { class: 'card', id: 'sessAdj' }, h('h2', { class: 'card-title', text: 'Adjustment notes' }),
       adj.length ? h('ul', { class: 'plain stack', id: 'sessAdjList' }, ...adj.map(n => h('li', { class: 'row between', 'data-adj': n.id },
         h('div', {}, h('b', { text: NS.noteLabel(n) }), h('p', { class: 'small', text: n.text })),

@@ -162,3 +162,16 @@ ${notes ? '<h2>Adjustment notes</h2><ul>' + notes + '</ul>' : ''}
 <p class="sub">${esc(title)}. Values shown are only what was logged.</p>
 </body></html>`;
 }
+
+// Text share (v150): scores and series only. Never health data, notes, or invented numbers.
+export function shareText(sheet, { example = false } = {}) {
+  if (!sheet) return '';
+  const scored = (sheet.games || []).filter(g => g.score != null && Number.isFinite(+g.score));
+  if (!scored.length) return '';
+  const lines = [`PinWraith${example ? ' (Example)' : ''} bowling${sheet.date ? ' \u00b7 ' + sheet.date : ''}`];
+  lines.push(scored.map(g => `Game ${g.game != null ? g.game : '?'}: ${+g.score}${g.complete ? '' : ' (in progress)'}`).join(' \u00b7 '));
+  if (sheet.series != null && scored.length > 1) lines.push(`Series ${sheet.series}${sheet.average != null ? ' \u00b7 avg ' + sheet.average : ''}`);
+  else if (sheet.average != null && scored.length === 1) lines.push(`Average ${sheet.average}`);
+  return lines.join('\n');
+}
+export const smsHref = text => 'sms:?&body=' + encodeURIComponent(text || '');

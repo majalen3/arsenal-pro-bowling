@@ -552,7 +552,8 @@
         "tests/data/community.test.mjs",
         "tests/data/corner.test.mjs",
         "tests/data/drill.test.mjs",
-        "tests/data/nightsheet.test.mjs"
+        "tests/data/nightsheet.test.mjs",
+        "tests/data/textshare_v150.test.mjs"
       ],
       "browser": [
         "J07",

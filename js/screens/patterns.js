@@ -4,7 +4,7 @@ import { helpDot, withHelp } from './help.js';
 const st = { q:'', f:'all', n:60 };
 export function render() {
   const search = h('input', { type:'search', class:'search', id:'patSearch', placeholder:'Search 700+ patterns, e.g. Shark, Kegel, USBC', 'aria-label':'Search patterns', value:st.q, autocomplete:'off' });
-  const chips = h('div', { class:'chips scroll', role:'group', 'aria-label':'Filter by length' });
+  const chips = h('div', { class:'chips pat-chips', role:'group', 'aria-label':'Filter by length' });
   const list = h('div', { class:'plist', id:'patList' }, skeleton(6));
   const count = h('p', { class:'muted small', id:'patCount', 'aria-live':'polite' });
   let all = [];
